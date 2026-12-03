@@ -263,7 +263,7 @@ test('League List day by day: 20 × "Next day", frame times and main-thread time
   const want = new Date(Date.parse(`${BUSY_NIGHT}T12:00:00Z`) + 20 * 86_400_000).toISOString().slice(0, 10);
   await openBusyNight(page);
   for (let i = 0; i < 20; i++) await page.getByLabel('Next day').click();
-  await expect(page.locator('[data-testid="league-list"] [data-day]')).toHaveAttribute('data-day', want);
+  await expect(page.locator('[data-testid="league-list"] .ck-lday[data-day]')).toHaveAttribute('data-day', want);
 });
 
 // (the countdown and its "while the countdown ticks" scroll check are gone with it)

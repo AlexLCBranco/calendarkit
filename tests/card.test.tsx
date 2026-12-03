@@ -82,6 +82,17 @@ describe('GameCard', () => {
     expect(tag(cup).textContent).toBe('West A');
   });
 
+  it('a Cup knockout game: its full name on a row, "Cup QF" with the fatigue columns (no room); the full name in the tooltip', () => {
+    const g = game({ date: '2026-12-04', utc: '2026-12-05T00:00:00Z', subtype: 'in-season-knockout', subLabel: 'East Quarterfinal' });
+    const tag = (el: ReturnType<typeof render>) => el.container.querySelector('.ck-tag.ck-cup')!;
+    const wide = render(<GameCard game={g} now={NOW} timeZone="UTC" teamId={g.homeTeam.teamId} />);
+    expect(tag(wide).textContent).toBe('NBA Cup East Quarterfinal');
+    cleanup();
+    const cols = render(<GameCard game={g} now={NOW} timeZone="UTC" teamId={g.homeTeam.teamId} fatigueColumns />);
+    expect(tag(cols).textContent).toBe('Cup QF');
+    expect(tag(cols).getAttribute('title')).toBe('NBA Cup East Quarterfinal');
+  });
+
   it('national TV badge lists the national broadcasters only (no local/regional networks)', () => {
     const g = game({ date: '2026-11-14', utc: '2026-11-15T00:00:00Z', natl: ['NBC', 'Peacock', 'NBC'] });
     g.broadcasters.homeTvBroadcasters = [{ ...g.broadcasters.nationalBroadcasters![0]!, broadcasterDisplay: 'NBC Sports Boston' }];

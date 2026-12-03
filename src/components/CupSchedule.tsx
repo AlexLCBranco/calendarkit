@@ -137,7 +137,8 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
         <TeamLogo team={g.awayTeam} />
         {team(g.awayTeam, !!r?.win)} <span className="ck-vsat">@</span> {team(g.homeTeam, !!r && !r.win)}
         <TeamLogo team={g.homeTeam} />
-        {venue?.kind === 'host' && <HostTag />}
+        {/* "H": the full "HOST" made a knockout row 15 px wider than its panel at 1600 × 1000 */}
+        {venue?.kind === 'host' && <HostTag compact />}
       </span>
       {by === 'group' ? result : pill ? <CupLabel game={g} className="ck-tag ck-cup ck-cg-pill" long={`NBA Cup · ${pill}`}>{pill}</CupLabel> : venue?.kind === 'tbd' ? <VenueBadge venue={venue} /> : <span />}
       <span className="ck-cg-link">

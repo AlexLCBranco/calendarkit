@@ -431,7 +431,9 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
       {marks.map((m) =>
         m.kind === 'cup' || m.kind === 'cup-final' ? (
           <CupLabel key={m.kind + m.short} game={game} className={`ck-tag ck-${m.kind}`} long={m.long}>
-            {size === 'compact' ? m.short : cupTag ?? m.long}
+            {/* the fatigue columns leave no room for "NBA Cup West Quarterfinal" on the row's line: a knockout game is
+                "Cup QF" there (the full name in the tooltip); a group game keeps "NBA Cup" */}
+            {size === 'compact' || (cols && !cupTag && m.long !== 'NBA Cup') ? m.short : cupTag ?? m.long}
           </CupLabel>
         ) : (
           <span key={m.kind + m.short} className={`ck-tag ck-${m.kind}`} title={m.long}>

@@ -10,7 +10,7 @@
 import { memo, useEffect, useMemo, useSyncExternalStore, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue, type TeamFatigue } from '../data/fatigue';
-import { dateFormat, finalScore, hasNationalTv, leagueSeasonLines, markers, nationalTv, overtime, teamLabel, tipoff, type CalendarData, type SeasonLine } from '../data/model';
+import { dateFormat, finalScore, hasNationalTv, leagueSeasonLines, markers, nationalTv, slateMarkerText, overtime, teamLabel, tipoff, type CalendarData, type SeasonLine } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import { Fatigue } from './Fatigue';
 import { slateCardWidth, slateColumns, slateCopyZoom, slateImageSize, slateInfoColumns, slateInfoWidth, SLATE_CARD_PAD, SLATE_COPY_MARGIN, cupExtra, SLATE_CUP_TRACK, type CupTrackKind, SLATE_ROW_GAP, SLATE_ROW_TRACKS, SLATE_STRIP, SLATE_STRIP_GAP } from './layout';
@@ -274,7 +274,7 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
             {marks.map((m) =>
               m.kind === 'cup' || m.kind === 'cup-final' ? (
                 <CupLabel key={m.kind + m.short} game={game} className={`ck-tag ck-${m.kind}`} long={m.long}>
-                  {m.short}
+                  {slateMarkerText(m)}
                 </CupLabel>
               ) : (
                 <span key={m.kind + m.short} className={`ck-tag ck-${m.kind}`} title={m.long} data-tip={m.long}>

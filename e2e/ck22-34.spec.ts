@@ -4,22 +4,16 @@
 // CK-34: the Slate kit draws one game's card on its own (slate.html?game=), 509 × 78, with the same content as that
 // game's card in the site's Slate, and gives the night as a list in start order with exact instants.
 
-import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
+import { nightGames, nightToCome } from './snapshot';
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
-type RawGame = { gameId: string; gameDateEst: string; gameDateTimeUTC: string; awayTeam: { teamTricode: string }; homeTeam: { teamTricode: string } };
-const raw = JSON.parse(readFileSync('public/data/schedule.json', 'utf8')) as { leagueSchedule: { gameDates: { games: RawGame[] }[] } };
-const nightOf = (date: string) =>
-  raw.leagueSchedule.gameDates
-    .flatMap((d) => d.games)
-    .filter((x) => x.gameDateEst.startsWith(date) && /^00[2456]/.test(x.gameId))
-    .map((g) => ({ id: g.gameId, start: Date.parse(g.gameDateTimeUTC), matchup: `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}` }))
-    .sort((a, b) => a.start - b.start);
+const nightOf = (date: string) => nightGames(date).map((g) => ({ id: g.gameId, start: Date.parse(g.gameDateTimeUTC), matchup: `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}` }));
 
-const DATE = '2026-11-25'; // a night still to come in the snapshot, several start times
+// a night still to come in the snapshot, several start times (a fixed date stops working once it is played)
+const DATE = nightToCome({ starts: 3, games: 4 });
 const night = nightOf(DATE);
 const FIRST = night[0]!.start;
 const LAST = night.at(-1)!.start;

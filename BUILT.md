@@ -4,6 +4,12 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-03
+- Fix: Cup knockout games fit their rows again (v1.98.1)
+  Now that the schedule names the quarterfinal teams: Slate cards say "QF" / "SF" (the "Cup QF" chip wrapped below the teams), Team List rows with the rest columns say "Cup QF" (the full name wrapped the row), Cup Schedule rows mark the home team "H" instead of "HOST" (it stuck out of the panel), and the purple stakes dot no longer slides over the time in a group with a wide overtime score.
+### Internal
+- e2e: tests pinned to Nov 25 now pick the first night still to play from the schedule snapshot (`e2e/snapshot.ts`); smoke / perf pick a day cell with `.ck-lday[data-day]` (a big night's Slate link carries `data-day` too); the Cup schedule test reads the feed's new "East Quarterfinal" labels and clears the real quarterfinal teams in its full-Cup mock
+
 ## 2026-12-02
 - Cup bracket: the real knockout bracket, live (v1.98.0)
   A new Bracket tab in the Cup shows the eight real teams from quarterfinals to the Final with countdowns, live scores and finals; each winner lights up in its team colour along its path to the trophy. Once group play is over the Cup opens on the Bracket, and Groups says "Final group tables".

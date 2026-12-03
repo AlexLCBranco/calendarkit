@@ -811,3 +811,8 @@ a.ck-series-view {
 a.ck-series-view:hover {
   text-decoration: underline;
 }
+/* "H": the Cup Schedule's one-line rows (the full "HOST" stuck out of the panel) */
+.ck-venue-host-compact {
+  padding: 0 3px;
+  letter-spacing: 0;
+}

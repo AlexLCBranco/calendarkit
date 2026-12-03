@@ -111,3 +111,14 @@ describe('national TV', () => {
     expect([...names].sort()).toEqual(['ABC', 'ESPN', 'NBC', 'NBC Sports Network', 'Peacock', 'Prime Video', 'Telemundo']);
   });
 });
+
+describe('slateMarkerText', () => {
+  it('a Cup knockout round is "QF" / "SF" in the Slate strip (68 px, two lines); every other marker as it is', async () => {
+    const { slateMarkerText } = await import('../src/data/model');
+    expect(slateMarkerText({ kind: 'cup', short: 'Cup QF', long: 'NBA Cup East Quarterfinal' })).toBe('QF');
+    expect(slateMarkerText({ kind: 'cup', short: 'Cup SF', long: 'NBA Cup Semifinal' })).toBe('SF');
+    expect(slateMarkerText({ kind: 'cup', short: 'Cup', long: 'NBA Cup' })).toBe('Cup');
+    expect(slateMarkerText({ kind: 'cup-final', short: 'Cup Final', long: 'NBA Cup Final' })).toBe('Cup Final');
+    expect(slateMarkerText({ kind: 'play-in', short: 'Play-In', long: 'Play-In Tournament' })).toBe('Play-In');
+  });
+});

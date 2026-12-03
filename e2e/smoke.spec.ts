@@ -2,6 +2,7 @@
 // e2e/screenshots/ (git-ignored).
 
 import { expect, test, type Page } from './fixtures';
+import { nightToCome } from './snapshot';
 import { isRotationkitConfigured } from '../src/config';
 import { pickScope, setOption, teamBox } from './nav';
 
@@ -38,7 +39,7 @@ test('league view and team view render without console errors', async ({ page },
   const day = page.locator(full ? '[data-testid="day-header"]:not([disabled])' : '.ck-count-cell:not([disabled])').last();
   const date = full ? await day.evaluate((b) => b.closest('[data-date]')!.getAttribute('data-date')) : await day.getAttribute('data-date');
   await day.click();
-  await expect(page.locator('[data-testid="league-list"] [data-day]')).toHaveAttribute('data-day', date!); // That day only, not in the URL
+  await expect(page.locator('[data-testid="league-list"] .ck-lday[data-day]')).toHaveAttribute('data-day', date!); // That day only, not in the URL (a big night's Slate link carries data-day too)
   await expect(page.locator('[data-game-id]').first()).toBeVisible();
 
   // Team view (month grid).
@@ -153,7 +154,10 @@ test('league week view: every game listed with local logos, no broken images, no
       expect(r.content).toBeGreaterThanOrEqual(1700);
       expect(r.cellInner - r.lineW).toBeGreaterThanOrEqual(90); // 155 of 249.42 px
     }
-    // TV pill tooltip: network names on hover (one floating tooltip, never clipped by the cell)
+    // TV pill tooltip: network names on hover (one floating tooltip, never clipped by the cell). A played game has
+    // its score in the pill's place, so this part is on a week still to come in the snapshot.
+    await page.goto(`/calendar/?view=league&date=${nightToCome()}`);
+    await page.getByRole('tab', { name: 'Calendar' }).click();
     const pill = page.locator('.ck-week-view .ck-tv-pill').first();
     await pill.hover();
     await expect(page.getByTestId('tooltip')).toHaveText((await pill.getAttribute('data-tip'))!);

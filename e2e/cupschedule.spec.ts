@@ -49,6 +49,10 @@ async function fullCup(page: Page) {
       g.gameStatus = final ? 3 : 1;
       g.gameStatusText = final ? 'Final' : '7:30 pm ET';
     };
+    // the other knockout games undecided, as the feed has them before the draw (the real snapshot has the real
+    // quarterfinal teams, BOS among them, once group play is over)
+    const tbd = { teamId: 0, teamTricode: null, teamName: null, teamCity: null, teamSlug: null, score: 0, seed: 0 };
+    for (const g of ko) if (g !== qf && g !== sf && g !== fin) Object.assign(g, { gameStatus: 1, gameStatusText: 'TBD', awayTeam: { ...g.awayTeam, ...tbd }, homeTeam: { ...g.homeTeam, ...tbd } });
     set(qf!, BOS, NYK, '2026-12-05T00:30:00Z', [118, 109]);
     set(sf!, OKC, BOS, '2026-12-09T00:30:00Z');
     set(fin!, SAS, BOS, fin!.gameDateTimeUTC);
@@ -92,7 +96,7 @@ const snapshot = (page: Page) =>
       if (g.gameSubtype === 'in-season') {
         (groups[g.gameSubLabel] ??= []).push(g.gameId);
         pill[g.gameId] = g.gameSubLabel.replace(' Group ', ' ');
-      } else knockout[g.gameSubLabel]!.push(g.gameId); // no pill: the night's heading names the round
+      } else knockout[/quarter/i.test(g.gameSubLabel) ? 'Quarterfinal' : /semi/i.test(g.gameSubLabel) ? 'Semifinal' : 'Championship']!.push(g.gameId); // no pill: the night's heading names the round (the feed says "East Quarterfinal" once the teams are set)
       const ot = /^Final\/(\d*OT)$/i.exec(g.gameStatusText)?.[1];
       if (g.gameStatus === 3) result[g.gameId] = `${g.awayTeam.score}–${g.homeTeam.score}${ot ? ` ${ot}` : ''}`;
       else if (g.gameStatusText === 'TBD' || !g.gameDateTimeUTC) result[g.gameId] = 'TBD';
@@ -128,7 +132,10 @@ const rowsOf = (scope: Locator) =>
   scope.locator('.ck-cg').evaluateAll((els) =>
     els.map((e) => {
       const t = (s: string) => e.querySelector(s)?.textContent?.replace(/\s+/g, ' ').trim();
-      return { id: e.getAttribute('data-game-id')!, date: t('.ck-cg-date'), match: t('.ck-cg-match'), result: t('[data-testid="cup-result"]'), pill: t('.ck-cg-pill') };
+      // the teams without the host's "H" (checked on its own: `host`)
+      const m = e.querySelector('.ck-cg-match')?.cloneNode(true) as HTMLElement | undefined;
+      m?.querySelector('[data-testid="venue-host"]')?.remove();
+      return { id: e.getAttribute('data-game-id')!, date: t('.ck-cg-date'), match: m ? m.textContent!.replace(/\s+/g, ' ').trim() : '', host: e.querySelector('[data-testid="venue-host"]')?.textContent ?? '', result: t('[data-testid="cup-result"]'), pill: t('.ck-cg-pill') };
     }),
   );
 /** The Team List's row date, "Fri 06/11". */
@@ -201,6 +208,9 @@ test.describe('Cup schedule', () => {
         const rows = await rowsOf(page.getByTestId(t));
         expect(rows.map((r) => r.id)).toEqual(s.knockout[k]);
         for (const r of rows) expect([r.match, r.result]).toEqual([`${s.tri[r.id]![0]} @ ${s.tri[r.id]![1]}`, s.result[r.id]]);
+        // the host: "H" on a real quarterfinal (the feed's teams and arena); none while undecided, none at the neutral Final
+        for (const r of rows) if (k === 'Championship' || s.tri[r.id]!.includes('TBD')) expect(r.host, r.id).toBe('');
+        if (data === 'real' && k === 'Quarterfinal' && rows.every((r) => !s.tri[r.id]!.includes('TBD'))) for (const r of rows) expect(r.host, r.id).toBe('H');
       }
       const ko = (await page.getByTestId('cup-knockout').boundingBox())!;
       const westC = (await panels.nth(2).boundingBox())!;

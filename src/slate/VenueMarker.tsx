@@ -5,10 +5,10 @@
 
 export type Venue = { kind: 'host'; teamId: number } | { kind: 'neutral'; arena: string; city?: string } | { kind: 'tbd' };
 
-/** The tag beside the host team. */
-export const HostTag = () => (
-  <span className="ck-venue-host" title="Home court: this team hosts" data-testid="venue-host">
-    HOST
+/** The tag beside the host team. `compact`: "H" (the Cup Schedule's one-line rows, where "HOST" sticks out of the panel). */
+export const HostTag = ({ compact = false }: { compact?: boolean }) => (
+  <span className={`ck-venue-host${compact ? ' ck-venue-host-compact' : ''}`} title="Home court: this team hosts" data-testid="venue-host">
+    {compact ? 'H' : 'HOST'}
   </span>
 );
 

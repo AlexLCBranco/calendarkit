@@ -3,16 +3,15 @@
 // window: the app renders into it exactly as into the floating one. Real Chrome checks only what that can't: the
 // window staying on top of other apps.
 
-import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
+import { nightGames, nightToCome } from './snapshot';
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
-type RawGame = { gameId: string; gameDateEst: string; gameDateTimeUTC: string; gameStatus: number; awayTeam: { teamTricode: string }; homeTeam: { teamTricode: string } };
-const raw = JSON.parse(readFileSync('public/data/schedule.json', 'utf8')) as { leagueSchedule: { gameDates: { games: RawGame[] }[] } };
-const DATE = '2026-11-25';
-const night = raw.leagueSchedule.gameDates.flatMap((d) => d.games).filter((x) => x.gameDateEst.startsWith(DATE) && /^00[2456]/.test(x.gameId)).sort((a, b) => a.gameDateTimeUTC.localeCompare(b.gameDateTimeUTC) || a.gameId.localeCompare(b.gameId));
+// a night still to come in the snapshot (a fixed date stops working once it is played)
+const DATE = nightToCome({ starts: 2, games: 4 });
+const night = nightGames(DATE);
 const first = night[0]!;
 const FIRST = Date.parse(first.gameDateTimeUTC);
 const KEY = `${first.awayTeam.teamTricode}@${first.homeTeam.teamTricode}`;

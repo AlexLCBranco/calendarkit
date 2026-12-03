@@ -373,11 +373,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 3px;
-  min-width: 1.2em;
+  gap: 1px;
+  /* no min-width: one here replaces the grid item's "fit the content" minimum, so a squeezed panel (East C's "117–125 OT")
+     shrank the column below the dot + ↗ and the dot slid over the time */
 }
 /* tonight's stakes: a purple dot before the ↗ (the word "stakes" didn't fit the one-line rows and covered the time); the
    line under the schedule says what it means, the row's tooltip what is at stake */
+.ck-cg-link > * {
+  flex: none;
+}
 .ck-cg-stakes {
   display: inline-block;
   flex: none;

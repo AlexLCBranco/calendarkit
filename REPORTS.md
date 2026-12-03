@@ -2,6 +2,24 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-03 — Fix e2e tests broken by schedule data drift (direct request) — v1.98.1
+
+**Cause:** the daily schedule snapshot moved on: Nov 25 has been played and the quarterfinal games now carry real teams and "East/West Quarterfinal" labels. 18 tests failed. Most were tests pinned to a date. Four were real layout bugs that only show with real knockout teams.
+
+**App fixes (each one has a test that fails on the old code):**
+- Slate cards: the knockout chip says "QF" / "SF". "Cup QF" wrapped to a third line, below the team rows.
+- Team List with the rest columns: a knockout game's tag says "Cup QF" (the full name is in its tooltip). "NBA Cup West Quarterfinal" wrapped the row.
+- Cup Schedule rows: the home team's tag says "H" (tooltip "Home court: this team hosts"). "HOST" made a quarterfinal row 15 px wider than its panel at 1600 × 1000. The Bracket, Slate and maps keep "HOST".
+- Cup Schedule By group: the purple stakes dot no longer covers the time in a group with a wide result ("117–125 OT" in East C). The column could shrink below the dot plus ↗; it now always fits both.
+
+**Test fixes:** the pinned tests (Slate countdown, pop-out, smoke's TV pill) pick the first night still to play from the snapshot. The smoke and perf tests pick a calendar day cell precisely, since a big night's Slate link matched too. The Cup schedule test reads the new labels, and its full-Cup mock clears the real quarterfinal teams it doesn't set.
+
+**Choices I made (tell me if you want otherwise):** "H" instead of "HOST" in the Cup Schedule only; "QF"/"SF" on Slate chips; "Cup QF" in Team List rows with rest columns.
+
+**Ideas added:** none.
+
+**Test by hand:** nothing needed.
+
 ## 2026-12-02 — Cup bracket (direct request) — v1.98.0
 
 **Built:** Cup › Bracket, a new tab (Groups · Bracket · Schedule · Simulator · History; address `cup=bracket`, tab title "Cup bracket").

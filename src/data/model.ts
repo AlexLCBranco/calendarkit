@@ -219,6 +219,13 @@ export function playoffRound(g: ScheduleGame): { round: number; short: string; l
 
 export type Marker = { kind: 'cup' | 'cup-final' | 'play-in' | 'playoffs'; short: string; long: string };
 
+/**
+ * A marker as the Slate card's chips show it: its strip is 68 px wide, two lines, so a Cup knockout round is "QF" /
+ * "SF" there (gold, the Cup's colour; "NBA Cup Quarterfinal" in its tooltip) — "Cup QF" beside "TV" would make a
+ * third line, below the team rows.
+ */
+export const slateMarkerText = (m: Marker) => (m.kind === 'cup' ? m.short.replace(/^Cup (QF|SF)$/, '$1') : m.short);
+
 /** Competition markers for a game: NBA Cup (group/knockout/final), Play-In, Playoffs with round. */
 export function markers(g: ScheduleGame): Marker[] {
   const out: Marker[] = [];
