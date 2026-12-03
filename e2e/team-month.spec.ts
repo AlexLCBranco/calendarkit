@@ -246,7 +246,7 @@ const LOGO_PAGES: [string, string][] = [
   ['the league list', '?view=league&layout=list'],
   ['the league calendar', '?view=league&layout=calendar'],
   ['the Slate', '?view=league&layout=slate'],
-  ['the Cup groups', '?view=cup'],
+  ['the Cup groups', '?view=cup&cup=standings'],
   ['Standings', '?view=standings'],
 ];
 for (const [name, search] of LOGO_PAGES) {

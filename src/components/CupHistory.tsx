@@ -10,7 +10,7 @@
 // Neither season page scrolls at a full-size desktop window (e2e/cuphistory.spec.ts). Where a season's rules differed
 // from today's (from NBA.com only: RULE_NOTES), a short note fills the spare room.
 
-import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { CUP_PRIZES, prizeLines } from '../data/cupPrize';
 import { cupName, pastGroups, pastHost, pastOt, pastPrep, pastQualified, pastRaces, pastWinner, RULE_NOTES, SEASONS, seasonOf, type Ko, type KoSide, type Season } from '../data/cupPast';
 import { dateFormat, type CalendarData } from '../data/model';
@@ -22,6 +22,7 @@ import { HostTag, VenueBadge, type Venue } from '../slate/VenueMarker';
 import { GroupCard, Logo, signed, TeamPill, WildCardPanel } from './CupGroupParts';
 import { PrizeLine } from './CupSimulator';
 import { Segmented } from './Segmented';
+import { useFillWindow } from './useFillWindow';
 
 export { SEASONS };
 export type Stage = 'Group' | 'QF' | 'SF' | 'Final' | 'Champion';
@@ -433,21 +434,4 @@ function FullGame({ data, s, k }: { data: CalendarData; s: Season; k: Ko }) {
       {side(k.home)}
     </div>
   );
-}
-
-/** The full bracket's height: the window below its top (less the page's bottom padding), kept on resize — no scroll bar. */
-function useFillWindow(on: boolean) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!on || !el) return;
-    const fit = () => {
-      el.style.height = '';
-      el.style.height = `${Math.max(320, Math.floor(innerHeight - el.getBoundingClientRect().top - window.scrollY - 12))}px`;
-    };
-    fit();
-    addEventListener('resize', fit);
-    return () => removeEventListener('resize', fit);
-  }, [on]);
-  return ref;
 }

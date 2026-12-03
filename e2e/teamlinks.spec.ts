@@ -143,10 +143,10 @@ const VIEWS: { name: string; search: string; scope: string; layout?: 'calendar';
   { name: 'Team List + map', search: '?view=team&layout=list&team=LAL', scope: '[data-testid="team-list"]', date: (d) => d.startsWith('2026-11'), kinds: ['[data-testid="team-list"] .ck-team', '[data-testid="team-list"] .ck-logo-backing'] },
   { name: 'Team Calendar (month)', search: '?view=team&layout=calendar&team=LAL', scope: '.ck-team-grid', layout: 'calendar', date: TODAY, kinds: ['.ck-team-grid .ck-team.ck-opp', '.ck-team-grid .ck-logo-backing'] },
   { name: 'Team Calendar (2 weeks)', search: '?view=team&layout=calendar&team=LAL&span=2w', scope: '.ck-team-grid', layout: 'calendar', title: 'Nov 15 – 28, 2026', date: TODAY, kinds: ['.ck-team-grid .ck-team.ck-opp'] },
-  { name: 'Cup standings', search: '?view=cup', scope: '[data-testid="cup"]', date: TODAY, kinds: ['.ck-cup-name', '.ck-cup-row .ck-logo-backing', '.ck-cup-tri'] },
+  { name: 'Cup standings', search: '?view=cup&cup=standings', scope: '[data-testid="cup"]', date: TODAY, kinds: ['.ck-cup-name', '.ck-cup-row .ck-logo-backing', '.ck-cup-tri'] },
   {
     name: 'Cup schedule, League by group',
-    search: '?view=cup',
+    search: '?view=cup&cup=standings',
     scope: '[data-testid="cup-league"]',
     date: TODAY, // no night on show: today
     kinds: ['[data-testid="cup-league"] .ck-team', '[data-testid="cup-league"] .ck-logo-backing'],
@@ -157,7 +157,7 @@ const VIEWS: { name: string; search: string; scope: string; layout?: 'calendar';
   },
   {
     name: 'Cup schedule, League by date',
-    search: '?view=cup',
+    search: '?view=cup&cup=standings',
     scope: '[data-testid="cup-league"]',
     date: '2026-11-20', // the night on show: the next Cup night after Sun Nov 15
     kinds: ['[data-testid="cup-league"] .ck-team', '[data-testid="cup-league"] .ck-logo-backing'],
@@ -169,7 +169,7 @@ const VIEWS: { name: string; search: string; scope: string; layout?: 'calendar';
   },
   {
     name: 'Cup schedule, Team',
-    search: '?view=cup',
+    search: '?view=cup&cup=standings',
     scope: '[data-testid="cup-team"]',
     date: TODAY,
     kinds: ['[data-testid="cup-team"] [data-testid="team-header"] .ck-logo-backing', '[data-testid="cup-team"] [data-testid="team-header"] h2', '[data-testid="cup-team"] .ck-team'],
@@ -239,7 +239,7 @@ test.describe('team links', () => {
   });
 
   test('the Cup standings game slots are not team links: each is its game page (round 21), in a new tab', async ({ page, context }) => {
-    await open(page, '?view=cup');
+    await open(page, '?view=cup&cup=standings');
     const slots = page.getByTestId('cup-slots');
     expect(await slots.count()).toBeGreaterThan(20);
     await expect(slots.locator('[data-team-link]')).toHaveCount(0);

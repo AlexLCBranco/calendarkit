@@ -240,7 +240,7 @@ test('a press on a List row\'s "↗" starts no box (a control, like the Slate\'s
 });
 
 test('Cup schedule: League and Team rows get the "↗" icon too, no game link around the teams', async ({ page, context }) => {
-  await open(page, context, '?view=cup');
+  await open(page, context, '?view=cup&cup=standings');
   await page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Schedule' }).click();
   const rowsOk = async (scope: Locator) => {
     const rows = scope.locator('[data-game-id]');

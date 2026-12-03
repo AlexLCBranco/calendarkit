@@ -4,6 +4,13 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-02
+- Cup bracket: the real knockout bracket, live (v1.98.0)
+  A new Bracket tab in the Cup shows the eight real teams from quarterfinals to the Final with countdowns, live scores and finals; each winner lights up in its team colour along its path to the trophy. Once group play is over the Cup opens on the Bracket, and Groups says "Final group tables".
+### Internal
+- The History bracket's fill-the-window helper moved to its own file, shared with the new Bracket tab
+- e2e: live.spec.ts takes the first game still to play instead of a fixed date (it crashed the whole run once Nov 25 was played); older Cup specs name `cup=standings` now that the Cup can open on the Bracket
+
 ## 2026-11-24
 - Fix: Cup schedule rows show tonight's stakes as a purple dot (v1.97.1)
   On a Cup night, a game that can decide something has a small purple dot before its ↗ (the word "stakes" didn't fit and covered the time); the line under the schedule says "● Big game tonight: it can decide something in the Cup. Point at the row to see what."

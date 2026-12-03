@@ -30,7 +30,7 @@ const VIEWS: View[] = [
   { name: 'Team List with finals', search: '?view=team&layout=list&team=BOS', ready: '[data-testid="team-list"] article', now: AFTER },
   { name: 'Team List', search: '?view=team&layout=list&team=BOS', ready: '[data-testid="team-list"] article' },
   { name: 'Team Calendar', search: '?view=team&layout=calendar&team=BOS', ready: '.ck-team-grid [data-game-id]' },
-  { name: 'Cup groups', search: '?view=cup', ready: '.ck-cup-row' },
+  { name: 'Cup groups', search: '?view=cup&cup=standings', ready: '.ck-cup-row' },
   { name: 'Cup schedule by group', search: '?view=cup&cup=schedule', ready: '[data-testid="cup-league"] [data-game-id]' },
   { name: 'Cup schedule by date', search: '?view=cup&cup=schedule&by=date', ready: '[data-testid="cup-league"] [data-game-id]' },
   { name: 'Cup simulator', search: '?view=cup&cup=simulator', ready: '[data-testid="sim-game"]' },

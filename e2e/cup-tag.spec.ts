@@ -21,7 +21,7 @@ test('"NBA Cup" without the group in the League List and the Slate; the group in
   for (const t of await slateTags.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))) expect(t).toBe('NBA Cup. Open the NBA Cup page');
   await expect(page.getByTestId('slate')).not.toContainText(/Group [ABC]|(West|East) [ABC]/);
 
-  await page.goto(`${APP}?view=cup`);
+  await page.goto(`${APP}?view=cup&cup=standings`);
   await page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Schedule' }).click();
   await page.getByRole('tablist', { name: 'Cup layout' }).getByRole('tab', { name: 'By date' }).click();
   await expect(page.getByTestId('cup-league')).toContainText(/(West|East) [ABC]/);

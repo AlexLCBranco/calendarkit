@@ -6,7 +6,7 @@ import type { Destination } from './calendarState';
 
 export const WHERE: [Destination, string, string][] = [
   ['schedule', 'Schedule', 'Every game: the whole league or one team, as a list, a calendar or the Slate'],
-  ['cup', 'Cup', 'The NBA Cup: groups, schedule, simulator and past Cups'],
+  ['cup', 'Cup', 'The NBA Cup: bracket, groups, schedule, simulator and past Cups'],
   ['standings', 'Standings', 'Both conferences side by side'],
 ];
 

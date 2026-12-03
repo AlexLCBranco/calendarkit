@@ -2,6 +2,32 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-02 — Cup bracket (direct request) — v1.98.0
+
+**Built:** Cup › Bracket, a new tab (Groups · Bracket · Schedule · Simulator · History; address `cup=bracket`, tab title "Cup bracket").
+- The Bracket is the Cup's first page once group play is over (from Nov 28): the top bar's Cup button and a plain `view=cup` address open it. During group play the Cup opens on Groups, as before. Groups now says "Final group tables" instead of "If group play ended today" once every group game is played.
+- The real bracket, not the simulator's picks: West QF → SF → Final ← SF ← QF East, the trophy in the middle. Today it shows DAL–SAS, POR–MEM, DET–BOS and ATL–PHI from the NBA schedule.
+- Each game shows its round, night and local tip-off, its arena (HOST on the home team; the Final neutral at Hinkle Fieldhouse), and a countdown ("in 1d 22h"). The next game to tip off has a gold NEXT outline, and the title line says "Next up: PHI @ ATL in 1d 22h".
+- Each team shows its seed, a big logo, its tricode, its group with record and point differential, a WC tag, and a team-colour stripe.
+- While a game is on: a pulsing red LIVE box with the quarter, clock and score (the same live scores as the rest of the app). Its line to the next round runs in red.
+- Once a game is final: the winner glows in its team colour and the loser fades. The winner moves into the next round without waiting for the morning data update, and its line lights up in its colour. The champion fills the trophy box with its logo and colours. Until then the box says "Who lifts it?" with a countdown to the Final.
+- Before the schedule names the quarterfinal teams, the bracket shows today's seeds and says "Projected from today's group standings".
+- It fills the window with no scroll bar, checked automatically at 1920 × 900, 1920 × 950 and 1600 × 1000.
+
+**Choices I made (tell me if you want otherwise):**
+- The switch to the Bracket is by date (the day after the last group night), so it happens on its own each season.
+- The tab order stays Groups · Bracket · … ; only the page the Cup opens on changes.
+- A knockout game's Cup label (elsewhere in the app) still leads to the Simulator's bracket, not to this one.
+- Animations (the trophy's glow, the LIVE pulse, the moving red line) stop when the computer is set to reduce motion.
+
+**Live-score requests (Vercel budget):** measured locally with a faked clock: none before tip-off; during a game about 1 a minute per open page (28 in 30 min, against 23 for the League list on the same night).
+
+**Fixed on the way:** `live.spec.ts` was pinned to Nov 25 and crashed the whole local and CI test run once that night was played (since the Nov 26 data update). It now takes the first game still to play.
+
+**Ideas added:** none.
+
+**Test by hand:** nothing needed. Optional: judge the look on your screen.
+
 ## 2026-11-23 — CK-43 built — v1.97.0
 
 **Built:** CK-43 — Cup › History.

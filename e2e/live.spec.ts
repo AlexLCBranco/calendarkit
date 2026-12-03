@@ -8,15 +8,22 @@ import { APP } from './app';
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
-type RawGame = { gameId: string; gameDateEst: string; gameDateTimeUTC: string; gameStatus: number; awayTeam: { teamId: number; teamTricode: string }; homeTeam: { teamId: number; teamTricode: string } };
+type RawGame = { gameId: string; gameDateEst: string; gameDateTimeUTC: string; gameStatus: number; gameSubtype?: string; awayTeam: { teamId: number; teamTricode: string | null }; homeTeam: { teamId: number; teamTricode: string | null } };
 const raw = JSON.parse(readFileSync('public/data/schedule.json', 'utf8')) as { leagueSchedule: { gameDates: { games: RawGame[] }[] } };
-const DATE = '2026-11-25';
-const g = raw.leagueSchedule.gameDates.flatMap((d) => d.games).find((x) => x.gameDateEst.startsWith(DATE) && x.gameStatus === 1 && /^002/.test(x.gameId))!;
+// the first night the served snapshot has still to play (a fixed date stops working once the daily update marks its
+// games final), and its last regular-season game: no other game tips off after it, so once it is final nothing more
+// is asked
+const all = raw.leagueSchedule.gameDates.flatMap((d) => d.games).filter((x) => /^002/.test(x.gameId) && !/in-season/.test(x.gameSubtype ?? '') && x.homeTeam.teamTricode && x.awayTeam.teamTricode);
+const DATE = all.find((x) => x.gameStatus === 1)!.gameDateEst.slice(0, 10);
+const g = all.filter((x) => x.gameDateEst.startsWith(DATE) && x.gameStatus === 1).sort((a, b) => a.gameDateTimeUTC.localeCompare(b.gameDateTimeUTC)).at(-1)!;
 const KEY = `${g.awayTeam.teamTricode}@${g.homeTeam.teamTricode}`;
 const TIP = Date.parse(g.gameDateTimeUTC);
 
 const live = { date: DATE, games: {}, live: true, inPlay: { [KEY]: { away: 58, home: 61, period: 3, clock: '4:12', status: 'STATUS_IN_PROGRESS' } } };
-const done = { date: DATE, games: {}, live: false, finals: { [KEY]: { away: 101, home: 99, statusText: 'Final/OT' } } };
+// the night over: this game final in OT, the night's other games final too (a game within its live window and not
+// final keeps its date asked, as it should)
+const others = Object.fromEntries(all.filter((x) => x.gameDateEst.startsWith(DATE) && x !== g).map((x) => [`${x.awayTeam.teamTricode}@${x.homeTeam.teamTricode}`, { away: 100, home: 90, statusText: 'Final' }]));
+const done = { date: DATE, games: {}, live: false, finals: { ...others, [KEY]: { away: 101, home: 99, statusText: 'Final/OT' } } };
 
 async function open(page: Page, url: string, first: object = live) {
   let answer: object = first;

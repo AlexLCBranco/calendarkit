@@ -67,7 +67,7 @@ test('back / forward / in-app arrows walk the pages; a page comes back as it was
 
 test('the Cup’s sub-views are pages too; a reload keeps the view (and opens on today)', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  await page.goto(`${APP}?view=cup`);
+  await page.goto(`${APP}?view=cup&cup=standings`);
   await expect(page.getByTestId('cup')).toBeVisible();
   await tab(page, 'Cup view', 'Schedule').click();
   await tab(page, 'Cup layout', 'By date').click();

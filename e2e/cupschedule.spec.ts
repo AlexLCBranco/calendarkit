@@ -106,7 +106,7 @@ const snapshot = (page: Page) =>
   }, APP);
 
 async function openSchedule(page: Page, list: 'league' | 'team' | 'date' = 'league') {
-  await page.goto(`${APP}?view=cup`);
+  await page.goto(`${APP}?view=cup&cup=standings`);
   await page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Schedule' }).click();
   if (list === 'team') await page.getByRole('tablist', { name: 'Cup list' }).getByRole('tab', { name: 'Team' }).click();
   else {
@@ -140,7 +140,7 @@ test.describe('Cup schedule', () => {
   test.beforeEach(({}, info) => test.skip(!desktop(info.project.name), 'desktop only'));
 
   test('opens on Groups; Schedule on League By group; the switches; a reload keeps the sub-view (round 21), leaving the Cup resets it', async ({ page }) => {
-    await page.goto(`${APP}?view=cup`);
+    await page.goto(`${APP}?view=cup&cup=standings`);
     await expect(page.getByTestId('cup-group')).toHaveCount(6);
     await expect(page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Groups' })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Schedule' }).click();
@@ -162,11 +162,12 @@ test.describe('Cup schedule', () => {
     await page.reload();
     await expect(page.getByTestId('cup-pick')).toBeVisible();
     await expect(page.getByRole('tablist', { name: 'Cup list' }).getByRole('tab', { name: 'Team' })).toHaveAttribute('aria-selected', 'true');
-    // leaving the Cup and coming back opens on Groups (the sub-view isn't remembered past the Cup)
+    // leaving the Cup and coming back opens on its first page (the sub-view isn't remembered past the Cup): the
+    // Bracket, as group play is over in the snapshot (Groups during group play: cupbracket.spec.ts)
     await page.getByTestId('where-schedule').click();
     await page.getByTestId('where-cup').click();
-    await expect(page.getByTestId('cup-group')).toHaveCount(6);
-    await expect(page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Groups' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('cup-bracket')).toBeVisible();
+    await expect(page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Bracket' })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Schedule' }).click();
     await expect(page.getByTestId('cup-league')).toHaveAttribute('data-by', 'group');
   });

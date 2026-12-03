@@ -60,7 +60,7 @@ test.describe('CK-26: the Cup label opens the Cup page', () => {
   });
 
   test('the address a host links to opens the Cup page on that group', async ({ page }) => {
-    await at(page, CUP_NIGHT, '?view=cup&cg=East+Group+B');
+    await at(page, CUP_NIGHT, '?view=cup&cup=standings&cg=East+Group+B');
     await expect(page.locator('[data-testid="cup-group"][data-focus]')).toHaveAttribute('data-group', 'East Group B');
   });
 });

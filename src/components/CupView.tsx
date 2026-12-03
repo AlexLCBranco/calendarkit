@@ -7,6 +7,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 /** The history and its data file, their own chunk, loaded when the tab is opened. */
 const CupHistory = lazy(() => import('./CupHistory'));
+/** The live knockout bracket (Cup › Bracket). */
+const CupLiveBracket = lazy(() => import('./CupLiveBracket'));
 import { CupTonight } from './CupTonight';
 import { cupStandings, type CupSlot, type Tiebreak, type WildCardRace } from '../data/cup';
 import { GroupCard, ordinal, TeamPill, WildCardPanel } from './CupGroupParts';
@@ -39,13 +41,21 @@ export interface CupViewProps {
   schedule?: Omit<CupScheduleProps, 'data'>;
   /** The history instead (its season, and the season picked). */
   history?: { season?: number; view?: 'groups' | 'bracket'; onSeason: (year: number | undefined) => void; onView: (view: 'groups' | 'bracket') => void };
+  /** The live knockout bracket instead. */
+  bracket?: { timeZone?: string };
   /** The simulator instead. */
   sim?: Omit<CupSimulatorProps, 'data' | 'gameLink' | 'focusBracket'>;
   /** A Cup label's target, brought into view: a group ("West Group A") or "bracket" (the simulator's). */
   focus?: string;
 }
 
-export default function CupView({ data, schedule, gameLink, sim, today, history, focus }: CupViewProps) {
+export default function CupView({ data, schedule, gameLink, sim, today, history, focus, bracket }: CupViewProps) {
+  if (bracket)
+    return (
+      <Suspense fallback={<p className="ck-empty">Loading the bracket…</p>}>
+        <CupLiveBracket data={data} gameLink={gameLink} timeZone={bracket.timeZone} />
+      </Suspense>
+    );
   if (history)
     return (
       <Suspense fallback={<p className="ck-empty">Loading the Cup history…</p>}>
@@ -59,6 +69,8 @@ export default function CupView({ data, schedule, gameLink, sim, today, history,
 
 function CupStandingsView({ data, gameLink, tonight, focus }: { data: CalendarData; gameLink?: GameLink; tonight?: ReactNode; focus?: string }) {
   const s = useMemo(() => cupStandings(data.games, data.regulation), [data]);
+  // every group game played: the tables are final, no longer "if group play ended today"
+  const groupsDone = useMemo(() => data.games.some((g) => g.isCupGroupGame) && data.games.every((g) => !g.isCupGroupGame || g.status === 'final'), [data]);
   // a Cup label's group: in view (it already is on a full-size window) and outlined
   const grid = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -72,7 +84,7 @@ function CupStandingsView({ data, gameLink, tonight, focus }: { data: CalendarDa
           <span className="ck-cup-through" data-testid="cup-through">
             {s.through ? `Through ${fmtThrough(s.through)}` : 'No group games played yet'}
           </span>
-          <span className="ck-cup-ifended">If group play ended today</span>
+          <span className="ck-cup-ifended" data-testid="cup-ifended">{groupsDone ? 'Final group tables' : 'If group play ended today'}</span>
           {tonight}
         </header>
         <div className="ck-cup-grid" ref={grid}>

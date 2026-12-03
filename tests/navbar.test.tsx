@@ -202,10 +202,10 @@ describe('Schedule controls', () => {
 });
 
 describe('Cup and Standings controls', () => {
-  it('Cup: Groups · Schedule · Simulator · History and the stage label; Standings: the column sets', async () => {
+  it('Cup: Groups · Bracket · Schedule · Simulator · History and the stage label; Standings: the column sets', async () => {
     open({ mode: 'cup' });
     await screen.findByTestId('cup');
-    expect(tabs('Cup view').getAllByRole('tab').map((t) => t.textContent)).toEqual(['Groups', 'Schedule', 'Simulator', 'History']);
+    expect(tabs('Cup view').getAllByRole('tab').map((t) => t.textContent)).toEqual(['Groups', 'Bracket', 'Schedule', 'Simulator', 'History']);
     expect(screen.getByTestId('cup-stage').textContent).toBe(cupStageLabel(cupNights(data), '2026-11-15'));
     expect(screen.queryByTestId('date-block')).toBeNull();
     goTo('Standings');

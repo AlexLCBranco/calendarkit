@@ -1,6 +1,7 @@
 // The Cup destination: Groups · Schedule · Simulator · History (desktop).
 
 import { lazy, Suspense, useCallback, useEffect, useState, type RefObject } from 'react';
+import { CUP_GROUP_END } from '../data/cup';
 import { cupNights, cupStageLabel } from '../data/cupSchedule';
 import { TEAM_BY_ID } from '../data/teams';
 import { CUP_START, seasonDay, type CupState } from './calendarState';
@@ -35,7 +36,10 @@ export interface CupApi extends DestinationApi {
   go(patch: Partial<CupState>): void;
 }
 
-const CUP_TABS: [CupState['tab'], string][] = [['standings', 'Groups'], ['schedule', 'Schedule'], ['simulator', 'Simulator'], ['history', 'History']];
+/** Where the Cup opens: Groups during group play, the knockout Bracket once group play is over. */
+export const cupStart = (today: string): CupState => ({ ...CUP_START, tab: today > CUP_GROUP_END ? 'bracket' : 'standings' });
+
+const CUP_TABS: [CupState['tab'], string][] = [['standings', 'Groups'], ['bracket', 'Bracket'], ['schedule', 'Schedule'], ['simulator', 'Simulator'], ['history', 'History']];
 /** The Cup's How, for the breadcrumb and "Go anywhere". */
 export const cupTabs = CUP_TABS;
 /** The past Cups (History), newest first: written out, so the shell doesn't load the History's data (its own chunk);
@@ -47,10 +51,10 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
   const { active, data, size, now, today, timeZone, compact, headRow, state, root, onOpenGame, gameLink, slots, selection, initial } = p;
   // Standings | Schedule, the schedule's League | Team, its team and night — never remembered: leaving the Cup resets
   // them, so it always opens on Groups (then League; no team until one is picked).
-  const [cupView, setCupView] = useState<CupState>(() => (initial ? { ...CUP_START, ...initial } : CUP_START));
+  const [cupView, setCupView] = useState<CupState>(() => (initial ? { ...cupStart(today), ...initial } : cupStart(today)));
   useEffect(() => {
-    if (!active) setCupView(CUP_START);
-  }, [active]);
+    if (!active) setCupView(cupStart(today));
+  }, [active, today]);
   // The simulator's picks and mode — kept while the page is open (leaving the Cup keeps them), never stored
   const [simPicks, setSimPicks] = useState<SimPicks>(() => new Map());
   const [simMode, setSimMode] = useState<SimMode>('quick');
@@ -59,6 +63,7 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
   const cupSchedule = active && cupView.tab === 'schedule';
   const cupSim = active && cupView.tab === 'simulator';
   const cupHist = active && cupView.tab === 'history';
+  const cupBracket = active && cupView.tab === 'bracket';
   const cupTeam = cupSchedule && cupView.list === 'team';
   // the Cup Schedule's lists select like the League / Team List
   const selKind: SelectionKind | undefined = compact ? undefined : cupSchedule ? (cupTeam ? (cupView.teamId !== undefined ? 'team-list' : undefined) : 'league-list') : undefined;
@@ -80,13 +85,13 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
     },
     label: () => {
       const ct = cupView.teamId !== undefined ? TEAM_BY_ID.get(cupView.teamId)?.tricode : undefined;
-      return cupView.tab === 'standings' ? 'Cup · Groups' : cupView.tab === 'simulator' ? 'Cup · Simulator' : cupView.tab === 'history' ? `Cup · History${cupView.hs ? ` ${cupView.hs}${cupView.hv === 'bracket' ? ' · Bracket' : ''}` : ''}` : `Cup · Schedule · ${cupView.list === 'team' ? ct ?? 'Team' : cupView.by === 'date' ? 'By date' : 'By group'}`;
+      return cupView.tab === 'standings' ? 'Cup · Groups' : cupView.tab === 'bracket' ? 'Cup · Bracket' : cupView.tab === 'simulator' ? 'Cup · Simulator' : cupView.tab === 'history' ? `Cup · History${cupView.hs ? ` ${cupView.hs}${cupView.hv === 'bracket' ? ' · Bracket' : ''}` : ''}` : `Cup · Schedule · ${cupView.list === 'team' ? ct ?? 'Team' : cupView.by === 'date' ? 'By date' : 'By group'}`;
     },
     // The group cards under their heading, as on screen (the rules and wild-card panels stay out); the Schedule: the
     // night on show as the League List copies its day, or the team's Cup games with its header — as on screen (the
     // Schedule never scrolls, so the node on screen is the whole view)
     copy: (button) => {
-      const node = root.current?.querySelector<HTMLElement>(cupHist ? '[data-testid="cup-history"]' : cupSim ? '[data-testid="cup-sim"]' : cupSchedule ? (cupTeam ? '[data-testid="cup-team"]' : '[data-testid="cup-league"] [data-testid="cup-copy"]') : '[data-testid="cup-grid"]');
+      const node = root.current?.querySelector<HTMLElement>(cupHist ? '[data-testid="cup-history"]' : cupBracket ? '[data-testid="cup-bracket"]' : cupSim ? '[data-testid="cup-sim"]' : cupSchedule ? (cupTeam ? '[data-testid="cup-team"]' : '[data-testid="cup-league"] [data-testid="cup-copy"]') : '[data-testid="cup-grid"]');
       if (!node) return Promise.reject(new Error('the Cup standings are not on screen yet'));
       button.dataset.captured = `${node.offsetWidth}x${node.offsetHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
       return copyElement(node, cupSchedule ? undefined : 1);
@@ -136,7 +141,7 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
         </Suspense>
       )}
       <Suspense fallback={<p className="ck-empty">Loading the Cup standings…</p>}>
-        <CupView data={data} today={today} gameLink={gameLink} focus={cupView.focus} history={cupHist ? { season: cupView.hs, view: cupView.hv ?? 'groups', onSeason: (hs) => setCupView((v) => ({ ...v, hs, hv: hs ? v.hv : undefined })), onView: (view) => setCupView((v) => ({ ...v, hv: view === 'bracket' ? 'bracket' : undefined })) } : undefined} sim={cupSim ? { picks: simPicks, onPicks: setSimPicks, mode: simMode, onMode: setSimMode, bracket: koPicks, onBracket: setKoPicks } : undefined} schedule={cupSchedule ? { list: cupView.list, by: cupView.by, teamId: cupView.teamId, size, now, today, timeZone, onOpenGame, gameLink, onNight: onCupNight } : undefined} />
+        <CupView data={data} today={today} gameLink={gameLink} focus={cupView.focus} bracket={cupBracket ? { timeZone } : undefined} history={cupHist ? { season: cupView.hs, view: cupView.hv ?? 'groups', onSeason: (hs) => setCupView((v) => ({ ...v, hs, hv: hs ? v.hv : undefined })), onView: (view) => setCupView((v) => ({ ...v, hv: view === 'bracket' ? 'bracket' : undefined })) } : undefined} sim={cupSim ? { picks: simPicks, onPicks: setSimPicks, mode: simMode, onMode: setSimMode, bracket: koPicks, onBracket: setKoPicks } : undefined} schedule={cupSchedule ? { list: cupView.list, by: cupView.by, teamId: cupView.teamId, size, now, today, timeZone, onOpenGame, gameLink, onNight: onCupNight } : undefined} />
       </Suspense>
       {selKind && <SelectionBar store={selection} copy={copySelection} />}
       {selCapture && selKind && <SelectionCopyStage capture={selCapture} kind={selKind} list team={cupTeam} teamId={selTeamId} cup p={p} />}

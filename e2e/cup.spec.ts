@@ -20,9 +20,11 @@ const snapshotTable = (page: Page) =>
     const raw = await (await fetch(`${app}data/schedule.json`)).json();
     const t: Record<string, { w: number; l: number; diff: number; group: string }> = {};
     let through = '';
+    let open = 0;
     for (const d of raw.leagueSchedule.gameDates as { games: RawGame[] }[])
       for (const g of d.games) {
         if (g.gameSubtype !== 'in-season') continue;
+        if (g.gameStatus !== 3) open++;
         for (const s of [g.homeTeam, g.awayTeam]) t[s.teamTricode] ??= { w: 0, l: 0, diff: 0, group: g.gameSubLabel };
         const date = g.gameDateEst.slice(0, 10);
         if (g.gameStatus !== 3 || date < '2026-10-30' || date > '2026-11-27') continue;
@@ -42,7 +44,8 @@ const snapshotTable = (page: Page) =>
           h.l++;
         }
       }
-    return { teams: t, through };
+    // every group game played: the tables are final
+    return { teams: t, through, done: open === 0 };
   }, APP);
 
 /** Every Cup group game final: varied margins, every 5th game in OT. */
@@ -69,6 +72,8 @@ async function allPlayed(page: Page) {
 async function openCup(page: Page) {
   await page.goto(`${APP}?view=league&layout=list`);
   await destination(page, 'Cup').click();
+  // after group play the Cup opens on the Bracket (cupbracket.spec.ts): these tests are about Groups
+  await page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Groups' }).click();
   await expect(page.getByTestId('cup-group')).toHaveCount(6);
   await page.evaluate(() => document.fonts.ready);
   // the logos load over the network on the live site: wait for them (a broken one fails here by timeout)
@@ -147,7 +152,7 @@ test.describe('Cup view', () => {
     // "Through <last finished group game>"
     const through = new Date(`${snap.through}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
     await expect(page.getByTestId('cup-through')).toHaveText(`Through ${through}`);
-    await expect(page.getByText('If group play ended today')).toBeVisible();
+    await expect(page.getByTestId('cup-ifended')).toHaveText(snap.done ? 'Final group tables' : 'If group play ended today');
 
     // panels: the rules with the OT note; the wild-card race, its holders = the WC pills
     await expect(page.getByTestId('cup-rules')).toContainText('Head-to-head record among the tied teams');
@@ -220,7 +225,8 @@ test.describe('Cup view', () => {
     await clearScope(page);
     expect(chunks).toEqual([]);
     await destination(page, 'Cup').click();
-    await expect(page.getByTestId('cup-group')).toHaveCount(6);
+    // its first page: Groups during group play, the Bracket after
+    await expect(page.locator('[data-testid="cup-grid"], [data-testid="cup-bracket"]').first()).toBeVisible();
     expect(chunks.length).toBeGreaterThan(0);
   });
 });
@@ -312,7 +318,7 @@ test.describe('Cup view fits the window', () => {
       test(`${size.width}×${size.height}, ${data} data: no page scroll, nothing clipped, rows compact`, async ({ page }) => {
         await page.setViewportSize(size);
         if (data === 'all played') await allPlayed(page);
-        await page.goto(`${APP}?view=cup`);
+        await page.goto(`${APP}?view=cup&cup=standings`);
         await expect(page.getByTestId('cup-group')).toHaveCount(6);
         await page.evaluate(() => document.fonts.ready);
         if (data === 'all played') {
@@ -397,7 +403,7 @@ test.describe('Cup view fits the window', () => {
 
 test('no Cup view on tablets and phones; a Cup link shows the League view there', async ({ page }, info) => {
   test.skip(desktop(info.project.name), 'tablet and phone only');
-  await page.goto(`${APP}?view=cup`);
+  await page.goto(`${APP}?view=cup&cup=standings`);
   await expect(destination(page, 'Schedule')).toHaveAttribute('aria-current', 'page');
   await expect(destination(page, 'Cup')).toHaveCount(0);
   await expect(page.getByTestId('cup')).toHaveCount(0);

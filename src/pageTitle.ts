@@ -17,7 +17,7 @@ const range = (from: string, to: string) => (from.slice(0, 7) === to.slice(0, 7)
 /** "Nov 2026", "Oct – Nov 2026", "Dec 2026 – Jan 2027" */
 const months = (from: string, to: string) => (from === to ? my(from) : from.slice(0, 4) === to.slice(0, 4) ? `${mon(`${from}-01`)} – ${my(to)}` : `${my(from)} – ${my(to)}`);
 
-const CUP_TAB = { standings: 'Cup standings', schedule: 'Cup schedule', simulator: 'Cup simulator', history: 'Cup history' } as const;
+const CUP_TAB = { standings: 'Cup standings', bracket: 'Cup bracket', schedule: 'Cup schedule', simulator: 'Cup simulator', history: 'Cup history' } as const;
 
 /** The page's own part of the title (without the site name). */
 export function pagePart(snap: ViewSnapshot): string {
