@@ -294,8 +294,11 @@ test.describe('Cup schedule', () => {
           expect(r.teams).toBe('TBD @ TBD');
           continue;
         }
-        const expected = [away, home].map((t) => (s.dates[t]!.includes(prevDay(d)) ? '2' : s.dates[t]!.includes(nextDay(d)) ? '1' : ''));
-        expect(r.nights, `${d} ${away} @ ${home}`).toEqual(expected);
+        // one side decided, the other not yet (a semifinal after one quarterfinal): the undecided side reads TBD, unmarked
+        if (away === 'TBD' || home === 'TBD') expect(r.teams).toContain('TBD');
+        const expected = [away, home].map((t) => (t === 'TBD' ? '' : s.dates[t]!.includes(prevDay(d)) ? '2' : s.dates[t]!.includes(nextDay(d)) ? '1' : ''));
+        // an undecided side is plain text, not a team: it has no mark to read
+        expect(r.nights, `${d} ${away} @ ${home}`).toEqual(expected.filter((_, i) => [away, home][i] !== 'TBD'));
         for (const [i, t] of [away, home].entries())
           if (expected[i]) {
             flagged++;

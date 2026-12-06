@@ -12,6 +12,7 @@ Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas")
 - With the bracket on, the wide tables are replaced by short ones (seed, team, W-L, GB) left and right of it, and the column sets row is hidden: both full tables plus a bracket cannot fit 1920 × 900.
 - Finals home court goes to the better record and is left unmarked when the records are level. Picks survive moving around the app but not a reload (CK-46 saves them).
 **Test by hand:** only whether the bracket page and the arrows look right to you; everything else is automated.
+**Needs your attention:** two older tests broke on the new schedule snapshot (quarterfinals played) and were fixed, tests only. `hover-close.spec.ts` still flakes (a popup closed in 103 ms against a 100 ms limit, 1 run in 4) and the click-speed guard fails when the machine is busy (passes alone: Standings opens in 44 ms); neither was changed. The one-command full browser run takes longer than the 10-minute limit, so it was run as its four groups.
 
 ## 2026-12-03 — Fix e2e tests broken by schedule data drift (direct request) — v1.98.1
 

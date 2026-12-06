@@ -9,6 +9,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   Standings has an "If the season ended today" button: the play-in and the playoff bracket are filled from the table, between the West and East tables, and you click teams through to the champion.
 - CK-44 — Standings on any past date, with places-moved arrows (v1.99.0)
   Standings has ◀ ▶, a date picker and Today beside its title to see the table as it stood on any earlier day of this season, and a small arrow beside each seed shows how many places the team moved in the 7 days before.
+### Internal
+- e2e: two tests follow the schedule snapshot again now that the Cup quarterfinals are played: the Cup schedule test accepts a knockout game with one team decided ("SAS @ TBD"), the simulator test no longer tries to pick games that already have a real result
 
 ## 2026-12-03
 - Fix: Cup knockout games fit their rows again (v1.98.1)

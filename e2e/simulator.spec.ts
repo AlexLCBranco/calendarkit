@@ -53,8 +53,11 @@ for (const size of [{ width: 1920, height: 950 }, { width: 1600, height: 1000 }]
     await page.getByRole('tab', { name: 'Detailed' }).click();
     for (const key of ['QF-West-1', 'QF-West-2', 'QF-East-1', 'QF-East-2', 'SF-West', 'SF-East', 'F']) {
       const m = page.locator(`[data-key="${key}"]`);
-      await m.locator('button[data-testid="kb-team"]').nth(1).click();
-      await m.locator('input.ck-sim-margin').fill('12');
+      // a knockout game the snapshot has already played is its real result, not a pick
+      if (!(await m.evaluate((e) => e.classList.contains('ck-kb-real')))) {
+        await m.locator('button[data-testid="kb-team"]').nth(1).click();
+        await m.locator('input.ck-sim-margin').fill('12');
+      }
       await expect(m).toHaveAttribute('data-winner', /^[A-Z]{3}$/);
     }
     const champ = await page.locator('[data-key="F"]').getAttribute('data-winner');
