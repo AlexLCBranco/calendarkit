@@ -117,7 +117,7 @@ test.describe('Standings view', () => {
       await openStandings(page, set);
       for (const conf of CONFS) {
         const t = table(page, conf);
-        await expect(t.locator('.ck-st-cols th')).toHaveText(['Seed ▲', 'Team', ...SETS[set].heads]);
+        await expect(t.locator('.ck-st-cols th')).toHaveText(['Seed ▲', '±', 'Team', ...SETS[set].heads]);
         await expect(t.locator('.ck-st-groups th')).toHaveText([`${conf}ern Conference`, ...SETS[set].groups]);
         const keys = await t.locator('tbody tr').evaluateAll((rows) => [...new Set(rows.map((r) => [...r.querySelectorAll('td[data-col]')].map((c) => c.getAttribute('data-col')).join(',')))]);
         expect(keys).toEqual([SETS[set].keys.join(',')]);

@@ -496,3 +496,84 @@ export function cellGames(games: readonly ScheduleGame[], teamId: number, key: C
   });
   return out;
 }
+
+/**
+ * The schedule as it stood at the end of `date` (ET): every game after it is still to be played. Standings for a past
+ * date are the same calculation over these games, so the "left" columns and the cells' game lists follow the date too.
+ */
+export function gamesAsOf(games: readonly ScheduleGame[], date: string): ScheduleGame[] {
+  return games.map((g) =>
+    g.dateEt <= date || g.status === 'scheduled' ? g : { ...g, status: 'scheduled' as const, statusText: '', homeTeam: { ...g.homeTeam, score: 0 }, awayTeam: { ...g.awayTeam, score: 0 } },
+  );
+}
+
+/** How a team's seed moved against the table MOVE_DAYS earlier. */
+export interface SeedMove {
+  /** Places gained (positive: up the table), 0 for none. */
+  places: number;
+  /** Its seed then. */
+  was: number;
+  /** The earlier date (ET). */
+  date: string;
+}
+export const MOVE_DAYS = 7;
+
+export interface DatedStandings {
+  date: string;
+  standings: Standings;
+  /** The schedule as of the date (gamesAsOf): what the cells' game lists read. */
+  games: ScheduleGame[];
+  /** teamId → its last counted game by the date (the streak's last game). */
+  lastGame: Map<number, string>;
+}
+
+const datedCache = new WeakMap<CalendarData, Map<string, DatedStandings>>();
+const plusDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/** The standings at the end of `date`, worked out the first time that date is asked for (never ahead of it). */
+export function standingsOn(data: CalendarData, date: string): DatedStandings {
+  let byDate = datedCache.get(data);
+  if (!byDate) datedCache.set(data, (byDate = new Map()));
+  let out = byDate.get(date);
+  if (!out) {
+    const games = gamesAsOf(data.games, date);
+    const lastGame = new Map<number, string>();
+    const counted = games.filter(countsInStandings).sort((a, b) => a.dateEt.localeCompare(b.dateEt) || (a.startTimeUtc ?? '').localeCompare(b.startTimeUtc ?? '') || a.gameId.localeCompare(b.gameId));
+    for (const g of counted) for (const id of [g.homeTeam.teamId, g.awayTeam.teamId]) lastGame.set(id, g.gameId);
+    byDate.set(date, (out = { date, standings: computeStandings(games), games, lastGame }));
+  }
+  return out;
+}
+
+/** The first and last dates with a counted game: the range the Standings date can move in. */
+export function standingsDates(data: CalendarData): { first: string; last: string } | undefined {
+  let first: string | undefined;
+  let last: string | undefined;
+  for (const g of data.games) {
+    if (!countsInStandings(g)) continue;
+    if (!first || g.dateEt < first) first = g.dateEt;
+    if (!last || g.dateEt > last) last = g.dateEt;
+  }
+  return first && last ? { first, last } : undefined;
+}
+
+/** Seed changes between two tables, per team. */
+export function seedMoves(now: Standings, before: Standings, beforeDate: string): Map<number, SeedMove> {
+  const out = new Map<number, SeedMove>();
+  for (const conf of ['West', 'East'] as const) {
+    const was = new Map(before[conf].map((t) => [t.teamId, t.seed]));
+    for (const t of now[conf]) out.set(t.teamId, { places: was.get(t.teamId)! - t.seed, was: was.get(t.teamId)!, date: beforeDate });
+  }
+  return out;
+}
+
+/**
+ * Places moved in the MOVE_DAYS days up to `date` (`now`: the table shown for it). Empty in the season's first
+ * MOVE_DAYS days: the table to compare with has no games, so its seeds are only the A–Z order of 0-0 teams.
+ */
+export function placesMoved(data: CalendarData, date: string, now: Standings = standingsOn(data, date).standings): Map<number, SeedMove> {
+  const beforeDate = plusDays(date, -MOVE_DAYS);
+  const first = standingsDates(data)?.first;
+  if (!first || beforeDate < first) return new Map();
+  return seedMoves(now, standingsOn(data, beforeDate).standings, beforeDate);
+}

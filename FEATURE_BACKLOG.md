@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-44 — Standings on any past date, with places-moved arrows
-**In short:** Standings gets ◀ ▶ to see the table as it stood on any earlier day of this season, and a small arrow beside each team showing how many places it moved in the last week.
-**Batch:** A
-**What:** port of footykit's FK-43 (table after round N) and FK-57 (position change arrows). Today Standings (`src/components/Standings.tsx`, `src/data/standings.ts`) shows only today, plus finished seasons in History. Standings are already worked out from the loaded schedule with no other fetch, so a past date is the same calculation over the games finished by that date. Add ◀ ▶ (a day at a time) and a date picker beside the title, "Standings on Nov 20", with Today to come back; every column set and the hover lists (CK-18) follow the date. Add a narrow column beside the seed: green ▲2, red ▼1, grey – for places moved against the table 7 days before the date shown (hover: "Was 7th on Nov 13"). West and East stay side by side on one page, no scroll bar added. The header's Quick standings popup stays on today. The site must not get slower: compute a date only when it is opened.
-**Tests:** unit: the table for a past date equals a table built from only the games finished by then, on the recorded snapshot; arrows equal the seed difference against 7 days earlier; none in the first 7 days of the season. e2e: ◀ changes the title's date and the records; Today returns; an arrow's hover names the old place and date.
-
 ### CK-45 — Playoff bracket from today's standings, clickable
 **In short:** Standings gets an "If the season ended today" button that fills the play-in and the playoff bracket from the current table, and you click teams to send them through to the champion.
 **Batch:** A

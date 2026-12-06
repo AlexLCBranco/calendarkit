@@ -54,6 +54,8 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   const { active, data, today, root, slots, gameLink, timeZone } = p;
   // The column set both conference tables show — in the address and the page history, never stored
   const [stSet, setStSet] = useState<StandingsSet>(p.initial ?? 'main');
+  // the past date this season's table shows (none: today); not in the address: a fresh visit opens on today
+  const [date, setDate] = useState<string>();
   const [season, setSeason] = useState<number | undefined>(isHistoryYear(p.initialSeason) ? p.initialSeason : undefined);
   // the playoff series a "View series" link asked for, for the season it belongs to
   const [focus, setFocus] = useState<{ year: number; series: string } | undefined>(() => (isHistoryYear(p.initialSeason) && p.initialSeries ? { year: p.initialSeason, series: p.initialSeries } : undefined));
@@ -113,7 +115,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </Suspense>
       ) : (
         <Suspense fallback={<p className="ck-empty">Loading the standings…</p>}>
-          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} />
+          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} />
         </Suspense>
       )}
     </DestinationFrame>

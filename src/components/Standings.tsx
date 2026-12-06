@@ -4,10 +4,11 @@
 // markers, and each tied seed’s tiebreakers on hover. Plus the condensed popup the top bar’s "Standings" button opens
 // over any view. Desktop only; its own chunk, loaded (and computed) only when the view or the popup is opened.
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CalendarData } from '../data/model';
-import { dateFormat } from '../data/model';
-import { cellGames, CLINCH_TEXT, fmtPct, fmtRec, leagueStandings, PLAY_IN_SEEDS, PLAYOFF_SEEDS, tieText, type CellGamesKey, type Rec, type SeededTeam } from '../data/standings';
+import { addDays, dateFormat } from '../data/model';
+import { cellGames, CLINCH_TEXT, fmtPct, fmtRec, leagueStandings, MOVE_DAYS, placesMoved, PLAY_IN_SEEDS, PLAYOFF_SEEDS, standingsDates, standingsOn, tieText, type CellGamesKey, type Rec, type SeededTeam, type SeedMove } from '../data/standings';
+import { DatePickButton, DatePicker } from './DatePicker';
 import { CellGamesList, CELL_ATTR } from './StandingsGames';
 import { leagueRatings, loadRatings, type RatingsFile, type TeamRating } from '../data/ratings';
 import { ordinal } from '../data/scheduleTags';
@@ -22,6 +23,7 @@ import './styles/standings.css';
 import { StreakChip } from '../slate/streakPopup';
 
 const fmtThrough = (date: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
+const fmtDay = (date: string) => dateFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
 const fmtGb = (gb: number) => (gb === 0 ? '—' : gb.toFixed(1).replace(/\.0$/, ''));
 const fmt1 = (n: number) => n.toFixed(1);
 const signed1 = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n < 0 ? `−${(-n).toFixed(1)}` : '0.0');
@@ -31,8 +33,11 @@ const name = (id: number) => {
   return t ? `${t.city} ${t.name}` : String(id);
 };
 
-/** A standings line plus its ratings (CK-19), once ratings.json has loaded. */
-type Team = SeededTeam & { rating?: TeamRating };
+/**
+ * A standings line plus its ratings, once ratings.json has loaded, and, on a past date, the game its streak ends with
+ * (the streak's popup lists the games up to it).
+ */
+type Team = SeededTeam & { rating?: TeamRating; streakGame?: string };
 
 interface Column {
   key: string;
@@ -106,9 +111,9 @@ const COLUMN_BY_KEY = new Map(COLUMNS.map((c) => [c.key, c]));
 
 
 /** The shared streak chip ("W3", the popup); "—" before a team's first game. */
-function Streak({ t }: { t: SeededTeam }) {
+function Streak({ t }: { t: Team }) {
   if (!t.streak) return <>—</>;
-  return <StreakChip base="ck-st-streak" teamId={t.teamId} streak={{ kind: t.streak[0] as 'W' | 'L', n: Number(t.streak.slice(1)) }} />;
+  return <StreakChip base="ck-st-streak" teamId={t.teamId} gameId={t.streakGame} streak={{ kind: t.streak[0] as 'W' | 'L', n: Number(t.streak.slice(1)) }} />;
 }
 
 type Sort = { key: string; asc: boolean };
@@ -131,6 +136,17 @@ function Seed({ t }: { t: SeededTeam }) {
     </span>
   ) : (
     <>{t.seed}</>
+  );
+}
+
+/** Places moved against the table a week earlier: green ▲2, red ▼1, grey – ; the old place on hover. */
+function Move({ m }: { m?: SeedMove }) {
+  if (!m) return null;
+  const kind = m.places > 0 ? 'up' : m.places < 0 ? 'down' : 'same';
+  return (
+    <span className={`ck-st-move ck-st-move-${kind}`} data-tip={`Was ${ordinal(m.was)} on ${fmtDay(m.date)}`} tabIndex={0} data-testid="st-move" data-places={m.places}>
+      {m.places > 0 ? `▲${m.places}` : m.places < 0 ? `▼${-m.places}` : '–'}
+    </span>
   );
 }
 
@@ -160,22 +176,38 @@ export interface StandingsViewProps {
   /** The game page of the cells' game lists (CK-18); none: plain rows. */
   gameLink?: GameLink;
   timeZone?: string;
+  /** Today (ET date): the newest date the table can show, and what "Today" goes back to. */
+  today?: string;
+  /** The past date shown; none: today's table. */
+  date?: string;
+  /** With it the title has ◀ ▶, a date picker and Today. */
+  onDate?: (date: string | undefined) => void;
 }
 
 /** The cells that open their games on hover (pinned by a click), CK-18. */
 const CELL_GAMES: Partial<Record<string, CellGamesKey>> = { wl: 'wl', w: 'wl', l: 'wl', left: 'left', leftHome: 'leftHome', leftRoad: 'leftRoad', leftB2b: 'leftB2b', b2b1: 'b2b1', b2b2: 'b2b2' };
 
 /** West and East side by side, one column set for both, one sort for both (each within its own conference). */
-export default function StandingsView({ data, set, gameLink, timeZone }: StandingsViewProps) {
+export default function StandingsView({ data, set, gameLink, timeZone, today, date, onDate }: StandingsViewProps) {
+  // a past date is worked out when it is opened (cached per date), never ahead of it
+  const dated = date ? standingsOn(data, date) : undefined;
+  const games = dated?.games ?? data.games;
   const gamesPop = useHoverPopup(
     CELL_ATTR,
     (v) => {
       const [id, key] = v.split(':') as [string, CellGamesKey];
-      return <CellGamesList data={data} teamId={Number(id)} cell={key} games={cellGames(data.games, Number(id), key)} gameLink={gameLink} timeZone={timeZone} />;
+      return <CellGamesList data={data} teamId={Number(id)} cell={key} games={cellGames(games, Number(id), key)} gameLink={gameLink} timeZone={timeZone} />;
     },
     { className: 'ck-series-pop ck-st-games-pop', label: 'Games', testId: 'st-games-popup', pin: true },
   );
-  const s = leagueStandings(data);
+  const s = dated?.standings ?? leagueStandings(data);
+  const range = useMemo(() => standingsDates(data), [data]);
+  const shown = date ?? today ?? range?.last;
+  const moves = useMemo(() => (shown ? placesMoved(data, shown, s) : new Map<number, SeedMove>()), [data, shown, s]);
+  const [picking, setPicking] = useState(false);
+  const pickRef = useRef<HTMLSpanElement>(null);
+  const canNav = !!onDate && !!range && !!today && today > range.first;
+  const go = (d: string) => onDate?.(!today || d >= today ? undefined : range && d < range.first ? range.first : d);
   const cols = useMemo(() => COLUMN_SETS[set].keys.map((k) => COLUMN_BY_KEY.get(k)!), [set]);
   const [sort, setSort] = useState<Sort>(SEED_SORT);
   // ratings.json (CK-19), fetched the first time the Ratings set is shown
@@ -198,7 +230,7 @@ export default function StandingsView({ data, set, gameLink, timeZone }: Standin
   const aria = (key: string) => (sort.key === key ? (sort.asc ? 'ascending' : 'descending') : undefined);
   const arrow = (key: string) => (sort.key === key ? (sort.asc ? ' ▲' : ' ▼') : '');
   const sorted = (conf: SeededTeam[]) => {
-    const teams: Team[] = ratings ? conf.map((t) => ({ ...t, rating: ratings.get(t.teamId) })) : conf;
+    const teams: Team[] = ratings || dated ? conf.map((t) => ({ ...t, rating: ratings?.get(t.teamId), streakGame: dated?.lastGame.get(t.teamId) })) : conf;
     if (sort.key === 'seed') return sort.asc ? teams : [...teams].reverse();
     const col = COLUMN_BY_KEY.get(sort.key)!;
     return [...teams].sort((a, b) => (sort.asc ? col.sort(a) - col.sort(b) : col.sort(b) - col.sort(a)) || a.seed - b.seed);
@@ -207,7 +239,38 @@ export default function StandingsView({ data, set, gameLink, timeZone }: Standin
     <section className="ck-standings" aria-label="Standings" data-testid="standings" {...gamesPop.handlers}>
       <div className="ck-st-capture" data-testid="standings-capture" data-set={set}>
         <header className="ck-st-head">
-          <h2 className="ck-st-title">Standings</h2>
+          {canNav && shown && (
+            <span className="ck-st-datenav" data-capture-exclude="true">
+              <button type="button" className="ck-arrow" aria-label="Previous day" title="The day before" data-testid="st-prev" disabled={shown <= range.first} onClick={() => go(addDays(shown, -1))}>
+                ◀
+              </button>
+              <button type="button" className="ck-arrow" aria-label="Next day" title="The day after" data-testid="st-next" disabled={!date} onClick={() => go(addDays(shown, 1))}>
+                ▶
+              </button>
+              <span className="ck-st-pick" ref={pickRef}>
+                <DatePickButton open={picking} onClick={() => setPicking((o) => !o)} />
+                {picking && (
+                  <DatePicker
+                    data={data}
+                    date={shown}
+                    tvOnly={false}
+                    today={today}
+                    cell={(d) => ({ enabled: d >= range.first && d <= today })}
+                    onPick={(d) => (setPicking(false), go(d))}
+                    onClose={(keyboard) => (setPicking(false), keyboard && pickRef.current?.querySelector('button')?.focus())}
+                  />
+                )}
+              </span>
+            </span>
+          )}
+          <h2 className="ck-st-title" data-testid="standings-title" data-date={date ?? ''}>
+            {date ? `Standings on ${fmtDay(date)}` : 'Standings'}
+          </h2>
+          {canNav && date && (
+            <button type="button" className="ck-today" data-testid="st-today" data-capture-exclude="true" title="Back to today’s standings" onClick={() => onDate(undefined)}>
+              Today
+            </button>
+          )}
           <span className="ck-st-through" data-testid="standings-through">
             {s.through ? `Through ${fmtThrough(s.through)} · ${s.games} games` : 'No games played yet'}
           </span>
@@ -217,7 +280,7 @@ export default function StandingsView({ data, set, gameLink, timeZone }: Standin
             <table key={conf} className="ck-st-table" data-conference={conf} data-testid="standings-table">
               <thead>
                 <tr className="ck-st-groups">
-                  <th colSpan={2} className="ck-st-conf">
+                  <th colSpan={3} className="ck-st-conf">
                     {conf}ern Conference
                   </th>
                   {groups.map((g) => (
@@ -232,6 +295,9 @@ export default function StandingsView({ data, set, gameLink, timeZone }: Standin
                       Seed
                       {arrow('seed')}
                     </button>
+                  </th>
+                  <th className="ck-st-movecol" data-tip={`Places moved in ${MOVE_DAYS} days`}>
+                    ±
                   </th>
                   <th className="ck-st-team">Team</th>
                   {cols.map((c, i) => (
@@ -249,6 +315,9 @@ export default function StandingsView({ data, set, gameLink, timeZone }: Standin
                   <tr key={t.teamId} data-team={t.tricode} data-seed={t.seed} className={`ck-st-row${lineClass(i, lines)}`}>
                     <td className="ck-st-seed">
                       <Seed t={t} />
+                    </td>
+                    <td className="ck-st-movecol">
+                      <Move m={moves.get(t.teamId)} />
                     </td>
                     <td className="ck-st-team">
                       <TeamCell t={t} />
@@ -270,20 +339,21 @@ export default function StandingsView({ data, set, gameLink, timeZone }: Standin
             </table>
           ))}
         </div>
-        <Legend ratings={set === 'ratings'} />
+        <Legend ratings={set === 'ratings'} past={!!date} />
       </div>
       {gamesPop.node}
     </section>
   );
 }
 
-function Legend({ ratings }: { ratings: boolean }) {
+function Legend({ ratings, past }: { ratings: boolean; past: boolean }) {
   return (
     <p className="ck-st-legend" data-testid="standings-legend">
       <span className="ck-st-key ck-st-key-playoffs" /> Playoffs (1–6) <span className="ck-st-key ck-st-key-playin" /> Play-in (7–10) ·{' '}
       x playoffs · pi play-in · o eliminated · w / e conference · a c se nw p sw division · Underlined seed: tied, hover for the tiebreakers (NBA
-      rules, L.2) · Cup games count, the Cup Championship doesn’t
+      rules, L.2) · ▲ ▼ places moved in {MOVE_DAYS} days · Cup games count, the Cup Championship doesn’t
       {ratings && ' · Ratings: points per 100 possessions, possessions from ESPN’s team statistics (updated daily); small text: league rank'}
+      {ratings && past && ' · Ratings are today’s, on every date'}
     </p>
   );
 }

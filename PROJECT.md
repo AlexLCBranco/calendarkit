@@ -147,6 +147,7 @@ measurement; open it only when a question needs the backstory.
     inside it are unchanged; a light outline from stacked drop-shadows (`--ck-logo-outline`, base.css). Copies keep the
     disc (`.ck-capture`, `.ck-capturing`). The gauntlet's live Slate widget is not a copy: it gets the outline when
     its pin moves.
+- **v1.99.0** (2026-12-06, CK-44): **Standings on a past date** — `standingsOn(data, date)` (standings.ts) is the same calculation over `gamesAsOf` (games after the date are still to play), worked out when the date is opened and cached per date; the date is state in StandingsDestination (not in the address: a fresh visit is today). Every column set, the cells' game lists and the streak popup follow it; the Ratings set stays today's (the legend says so). **Places moved** (`placesMoved`, the ± column): seed against the table 7 days earlier, none in the season's first 7 days. The Quick standings popup stays on today, with no arrows.
 - **Waiting on Alex**: whether the League List rows look right (then they can leave "in flux").
 
 ## What the app is

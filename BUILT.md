@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-06
+- CK-44 — Standings on any past date, with places-moved arrows (v1.99.0)
+  Standings has ◀ ▶, a date picker and Today beside its title to see the table as it stood on any earlier day of this season, and a small arrow beside each seed shows how many places the team moved in the 7 days before.
+
 ## 2026-12-03
 - Fix: Cup knockout games fit their rows again (v1.98.1)
   Now that the schedule names the quarterfinal teams: Slate cards say "QF" / "SF" (the "Cup QF" chip wrapped below the teams), Team List rows with the rest columns say "Cup QF" (the full name wrapped the row), Cup Schedule rows mark the home team "H" instead of "HOST" (it stuck out of the panel), and the purple stakes dot no longer slides over the time in a group with a wide overtime score.

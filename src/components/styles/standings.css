@@ -371,3 +371,51 @@ a.ck-st-g:focus-visible {
 .ck-st-g-date {
   color: var(--ck-muted);
 }
+
+/* The date the table shows: ◀ ▶ and the date picker before the title, Today after it. As tall as the title's line, so
+   the tables stay where they were. */
+.ck-st-head {
+  align-items: center;
+  min-height: 26px;
+}
+.ck-st-datenav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ck-st-head .ck-arrow,
+.ck-st-head .ck-date-pick,
+.ck-st-head .ck-today {
+  height: 26px;
+  font-size: 12px;
+}
+.ck-st-head .ck-arrow,
+.ck-st-head .ck-date-pick {
+  width: 28px;
+  border-radius: 6px;
+}
+.ck-st-pick {
+  position: relative;
+  display: inline-flex;
+}
+/* opens under the icon, from its left edge (the icon is at the page's left) */
+.ck-st-pick .ck-popup {
+  left: 0;
+  transform: none;
+}
+/* places moved in a week, beside the seed */
+.ck-st-movecol {
+  width: 26px;
+  padding: 0 2px !important;
+  color: var(--ck-muted);
+}
+.ck-st-move {
+  font-size: 11px;
+  cursor: help;
+}
+.ck-st-move-up {
+  color: #4cc38a;
+}
+.ck-st-move-down {
+  color: #e5736d;
+}
