@@ -2,6 +2,18 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-06 — Batch B: CK-46
+
+**Built:** CK-46 — Saved scenarios in the simulators (v1.101.0). The Cup simulator and the Standings playoff bracket ("If the season ended today") each have a Scenarios line: "Save as…" names the picks on screen, a click on a saved scenario shows its picks, ✎ renames, × deletes (click twice), Save updates the scenario on screen, and "•" marks it while the picks differ from what was saved.
+**Blocked:** nothing. **Ideas added:** none. **Still waiting:** no batches, the backlog is empty.
+**Choices made without asking** (say if you want any changed):
+- Only saved scenarios survive a reload. The picks on screen still start empty after a reload (as before), with the saved scenarios one click away. footykit also keeps the unsaved picks; the spec didn't ask for that here.
+- Each simulator has its own list (a Cup scenario can't be loaded into the playoff bracket). A Cup scenario holds the group picks and the knockout picks together.
+- "Covered by the notes backup" is read as footykit does: the scenarios are one more key in the browser's storage (`ck:whatif:v1`), which the gauntlet's backup saves with the rest. The Slate's own "Export notes" file is unchanged (notes only).
+- Saving under a name already used replaces that scenario. footykit's Alt+1–9 shortcuts and its "where does my team finish" label on each scenario were left out (not in the spec).
+- The playoff bracket's scenarios are picks by game and team: one saved on a past date and opened on another shows only the picks that still fit that day's table (then "•" shows).
+**Test by hand:** only whether the Scenarios line looks right to you in both places; everything else is automated.
+
 ## 2026-12-06 — Batch A: CK-44, CK-45
 
 **Built:** CK-44 — Standings on any past date, with places-moved arrows (v1.99.0). CK-45 — Playoff bracket from today's standings, clickable (v1.100.0).

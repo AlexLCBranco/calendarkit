@@ -1,0 +1,119 @@
+/* A simulator's saved scenarios (ScenarioBar.tsx): one line that never wraps — it sits in a simulator's own heading
+   line, so many scenarios scroll sideways inside it instead of pushing the simulator down. */
+.ck-scen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ck-scen-label {
+  font-weight: 700;
+}
+.ck-scen-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ck-scen-none {
+  color: var(--ck-muted);
+}
+.ck-scen-item {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ck-border);
+  border-radius: 13px;
+  background: var(--ck-surface);
+  overflow: hidden;
+}
+.ck-scen-item.ck-scen-active {
+  border-color: var(--ck-accent);
+  background: rgb(78 161 255 / 0.14);
+}
+.ck-scen .ck-scen-chip,
+.ck-scen .ck-scen-x {
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ck-scen .ck-scen-x {
+  padding: 0 6px;
+  color: var(--ck-muted);
+}
+.ck-scen .ck-scen-chip:hover,
+.ck-scen .ck-scen-x:hover {
+  color: var(--ck-accent);
+}
+.ck-scen .ck-scen-confirm {
+  color: var(--ck-playoffs);
+  font-weight: 700;
+}
+.ck-scen-edited {
+  color: var(--ck-cup);
+  font-weight: 800;
+}
+.ck-scen .ck-scen-btn {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  background: var(--ck-surface);
+  color: var(--ck-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ck-scen .ck-scen-btn:hover:not(:disabled) {
+  border-color: var(--ck-accent);
+}
+.ck-scen .ck-scen-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ck-scen .ck-scen-name {
+  flex: none;
+  width: 150px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid var(--ck-accent);
+  border-radius: 8px;
+  background: var(--ck-surface);
+  color: var(--ck-text);
+  font: inherit;
+}
+/* in the Cup simulator's heading: after the note, taking the room left before the mode switch */
+.ck-sim-head .ck-scen {
+  flex: 0 1 auto;
+  margin-left: auto;
+}
+.ck-sim-head .ck-scen + .ck-sim-mode {
+  margin-left: 0;
+}
+.ck-sim-head .ck-sim-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* beside the playoff bracket's hint */
+.ck-po-top .ck-scen {
+  flex: 0 1 auto;
+  margin-left: auto;
+}
+.ck-po-top .ck-po-hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

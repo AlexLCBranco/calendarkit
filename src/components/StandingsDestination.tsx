@@ -4,6 +4,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
 import type { PlayoffPicks } from '../data/playoffPicture';
+import { playoffCodec } from '../data/scenarios';
+import { useScenarios } from './ScenarioBar';
 import { seasonDay } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
 import { DestinationFrame, type DestinationApi, type DestinationProps } from './destination';
@@ -60,6 +62,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   // "If the season ended today": on or off, and its picks (kept while another page is on show)
   const [playoff, setPlayoff] = useState(false);
   const [playoffPicks, setPlayoffPicks] = useState<PlayoffPicks>(() => new Map());
+  const playoffScenarios = useScenarios('playoff', playoffCodec);
   const [season, setSeason] = useState<number | undefined>(isHistoryYear(p.initialSeason) ? p.initialSeason : undefined);
   // the playoff series a "View series" link asked for, for the season it belongs to
   const [focus, setFocus] = useState<{ year: number; series: string } | undefined>(() => (isHistoryYear(p.initialSeason) && p.initialSeries ? { year: p.initialSeason, series: p.initialSeries } : undefined));
@@ -119,7 +122,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </Suspense>
       ) : (
         <Suspense fallback={<p className="ck-empty">Loading the standings…</p>}>
-          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: setPlayoff, onPicks: setPlayoffPicks }} />
+          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: setPlayoff, onPicks: setPlayoffPicks, scenarios: playoffScenarios }} />
         </Suspense>
       )}
     </DestinationFrame>

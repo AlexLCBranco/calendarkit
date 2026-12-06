@@ -8,6 +8,8 @@ import { CUP_START, seasonDay, type CupState } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
 import type { SimMode, SimPicks } from './CupSimulator';
 import type { BracketPicks } from '../data/cupBracket';
+import { cupCodec } from '../data/scenarios';
+import { useScenarios } from './ScenarioBar';
 import { DestinationFrame, SelectionCopyStage, useSelectionCopy, type DestinationApi, type DestinationProps } from './destination';
 import { Segmented } from './Segmented';
 import { SelectionBar } from './SelectionBar';
@@ -59,6 +61,7 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
   const [simPicks, setSimPicks] = useState<SimPicks>(() => new Map());
   const [simMode, setSimMode] = useState<SimMode>('quick');
   const [koPicks, setKoPicks] = useState<BracketPicks>(() => new Map());
+  const simScenarios = useScenarios('cup', cupCodec);
   const onCupNight = useCallback((night: string) => setCupView((v) => (v.night === night ? v : { ...v, night })), []);
   const cupSchedule = active && cupView.tab === 'schedule';
   const cupSim = active && cupView.tab === 'simulator';
@@ -141,7 +144,7 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
         </Suspense>
       )}
       <Suspense fallback={<p className="ck-empty">Loading the Cup standings…</p>}>
-        <CupView data={data} today={today} gameLink={gameLink} focus={cupView.focus} bracket={cupBracket ? { timeZone } : undefined} history={cupHist ? { season: cupView.hs, view: cupView.hv ?? 'groups', onSeason: (hs) => setCupView((v) => ({ ...v, hs, hv: hs ? v.hv : undefined })), onView: (view) => setCupView((v) => ({ ...v, hv: view === 'bracket' ? 'bracket' : undefined })) } : undefined} sim={cupSim ? { picks: simPicks, onPicks: setSimPicks, mode: simMode, onMode: setSimMode, bracket: koPicks, onBracket: setKoPicks } : undefined} schedule={cupSchedule ? { list: cupView.list, by: cupView.by, teamId: cupView.teamId, size, now, today, timeZone, onOpenGame, gameLink, onNight: onCupNight } : undefined} />
+        <CupView data={data} today={today} gameLink={gameLink} focus={cupView.focus} bracket={cupBracket ? { timeZone } : undefined} history={cupHist ? { season: cupView.hs, view: cupView.hv ?? 'groups', onSeason: (hs) => setCupView((v) => ({ ...v, hs, hv: hs ? v.hv : undefined })), onView: (view) => setCupView((v) => ({ ...v, hv: view === 'bracket' ? 'bracket' : undefined })) } : undefined} sim={cupSim ? { picks: simPicks, onPicks: setSimPicks, mode: simMode, onMode: setSimMode, bracket: koPicks, onBracket: setKoPicks, scenarios: simScenarios } : undefined} schedule={cupSchedule ? { list: cupView.list, by: cupView.by, teamId: cupView.teamId, size, now, today, timeZone, onOpenGame, gameLink, onNight: onCupNight } : undefined} />
       </Suspense>
       {selKind && <SelectionBar store={selection} copy={copySelection} />}
       {selCapture && selKind && <SelectionCopyStage capture={selCapture} kind={selKind} list team={cupTeam} teamId={selTeamId} cup p={p} />}

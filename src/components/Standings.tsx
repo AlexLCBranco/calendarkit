@@ -11,6 +11,7 @@ import { cellGames, CLINCH_TEXT, fmtPct, fmtRec, leagueStandings, MOVE_DAYS, pla
 import { DatePickButton, DatePicker } from './DatePicker';
 import PlayoffPicture from './PlayoffPicture';
 import type { PlayoffPicks } from '../data/playoffPicture';
+import type { ScenarioControl } from './ScenarioBar';
 import { CellGamesList, CELL_ATTR } from './StandingsGames';
 import { leagueRatings, loadRatings, type RatingsFile, type TeamRating } from '../data/ratings';
 import { ordinal } from '../data/scheduleTags';
@@ -185,7 +186,7 @@ export interface StandingsViewProps {
   /** With it the title has ◀ ▶, a date picker and Today. */
   onDate?: (date: string | undefined) => void;
   /** "If the season ended today": the play-in and the playoff bracket from the table on show, in place of the wide tables. */
-  playoff?: { open: boolean; picks: PlayoffPicks; onOpen: (open: boolean) => void; onPicks: (picks: PlayoffPicks) => void };
+  playoff?: { open: boolean; picks: PlayoffPicks; onOpen: (open: boolean) => void; onPicks: (picks: PlayoffPicks) => void; scenarios?: ScenarioControl<PlayoffPicks> };
 }
 
 /** The cells that open their games on hover (pinned by a click), CK-18. */
@@ -286,7 +287,7 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
           )}
         </header>
         {playoff?.open ? (
-          <PlayoffPicture standings={s} picks={playoff.picks} onPicks={playoff.onPicks} table={(conf, out, inAs) => <MiniTable conf={conf} teams={teamsOf(s[conf])} testId="po-mini" out={out} inAs={inAs} brief />} />
+          <PlayoffPicture standings={s} picks={playoff.picks} onPicks={playoff.onPicks} scenarios={playoff.scenarios} table={(conf, out, inAs) => <MiniTable conf={conf} teams={teamsOf(s[conf])} testId="po-mini" out={out} inAs={inAs} brief />} />
         ) : (
         <>
         <div className="ck-st-pair">

@@ -5,21 +5,25 @@
 
 import type { ReactNode } from 'react';
 import { pickWinner, playoffPicture, type PlayoffKey, type PlayoffMatch, type PlayoffPicks, type PlayoffSide } from '../data/playoffPicture';
+import { playoffCodec } from '../data/scenarios';
 import type { Standings } from '../data/standings';
 import { TEAM_BY_ID, teamLogo, type Conference } from '../data/teams';
+import { ScenarioBar, type ScenarioControl } from './ScenarioBar';
 import './styles/playoff.css';
 
 export interface PlayoffPictureProps {
   standings: Standings;
   picks: PlayoffPicks;
   onPicks: (picks: PlayoffPicks) => void;
+  /** The saved scenarios; none: no scenarios line. */
+  scenarios?: ScenarioControl<PlayoffPicks>;
   /** A conference's table, beside its half of the bracket; `out`: the teams the play-in picks sent home. */
   table: (conf: Conference, out: ReadonlySet<number>, inAs: ReadonlyMap<number, number>) => ReactNode;
 }
 
 const PLAY_IN_LABELS = { '78': '7 v 8 · the winner is seed 7', '910': '9 v 10 · the loser is out', '8': 'Last game · the winner is seed 8' } as const;
 
-export default function PlayoffPicture({ standings, picks, onPicks, table }: PlayoffPictureProps) {
+export default function PlayoffPicture({ standings, picks, onPicks, scenarios, table }: PlayoffPictureProps) {
   const p = playoffPicture(standings, picks);
   const m = p.matches;
   const click = (key: PlayoffKey, teamId: number) => onPicks(pickWinner(standings, p.picks, key, teamId));
@@ -56,6 +60,7 @@ export default function PlayoffPicture({ standings, picks, onPicks, table }: Pla
       <div className="ck-po-mid">
         <div className="ck-po-top">
           <span className="ck-po-hint">Click a team to send it through; click it again to take it back · H = home court</span>
+          {scenarios && <ScenarioBar {...scenarios} codec={playoffCodec} picks={p.picks} onLoad={onPicks} />}
           <button type="button" className="ck-today ck-po-reset" data-testid="po-reset" data-capture-exclude="true" disabled={!p.picks.size} onClick={() => onPicks(new Map())}>
             Reset
           </button>

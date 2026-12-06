@@ -3,7 +3,8 @@
 // is worked out again by the shared rules engine (cupEngine.ts) on every pick: the group tables (West | East), each
 // conference's wild-card race, the seeds and the knockout bracket with its hosts. A pick without a margin is never turned
 // into a guess: a spot that depends on one says "depends on margin" and points at the games. Nothing is fetched; picks
-// live in the page (they survive leaving the Cup and coming back, not a reload) and never touch real data.
+// live in the page (they survive leaving the Cup and coming back, not a reload) and never touch real data; a set of
+// picks can be saved under a name (ScenarioBar), and that is kept.
 
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { CUP_GROUP_END, cupGroupsOf, isCountedCupGame, LAST_SEASON_WINS, realResults } from '../data/cup';
@@ -19,6 +20,8 @@ import { TEAM_COLOR } from './CupView';
 import { CupBracket } from './CupBracket';
 import { bracketOf, samePicks, type BracketKey, type BracketPicks } from '../data/cupBracket';
 import { cupBoard } from '../data/cupSchedule';
+import { cupCodec, type CupScenario } from '../data/scenarios';
+import { ScenarioBar, type ScenarioControl } from './ScenarioBar';
 export { PrizeLine } from './CupBracket';
 
 export interface SimPick {
@@ -69,9 +72,11 @@ export interface CupSimulatorProps {
   /** The knockout picks (the bracket played through to a champion). */
   bracket: BracketPicks;
   onBracket: (picks: BracketPicks) => void;
+  /** The saved scenarios (group and knockout picks together); none: no scenarios line. */
+  scenarios?: ScenarioControl<CupScenario>;
 }
 
-export default function CupSimulator({ data, gameLink, picks, onPicks, mode, onMode, bracket: bracketPicks, onBracket, focusBracket = false }: CupSimulatorProps) {
+export default function CupSimulator({ data, gameLink, picks, onPicks, mode, onMode, bracket: bracketPicks, onBracket, scenarios, focusBracket = false }: CupSimulatorProps) {
   const top = useRef<HTMLElement>(null);
   useEffect(() => {
     if (focusBracket) top.current?.querySelector('[data-testid="sim-bracket"]')?.scrollIntoView?.({ block: 'nearest' });
@@ -111,6 +116,7 @@ export default function CupSimulator({ data, gameLink, picks, onPicks, mode, onM
     else next.delete(gameId);
     onPicks(next);
   };
+  const onScreen = useMemo<CupScenario>(() => ({ games: picks, bracket: bracketPicks }), [picks, bracketPicks]);
   const final = data.games.find((g) => g.gameType === 'cup-final');
   const finalVenue: Venue = final?.arenaName ? { kind: 'neutral', arena: final.arenaName, city: final.arenaCity || undefined } : { kind: 'tbd' };
   return (
@@ -120,6 +126,7 @@ export default function CupSimulator({ data, gameLink, picks, onPicks, mode, onM
           SIMULATION
         </span>
         <span className="ck-sim-note">What if: picks change nothing real. Real results stay; pick the games to come.</span>
+        {scenarios && <ScenarioBar {...scenarios} codec={cupCodec} picks={onScreen} onLoad={(s) => (onPicks(new Map(s.games)), onBracket(new Map(s.bracket)))} />}
         <span className="ck-tabs ck-sim-mode" role="tablist" aria-label="Pick mode">
           {(['quick', 'detailed'] as const).map((m) => (
             <button key={m} type="button" role="tab" aria-selected={mode === m} className={`ck-tab${mode === m ? ' ck-tab-selected' : ''}`} data-text={m === 'quick' ? 'Quick' : 'Detailed'} onClick={() => onMode(m)}>

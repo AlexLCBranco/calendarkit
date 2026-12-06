@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-06
+- CK-46 — Saved scenarios in the simulators (v1.101.0)
+  The Cup simulator and the Standings playoff bracket have a Scenarios line: save the picks on screen under a name, switch between saved scenarios in one click, rename or delete them, and a "•" marks picks changed since saving.
 - CK-45 — Playoff bracket from today's standings, clickable (v1.100.0)
   Standings has an "If the season ended today" button: the play-in and the playoff bracket are filled from the table, between the West and East tables, and you click teams through to the champion.
 - CK-44 — Standings on any past date, with places-moved arrows (v1.99.0)
