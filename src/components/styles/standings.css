@@ -419,3 +419,9 @@ a.ck-st-g:focus-visible {
 .ck-st-move-down {
   color: #e5736d;
 }
+
+/* "If the season ended today": lit while the bracket is on show */
+.ck-po-toggle[aria-pressed='true'] {
+  border-color: var(--ck-accent);
+  color: var(--ck-accent);
+}

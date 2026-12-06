@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-45 — Playoff bracket from today's standings, clickable
-**In short:** Standings gets an "If the season ended today" button that fills the play-in and the playoff bracket from the current table, and you click teams to send them through to the champion.
-**Batch:** A
-**What:** port of footykit's FK-56 ("Start knockouts from current standings") onto calendarkit's own bracket parts (the Cup simulator's playable bracket, CK-2, and the playoff bracket layout in `src/components/NbaHistory.tsx`). Seeds 1–6 go straight in and 7–10 go to the play-in, per conference, from `leagueStandings`. Play-in: 7 v 8, winner is the 7th seed; 9 v 10, loser is out; loser of 7 v 8 plays the winner of 9 v 10 for the 8th seed. Then the bracket West → Finals ← East: click a team to advance it, click again to clear, picks later in the bracket that no longer make sense are cleared. Higher seed marked as having home court. The play-in rules are written on the page in plain words (a 5-year-old must understand them). Table and bracket visible together on one screen. Only picks, no scores. CK-44 is above this item and is built first: the bracket starts from the date Standings is showing.
-**Tests:** unit: seeds and play-in pairings from a recorded snapshot match its standings; each play-in outcome puts the right teams at 7 and 8; clearing an early pick clears the picks that depended on it. e2e: open it, play both play-ins and a full bracket to a champion; reset empties it; the page fits 1920 × 900 with no scroll bar.
-
 ### CK-46 — Saved scenarios in the simulators
 **In short:** In a simulator you can save the picks on screen under a name and switch between saved scenarios in one click, to compare them.
 **Batch:** B

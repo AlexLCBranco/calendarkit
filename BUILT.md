@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-06
+- CK-45 — Playoff bracket from today's standings, clickable (v1.100.0)
+  Standings has an "If the season ended today" button: the play-in and the playoff bracket are filled from the table, between the West and East tables, and you click teams through to the champion.
 - CK-44 — Standings on any past date, with places-moved arrows (v1.99.0)
   Standings has ◀ ▶, a date picker and Today beside its title to see the table as it stood on any earlier day of this season, and a small arrow beside each seed shows how many places the team moved in the 7 days before.
 

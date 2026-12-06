@@ -1,0 +1,207 @@
+/* Standings › "If the season ended today" (PlayoffPicture.tsx): West's table | the play-in and the bracket | East's
+   table, on one screen (1920 × 900 with no scroll bar, e2e/playoff-picture.spec.ts). */
+.ck-po {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+.ck-po-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.ck-po-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 26px;
+}
+.ck-po-hint {
+  color: var(--ck-muted);
+  font-size: 12px;
+}
+.ck-po-top .ck-po-reset {
+  height: 26px;
+  font-size: 12px;
+}
+.ck-po-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+  /* with the line above it, as tall as the tables beside it */
+  height: 413px;
+  padding: 8px;
+  background: var(--ck-surface);
+  border: 1px solid var(--ck-border);
+  border-radius: 10px;
+}
+.ck-po-cell,
+.ck-po-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ck-po-col {
+  flex: 1;
+  gap: 4px;
+}
+.ck-po-round {
+  color: var(--ck-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ck-po-east .ck-po-round {
+  text-align: right;
+}
+.ck-po-col-final .ck-po-round {
+  text-align: center;
+  color: var(--ck-text);
+}
+.ck-po-games {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 6px;
+  min-height: 0;
+}
+.ck-po-col-final .ck-po-games {
+  justify-content: center;
+  gap: 14px;
+}
+.ck-po-match {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ck-po-label {
+  color: var(--ck-muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.ck-po-team {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--ck-bg);
+  color: var(--ck-text);
+  border: 1px solid var(--ck-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  min-width: 0;
+}
+button.ck-po-team {
+  cursor: pointer;
+}
+button.ck-po-team:hover {
+  border-color: var(--ck-accent);
+}
+.ck-po-won {
+  border-color: #4cc38a;
+  background: color-mix(in srgb, #4cc38a 16%, var(--ck-bg));
+  font-weight: 700;
+}
+.ck-po-lost {
+  opacity: 0.45;
+}
+.ck-po-open {
+  border-style: dashed;
+}
+.ck-po-wait {
+  color: var(--ck-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ck-po-seed {
+  width: 14px;
+  color: var(--ck-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ck-po-tri {
+  font-weight: 600;
+}
+.ck-po-home {
+  margin-left: auto;
+  padding: 0 4px;
+  border: 1px solid var(--ck-border);
+  border-radius: 4px;
+  color: var(--ck-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+.ck-po-champ {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px dashed var(--ck-border);
+  border-radius: 8px;
+  font-size: 20px;
+  text-align: center;
+}
+.ck-po-champ-set {
+  border: 1px solid #f6d36b;
+  background: color-mix(in srgb, #f6d36b 12%, var(--ck-bg));
+}
+.ck-po-champ-name {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.ck-po-champ-city {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ck-muted);
+}
+.ck-po-champ-none {
+  color: var(--ck-muted);
+  font-size: 12px;
+}
+.ck-po-rules {
+  color: var(--ck-text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ck-po-rules ol {
+  margin: 2px 0 0;
+  padding-left: 22px;
+}
+/* the tables beside the bracket: who the play-in sent home, and who it let in */
+.ck-po-table .ck-po-row-out td {
+  opacity: 0.4;
+}
+.ck-po-in {
+  margin-left: 6px;
+  color: #4cc38a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* as wide as the window (the wide tables' capture is as wide as its content): the bracket takes what the tables leave */
+.ck-st-capture.ck-st-capture-po {
+  width: auto;
+}
+/* a 1600 px window: nine columns of about 90 px hold seed, tricode and H, not the logo too */
+@media (max-width: 1800px) {
+  .ck-po-team img {
+    display: none;
+  }
+}

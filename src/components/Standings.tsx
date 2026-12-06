@@ -9,6 +9,8 @@ import type { CalendarData } from '../data/model';
 import { addDays, dateFormat } from '../data/model';
 import { cellGames, CLINCH_TEXT, fmtPct, fmtRec, leagueStandings, MOVE_DAYS, placesMoved, PLAY_IN_SEEDS, PLAYOFF_SEEDS, standingsDates, standingsOn, tieText, type CellGamesKey, type Rec, type SeededTeam, type SeedMove } from '../data/standings';
 import { DatePickButton, DatePicker } from './DatePicker';
+import PlayoffPicture from './PlayoffPicture';
+import type { PlayoffPicks } from '../data/playoffPicture';
 import { CellGamesList, CELL_ATTR } from './StandingsGames';
 import { leagueRatings, loadRatings, type RatingsFile, type TeamRating } from '../data/ratings';
 import { ordinal } from '../data/scheduleTags';
@@ -182,13 +184,15 @@ export interface StandingsViewProps {
   date?: string;
   /** With it the title has ◀ ▶, a date picker and Today. */
   onDate?: (date: string | undefined) => void;
+  /** "If the season ended today": the play-in and the playoff bracket from the table on show, in place of the wide tables. */
+  playoff?: { open: boolean; picks: PlayoffPicks; onOpen: (open: boolean) => void; onPicks: (picks: PlayoffPicks) => void };
 }
 
 /** The cells that open their games on hover (pinned by a click), CK-18. */
 const CELL_GAMES: Partial<Record<string, CellGamesKey>> = { wl: 'wl', w: 'wl', l: 'wl', left: 'left', leftHome: 'leftHome', leftRoad: 'leftRoad', leftB2b: 'leftB2b', b2b1: 'b2b1', b2b2: 'b2b2' };
 
 /** West and East side by side, one column set for both, one sort for both (each within its own conference). */
-export default function StandingsView({ data, set, gameLink, timeZone, today, date, onDate }: StandingsViewProps) {
+export default function StandingsView({ data, set, gameLink, timeZone, today, date, onDate, playoff }: StandingsViewProps) {
   // a past date is worked out when it is opened (cached per date), never ahead of it
   const dated = date ? standingsOn(data, date) : undefined;
   const games = dated?.games ?? data.games;
@@ -229,15 +233,16 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
   const click = (key: string, asc: boolean) => setSort((cur) => (cur.key === key ? { key, asc: !cur.asc } : { key, asc }));
   const aria = (key: string) => (sort.key === key ? (sort.asc ? 'ascending' : 'descending') : undefined);
   const arrow = (key: string) => (sort.key === key ? (sort.asc ? ' ▲' : ' ▼') : '');
+  const teamsOf = (conf: SeededTeam[]): Team[] => (ratings || dated ? conf.map((t) => ({ ...t, rating: ratings?.get(t.teamId), streakGame: dated?.lastGame.get(t.teamId) })) : conf);
   const sorted = (conf: SeededTeam[]) => {
-    const teams: Team[] = ratings || dated ? conf.map((t) => ({ ...t, rating: ratings?.get(t.teamId), streakGame: dated?.lastGame.get(t.teamId) })) : conf;
+    const teams = teamsOf(conf);
     if (sort.key === 'seed') return sort.asc ? teams : [...teams].reverse();
     const col = COLUMN_BY_KEY.get(sort.key)!;
     return [...teams].sort((a, b) => (sort.asc ? col.sort(a) - col.sort(b) : col.sort(b) - col.sort(a)) || a.seed - b.seed);
   };
   return (
     <section className="ck-standings" aria-label="Standings" data-testid="standings" {...gamesPop.handlers}>
-      <div className="ck-st-capture" data-testid="standings-capture" data-set={set}>
+      <div className={`ck-st-capture${playoff?.open ? ' ck-st-capture-po' : ''}`} data-testid="standings-capture" data-set={set}>
         <header className="ck-st-head">
           {canNav && shown && (
             <span className="ck-st-datenav" data-capture-exclude="true">
@@ -274,7 +279,16 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
           <span className="ck-st-through" data-testid="standings-through">
             {s.through ? `Through ${fmtThrough(s.through)} · ${s.games} games` : 'No games played yet'}
           </span>
+          {playoff && (
+            <button type="button" className="ck-today ck-po-toggle" aria-pressed={playoff.open} data-testid="po-toggle" data-capture-exclude="true" title={playoff.open ? 'Back to the full tables' : 'The play-in and the playoff bracket from this table: click teams through to the champion'} onClick={() => playoff.onOpen(!playoff.open)}>
+              {date ? `If the season ended on ${fmtDay(date)}` : 'If the season ended today'}
+            </button>
+          )}
         </header>
+        {playoff?.open ? (
+          <PlayoffPicture standings={s} picks={playoff.picks} onPicks={playoff.onPicks} table={(conf, out, inAs) => <MiniTable conf={conf} teams={teamsOf(s[conf])} testId="po-mini" out={out} inAs={inAs} brief />} />
+        ) : (
+        <>
         <div className="ck-st-pair">
           {(['West', 'East'] as const).map((conf) => (
             <table key={conf} className="ck-st-table" data-conference={conf} data-testid="standings-table">
@@ -340,9 +354,58 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
           ))}
         </div>
         <Legend ratings={set === 'ratings'} past={!!date} />
+        </>
+        )}
       </div>
       {gamesPop.node}
     </section>
+  );
+}
+
+/**
+ * A conference in short: seed, team, W-L, GB, last 10, streak, and the lines (the popup; beside the playoff bracket).
+ * `brief`: without last 10 and streak (beside the bracket, which needs the width).
+ * `out`: teams to dim (the play-in sent them home; seeds 11–15 with them); `inAs`: teams the play-in let in, and their seed.
+ */
+function MiniTable({ conf, teams, testId, out, inAs, brief = false }: { conf: 'West' | 'East'; teams: Team[]; testId: string; out?: ReadonlySet<number>; inAs?: ReadonlyMap<number, number>; brief?: boolean }) {
+  return (
+    <table className="ck-st-mini" data-conference={conf} data-testid={testId}>
+      <thead>
+        <tr>
+          <th className="ck-st-seed">{conf}</th>
+          <th className="ck-st-team" />
+          <th>W-L</th>
+          <th>GB</th>
+          {!brief && <th>L10</th>}
+          {!brief && <th>Strk</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {teams.map((t, i) => (
+          <tr key={t.teamId} data-team={t.tricode} data-out={out && (out.has(t.teamId) || i >= PLAY_IN_SEEDS) ? 'true' : undefined} className={`ck-st-row${lineClass(i, true)}${out && (out.has(t.teamId) || i >= PLAY_IN_SEEDS) ? ' ck-po-row-out' : ''}`}>
+            <td className="ck-st-seed">
+              <Seed t={t} />
+            </td>
+            <td className="ck-st-team">
+              <TeamCell t={t} />
+              {inAs?.has(t.teamId) && (
+                <span className="ck-po-in" data-testid="po-in">
+                  seed {inAs.get(t.teamId)}
+                </span>
+              )}
+            </td>
+            <td>{fmtRec(t)}</td>
+            <td>{fmtGb(t.gb)}</td>
+            {!brief && <td>{fmtRec(t.last10)}</td>}
+            {!brief && (
+              <td>
+                <Streak t={t} />
+              </td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -415,36 +478,7 @@ export function StandingsPopup({ data, onClose }: { data: CalendarData; onClose:
         </header>
         <div className="ck-st-pop-grid">
           {(['West', 'East'] as const).map((conf) => (
-            <table key={conf} className="ck-st-mini" data-conference={conf} data-testid="standings-mini">
-              <thead>
-                <tr>
-                  <th className="ck-st-seed">{conf}</th>
-                  <th className="ck-st-team" />
-                  <th>W-L</th>
-                  <th>GB</th>
-                  <th>L10</th>
-                  <th>Strk</th>
-                </tr>
-              </thead>
-              <tbody>
-                {s[conf].map((t, i) => (
-                  <tr key={t.teamId} data-team={t.tricode} className={`ck-st-row${lineClass(i, true)}`}>
-                    <td className="ck-st-seed">
-                      <Seed t={t} />
-                    </td>
-                    <td className="ck-st-team">
-                      <TeamCell t={t} />
-                    </td>
-                    <td>{fmtRec(t)}</td>
-                    <td>{fmtGb(t.gb)}</td>
-                    <td>{fmtRec(t.last10)}</td>
-                    <td>
-                      <Streak t={t} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <MiniTable key={conf} conf={conf} teams={s[conf]} testId="standings-mini" />
           ))}
         </div>
       </div>

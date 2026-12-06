@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-06 — Batch A: CK-44, CK-45
+
+**Built:** CK-44 — Standings on any past date, with places-moved arrows (v1.99.0). CK-45 — Playoff bracket from today's standings, clickable (v1.100.0).
+**Blocked:** nothing. **Ideas added:** none. **Still waiting:** Batch B (CK-46, saved scenarios).
+**Choices made without asking** (say if you want any changed):
+- The past date is not in the address: a reload or a fresh visit opens on today.
+- The Ratings columns stay today's on a past date (ESPN gives no past ratings); the legend says so.
+- With the bracket on, the wide tables are replaced by short ones (seed, team, W-L, GB) left and right of it, and the column sets row is hidden: both full tables plus a bracket cannot fit 1920 × 900.
+- Finals home court goes to the better record and is left unmarked when the records are level. Picks survive moving around the app but not a reload (CK-46 saves them).
+**Test by hand:** only whether the bracket page and the arrows look right to you; everything else is automated.
+
 ## 2026-12-03 — Fix e2e tests broken by schedule data drift (direct request) — v1.98.1
 
 **Cause:** the daily schedule snapshot moved on: Nov 25 has been played and the quarterfinal games now carry real teams and "East/West Quarterfinal" labels. 18 tests failed. Most were tests pinned to a date. Four were real layout bugs that only show with real knockout teams.

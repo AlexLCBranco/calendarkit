@@ -3,6 +3,7 @@
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
+import type { PlayoffPicks } from '../data/playoffPicture';
 import { seasonDay } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
 import { DestinationFrame, type DestinationApi, type DestinationProps } from './destination';
@@ -56,6 +57,9 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   const [stSet, setStSet] = useState<StandingsSet>(p.initial ?? 'main');
   // the past date this season's table shows (none: today); not in the address: a fresh visit opens on today
   const [date, setDate] = useState<string>();
+  // "If the season ended today": on or off, and its picks (kept while another page is on show)
+  const [playoff, setPlayoff] = useState(false);
+  const [playoffPicks, setPlayoffPicks] = useState<PlayoffPicks>(() => new Map());
   const [season, setSeason] = useState<number | undefined>(isHistoryYear(p.initialSeason) ? p.initialSeason : undefined);
   // the playoff series a "View series" link asked for, for the season it belongs to
   const [focus, setFocus] = useState<{ year: number; series: string } | undefined>(() => (isHistoryYear(p.initialSeason) && p.initialSeries ? { year: p.initialSeason, series: p.initialSeries } : undefined));
@@ -102,7 +106,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </PageRow>
       }
       sub={
-        season ? null : (
+        season || playoff ? null : (
           <PageRow label="How">
             <Segmented label="Standings columns" value={stSet} options={SET_OPTIONS} onChange={setStSet} />
           </PageRow>
@@ -115,7 +119,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </Suspense>
       ) : (
         <Suspense fallback={<p className="ck-empty">Loading the standings…</p>}>
-          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} />
+          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: setPlayoff, onPicks: setPlayoffPicks }} />
         </Suspense>
       )}
     </DestinationFrame>
