@@ -3,7 +3,8 @@
 // working example for the gauntlet's Slate widget. URL: ?date=YYYY-MM-DD (the NBA / ET date; default today in ET)
 // &width=<px> (default: the window less the page's padding) &tz=<IANA zone> &notes=0 (info-only cards) &n=<widgets>
 // (that many grids of the same day, as on a whiteboard with several widgets) &copy=1 (the copy layout shown live, notes
-// open for typing on a click: what the gauntlet's Slate widget shows — 2 columns, its card width) &game=<gameId> (that
+// open for typing on a click: what the gauntlet's Slate widget shows — 2 columns, its card width; &menu=1: with each
+// card's game button) &game=<gameId> (that
 // game's card on its own, SlateGame: what a host mixing sports lays out itself; &game=all: every game of the night, one
 // card each, in slateNight's order).
 
@@ -26,7 +27,7 @@ const one = q.get('game');
 function LiveCopy({ data }: { data: CalendarData }) {
   const games = slateGames(data, date);
   const cardWidth = slateCopyCardWidth((1840 - SLATE_GRID_GAP) / 2, slateCopyCup(data, games));
-  return <SlateCopy data={data} games={games} cols={Math.max(1, Math.min(2, games.length))} cardWidth={cardWidth} timeZone={timeZone} notes={notes} editNotes gameLink={hoopsjunkieLink} />;
+  return <SlateCopy data={data} games={games} cols={Math.max(1, Math.min(2, games.length))} cardWidth={cardWidth} timeZone={timeZone} notes={notes} editNotes gameLink={hoopsjunkieLink} gameMenu={q.get('menu') === '1'} />;
 }
 
 /** Cards drawn alone, one under the other: the night's list (slateNight) with each game's start instant beside its card. */

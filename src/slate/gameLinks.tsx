@@ -65,7 +65,7 @@ export function gameLinks(away: number, home: number): { label: string; url: str
   return [{ label: 'Player props', url: PLAYER_PROPS_URL }, ...team(away), ...team(home), { label: 'Official NBA injury report', url: NBA_INJURY_REPORT_URL }];
 }
 
-/** The card's game button: a control (never in a copy); it sits in the away row's empty "@" cell, so no width is added. */
+/** The card's game button: a control (never in an image); it sits in the away row's empty "@" cell, so no width is added. */
 export function GameMenuButton({ gameId, label, cold }: { gameId: string; label: string; /** feels-like °C at tip-off: "❄" instead of "⋯" when it is cold (CK-16) */ cold?: number }) {
   const c = isCold(cold);
   return (
@@ -75,7 +75,7 @@ export function GameMenuButton({ gameId, label, cold }: { gameId: string; label:
   );
 }
 
-/** The cold-weather mark where there is no button (copies): "❄", its temperature in the tooltip; nothing when not cold. */
+/** The cold-weather mark where there is no button (images, a copy shown live without gameMenu): "❄", its temperature in the tooltip; nothing when not cold. */
 export function ColdMark({ cold }: { cold?: number }) {
   if (!isCold(cold)) return null;
   return (

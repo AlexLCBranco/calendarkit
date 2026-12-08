@@ -133,6 +133,15 @@ For a host that lays the cards out itself (gauntlet GT-21, the combined Slate: N
 - `SLATEKIT_API` stays 1: names were added, none changed.
 - Try it: `/calendar/slate.html?date=2026-11-02&notes=0&game=all` (or `&game=<gameId>`).
 
+## The game button in the copy layout (v1.102.0, CK-47)
+
+`SlateCopy` takes `gameMenu` like `SlateDay` and `SlateGame`: each card gets the "⋯" button in the away row's empty "@"
+cell (inside the info block, so it is drawn at the copy's zoom with the rest of the row), "❄" instead on a game its
+`cold` map (`NightCold`: feels-like °C by game id) marks cold. The cards keep their size (`slateCopyCardWidth` is
+unchanged). Without `gameMenu`: no button, as before (a cold game keeps its plain "❄" mark); never pass it for an image.
+The host draws the menu: `const links = useGameLinksPopup(data, { cold })`, its `handlers` on the wrapper, `links.node`
+inside it. `SLATEKIT_API` stays 1. Try it: `/calendar/slate.html?date=2026-11-16&copy=1&menu=1`.
+
 ## Countdown to the first game (v1.94.0, CK-22)
 
 The header line of `SlateDay` — and of `SlateCopy` where it is shown live (`gameLink` or `editNotes` passed; never in

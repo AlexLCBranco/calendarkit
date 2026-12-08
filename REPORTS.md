@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-08 — Batch: CK-47
+
+**Built:** CK-47 — The "⋯" game button also shows on the cards given to the whiteboard (v1.102.0). `SlateCopy` takes `gameMenu`: each card of a copy shown live gets the Slate page's button in the away row's "@" cell (❄ on a cold game), same card sizes. Without `gameMenu` a copy is as before, so calendarkit's own pages and the copied image are unchanged.
+**Blocked:** nothing. **Ideas added:** none. **Still waiting:** no batches, the backlog is empty.
+**For the gauntlet (GT-24):** pass `gameMenu` (and `cold`, a night's `NightCold`, for ❄) to `SlateCopy`, spread `useGameLinksPopup(data, { cold })`'s handlers on the wrapper and render its `node`. The whiteboard picks the new kit up on its own (`SLATEKIT_API` stays 1: a prop was added, nothing changed). Until GT-24 does that, the whiteboard shows no button.
+**Choices made without asking** (say if you want any changed):
+- In a copy with notes the card's info is drawn larger (up to ×1.35), and the button grows with it like everything else in that row. On info-only cards it is at the Slate page's position to the pixel.
+- The example page shows it only when asked: `/calendar/slate.html?copy=1&menu=1` (plain `?copy=1` stays as it was, so the older tests of that layout compare the same thing).
+**Test by hand:** nothing; the button on the whiteboard itself is GT-24's to check.
+
 ## 2026-12-06 — Batch B: CK-46
 
 **Built:** CK-46 — Saved scenarios in the simulators (v1.101.0). The Cup simulator and the Standings playoff bracket ("If the season ended today") each have a Scenarios line: "Save as…" names the picks on screen, a click on a saved scenario shows its picks, ✎ renames, × deletes (click twice), Save updates the scenario on screen, and "•" marks it while the picks differ from what was saved.

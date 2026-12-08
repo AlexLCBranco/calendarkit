@@ -166,7 +166,7 @@ const slateVars = (cols: number, cup: CupTrackKind = false) => ({ ...varsOf(cup)
 /** The Cup track kind of a copied night (as SlateCopy draws it). */
 export const slateCopyCup = (data: CalendarData, games: readonly ScheduleGame[]) => cupKind(games, cupFatesNow(data), games[0] && cupStakesNow(data, games[0].dateEt));
 
-export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, odds, gameLink, editNotes = false, cold }: { /** feels-like °C per game (CK-16) */ cold?: NightCold; data: CalendarData; games: ScheduleGame[]; cols: number; cardWidth: number; timeZone?: string; notes?: SlateNotes; odds?: DayOdds; /** A host showing the copy layout live (the gauntlet's Slate widget): each card's "↗" and score links; none in images. */ gameLink?: GameLink; /** A host showing the copy layout live: a click on a note opens it for typing (NoteLive); never in images. */ editNotes?: boolean }) {
+export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, odds, gameLink, editNotes = false, gameMenu = false, cold }: { /** feels-like °C per game (CK-16) */ cold?: NightCold; /** A host showing the copy layout live: each card's game button, as on the Slate page (the host renders useGameLinksPopup); never passed for an image. */ gameMenu?: boolean; data: CalendarData; games: ScheduleGame[]; cols: number; cardWidth: number; timeZone?: string; notes?: SlateNotes; odds?: DayOdds; /** A host showing the copy layout live (the gauntlet's Slate widget): each card's "↗" and score links; none in images. */ gameLink?: GameLink; /** A host showing the copy layout live: a click on a note opens it for typing (NoteLive); never in images. */ editNotes?: boolean }) {
   // The finals ESPN already has (gauntlet GT-5): a game over tonight shows its score before the morning snapshot.
   const games = useMemo(() => withFinals(raw, odds), [raw, odds]);
   const cup = slateCopyCup(data, games);
@@ -177,7 +177,7 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
       {/* the countdown button only where the copy layout is shown live (a host's widget), never in an image */}
       {games[0] && <SlateHeader date={games[0].dateEt} data={data} countdown={gameLink || editNotes ? games : undefined} timeZone={timeZone} />}
       {games.map((g) => (
-        <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(odds, g)} live={gameLive(g, odds)} cupNight={cupKind(games, cupFatesNow(data), games[0] && cupStakesNow(data, games[0].dateEt))} fates={cupFatesNow(data)} chips={games[0] && cupStakesNow(data, games[0].dateEt)} copy editNotes={editNotes} cold={cold?.get(g.gameId)} />
+        <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(odds, g)} live={gameLive(g, odds)} cupNight={cupKind(games, cupFatesNow(data), games[0] && cupStakesNow(data, games[0].dateEt))} fates={cupFatesNow(data)} chips={games[0] && cupStakesNow(data, games[0].dateEt)} copy editNotes={editNotes} gameMenu={gameMenu} cold={cold?.get(g.gameId)} />
       ))}
     </div>
   );
@@ -227,7 +227,7 @@ export function SlateGame({ data, game, timeZone, notes, width, gameLink, odds, 
 }
 
 /** One game as a card. */
-export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLink, notes, odds, live, copy = false, editNotes = false, cupNight = false, fates, chips, gameMenu = false, cold }: { /** Feels-like °C at tip-off (CK-16), when known */ cold?: number; data: CalendarData; game: ScheduleGame; timeZone?: string; gameLink?: GameLink; notes?: SlateNotes; odds?: GameOdds; /** The game being played (CK-21): score so far, period, clock */ live?: GameLive; copy?: boolean; /** The game button (SlateDayProps.gameMenu); never in a copy */ gameMenu?: boolean; /** In the copy layout, notes open for typing on a click (SlateCopy editNotes) */ editNotes?: boolean; /** The night's Cup track (cupKind; true = 1) */ cupNight?: CupTrackKind; /** IN / OUT */ fates?: Decided; /** Tonight's stakes chips */ chips?: Map<number, StakeChip[]> }) {
+export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLink, notes, odds, live, copy = false, editNotes = false, cupNight = false, fates, chips, gameMenu = false, cold }: { /** Feels-like °C at tip-off (CK-16), when known */ cold?: number; data: CalendarData; game: ScheduleGame; timeZone?: string; gameLink?: GameLink; notes?: SlateNotes; odds?: GameOdds; /** The game being played (CK-21): score so far, period, clock */ live?: GameLive; copy?: boolean; /** The game button (SlateDayProps.gameMenu; SlateCopy passes it only where a host shows the copy live) */ gameMenu?: boolean; /** In the copy layout, notes open for typing on a click (SlateCopy editNotes) */ editNotes?: boolean; /** The night's Cup track (cupKind; true = 1) */ cupNight?: CupTrackKind; /** IN / OUT */ fates?: Decided; /** Tonight's stakes chips */ chips?: Map<number, StakeChip[]> }) {
   const fx = leagueFatigue(data).get(game.gameId);
   const lines = leagueSeasonLines(data).get(game.gameId);
   const result = finalScore(game, game.awayTeam.teamId);
@@ -288,7 +288,7 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
           <BigDayMark data={data} date={game.dateEt} />
         </div>
         <div className="ck-slate-teams">
-          <TeamRow menu={gameMenu && !copy ? `${away} at ${home}` : undefined} cold={cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
+          <TeamRow menu={gameMenu ? `${away} at ${home}` : undefined} cold={cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
           <TeamRow cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.homeTeam} gameId={game.gameId} f={fx?.get(game.homeTeam.teamId)} line={lines?.get(game.homeTeam.teamId)} url={url} score={result ? { n: result.oppScore, win: !result.win } : live && { n: live.home, win: false, live: true }} odds={odds?.home} provider={odds?.provider} home />
         </div>
       </div>

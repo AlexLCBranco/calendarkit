@@ -47,11 +47,37 @@ describe('the button', () => {
     expect(links).toHaveLength(4);
     for (const a of links) expect(a.getAttribute('target')).toBe('_blank');
   });
-  it('never in a copy, and not without gameMenu', () => {
+  it('not without gameMenu: a copy (the images of calendarkit), the Slate', () => {
     render(<SlateCopy data={data} games={data.byDate.get(date)!} cols={2} cardWidth={500} timeZone="UTC" />);
     expect(screen.queryAllByTestId('game-menu')).toHaveLength(0);
     cleanup();
     render(<SlateDay data={data} date={date} width={1840} timeZone="UTC" />);
     expect(screen.queryAllByTestId('game-menu')).toHaveLength(0);
+  });
+  it('a copy shown live with gameMenu (the whiteboard): one per card, in the away row, the same button as on the Slate; it opens the links', () => {
+    const games = data.byDate.get(date)!;
+    const markup = (root: ParentNode) => [...root.querySelectorAll('[data-testid="game-menu"]')].map((b) => b.outerHTML);
+    const slate = markup(render(<SlateDay data={data} date={date} width={1840} timeZone="UTC" gameMenu />).container);
+    cleanup();
+    function CopyHost() {
+      const pop = useGameLinksPopup(data);
+      return (
+        <div {...pop.handlers}>
+          <SlateCopy data={data} games={games} cols={2} cardWidth={500} timeZone="UTC" gameMenu />
+          {pop.node}
+        </div>
+      );
+    }
+    const { container } = render(<CopyHost />);
+    const buttons = screen.getAllByTestId('game-menu');
+    expect(buttons).toHaveLength(games.length);
+    expect(buttons.map((b) => b.closest('[data-game-id]')!.getAttribute('data-game-id'))).toEqual(games.map((g) => g.gameId));
+    for (const b of buttons) {
+      expect(b.closest('.ck-slate-row')!.getAttribute('data-side')).toBe('away');
+      expect(b.parentElement!.className).toBe('ck-slate-at');
+    }
+    expect(markup(container)).toEqual(slate);
+    fireEvent.mouseOver(buttons[0]!);
+    expect(screen.getByTestId('game-links-popup').querySelectorAll('a')).toHaveLength(4);
   });
 });

@@ -716,7 +716,7 @@ a.ck-streak-game:hover {
   color: var(--ck-muted);
   font-size: 11px;
 }
-/* Cold-weather flag (CK-16): the game button shows "❄" in an icy blue; in copies the same mark, no button */
+/* Cold-weather flag (CK-16): the game button shows "❄" in an icy blue; where there is no button (images) the same mark */
 .ck-game-menu.ck-cold,
 .ck-cold-mark {
   color: #9fd8ff;

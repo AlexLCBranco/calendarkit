@@ -97,6 +97,16 @@ describe('on the card', () => {
     expect(screen.getAllByTestId('cold-mark')).toHaveLength(1);
     expect(screen.queryAllByTestId('game-menu')).toHaveLength(0);
   });
+  it('in a copy shown live with gameMenu: "❄" on the cold game\'s button, "⋯" on the others, no separate mark', () => {
+    const cold = games.find((x) => arenaOf(x) && x.startTimeUtc)!.gameId;
+    render(<SlateCopy data={data} games={games} cols={2} cardWidth={500} timeZone="UTC" gameMenu cold={new Map([[cold, -12]])} />);
+    const buttons = screen.getAllByTestId('game-menu');
+    expect(buttons).toHaveLength(games.length);
+    const marked = buttons.filter((b) => b.textContent === '❄');
+    expect(marked.map((b) => b.closest('[data-game-id]')!.getAttribute('data-game-id'))).toEqual([cold]);
+    expect(buttons.filter((b) => b.textContent === '⋯')).toHaveLength(games.length - 1);
+    expect(screen.queryAllByTestId('cold-mark')).toHaveLength(0);
+  });
   it('no store, or a night out of the forecast\'s range: no request', async () => {
     let asked = 0;
     const store = createColdStore(async () => (asked++, []), () => Date.parse('2027-03-01T00:00:00Z'));

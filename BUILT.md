@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-08
+- CK-47 — The "⋯" game button also shows on the cards given to the whiteboard (v1.102.0)
+  Nothing changes on calendarkit's own pages: the cards handed to the gauntlet whiteboard can now draw the same "⋯" button (❄ when it is cold) as the Slate page; it appears there once gauntlet GT-24 turns it on.
+
 ## 2026-12-06
 - CK-46 — Saved scenarios in the simulators (v1.101.0)
   The Cup simulator and the Standings playoff bracket have a Scenarios line: save the picks on screen under a name, switch between saved scenarios in one click, rename or delete them, and a "•" marks picks changed since saving.

@@ -305,7 +305,8 @@ measurement; open it only when a question needs the backstory.
   with footykit); a game button "⋯" in the away row's empty "@" cell (links: FanDuel NBA props, ESPN injuries, the
   official report), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
   like the odds; e2e and unit tests never call it). The gauntlet gets the button and the flag only once it passes
-  `gameMenu` / `cold` and renders `useGameLinksPopup`.
+  `gameMenu` / `cold` and renders `useGameLinksPopup`; `SlateCopy` (what the whiteboard draws) takes `gameMenu` too
+  (v1.102.0, CK-47), the copied image never passes it.
 - Season-series popup: ◀ season ▶ back two seasons from `public/data/past-seasons.json` (scripts/make-past-seasons.ts,
   ESPN, run once per new season), loaded on the first switch only.
 - Standings cells W-L / W / L, Remaining and B2B legs list their games (`cellGames`), hover; a click pins
