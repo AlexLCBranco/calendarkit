@@ -167,8 +167,9 @@ for (const [name, search] of PAGES) {
     expect(h.wide).toBeLessThanOrEqual(0);
     await expect(page.getByTestId('page-rows')).toHaveCount(0);
     await expect(page.locator('[data-testid="team-chip"]')).toHaveCount(0);
-    // the picker never comes without its All teams button
-    expect(await page.getByTestId('all-teams').count()).toBe(await page.getByTestId('team-picker').count());
+    // the picker never comes without its All teams button — except on the Slate, its own section since CK-48 (the box
+    // there opens a team's Schedule)
+    expect(await page.getByTestId('all-teams').count()).toBe(name === 'Slate' ? 0 : await page.getByTestId('team-picker').count());
     await page.screenshot({ path: `test-output/ck33/${test.info().project.name}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png` });
   });
 }

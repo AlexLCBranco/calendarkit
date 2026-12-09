@@ -17,5 +17,5 @@ export function pickScope(name: string) {
   fireEvent.click(within(screen.getByTestId('team-picker-list')).getByRole('option', { name }));
 }
 
-/** A Where tab: Schedule, Cup or Standings. */
-export const goTo = (name: 'Schedule' | 'Cup' | 'Standings') => fireEvent.click(within(screen.getByTestId('where-tabs')).getByRole('button', { name }));
+/** A main section (CK-48): Slate, Schedule, Cup or Standings. */
+export const goTo = (name: 'Slate' | 'Schedule' | 'Cup' | 'Standings') => fireEvent.click(within(screen.getByTestId('where-tabs')).getByRole('button', { name }));

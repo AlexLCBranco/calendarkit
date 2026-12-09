@@ -83,7 +83,7 @@ describe('the window', () => {
     expect(screen.getByTestId('live-popout').textContent).toBe('Close live scores window');
     goTo('Standings');
     expect(pip.doc().querySelector('[data-testid="popout"]')).toBeTruthy();
-    goTo('Schedule');
+    goTo('Slate');
     // closed by the browser (its ×): the button opens again
     act(() => pip.close());
     expect(screen.getByTestId('live-popout').textContent).toBe('⧉ Pop out live scores');

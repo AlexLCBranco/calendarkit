@@ -1,6 +1,6 @@
 // CalendarView: the widget's shell. It holds the state every destination shares (CalendarState: what the host stores
-// in the URL), the pinned header (page history ← →, the breadcrumb, "Go anywhere", the Options / ⓘ / Quick standings /
-// Copy buttons; under them the Where tabs and the page's own controls: What, How, dates), page history, team links,
+// in the URL), the pinned header (CK-48: page history ← →, the app's name, the main sections, "Go anywhere", the Options / ⓘ /
+// Quick standings / Copy buttons; under them the open section's parts and the page's own controls: What, How, dates), page history, team links,
 // sizing and the overlays; Schedule, Cup and Standings each own their own state and fill the slots with their own parts
 // (ScheduleDestination, CupDestination, StandingsDestination). The layout is backlogkit's NAV_PATTERN.md.
 // Self-contained: inputs are the calendar data and a size. No routing, no global state, no page layout; the
@@ -33,8 +33,8 @@ import { createSelectionStore, useMarqueeSelection } from './selection';
 import { SelectionStyle } from './SelectionBar';
 import { SLATE_MIN_WIDTH } from './SlateView';
 import { StandingsDestination, type StandingsApi } from './StandingsDestination';
-import { CrumbPart, GoAnywhere, StandingsIcon, WhereTabs } from './Header';
-import { entry, WHERE, type SearchEntry } from './nav';
+import { GoAnywhere, Sections, StandingsIcon } from './Header';
+import { entry, SECTIONS, type SearchEntry, type Section } from './nav';
 import { cupTabs, CUP_SEASONS } from './CupDestination';
 import { SET_OPTIONS, type StandingsSet } from './standingsSets';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
@@ -167,10 +167,16 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const cup = state.mode === 'cup' && slateFits;
   const standings = state.mode === 'standings' && slateFits;
   const destination: Destination = cup ? 'cup' : standings ? 'standings' : 'schedule';
+  // CK-48: the header's main sections. The Slate is its own section (the League's Slate layout); Schedule comes back to
+  // the team (or All teams) and the view it was last left on.
+  const section: Section = destination === 'schedule' && slate ? 'slate' : destination;
   const lastScope = useRef<'league' | 'team'>(state.mode === 'team' ? 'team' : 'league');
-  if (state.mode === 'league' || state.mode === 'team') lastScope.current = state.mode;
-  const goDestination = (d: Destination) => update({ mode: d === 'schedule' ? lastScope.current : d });
-  const places: Destination[] = slateFits ? ['schedule', 'cup', 'standings'] : ['schedule'];
+  const lastLayout = useRef<'list' | 'calendar'>(state.layout === 'calendar' ? 'calendar' : 'list');
+  if (section === 'schedule') {
+    lastScope.current = state.mode === 'team' ? 'team' : 'league';
+    lastLayout.current = state.layout === 'calendar' ? 'calendar' : 'list';
+  }
+  const sections: Section[] = slateFits ? ['slate', 'schedule', 'cup', 'standings'] : ['schedule'];
   // the condensed standings popup over any view (desktop)
   const [stPop, setStPop] = useState(false);
   const closeStPop = useCallback(() => setStPop(false), []);
@@ -187,7 +193,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const [slots, setSlots] = useState<BarSlots>();
   useLayoutEffect(() => {
     const q = (sel: string) => root.current!.querySelector<HTMLElement>(sel)!;
-    setSlots({ crumbs: q('.ck-crumbs-slot'), what: q('.ck-bar-what'), sub: q('.ck-bar-sub'), date: q('.ck-bar-date'), options: q('.ck-bar-options'), info: q('.ck-info-slot') });
+    setSlots({ what: q('.ck-bar-what'), sub: q('.ck-bar-sub'), date: q('.ck-bar-date'), options: q('.ck-bar-options'), info: q('.ck-info-slot') });
   }, [note, headRow]);
 
   // What each destination tells the shell (its date on show, page label, copy, selection kind, page-history parts)
@@ -221,16 +227,26 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     const date = lookingAt();
     const layout = view ?? TEAM_LINK_LAYOUT;
     const s = stateRef.current;
-    // League's Slate stays League's layout (Team shows its List meanwhile), so League comes back to the Slate
     // a record's link (the team's List): every game with the rest days between them
     const rest = fromRecord ? { showRest: true } : {};
-    update({ mode: 'team', teamId, layout: layout === 'list' && s.layout === 'slate' ? 'slate' : layout, ...rest });
+    update({ mode: 'team', teamId, layout, ...rest });
     scheduleApi.current!.showTeam(teamId, layout, date, { ...s, ...rest });
     setStPop(false); // a team link in the standings popup: the popup closes on the new view
   };
   const openTeamRef = useRef(openTeam);
   openTeamRef.current = openTeam;
   const openTeamStable = useCallback((teamId: number, view?: TeamLayout) => openTeamRef.current(teamId, view), []);
+  /** A main section's button (CK-48): the Slate on the day being looked at; Schedule as it was left; the Cup and Standings as they were. */
+  const goSection = (to: Section) => {
+    setStPop(false);
+    if (to === 'slate') {
+      if (destRef.current === 'schedule') scheduleApi.current!.openSlate();
+      else update({ mode: 'league', layout: 'slate', date: lookingAt() });
+    } else if (to === 'schedule') update({ mode: lastScope.current, layout: lastLayout.current });
+    else update({ mode: to });
+  };
+  const goSectionRef = useRef(goSection);
+  goSectionRef.current = goSection;
   // Cup labels: the Cup page on the game's group (Groups) or on the bracket (Simulator)
   const cupHrefRef = useRef(cupHref);
   cupHrefRef.current = cupHref;
@@ -396,9 +412,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       setStPop(false);
       fn();
     };
-    const out: SearchEntry[] = WHERE.filter(([d]) => shown.current.slateFits || d === 'schedule').map(([d, label, tip]) => entry(label, 'Place', tip, go(() => update({ mode: d === 'schedule' ? lastScope.current : d })), 0));
-    const views: ['list' | 'calendar' | 'slate', string][] = [['list', 'List'], ['calendar', 'Calendar'], ...(shown.current.slateFits ? ([['slate', 'Slate']] as ['slate', string][]) : [])];
-    for (const [layout, label] of views) out.push(entry(`All teams · ${label}`, 'Schedule', 'league every team' + (layout === 'slate' ? ' cards notes odds' : ''), go(() => update({ mode: 'league', layout })), 1));
+    const out: SearchEntry[] = SECTIONS.filter(([d]) => shown.current.slateFits || d === 'schedule').map(([d, label, tip]) => entry(label, 'Section', tip + (d === 'slate' ? ' cards notes odds' : ''), go(() => goSectionRef.current(d)), 0));
+    for (const [layout, label] of [['list', 'List'], ['calendar', 'Calendar']] as const) out.push(entry(`All teams · ${label}`, 'Schedule', 'league every team', go(() => update({ mode: 'league', layout })), 1));
     for (const t of TEAMS) {
       const words = `${t.tricode} ${t.conference} ${t.division}`;
       out.push(entry(fullName(t), 'Team', `${words} calendar`, go(() => openTeamRef.current(t.id, 'calendar')), 1));
@@ -487,17 +502,17 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         onBlur={tooltip.handlers.onBlur}
         onScrollCapture={onScrollCapture}
       >
-        {/* The pinned header (the same on every page, never changing height): ← →, the breadcrumb (the place, then the
-            destination's parts), Go anywhere and the icon buttons — the Schedule's Options, ⓘ, Quick standings, Copy —
-            and under them the Where tabs, then the page's own controls: nothing with controls sits under its line. */}
+        {/* The pinned header (CK-48; the same on every page, never changing height): ← →, the app's name, the main
+            sections, Go anywhere and the icon buttons — the Schedule's Options, ⓘ, Quick standings, Copy — and under
+            them the open section's parts, then the page's own controls: nothing with controls sits under its line. */}
         <header className="ck-header" data-testid="top-bar" data-destination={destination}>
           {title && <h1 className="ck-title ck-sr">{title}</h1>}
           <div className="ck-head-row">
             {pageHistory && <PageArrows h={pageHistory} />}
-            <nav className="ck-crumbs" aria-label="You are here" data-testid="breadcrumb">
-              <CrumbPart c={{ id: 'place', label: WHERE.find(([d]) => d === destination)![1], items: WHERE.filter(([d]) => places.includes(d)).map(([d, label]) => ({ label, on: d === destination, go: () => goDestination(d) })) }} />
-              <span className="ck-crumbs-slot" />
-            </nav>
+            <span className="ck-app-name" data-testid="app-name">
+              calendarkit
+            </span>
+            <Sections value={section} sections={sections} onChange={goSection} />
             <span className="ck-head-end">
               <GoAnywhere entries={searchEntries} />
               <span className="ck-bar-options" />
@@ -515,10 +530,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
               <CopyButton label="Copy as image" copy={(button) => apiOf().copy(button)} testId="copy-view" />
             </span>
           </div>
-          <div className="ck-head-row2">
-            <WhereTabs value={destination} places={places} onChange={goDestination} />
-            {headRow && controls}
-          </div>
+          <div className="ck-head-row2">{headRow && controls}</div>
         </header>
         {!headRow && controls}
         {/* every destination stays mounted, so its state lasts as long as the page; only the active one renders */}

@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09
+- CK-48 — The two-row menu: main sections on top, their parts under them, Slate always there (v1.103.0)
+  The header is two rows at the same 92 px: Slate, Schedule, Cup and Standings always on the top row (the open one lit), the open section's parts on the second row (All teams and the team box, the Cup's pages, the Standings seasons) with the page's own buttons at its right; the Slate left the List / Calendar switch and the "you are here" trail is gone.
+
 ## 2026-12-08
 - CK-47 — The "⋯" game button also shows on the cards given to the whiteboard (v1.102.0)
   Nothing changes on calendarkit's own pages: the cards handed to the gauntlet whiteboard can now draw the same "⋯" button (❄ when it is cold) as the Slate page; it appears there once gauntlet GT-24 turns it on.

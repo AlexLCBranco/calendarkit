@@ -31,8 +31,8 @@ function open(initial = {}) {
 describe('URL ↔ state round-trips', () => {
   const views: [string, () => void][] = [
     ['league list', () => {}],
-    ['league slate', () => click('Layout', 'Slate')],
-    ['league week', () => click('Layout', 'Calendar')],
+    ['league slate', () => goTo('Slate')],
+    ['league week', () => (goTo('Schedule'), click('Layout', 'Calendar'))],
     ['league 2 weeks', () => click('Weeks', '2 weeks')],
     ['TV only', () => fireEvent.click(screen.getByLabelText('TV games only'))],
     ['team calendar', () => pickScope('Boston Celtics')],
@@ -92,7 +92,7 @@ describe('push or replace', () => {
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(calls.map((c) => c.how)).toEqual(['replace', 'replace', 'replace']);
     expect(calls.at(-1)!.snap.state.date).toBe('2026-11-17');
-    click('Layout', 'Slate');
+    goTo('Slate');
     fireEvent.click(screen.getByLabelText('TV games only'));
     pickScope('Boston Celtics');
     goTo('Cup');
@@ -112,7 +112,7 @@ describe('push or replace', () => {
 
   it('a push hands over the page being left, as it was', () => {
     const { last } = open({ date: '2026-11-15' });
-    click('Layout', 'Slate');
+    goTo('Slate');
     const { prev, snap } = last();
     expect(prev!.state.layout).toBe('list');
     expect(snap.state.layout).toBe('slate');

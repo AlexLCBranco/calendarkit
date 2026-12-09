@@ -1,11 +1,10 @@
-// The pinned header (backlogkit's NAV_PATTERN.md §1), the same on every page: page history ← →, the breadcrumb (each
-// part opens its siblings), "Go anywhere" (Ctrl+K) and the icon buttons on the right, and under them the Where tabs.
-// It never changes height and stays at the top while the page scrolls; the page rows under it scroll away. Styles copy
-// footykit's (FK-65) so the apps read as one site.
+// The pinned header (CK-48, the same two rows as footykit's FK-106), 92 px on every page. Top row: page history ← →
+// and the app's name, the main sections (Slate, Schedule, Cup, Standings; always all on screen, the open one lit),
+// "Go anywhere" (Ctrl+K) and the icon buttons. Second row: the open section's parts at the left (the open one lit), the
+// page's own controls at the right. It never changes height and stays at the top while the page scrolls.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import type { Destination } from './calendarState';
-import { searchFind, WHERE, type Crumb, type SearchEntry } from './nav';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { searchFind, SECTIONS, type SearchEntry, type Section } from './nav';
 
 export const CalendarIcon = () => (
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -32,71 +31,16 @@ export const OptionsIcon = () => (
     <path fill="currentColor" d="M4 1.9h2.2v4H4zM9.6 6h2.2v4H9.6zM5.4 10.1h2.2v4H5.4z" />
   </svg>
 );
-const ICONS: Record<Destination, () => ReactNode> = { schedule: CalendarIcon, cup: CupIcon, standings: StandingsIcon };
-
-/** Closes a popover on Escape or a press outside `box`. */
-function useDismiss(open: boolean, box: RefObject<HTMLElement | null>, close: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const f = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) close();
-    };
-    document.addEventListener('pointerdown', f);
-    document.addEventListener('keydown', f);
-    return () => {
-      document.removeEventListener('pointerdown', f);
-      document.removeEventListener('keydown', f);
-    };
-  }, [open, box, close]);
-}
-
-/** One breadcrumb part: a button that opens its siblings (other teams, other views) to jump sideways. */
-export function CrumbPart({ c, last = false }: { c: Crumb; last?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLSpanElement>(null);
-  const close = useMemo(() => () => setOpen(false), []);
-  useDismiss(open, box, close);
-  const has = c.items.length > 1;
-  return (
-    <span className="ck-crumb" ref={box} data-testid="crumb" data-crumb={c.id}>
-      <span className="ck-crumb-sep" aria-hidden="true">
-        ›
-      </span>
-      <button type="button" className={`ck-crumb-btn${last ? ' ck-crumb-last' : ''}`} aria-haspopup={has ? 'menu' : undefined} aria-expanded={has ? open : undefined} title={has ? `${c.label}: jump to another` : c.label} disabled={!has} onClick={() => setOpen((o) => !o)} data-testid="crumb-btn">
-        {c.label}
-      </button>
-      {open && (
-        <span className="ck-crumb-menu" role="menu" data-testid="crumb-menu">
-          {c.items.map((it) => (
-            <button
-              key={it.label}
-              type="button"
-              role="menuitem"
-              className={`ck-crumb-item${it.on ? ' ck-crumb-item-on' : ''}`}
-              aria-current={it.on || undefined}
-              ref={it.on ? (el) => el?.scrollIntoView?.({ block: 'nearest' }) : undefined}
-              onClick={() => {
-                setOpen(false);
-                if (!it.on) it.go();
-              }}
-            >
-              {it.label}
-            </button>
-          ))}
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** The breadcrumb parts a destination adds after its place, in order (the last one bold). */
-export const Crumbs = ({ parts }: { parts: Crumb[] }) => (
-  <>
-    {parts.map((c, i) => (
-      <CrumbPart key={`${c.id}|${c.label}`} c={c} last={i === parts.length - 1} />
-    ))}
-  </>
+/** Four cards: the Slate (footykit's icon). */
+export const SlateIcon = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <rect x="2" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    <rect x="9" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    <rect x="2" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    <rect x="9" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+  </svg>
 );
+const ICONS: Record<Section, () => ReactNode> = { slate: SlateIcon, schedule: CalendarIcon, cup: CupIcon, standings: StandingsIcon };
 
 /** "Go anywhere": Ctrl+K (⌘K) or the button; type and Enter (or click) to jump. The entries are built on opening. */
 export function GoAnywhere({ entries }: { entries: () => SearchEntry[] }) {
@@ -194,16 +138,16 @@ export function GoAnywhere({ entries }: { entries: () => SearchEntry[] }) {
   );
 }
 
-/** The Where tabs: the app's places, always the same, the current one highlighted. */
-export function WhereTabs({ value, places, onChange }: { value: Destination; places: Destination[]; onChange: (d: Destination) => void }) {
+/** The main sections (CK-48): always all on screen, the open one lit. */
+export function Sections({ value, sections, onChange }: { value: Section; sections: Section[]; onChange: (s: Section) => void }) {
   return (
-    <nav className="ck-where" aria-label="Places" data-testid="where-tabs">
-      {WHERE.filter(([d]) => places.includes(d)).map(([d, label, tip]) => {
+    <nav className="ck-sections" aria-label="Main sections" data-testid="where-tabs">
+      {SECTIONS.filter(([d]) => sections.includes(d)).map(([d, label, tip]) => {
         const Icon = ICONS[d];
         return (
-          <button key={d} type="button" className={`ck-where-tab${d === value ? ' ck-where-on' : ''}`} aria-current={d === value ? 'page' : undefined} title={tip} onClick={() => onChange(d)} data-testid={`where-${d}`} data-text={label}>
+          <button key={d} type="button" className={`ck-section${d === value ? ' ck-section-on' : ''}`} aria-current={d === value ? 'page' : undefined} title={tip} onClick={() => onChange(d)} data-testid={`where-${d}`} data-text={label}>
             <Icon />
-            <span className="ck-where-label">{label}</span>
+            <span className="ck-section-label">{label}</span>
           </button>
         );
       })}

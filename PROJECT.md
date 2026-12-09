@@ -150,21 +150,22 @@ measurement; open it only when a question needs the backstory.
 - **v1.99.0** (2026-12-06, CK-44): **Standings on a past date** — `standingsOn(data, date)` (standings.ts) is the same calculation over `gamesAsOf` (games after the date are still to play), worked out when the date is opened and cached per date; the date is state in StandingsDestination (not in the address: a fresh visit is today). Every column set, the cells' game lists and the streak popup follow it; the Ratings set stays today's (the legend says so). **Places moved** (`placesMoved`, the ± column): seed against the table 7 days earlier, none in the season's first 7 days. The Quick standings popup stays on today, with no arrows.
 - **v1.100.0** (2026-12-06, CK-45): **"If the season ended today"** in Standings' title line (`PlayoffPicture.tsx`, `src/data/playoffPicture.ts`, `styles/playoff.css`): the play-in (7 v 8, 9 v 10, the last game) and the bracket (1 v 8, 4 v 5, 3 v 6, 2 v 7 → Finals) from the table on show — the past date too — as picks (`pickWinner`: a click advances, a second takes back, picks that no longer make sense go). While it is on, the wide tables give way to short ones (seed, team, W-L, GB: `MiniTable`, shared with the Quick standings popup) on either side of the bracket and the column sets row is hidden; fits 1920 × 900 and 1600 × 1000 (no logos in the bracket under 1800 px). Home court: the higher seed; the Finals: the better record, unmarked when level. Picks live in StandingsDestination (kept across pages, gone on a reload).
 - **v1.101.0** (2026-12-06, CK-46): **saved scenarios** in both simulators (the Cup's, Standings' playoff bracket): a "Scenarios" line in the simulator's own heading line (`ScenarioBar.tsx`, `src/data/scenarios.ts`, `styles/scenarios.css`) — a chip per saved scenario (a click puts its picks on screen), "•" on the active one while the picks on screen differ, ✎ rename and × delete (a second click confirms) on the active one, Save (over the active one), "Save as…" (a name already used, any case, is replaced). Each simulator has its own list; the Cup's holds the group and knockout picks together. Stored in localStorage `ck:whatif:v1` (`{ v: 1, cup: [{ name, picks }], playoff: [...] }`; the gauntlet's backup saves every key). Only the saved scenarios are stored: the picks on screen and which scenario is active still go on a reload. The lists live in the destinations (`useScenarios`), so the active scenario lasts across pages. Never in a copy.
+- **v1.103.0** (2026-12-09, CK-48): **the two-row header** (footykit FK-106's look): the main sections Slate · Schedule · Cup · Standings on the top row (`SECTIONS` in `nav.ts`, `Sections` in `Header.tsx`), the open section's parts at the second row's left (the `what` slot: All teams + the team box; the Cup's pages, now there instead of in How; the Standings seasons), the page's controls after them; the breadcrumb is gone. The Slate is its own section (still `layout=slate` in the address); the Schedule's view switch is List · Calendar. Slate from a team: its game lit, as before; from the Cup / Standings: their date looked at. Schedule comes back to the team and view it was left on. On the Slate the team box alone (no All teams): a team opens its List.
 - **Waiting on Alex**: whether the League List rows look right (then they can leave "in flux").
 
 ## What the app is
-- **Destinations** (the header's Where tabs): **Schedule** (All teams or a team by the "All teams" button and the team box; views List · Calendar · Slate), **Cup** (Groups ·
+- **Sections** (the header's top row, CK-48): **Slate** (the league's day as cards), **Schedule** (All teams or a team by the "All teams" button and the team box; views List · Calendar), **Cup** (Groups · Bracket ·
   Schedule · Simulator · History), **Standings** (West | East side by side, five column sets: Main · Splits · Extended · Form & scoring · Schedule & B2B). Page history ← → with
   real browser history entries.
-- **Header** (NAV_PATTERN.md; `Header.tsx`, `nav.ts`, `styles/nav.css`): pinned at the top (`position: sticky`), 92 px on
-  every page. Row 1: page history ← →, the breadcrumb (place › team or All teams › view; Cup › view › list / team /
-  season; Standings › column set — each part opens its siblings), "Go anywhere" (Ctrl+K: places, views, every team as
+- **Header** (`Header.tsx`, `nav.ts`, `styles/nav.css`; two rows since CK-48): pinned at the top (`position: sticky`), 92 px on
+  every page (36 + 38). Row 1: page history ← →, "calendarkit", the sections Slate · Schedule · Cup · Standings (the open one
+  lit), "Go anywhere" (Ctrl+K: places, views, every team as
   Calendar and List, Cup views and seasons, column sets), then the icon buttons (Options — Schedule only: TV games
-  only, Rest days in the Team List —, ⓘ, Quick standings, Copy). Row 2: the Where tabs Schedule · Cup · Standings, then
+  only, Rest days in the Team List —, ⓘ, Quick standings, Copy). Row 2: the open section's parts at the left, then
   the page's own controls (`.ck-hrow`, test id `head-controls`), one line that never wraps: **What** = "All teams" +
-  the team box (+ Injuries ↗ on a team's pages; the Cup's Team schedule has both too — its "All teams" opens the Cup's
-  League list; Standings: the season strip, scrolling inside the room left); **How** = the view switch (List · Calendar ·
-  Slate; the Cup's views and list switches; the standings' column sets); then weeks or span and the date block (a
+  the team box (+ Injuries ↗ on a team's pages; the Slate: the box alone); the Cup's pages; Standings: the season strip,
+  scrolling inside the room left; **How** = the view switch (List · Calendar; the Cup's list switches and, on its Team
+  schedule, All teams + the team box — its "All teams" opens the Cup's League list; the standings' column sets); then weeks or span and the date block (a
   month's name has a fixed width, so its arrows never move). No `<select>` anywhere. The standings' column set is in
   the address (`set=`) and page history.
 - **Narrow windows** (content under `HEAD_ROW_MIN_WIDTH` 1200 px; tablets and phones, parked): the same controls in
@@ -213,12 +214,12 @@ measurement; open it only when a question needs the backstory.
 - `src/components/` — one file per view/component. `CalendarView.tsx` is the shell: the shared `CalendarState`, the
   pinned header with the controls' slots, "Go anywhere"'s entries, page history, team links, sizing,
   overlays; it re-exports the widgets (hosts and tests import from it). One component per destination, each owning its
-  state and filling the slots (breadcrumb parts, What, How, date controls, Options, ⓘ lines) through portals:
+  state and filling the slots (What, How, date controls, Options, ⓘ lines) through portals:
   `ScheduleDestination.tsx` (League + Team),
   `CupDestination.tsx`, `StandingsDestination.tsx`. All three stay mounted (their state lasts as long as the page);
   only the active one renders. `destination.tsx` = the shell ↔ destination contract and the shared selection copy;
-  `calendarState.ts` = state / page types and pure helpers; `Header.tsx` = the header's parts (breadcrumb parts, Go anywhere, Where tabs, page-row captions);
-  `nav.ts` = the places and Go anywhere's matching; `TeamPicker.tsx` = the team box, the "All teams" button, the Injuries link; `TopBar.tsx` = ← →, ⓘ, the
+  `calendarState.ts` = state / page types and pure helpers; `Header.tsx` = the header's parts (the sections, Go anywhere, page-row captions);
+  `nav.ts` = the sections and Go anywhere's matching; `TeamPicker.tsx` = the team box, the "All teams" button, the Injuries link; `TopBar.tsx` = ← →, ⓘ, the
   stale banner; `Popover.tsx` = the header's icon-button popovers.
   Styles: `calendar.css` is an ordered list of `@import`s of `styles/*.css`.
 - `src/data/` — pure derivations (`model.ts`, `cup*.ts` (`cupBracket.ts`: the simulator's playable bracket), `fatigue.ts`, `rest.ts`, `streak.ts`, `standings.ts`,
@@ -250,7 +251,7 @@ measurement; open it only when a question needs the backstory.
   (92 px header, no chips, nothing with controls under the line, day boxes ≥ 145 px, no page scroll, All teams, the team
   box) and every page at 1912 and 1280 (controls in the row, on one line, inside the window).
 - **The shared layout** (header) is settled by NAV_PATTERN.md: `e2e/nav.spec.ts` checks it as its §6 asks
-  (header on every main page, every Where / What / How / breadcrumb part, address round-trips, layout shift, names,
+  (header on every main page, every section / part / What / How option, address round-trips, layout shift, names,
   390 px) and saves a screenshot of every main page to `test-output/nav-shots/`; the < 100 ms click is in the perf guard.
 - **Perf guard**: `npm run perf` (alone on the machine; compares main-thread time against a reference build run in the
   same session, `scripts/perf-ref.ts`; frame baselines per OS in `e2e/perf-baseline.json`).

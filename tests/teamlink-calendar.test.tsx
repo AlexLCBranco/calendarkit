@@ -49,8 +49,9 @@ describe('side arrows beside the calendar', () => {
   it('Team Calendar: a month, then a week; League Calendar: 1 or 2 weeks; none on the lists or the Slate', () => {
     open();
     expect(screen.queryByTestId('side-prev')).toBeNull();
-    fireEvent.click(tabs('Layout').getByRole('tab', { name: 'Slate' }));
+    goTo('Slate');
     expect(screen.queryByTestId('side-prev')).toBeNull();
+    goTo('Schedule');
     fireEvent.click(tabs('Layout').getByRole('tab', { name: 'Calendar' }));
     expect(screen.getByTestId('side-next').getAttribute('aria-label')).toBe('Forward one week');
     const week = () => within(screen.getByTestId('date-block')).getByTestId('period-title').textContent;

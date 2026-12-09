@@ -9,7 +9,7 @@
 
 import { expect, test, type Locator, type Page } from './fixtures';
 import { APP } from './app';
-import { clearScope, destination, pickScope, teamBox } from './nav';
+import { destination, pickScope, teamBox } from './nav';
 import { FEED_TEAMS } from './feedTeams';
 
 const NOW = new Date('2026-11-15T15:00:00Z'); // Sun Nov 15, 12:00 in São Paulo (the tests' zone)
@@ -271,8 +271,7 @@ test.describe('team links', () => {
     await page.getByRole('tablist', { name: 'Layout' }).getByRole('tab', { name: 'List' }).click();
     await expect(page.getByTestId('team-list')).toBeVisible();
     // from the Slate: the Calendar too
-    await clearScope(page);
-    await page.getByRole('tablist', { name: 'Layout' }).getByRole('tab', { name: 'Slate' }).click();
+    await page.getByTestId('where-slate').click();
     a = page.locator('[data-testid="slate"] .ck-slate-name').nth(1);
     t = teams[Number(await a.getAttribute('data-team-link'))]!;
     await a.click();

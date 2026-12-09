@@ -3,7 +3,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { addDays, addMonths, hasNationalTv, isOver, localDate, monthOf, seasonMonths, sideLabel, teamGames, weekOf, type CalendarData } from '../data/model';
-import { TEAMS, TEAM_BY_ID } from '../data/teams';
+import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { slateCopyCardWidth, slateCopyColumns, slateCopyZoom, slateImageSize, slatePixelRatio } from '../slate/layout';
 import { localNotesStore } from '../slate/notes';
@@ -33,11 +33,11 @@ import { TeamMonthGrid } from './TeamMonthGrid';
 import { AllTeamsButton, InjuriesLink, TeamPicker, type TeamPickerHandle } from './TeamPicker';
 import { TeamMonthHead } from './TeamMonthHead';
 import { setFatigueInfo, useFatigueInfo } from './fatigueInfo';
-import { Crumbs, OptionsIcon, PageRow } from './Header';
+import { OptionsIcon, PageRow } from './Header';
 import { createValueStore, useValue, type ValueStore } from './valueStore';
 import { WeekPicker } from './WeekPicker';
 import { conferencePositions } from '../data/standings';
-import { fmtRange, fullName, isCompact, LEAGUE_MAP_GAP, LEAGUE_MAP_MIN, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, type WidgetSize } from './widget';
+import { fmtRange, isCompact, LEAGUE_MAP_GAP, LEAGUE_MAP_MIN, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, type WidgetSize } from './widget';
 
 const NO_GAMES: readonly ScheduleGame[] = [];
 /** The League List's map, its own chunk (outline + styles), loaded after the list is on screen. */
@@ -71,6 +71,8 @@ export interface ScheduleApi extends DestinationApi {
   restore(snap: ViewSnapshot): void;
   /** A team link: the Team view's month, week and List row for `date` (the shell sets the mode and team). */
   showTeam(teamId: number, layout: TeamLayout, date: string, s: CalendarState): void;
+  /** The header's Slate section (CK-48): the league's Slate on the date being looked at (from a team: its game lit). */
+  openSlate(): void;
 }
 
 export interface ScheduleProps extends DestinationProps {
@@ -86,9 +88,6 @@ export interface ScheduleProps extends DestinationProps {
   onTop: (top: string) => void;
   api: RefObject<ScheduleApi | undefined>;
 }
-
-/** The breadcrumb's team list: alphabetical, as people look a name up. */
-const TEAMS_BY_NAME = [...TEAMS].sort((a, b) => fullName(a).localeCompare(fullName(b)));
 
 export function ScheduleDestination(p: ScheduleProps) {
   const { active, data, size, now, today, timeZone, compact, barShort, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, selection, jump, odds, cold, openTeam } = p;
@@ -386,7 +385,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   const toAllTeams = () => {
     const date = lookingAt();
     setLeagueMonth(monthOf(date));
-    update({ mode: 'league', date });
+    update({ mode: 'league', date, ...(state.layout === 'slate' ? { layout: 'list' as const } : {}) });
   };
   const slateFocusTeam = slate && slateFocus && slateFocus.date === nearestDay(days, state.date) ? slateFocus.teamId : undefined;
   useEffect(() => {
@@ -399,6 +398,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   useEffect(() => p.rendered());
 
   p.api.current = {
+    openSlate: () => (team ? setLayout('slate') : update({ layout: 'slate', date: lookingAt() })),
     dateKey: () => [leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo],
     snap: () => ({ leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, top: team && list ? teamTop.get() || undefined : undefined }),
     restore: (snap) => {
@@ -514,31 +514,23 @@ export function ScheduleDestination(p: ScheduleProps) {
     </>
   );
 
-  // What: All teams (the league views) or a team from the team box; How: List · Calendar · Slate. The breadcrumb
-  // repeats both, each part opening its siblings.
+  // The section's parts (CK-48, the second row's left): All teams or a team from the team box (lit, with its logo and
+  // full name); How: List · Calendar (the Slate is its own section). On the Slate the team box alone: a team opens its
+  // List in Schedule.
   const pickScope = (id: number | undefined) => (id === undefined ? toAllTeams() : team ? pickTeam(id) : openTeam(id, state.layout === 'calendar' && !slate ? 'calendar' : 'list'));
-  const layouts: [CalendarLayout, string][] = [['list', 'List'], ['calendar', 'Calendar'], ...(!slateFits ? [] : ([['slate', 'Slate']] as [CalendarLayout, string][]))];
-  const layoutOn: CalendarLayout = slate ? 'slate' : list ? 'list' : 'calendar';
+  const layouts: [CalendarLayout, string][] = [['list', 'List'], ['calendar', 'Calendar']];
+  const layoutOn: CalendarLayout = list ? 'list' : 'calendar';
   const what = (
     <PageRow label="What" className=" ck-prow-what">
-      <AllTeamsButton on={!team} onClick={() => pickScope(undefined)} />
+      {!slate && <AllTeamsButton on={!team} onClick={() => pickScope(undefined)} />}
       <TeamPicker teamId={team ? state.teamId : undefined} onChange={pickScope} compact={compact} handle={teamPicker} />
       {team && <InjuriesLink teamId={state.teamId} />}
     </PageRow>
   );
-  const sub = (
+  const sub = slate ? null : (
     <PageRow label="How">
       <Segmented label="Layout" value={layoutOn} options={layouts} onChange={setLayout} />
     </PageRow>
-  );
-  const scopeTeam = team ? TEAM_BY_ID.get(state.teamId) : undefined;
-  const crumbs = (
-    <Crumbs
-      parts={[
-        { id: 'team', label: scopeTeam ? fullName(scopeTeam) : 'All teams', items: [{ label: 'All teams', on: !team, go: () => pickScope(undefined) }, ...TEAMS_BY_NAME.map((t) => ({ label: fullName(t), on: team && t.id === state.teamId, go: () => pickScope(t.id) }))] },
-        { id: 'view', label: layouts.find(([l]) => l === layoutOn)![1], items: layouts.map(([l, text]) => ({ label: text, on: l === layoutOn, go: () => setLayout(l) })) },
-      ]}
-    />
   );
   const options = (
     <PopoverButton label="Options" testId="options-button" buttonClass={state.tvOnly ? ' ck-opt-on' : ''} title={state.tvOnly ? 'Options — TV games only is on' : 'Options'} icon={<OptionsIcon />}>
@@ -606,7 +598,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   else body = <MonthNavigator today={today} data={data} month={leagueMonth} onMonthChange={setLeagueMonth} selectedDate={state.date} onSelectDate={openDay} tvOnly={state.tvOnly} size={size} nav={false} />;
 
   return (
-    <DestinationFrame slots={slots} crumbs={crumbs} what={what} sub={sub} date={date} options={options} info={leagueKey}>
+    <DestinationFrame slots={slots} what={what} sub={sub} date={date} options={options} info={leagueKey}>
       {body}
       {!list && !slate && !compact && nav && <SideArrows nav={nav} />}
       {selKind && <SelectionBar store={selection} copy={copySelection} />}

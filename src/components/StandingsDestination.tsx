@@ -9,7 +9,7 @@ import { useScenarios } from './ScenarioBar';
 import { seasonDay } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
 import { DestinationFrame, type DestinationApi, type DestinationProps } from './destination';
-import { Crumbs, PageRow } from './Header';
+import { PageRow } from './Header';
 import { Segmented } from './Segmented';
 import { COLUMN_SETS, SET_OPTIONS, type StandingsSet } from './standingsSets';
 
@@ -95,14 +95,6 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   return (
     <DestinationFrame
       slots={slots}
-      crumbs={
-        <Crumbs
-          parts={[
-            { id: 'standings-season', label: season ? seasonLabel(season) : 'This season', items: [{ label: 'This season', on: !season, go: () => setSeason(undefined) }, ...HISTORY_YEARS.map((y) => ({ label: seasonLabel(y), on: y === season, go: () => setSeason(y) }))] },
-            ...(season ? [] : [{ id: 'standings-set', label: COLUMN_SETS[stSet].label, items: SET_OPTIONS.map(([s, label]) => ({ label, on: s === stSet, go: () => setStSet(s) })) }]),
-          ]}
-        />
-      }
       what={
         <PageRow label="What" className=" ck-prow-what ck-prow-strip">
           <SeasonStrip value={season} onChange={setSeason} />

@@ -7,7 +7,7 @@ import { test as plain } from '@playwright/test';
 import { expect, test, type Page } from './fixtures';
 import { copySlate } from './slatecopy';
 import { SLATE_COPY_MARGIN } from '../src/slate/layout';
-import { titleFor, setNotes } from './nav';
+import { destination, titleFor, setNotes } from './nav';
 import { FEED_TEAMS } from './feedTeams';
 
 const NOW = new Date('2026-11-15T15:00:00Z'); // 12:00 in São Paulo (the projects' zone): Nov 15 is today
@@ -48,7 +48,7 @@ plain('opens on today (the clock), not on a date in the URL', async ({ page }) =
   await page.goto('/calendar/?view=league&layout=slate&date=2026-12-25');
   await expect(page.getByTestId('slate')).toBeVisible();
   expect(await page.getByTestId('day-title').textContent()).toBe(titleFor(page, 'Sunday, November 15, 2026'));
-  await expect(page.getByRole('tab', { name: 'Slate' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('where-slate')).toHaveAttribute('aria-current', 'page');
 });
 
 test('columns of cards (round 9: 2 at 1920, 1 at 1280 — notes.spec.ts); every game of the day, in order, with the League List row\'s facts', async ({ page }) => {
@@ -77,7 +77,7 @@ test('columns of cards (round 9: 2 at 1920, 1 at 1280 — notes.spec.ts); every 
       ),
     );
   const slate = await facts('[data-testid="slate"] .ck-slate-card');
-  await page.getByRole('tab', { name: 'List', exact: true }).click();
+  await destination(page, 'Schedule').click(); // CK-48: the League List as it was left
   await expect(page.getByTestId('day-title')).toHaveText(titleFor(page, 'Sunday, November 15, 2026'));
   const list = await facts('.ck-lday[data-day="2026-11-15"] .ck-card');
   // a game already played in the served snapshot: the card shows "Final" (no tip-off time), the List row keeps its time

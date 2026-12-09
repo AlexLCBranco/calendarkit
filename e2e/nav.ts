@@ -17,8 +17,8 @@ export async function pickScope(page: Page, name: string) {
   await (id ? list.locator(`[data-team-id="${id}"]`) : list.getByRole('option', { name, exact: true })).click();
 }
 
-/** A Where tab: Schedule, Cup or Standings. */
-export const destination = (page: Page, name: 'Schedule' | 'Cup' | 'Standings') => page.getByTestId('where-tabs').getByRole('button', { name, exact: true });
+/** A main section (CK-48): Slate, Schedule, Cup or Standings. */
+export const destination = (page: Page, name: 'Slate' | 'Schedule' | 'Cup' | 'Standings') => page.getByTestId('where-tabs').getByRole('button', { name, exact: true });
 
 /** The team in the team box (its team id), or null for All teams / no team. */
 export const scopeTeamId = (page: Page) => teamBox(page).getAttribute('data-team-id', { timeout: 1000 }).catch(() => null);

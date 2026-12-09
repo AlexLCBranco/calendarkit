@@ -1,8 +1,8 @@
 // The contract between the shell (CalendarView) and its destinations (Schedule, Cup, Standings), and the parts they
 // share. Every destination stays mounted while the page is open, so its state lasts as long as the page did when it all
 // lived in one component; only the active one renders. Its controls go into the header's slots through portals: its
-// breadcrumb parts (first row); its What (the thing looked at), its How and date controls (the second row, after the
-// Where tabs — nothing with controls sits under the header's line; a narrow window keeps them in page rows under it);
+// What (the section's parts, at the left of the second row: CK-48), its How and date controls (the rest of that row —
+// nothing with controls sits under the header's line; a narrow window keeps them in page rows under it);
 // its options (one popover) and its lines in the ⓘ popover.
 
 import { useState, type ReactNode, type RefObject } from 'react';
@@ -18,10 +18,9 @@ import { SelectionCapture, type SelectionKind } from './SelectionCapture';
 import { TeamHeader } from './TeamHeader';
 import { LEAGUE_LIST_COLUMN, leagueZoom, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, type WidgetSize } from './widget';
 
-/** The slots a destination fills: its breadcrumb parts (header); What, How (sub) and date controls (the header's second row); the
+/** The slots a destination fills: What, How (sub) and date controls (the header's second row); the
  * options popover's button with its popover (the Schedule's only) and the ⓘ popover's own lines. */
 export interface BarSlots {
-  crumbs: HTMLElement;
   what: HTMLElement;
   sub: HTMLElement;
   date: HTMLElement;
@@ -74,11 +73,10 @@ export interface DestinationApi {
 }
 
 /** The bar controls into the bar's slots, the rest in place; nothing until the bar is there. */
-export function DestinationFrame({ slots, crumbs, what, sub, date, options, info, children }: { slots?: BarSlots; crumbs?: ReactNode; what?: ReactNode; sub: ReactNode; date?: ReactNode; options?: ReactNode; info?: ReactNode; children: ReactNode }) {
+export function DestinationFrame({ slots, what, sub, date, options, info, children }: { slots?: BarSlots; what?: ReactNode; sub: ReactNode; date?: ReactNode; options?: ReactNode; info?: ReactNode; children: ReactNode }) {
   if (!slots) return null;
   return (
     <>
-      {crumbs && createPortal(crumbs, slots.crumbs)}
       {what && createPortal(what, slots.what)}
       {createPortal(sub, slots.sub)}
       {date && createPortal(date, slots.date)}

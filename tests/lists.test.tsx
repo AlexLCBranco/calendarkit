@@ -10,7 +10,7 @@ import { TEAM_BY_ID } from '../src/data/teams';
 import { data } from './feed';
 import { TEAM } from './synthetic';
 import { acrossMonths, eachTeamMonth, shownMonth } from './teamMonths';
-import { clearScope, pickScope, scopeTeam } from './nav';
+import { clearScope, goTo, pickScope, scopeTeam } from './nav';
 
 afterEach(cleanup);
 
@@ -33,11 +33,11 @@ function view(): string {
 }
 
 describe('List | Calendar switch', () => {
-  it('shows the same options for All teams and for a team (round 21: Slate always), current one highlighted', () => {
+  it('shows the same options for All teams and for a team (CK-48: the Slate is a section, not a view), current one highlighted', () => {
     render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="UTC" />);
     for (const scope of ['All teams', 'Atlanta Hawks']) {
       if (scope !== 'All teams') pickScope(scope);
-      expect(within(screen.getByRole('tablist', { name: 'Layout' })).getAllByRole('tab').map((t) => t.textContent)).toEqual(['List', 'Calendar', 'Slate']);
+      expect(within(screen.getByRole('tablist', { name: 'Layout' })).getAllByRole('tab').map((t) => t.textContent)).toEqual(['List', 'Calendar']);
       expect(selected('List')).toBe(true);
       expect(selected('Calendar')).toBe(false);
     }
@@ -179,10 +179,10 @@ describe('league list: one day at a time (round 8)', () => {
     render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="UTC" />);
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(title()).toBe('Sat, Oct 24, 2026');
-    fireEvent.click(tab('Slate'));
+    goTo('Slate');
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(title()).toBe('Sun, Oct 25, 2026');
-    fireEvent.click(tab('List'));
+    goTo('Schedule');
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     expect(title()).toBe('Sat, Oct 24, 2026');
     pickScope('Atlanta Hawks');

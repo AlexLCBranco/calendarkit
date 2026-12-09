@@ -1,27 +1,17 @@
-// The shared layout's navigation (backlogkit's NAV_PATTERN.md), as plain data: the three Where places, a breadcrumb
-// part with its siblings, and the "Go anywhere" search (entries and matching). The header and the page rows only draw
-// what these describe; the destinations fill in their own parts.
+// The shared layout's navigation (backlogkit's NAV_PATTERN.md), as plain data: the main sections (CK-48) and the
+// "Go anywhere" search (entries and matching). The header only draws what these describe; the destinations fill in their
+// own parts.
 
 import type { Destination } from './calendarState';
 
-export const WHERE: [Destination, string, string][] = [
-  ['schedule', 'Schedule', 'Every game: the whole league or one team, as a list, a calendar or the Slate'],
-  ['cup', 'Cup', 'The NBA Cup: bracket, groups, schedule, simulator and past Cups'],
+/** CK-48: the header's main sections (top row, always all on screen): the Slate is its own section, not a Schedule view. */
+export type Section = 'slate' | Destination;
+export const SECTIONS: [Section, string, string][] = [
+  ['slate', 'Slate', 'The night’s games as cards, with odds and notes'],
+  ['schedule', 'Schedule', 'Every game: the whole league or one team, as a list or a calendar'],
+  ['cup', 'Cup', 'The NBA Cup: groups, bracket, schedule, simulator and past Cups'],
   ['standings', 'Standings', 'Both conferences side by side'],
 ];
-
-/** One breadcrumb part: its text and the places beside it (a click jumps there). No items: plain text. */
-export interface CrumbItem {
-  label: string;
-  on: boolean;
-  go: () => void;
-}
-export interface Crumb {
-  label: string;
-  items: CrumbItem[];
-  /** For tests and the click audit. */
-  id: string;
-}
 
 /** Lower case, accents dropped ("Montréal" finds "montreal"). */
 export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The header's and page rows' controls and what they do: the Where tabs and the breadcrumb; Schedule's date block
-// (‹ date › · calendar · Today, in every view), List · Calendar · Slate (always) and the team chips; the Cup's views; the
+// The header's and page rows' controls and what they do: the main sections (CK-48) and each section's parts; Schedule's
+// date block (‹ date › · calendar · Today, in every view), List · Calendar and the team box; the Cup's pages; the
 // Standings' column sets; Go anywhere, ⓘ, Quick standings and Copy everywhere. Which controls exist and what they do is
 // tested, never where they sit (the layout's own checks are e2e/nav.spec.ts).
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -26,13 +26,16 @@ const globals = () => [screen.queryAllByTestId('where-tabs').length, ...['go-any
 const ALL = [1, 1, 1, 1, 1];
 const where = () => within(screen.getByTestId('where-tabs')).getAllByRole('button');
 const placeOn = (name: string) => within(screen.getByTestId('where-tabs')).getByRole('button', { name }).getAttribute('aria-current') === 'page';
-const crumbs = () => screen.getAllByTestId('crumb-btn').map((b) => b.textContent);
+/** Inside the pinned header (the two rows). */
+const inHeader = (el: Element) => screen.getByTestId('top-bar').contains(el);
 
 describe('top bar, global controls', () => {
-  it('in Schedule, Cup and Standings: the destinations; ⓘ, Quick standings and Copy as icon buttons', async () => {
+  it('in Slate, Schedule, Cup and Standings: the four sections; ⓘ, Quick standings and Copy as icon buttons', async () => {
     open();
     expect(globals()).toEqual(ALL);
-    expect(where().map((t) => t.textContent)).toEqual(['Schedule', 'Cup', 'Standings']);
+    expect(where().map((t) => t.textContent)).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
+    expect(screen.getByTestId('app-name').textContent).toBe('calendarkit');
+    expect(screen.queryByTestId('breadcrumb')).toBeNull(); // CK-48: the lit section and part say where you are
     const st = screen.getByTestId('standings-button');
     expect([st.textContent, st.getAttribute('title'), st.getAttribute('aria-label')]).toEqual(['', 'Quick standings', 'Quick standings']);
     const copy = screen.getByTestId('copy-view');
@@ -55,6 +58,8 @@ describe('top bar, global controls', () => {
     await screen.findByTestId('cup');
     expect(globals()).toEqual(ALL);
     goTo('Standings');
+    expect(globals()).toEqual(ALL);
+    goTo('Slate');
     expect(globals()).toEqual(ALL);
     goTo('Schedule');
     pickScope('Boston Celtics');
@@ -99,26 +104,29 @@ describe('top bar, global controls', () => {
 describe('Schedule controls', () => {
   const views: [string, () => void][] = [
     ['League List', () => {}],
-    ['Slate', () => fireEvent.click(tabs('Layout').getByRole('tab', { name: 'Slate' }))],
-    ['League Calendar', () => fireEvent.click(tabs('Layout').getByRole('tab', { name: 'Calendar' }))],
+    ['Slate', () => goTo('Slate')],
+    ['League Calendar', () => (goTo('Schedule'), fireEvent.click(tabs('Layout').getByRole('tab', { name: 'Calendar' })))],
     ['League Calendar 2 weeks', () => fireEvent.click(tabs('Weeks').getByRole('tab', { name: '2 weeks' }))],
     ['Team Calendar', () => pickScope('Boston Celtics')],
     ['Team Calendar 1 week', () => fireEvent.click(tabs('Span').getByRole('tab', { name: '1 week' }))],
     ['Team List', () => fireEvent.click(tabs('Layout').getByRole('tab', { name: 'List' }))],
   ];
 
-  it('every view: ‹ date › · calendar · Today; List · Calendar · Slate (always); the team box with its All teams button, no team chips', () => {
+  it('every view: ‹ date › · calendar · Today; List · Calendar (no Slate: CK-48); the team box with its All teams button (the Slate: the box alone), no team chips', () => {
     open();
     for (const [name, go] of views) {
       go();
+      const slate = name === 'Slate';
+      expect(placeOn(slate ? 'Slate' : 'Schedule'), name).toBe(true);
       expect(screen.getAllByTestId('date-block'), name).toHaveLength(1);
       expect(screen.getAllByTestId('team-picker'), name).toHaveLength(1);
-      expect(screen.getAllByTestId('all-teams'), name).toHaveLength(1);
+      expect(screen.queryAllByTestId('all-teams'), name).toHaveLength(slate ? 0 : 1);
       expect(screen.queryAllByTestId('team-chip'), name).toHaveLength(0);
       expect(screen.queryByTestId('team-header'), name).toBeNull(); // no title row under the header
       expect(globals(), name).toEqual(ALL);
       expect(blockParts(), name).toEqual(['Next', 'Previous', 'date-pick', 'title', 'today']);
-      expect(tabs('Layout').getAllByRole('tab').map((t) => t.textContent), name).toEqual(['List', 'Calendar', 'Slate']);
+      if (slate) expect(screen.queryByRole('tablist', { name: 'Layout' }), name).toBeNull();
+      else expect(tabs('Layout').getAllByRole('tab').map((t) => t.textContent), name).toEqual(['List', 'Calendar']);
     }
   });
 
@@ -161,12 +169,11 @@ describe('Schedule controls', () => {
     expect(within(list).queryByText('All teams')).toBeNull();
     fireEvent.keyDown(list, { key: 'Escape' });
     expect(screen.queryByTestId('team-picker-list')).toBeNull();
-    expect(crumbs()).toEqual(['Schedule', 'All teams', 'Calendar']);
+    expect(placeOn('Schedule')).toBe(true);
     pickScope('Boston Celtics');
     expect(scopeTeam()).toBe(TEAM.BOS);
     expect(all().getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByTestId('team-picker').textContent).toContain('Boston Celtics');
-    expect(crumbs()).toEqual(['Schedule', 'Boston Celtics', 'Calendar']);
     expect(selected('Layout', 'Calendar')).toBe(true);
     // the open team is the one highlighted in the list
     fireEvent.click(screen.getByTestId('team-picker'));
@@ -182,13 +189,13 @@ describe('Schedule controls', () => {
     expect(scopeTeam()).toBeUndefined();
   });
 
-  it('Slate from a team: All teams on the date looked at, the team’s game highlighted; gone on another day', () => {
+  it('the Slate section from a team: All teams on the date looked at, the team’s game highlighted; gone on another day', () => {
     // BOS's next game (the row its list opens at)
     open({ mode: 'team', layout: 'list', teamId: TEAM.BOS });
     const date = screen.getByTestId('team-day-title').textContent;
-    fireEvent.click(tabs('Layout').getByRole('tab', { name: 'Slate' }));
+    goTo('Slate');
     expect(scopeTeam()).toBeUndefined();
-    expect(selected('Layout', 'Slate')).toBe(true);
+    expect(placeOn('Slate')).toBe(true);
     expect(screen.getByTestId('day-title').textContent).toBe(date);
     const day = screen.getByTestId('slate').closest('[data-day]')!.getAttribute('data-day')!;
     const game = data.byDate.get(day)!.find((g) => g.homeTeam.teamId === TEAM.BOS || g.awayTeam.teamId === TEAM.BOS)!;
@@ -206,6 +213,8 @@ describe('Cup and Standings controls', () => {
     open({ mode: 'cup' });
     await screen.findByTestId('cup');
     expect(tabs('Cup view').getAllByRole('tab').map((t) => t.textContent)).toEqual(['Groups', 'Bracket', 'Schedule', 'Simulator', 'History']);
+    // the Cup's pages are its parts: the second row's left (CK-48)
+    expect(screen.getByTestId('what-row').contains(screen.getByRole('tablist', { name: 'Cup view' }))).toBe(true);
     expect(screen.getByTestId('cup-stage').textContent).toBe(cupStageLabel(cupNights(data), '2026-11-15'));
     expect(screen.queryByTestId('date-block')).toBeNull();
     goTo('Standings');
@@ -228,53 +237,40 @@ describe('cupStageLabel', () => {
   });
 });
 
-describe('the pinned header: breadcrumb and Go anywhere', () => {
-  const crumb = (id: string) => document.querySelector<HTMLElement>(`[data-crumb="${id}"]`)!;
-  const jump = (id: string, label: string) => {
-    fireEvent.click(within(crumb(id)).getByTestId('crumb-btn'));
-    fireEvent.click(within(within(crumb(id)).getByTestId('crumb-menu')).getByRole('menuitem', { name: label }));
-  };
+describe('the pinned header: the two rows and Go anywhere', () => {
+  const click = (list: string, name: string) => fireEvent.click(tabs(list).getByRole('tab', { name }));
 
-  it('every breadcrumb part opens its siblings and jumps there', async () => {
+  it('every jump the old "you are here" trail gave is in the two rows (CK-48)', async () => {
     open();
-    expect(crumbs()).toEqual(['Schedule', 'All teams', 'List']);
-    jump('team', 'Miami Heat');
+    // Schedule: the team (the box), All teams, the view
+    pickScope('Miami Heat');
     expect(scopeTeam()).toBe(TEAM.MIA);
-    jump('view', 'Calendar');
+    click('Layout', 'Calendar');
     expect(selected('Layout', 'Calendar')).toBe(true);
-    expect(crumbs()).toEqual(['Schedule', 'Miami Heat', 'Calendar']);
-    jump('team', 'All teams');
+    expect(inHeader(screen.getByTestId('team-picker')) && inHeader(screen.getByRole('tablist', { name: 'Layout' }))).toBe(true);
+    clearScope();
     expect(scopeTeam()).toBeUndefined();
-    jump('place', 'Cup');
+    // the Cup: its pages, the schedule's lists and team, the History's seasons and views
+    goTo('Cup');
     await screen.findByTestId('cup');
-    expect(crumbs()).toEqual(['Cup', 'Groups']);
-    jump('cup-view', 'History');
-    expect(crumbs()).toEqual(['Cup', 'History', 'Summary']);
-    jump('cup-season', '2023');
-    expect(await screen.findByTestId('hist-season')).toBeTruthy();
-    expect(screen.getByTestId('hist-season').getAttribute('data-year')).toBe('2023');
-    expect(crumbs()).toEqual(['Cup', 'History', '2023', 'Groups']);
-    jump('cup-hview', 'Bracket');
+    expect(placeOn('Cup') && selected('Cup view', 'Groups')).toBe(true);
+    click('Cup view', 'History');
+    fireEvent.click(await screen.findByRole('tab', { name: '2023' }));
+    expect((await screen.findByTestId('hist-season')).getAttribute('data-year')).toBe('2023');
+    click('History view', 'Bracket');
     expect(screen.getByTestId('hist-season').getAttribute('data-view')).toBe('bracket');
-    expect(crumbs()).toEqual(['Cup', 'History', '2023', 'Bracket']);
-    jump('cup-view', 'Schedule');
-    jump('cup-list', 'Team');
+    click('Cup view', 'Schedule');
+    click('Cup list', 'Team');
     pickScope('Boston Celtics');
-    expect(crumbs()).toEqual(['Cup', 'Schedule', 'Team', 'Boston Celtics']);
-    jump('place', 'Standings');
-    expect(crumbs()).toEqual(['Standings', 'This season', 'Main']);
-    jump('standings-set', 'Splits');
+    expect(inHeader(screen.getByTestId('team-picker'))).toBe(true);
+    expect(screen.getByTestId('team-picker').getAttribute('data-team-id')).toBe(String(TEAM.BOS));
+    // Standings: the column sets and the seasons
+    goTo('Standings');
+    click('Standings columns', 'Splits');
     expect(selected('Standings columns', 'Splits')).toBe(true);
-    // a past season (CK-24) from the season part, and back
-    jump('standings-season', '2015-16');
-    expect(crumbs()).toEqual(['Standings', '2015-16']);
+    fireEvent.click(within(screen.getByTestId('season-strip')).getByText('2015-16'));
     expect(screen.getByTestId('season-strip').querySelector('[aria-checked="true"]')!.textContent).toBe('2015-16');
-    jump('standings-season', 'This season');
-    // the current part is marked in its own list, and a click on it changes nothing
-    fireEvent.click(within(crumb('standings-set')).getByTestId('crumb-btn'));
-    expect(within(crumb('standings-set')).getByRole('menuitem', { name: 'Splits' }).getAttribute('aria-current')).toBe('true');
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(within(crumb('standings-set')).queryByTestId('crumb-menu')).toBeNull();
+    expect(inHeader(screen.getByTestId('season-strip'))).toBe(true);
   });
 
   it('Go anywhere: Ctrl+K opens it; typing finds teams, views, Cup seasons and column sets; Enter goes there', async () => {
@@ -285,9 +281,9 @@ describe('the pinned header: breadcrumb and Go anywhere', () => {
       return screen.queryAllByTestId('go-item').map((i) => i.firstChild!.textContent);
     };
     const enter = () => fireEvent.keyDown(screen.getByTestId('go-input'), { key: 'Enter' });
-    // nothing typed: the places
+    // nothing typed: the sections
     fireEvent.click(screen.getByTestId('go-anywhere'));
-    expect(screen.getAllByTestId('go-item').map((i) => i.firstChild!.textContent)).toEqual(['Schedule', 'Cup', 'Standings']);
+    expect(screen.getAllByTestId('go-item').map((i) => i.firstChild!.textContent)).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
     fireEvent.keyDown(screen.getByTestId('go-input'), { key: 'Escape' });
     expect(screen.queryByTestId('go-dialog')).toBeNull();
     expect(search('mia')[0]).toBe('Miami Heat');
@@ -298,9 +294,9 @@ describe('the pinned header: breadcrumb and Go anywhere', () => {
     expect(search('celtics list')[0]).toBe('Boston Celtics · List');
     enter();
     expect([scopeTeam(), selected('Layout', 'List')]).toEqual([TEAM.BOS, true]);
-    expect(search('slate')[0]).toBe('All teams · Slate');
+    expect(search('slate')[0]).toBe('Slate');
     enter();
-    expect([scopeTeam(), selected('Layout', 'Slate')]).toEqual([undefined, true]);
+    expect([scopeTeam(), placeOn('Slate')]).toEqual([undefined, true]);
     expect(search('cup 2024')[0]).toBe('NBA Cup 2024');
     enter();
     expect((await screen.findByTestId('hist-season')).getAttribute('data-year')).toBe('2024');

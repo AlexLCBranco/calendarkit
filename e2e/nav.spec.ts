@@ -1,5 +1,5 @@
 // The shared layout (backlogkit's NAV_PATTERN.md §6): the pinned header on every main page (same height, still there
-// after scrolling), every Where tab, team in the team box, How option and breadcrumb part navigates and the address round-trips
+// after scrolling), every main section, team in the team box, the sections' parts and How options navigate and the address round-trips
 // (reload and back / forward), no layout shift (a click updating the screen in under 100 ms is timed alone, in
 // perf.spec.ts), no <select> for a What,
 // every icon-only control named, and 390 px still fits. It also saves a screenshot of every main page for the build
@@ -67,12 +67,11 @@ test('every main page: the header is there, the same height, and still at the to
   expect(errors).toEqual([]);
 });
 
-/** The page as the address and the screen say: the place, the breadcrumb, the team in the team box, the selected How tabs. */
+/** The page as the address and the screen say: the section, the team in the team box, the selected parts and How tabs. */
 const screenState = (page: Page) =>
   page.evaluate(() => ({
     url: location.search.replace(/&?date=[^&]*/, ''),
     place: document.querySelector('[data-testid="where-tabs"] [aria-current="page"]')?.textContent,
-    crumbs: [...document.querySelectorAll('[data-testid="crumb-btn"]')].map((b) => b.textContent),
     chip: document.querySelector('[data-testid="team-picker"]')?.getAttribute('data-team-id') ?? null,
     how: [...document.querySelectorAll('[data-testid="head-controls"] [role="tab"][aria-selected="true"]')].map((t) => t.textContent),
   }));
@@ -88,17 +87,17 @@ async function roundTrip(page: Page, what: string) {
   await expect.poll(() => screenState(page), `${what}: back, forward`).toEqual(want);
 }
 
-test('every Where tab, team, How option and breadcrumb part navigates; the address round-trips (reload, back / forward)', async ({ page }) => {
+test('every section, team, part and How option navigates; the address round-trips (reload, back / forward)', async ({ page }) => {
   test.setTimeout(240_000);
   const errors = collectErrors(page);
   await open(page, `?view=league&layout=list&date=${DAY}`);
   const where = (name: string) => page.getByTestId('where-tabs').getByRole('button', { name, exact: true });
   const how = (list: string, name: string) => page.getByTestId('head-controls').getByRole('tablist', { name: list }).getByRole('tab', { name, exact: true });
-  // Where
-  for (const [name, view] of [['Cup', 'cup'], ['Standings', 'standings'], ['Schedule', 'league']] as const) {
+  // the main sections (CK-48)
+  for (const [name, url] of [['Slate', 'view=league&layout=slate'], ['Cup', 'view=cup'], ['Standings', 'view=standings'], ['Schedule', 'view=league&layout=list']] as const) {
     await where(name).click();
     await expect(where(name)).toHaveAttribute('aria-current', 'page');
-    await expect(page).toHaveURL(new RegExp(`view=${view}`));
+    await expect(page).toHaveURL(new RegExp(url));
     await roundTrip(page, `Where ${name}`);
   }
   // What: every team in the team box's list, then All teams
@@ -114,7 +113,7 @@ test('every Where tab, team, How option and breadcrumb part navigates; the addre
   await expect(page).toHaveURL(/view=league/);
   await roundTrip(page, 'What All teams');
   // How: Schedule's views, the Cup's views, the standings' column sets
-  for (const [name, layout] of [['Calendar', 'calendar'], ['Slate', 'slate'], ['List', 'list']] as const) {
+  for (const [name, layout] of [['Calendar', 'calendar'], ['List', 'list']] as const) {
     await how('Layout', name).click();
     await expect(page).toHaveURL(new RegExp(`layout=${layout}`));
     await roundTrip(page, `How ${name}`);
@@ -132,36 +131,13 @@ test('every Where tab, team, How option and breadcrumb part navigates; the addre
     await roundTrip(page, `How Standings ${name}`);
   }
   await expect(page).toHaveURL(/view=standings$/); // Main: no set= in the address
-  // Breadcrumb: every part's every sibling, on a Team page and in the Cup
-  const crumbParts = async () => page.getByTestId('crumb').count();
-  const jumpAll = async () => {
-    for (let p = 0; p < (await crumbParts()); p++) {
-      const part = page.getByTestId('crumb').nth(p);
-      const btn = part.getByTestId('crumb-btn');
-      if (await btn.isDisabled()) continue;
-      await btn.click();
-      const items = part.getByRole('menuitem');
-      const n = await items.count();
-      // the other siblings: the first two and the last (a team's list has 30)
-      const picks = [...new Set([0, 1, n - 1])].filter((i) => i < n);
-      await page.keyboard.press('Escape');
-      for (const i of picks) {
-        const part2 = page.getByTestId('crumb').nth(p);
-        await part2.getByTestId('crumb-btn').click();
-        const item = part2.getByRole('menuitem').nth(i);
-        const label = (await item.textContent())!;
-        const on = (await item.getAttribute('aria-current')) === 'true';
-        await item.click();
-        if (!on) await expect(page.getByTestId('crumb').nth(p).getByTestId('crumb-btn'), `crumb ${p} → ${label}`).toHaveText(label);
-      }
-    }
-  };
-  await open(page, '?view=team&layout=calendar&team=BOS');
-  await jumpAll();
-  await roundTrip(page, 'breadcrumb, Schedule');
+  // the Cup History's seasons and views (the old trail's last parts), on its own page
   await open(page, '?view=cup&cup=history');
-  await jumpAll();
-  await roundTrip(page, 'breadcrumb, Cup');
+  await page.getByTestId('cup-history').getByRole('tab', { name: '2023', exact: true }).click();
+  await expect(page.getByTestId('hist-season')).toHaveAttribute('data-year', '2023');
+  await page.getByRole('tablist', { name: 'History view' }).getByRole('tab', { name: 'Bracket' }).click();
+  await expect(page.getByTestId('hist-season')).toHaveAttribute('data-view', 'bracket');
+  await roundTrip(page, 'Cup History 2023 bracket');
   expect(errors).toEqual([]);
 });
 
@@ -183,7 +159,7 @@ test('no layout shift on load and after navigating', async ({ page }) => {
   await page.waitForTimeout(400);
   const before = await cls();
   await teamBox(page).click();
-  for (const sel of ['[data-testid="team-picker-list"] [data-team-id="1610612738"]', '[data-testid="where-cup"]', '[data-testid="where-standings"]', '[data-testid="where-schedule"]']) {
+  for (const sel of ['[data-testid="team-picker-list"] [data-team-id="1610612738"]', '[data-testid="where-cup"]', '[data-testid="where-standings"]', '[data-testid="where-slate"]', '[data-testid="where-schedule"]']) {
     await page.locator(sel).click();
     await page.waitForTimeout(700); // past the 500 ms a click excuses
   }

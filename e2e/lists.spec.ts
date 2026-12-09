@@ -256,7 +256,7 @@ test('league list: left-aligned at 1280 and 1920, right side free', async ({ pag
   const r = await page.evaluate(() => {
     const root = document.querySelector('.ck-root')!.getBoundingClientRect();
     const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-    return { root: [root.left, root.right] as [number, number], bar: box('[data-testid="where-tabs"]').left, strip: box('[data-testid="week-strip"]').left, list: box('[data-testid="league-list"]').left, head: box('.ck-lday-head').left, right: box('.ck-league-list').right };
+    return { root: [root.left, root.right] as [number, number], bar: box('[data-testid="head-controls"]').left, strip: box('[data-testid="week-strip"]').left, list: box('[data-testid="league-list"]').left, head: box('.ck-lday-head').left, right: box('.ck-league-list').right };
   });
   for (const x of [r.bar, r.strip, r.list]) expect(Math.abs(x - r.root[0])).toBeLessThan(1);
   expect(Math.abs(r.head - r.root[0])).toBeLessThan(4);

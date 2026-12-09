@@ -1,14 +1,13 @@
-// Behaviour only (the layout's checks are nav.spec.ts). Slate opened from
+// Behaviour only (the layout's checks are nav.spec.ts). The Slate section opened from
 // a team on a day it doesn't play says so (needs the Team List's row at the top, which only a real layout gives).
 
-import { expect, test, type Page } from './fixtures';
+import { expect, test } from './fixtures';
 import { APP } from './app';
-import { titleFor } from './nav';
+import { destination, titleFor } from './nav';
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
 const NOW = new Date('2026-11-15T15:00:00Z');
-const tab = (page: Page, list: string, name: string) => page.getByRole('tablist', { name: list }).getByRole('tab', { name, exact: true });
 
 test('Slate from a team on a day it doesn’t play: the day’s Slate with "XXX doesn’t play today"', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
@@ -24,8 +23,8 @@ test('Slate from a team on a day it doesn’t play: the day’s Slate with "XXX 
   // the team's list opened on today (a team link's `on=`): with rest rows, its top row is today
   await page.goto(`${APP}?view=team&layout=list&team=${idle}&on=2026-11-15`);
   await expect(page.getByTestId('team-day-title')).toHaveText(titleFor(page, 'Sunday, November 15, 2026'));
-  await tab(page, 'Layout', 'Slate').click();
+  await destination(page, 'Slate').click();
   await expect(page.getByTestId('day-title')).toHaveText(titleFor(page, 'Sunday, November 15, 2026'));
   await expect(page.getByTestId('slate-no-team')).toHaveText(`${idle} doesn’t play today`);
-  await expect(page.getByTestId('all-teams')).toHaveAttribute('aria-pressed', 'true');
+  await expect(destination(page, 'Slate')).toHaveAttribute('aria-current', 'page');
 });

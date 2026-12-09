@@ -28,8 +28,9 @@ describe('pageTitle: every view', () => {
     expect(title()).toBe('League · Nov 13 — calendarkit');
     fireEvent.click(within(screen.getByTestId('date-block')).getByLabelText('Next day'));
     expect(title()).toBe('League · Nov 14 — calendarkit');
-    click('Layout', 'Slate');
+    goTo('Slate');
     expect(title()).toBe('Slate · Nov 14 — calendarkit');
+    goTo('Schedule');
     click('Layout', 'Calendar');
     expect(title()).toBe('League · Nov 8 – 14 — calendarkit');
     click('Weeks', '2 weeks');
