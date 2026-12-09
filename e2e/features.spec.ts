@@ -493,7 +493,7 @@ test('back-to-back pairs: labels on both cells and no line between them, plane, 
   expect(errors).toEqual([]);
 });
 
-test('lists capped at ~960 px (Team List 1110 px) and centered — the desktop League List left-aligned at 910 × zoom (round 8); calendars full width', async ({ page }, info) => {
+test('lists capped at ~960 px (Team List 1110 px) and centered — the desktop League List left-aligned at 925 × zoom (round 8, CK-49); calendars full width', async ({ page }, info) => {
   const p = info.project.name;
   for (const [search, sel] of [['?view=league&layout=list', '.ck-league-list'], ['?view=team&layout=list&team=ORL', '.ck-team-list']] as const) {
     await open(page, search);
@@ -504,11 +504,11 @@ test('lists capped at ~960 px (Team List 1110 px) and centered — the desktop L
       return { root: root.width, w: list.width, leftGap: list.left - root.left, rightGap: root.right - list.right, outside: inner.filter((b) => b.width && (b.left < list.left - 0.5 || b.right > list.right + 0.5)).length };
     }, sel);
     console.log(`[${p}] ${sel}: ${r.w.toFixed(0)} px of ${r.root.toFixed(0)} px`);
-    // The desktop League List is left-aligned, LEAGUE_LIST_COLUMN (910) × its zoom (1.3 at 1920, 1 at 1280), the map
+    // The desktop League List is left-aligned, LEAGUE_LIST_COLUMN (925, CK-49) × its zoom (1.3 at 1920, 1 at 1280), the map
     // on its right; tablets and phones keep the centered 960 px column
     // the Team List is left-aligned too where its map fits (desktop-xl), at its 1110 px
     const side = (sel === '.ck-league-list' && (p === 'desktop' || p === 'desktop-xl')) || (sel === '.ck-team-list' && p === 'desktop-xl');
-    const cap = side && sel === '.ck-league-list' ? Math.round(910 * (p === 'desktop-xl' ? 1.3 : 1)) : sel === '.ck-team-list' && r.root >= 1110 ? 1110 : 960; // the Team List is 1110 px where its fatigue columns show
+    const cap = side && sel === '.ck-league-list' ? 925 * (p === 'desktop-xl' ? 1.3 : 1) : sel === '.ck-team-list' && r.root >= 1110 ? 1110 : 960; // the Team List is 1110 px where its fatigue columns show
     expect(r.w).toBeLessThanOrEqual(cap + 0.5);
     if (r.root > cap) expect(r.w).toBeCloseTo(cap, 0);
     if (side) expect(r.leftGap).toBeLessThanOrEqual(0.5);

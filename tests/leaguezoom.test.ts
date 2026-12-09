@@ -19,8 +19,8 @@ describe('leagueZoom / leagueSideBySide', () => {
       expect(w - LEAGUE_LIST_COLUMN * leagueZoom(w) - LEAGUE_MAP_GAP).toBeGreaterThanOrEqual(LEAGUE_MAP_MIN);
     }
     for (const w of [360, 736, 1000]) expect(leagueSideBySide(w)).toBe(false);
-    // the map's width at the two desktop sizes: 314 px at 1280, 633 px at 1920
-    expect(Math.floor(1248 - LEAGUE_LIST_COLUMN * leagueZoom(1248) - LEAGUE_MAP_GAP)).toBe(314);
-    expect(Math.floor(1840 - LEAGUE_LIST_COLUMN * leagueZoom(1840) - LEAGUE_MAP_GAP)).toBe(633);
+    // the map's width at the two desktop sizes: 299 px at 1280, 613 px at 1920 (CK-49: the list column 925)
+    expect(Math.floor(1248 - LEAGUE_LIST_COLUMN * leagueZoom(1248) - LEAGUE_MAP_GAP)).toBe(299);
+    expect(Math.floor(1840 - LEAGUE_LIST_COLUMN * leagueZoom(1840) - LEAGUE_MAP_GAP)).toBe(613);
   });
 });

@@ -93,7 +93,7 @@ describe('widgets: a real <a> to the game page (round 5: the matchup; round 16: 
 });
 
 describe('round 16: room for the "↗" in the desktop Team List (fatigue columns)', () => {
-  it('a Cup group tag is just "NBA Cup" there and in the League List (the group shows only in the Cup section)', () => {
+  it('a Cup group tag is just "NBA Cup" there, "Cup" in the League List’s one-line rows (CK-49; the group shows only in the Cup section)', () => {
     const cup = game({ date: '2026-11-10', utc: '2026-11-11T02:00:00Z', away: TEAM.LAL, home: TEAM.DEN, subtype: 'in-season', subLabel: 'West Group A', raw: { gameLabel: 'Emirates NBA Cup' } });
     const d = dataOf([cup]);
     const team = render(<CalendarView data={d} size={XL} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId: TEAM.LAL }} gameLink={appGameLink} />).container;
@@ -105,6 +105,7 @@ describe('round 16: room for the "↗" in the desktop Team List (fatigue columns
     expect(row.querySelector('.ck-tags')!.firstElementChild!.textContent).toBe('↗');
     cleanup();
     const league = render(<CalendarView data={d} size={XL} now={NOW} timeZone="UTC" initial={{ date: '2026-11-10' }} gameLink={appGameLink} />).container;
-    expect(league.querySelector('.ck-tag.ck-cup')!.textContent).toBe('NBA Cup');
+    expect(league.querySelector('.ck-tag.ck-cup')!.textContent).toBe('Cup');
+    expect(league.querySelector<HTMLElement>('.ck-tag.ck-cup')!.getAttribute('aria-label') ?? league.querySelector<HTMLElement>('.ck-tag.ck-cup')!.title).toMatch(/^NBA Cup/);
   });
 });

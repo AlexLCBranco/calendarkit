@@ -6,16 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-49 — League List: every game on one line, TV as a small pill you hover
-**In short:** In the League List no game takes two lines any more: a national TV game shows a small TV pill in its row, and pointing at it names the channels.
-**Batch:** A
-
-From the owner, 2026-12-09: "these cant have multiple lines so just gimme the tv thing with hoverable additional information" (MIA @ IND, whose "↗ G2/4" and "Peacock · NBC Sports Network" pill dropped to a second line).
-- Every League List row is one line and the same height, TV game or not; "↗" and the season-series chip (G2/4) stay at the right end of the line on every row.
-- A TV game shows a short pill (a TV icon, or "TV") in the row; hovering it lists the networks in full. The row keeps its green TV highlight.
-- Copied images: the same one-line row with the short pill.
-- Tests: on a night with a TV game every row has the same height; hovering the pill shows the network names.
-
 ### CK-50 — Cup bracket: a still trophy
 **In short:** The trophy in the middle of the Cup bracket ("Who lifts it?") stops moving: it is a still picture.
 **Batch:** A

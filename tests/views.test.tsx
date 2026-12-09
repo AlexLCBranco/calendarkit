@@ -65,7 +65,9 @@ describe('views: TBD and +1', () => {
     for (const a of qf) {
       expect(within(a).getByTestId('tipoff').textContent).toBe('TBD');
       expect(a.textContent).toMatch(/TBD @ TBD/);
-      expect(a.textContent).toMatch(/NBA Cup Quarterfinal/);
+      // CK-49: the League List's one-line rows give a knockout game the Slate's label (QF), the full name in its title
+      expect(within(a).getByTestId('cup-label').textContent).toBe('QF');
+      expect(within(a).getByTestId('cup-label').getAttribute('title')).toMatch(/NBA Cup Quarterfinal/);
     }
   });
 

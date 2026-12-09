@@ -260,9 +260,9 @@ test('league list: left-aligned at 1280 and 1920, right side free', async ({ pag
   });
   for (const x of [r.bar, r.strip, r.list]) expect(Math.abs(x - r.root[0])).toBeLessThan(1);
   expect(Math.abs(r.head - r.root[0])).toBeLessThan(4);
-  // the list column (LEAGUE_LIST_COLUMN 910 × zoom) leaves the right side free
+  // the list column (LEAGUE_LIST_COLUMN 925, CK-49 × zoom) leaves the right side free
   const zoom = info.project.name === 'desktop-xl' ? 1.3 : 1;
-  expect(r.right - r.root[0]).toBeCloseTo(910 * zoom, 0);
+  expect(r.right - r.root[0]).toBeCloseTo(925 * zoom, 0);
   expect(r.root[1] - r.right).toBeGreaterThan(260);
 });
 

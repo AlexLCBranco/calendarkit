@@ -26,14 +26,16 @@ export const LIST_MAX_WIDTH = 960;
  * - LEAGUE_ROW_HEIGHT: a row's height at the 14 px base (before the zoom); was 35 px.
  * - LEAGUE_LIST_COLUMN: the list column at the 14 px base. The widest row of the season measured 844 px (GSW @ DEN
  *   Oct 23, played), and an unplayed 836 px row gains ~66 px of score slots when it's played: 910 keeps every row on
- *   one line. The map gets what's left of the width.
+ *   one line. CK-49 (2026-12-09): rows never wrap (short competition labels, the TV pill, 6 px between the parts, 7 px
+ *   side padding); 925 fits every row of the season (measured: the Cup knockout nights are the widest). The map gets
+ *   what's left of the width.
  */
 export const LEAGUE_FONT_MIN = 14;
 export const LEAGUE_FONT_MAX = 18.2;
 export const LEAGUE_ZOOM_FROM = 1248;
 export const LEAGUE_ZOOM_TO = 1840;
 export const LEAGUE_ROW_HEIGHT = 40;
-export const LEAGUE_LIST_COLUMN = 910;
+export const LEAGUE_LIST_COLUMN = 925;
 /** The League List's zoom for a widget this wide (1 on tablets/phones: they keep their rows). */
 export function leagueZoom(width: number): number {
   const t = Math.min(1, Math.max(0, (width - LEAGUE_ZOOM_FROM) / (LEAGUE_ZOOM_TO - LEAGUE_ZOOM_FROM)));

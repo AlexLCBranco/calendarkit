@@ -44,6 +44,33 @@
 .ck-league-side .ck-daylist > .ck-card {
   min-height: var(--ck-row-h);
 }
+/* CK-49: a League List row is one line, TV game or not (a TV game: the short "TV" pill, its networks in the hover;
+   short competition labels; LEAGUE_LIST_COLUMN is measured against these gaps and paddings);
+   "↗" and the season-series chip close the line, so they sit at one x on every row */
+.ck-lday > .ck-daylist > .ck-card-regular {
+  flex-wrap: nowrap;
+  column-gap: 6px;
+  padding-left: 7px;
+  padding-right: 7px;
+}
+.ck-lday > .ck-daylist > .ck-card-regular > .ck-tags {
+  flex-wrap: nowrap;
+  margin-left: auto;
+  gap: 2px;
+}
+.ck-lday > .ck-daylist > .ck-card-regular .ck-tv-short {
+  padding: 0 4px;
+}
+/* the pills no taller than the row's line (a TV game's row the same height as the others) */
+.ck-lday > .ck-daylist > .ck-card-regular > .ck-tags .ck-tag {
+  line-height: 1.35;
+}
+.ck-lday > .ck-daylist > .ck-card-regular > .ck-tags > .ck-series {
+  order: 1;
+}
+.ck-lday > .ck-daylist > .ck-card-regular > .ck-tags > .ck-slate-link {
+  order: 2;
+}
 /* Calendar layouts fill the widget's height (desktop/tablet): equal rows share it; the page scrolls only when
    the content needs more. */
 .ck-root-grow {

@@ -6,7 +6,7 @@ import { SeriesChip } from '../slate/series';
 import type { Rematch, SeriesGame } from '../data/series';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { ConfPosition } from '../data/standings';
-import { finalScore, isOver, markers, nationalTv, overtime, perspective, teamLabel, tipoff, type B2BPair, type SeasonLine, type TeamRecord } from '../data/model';
+import { finalScore, isOver, markers, nationalTv, slateMarkerText, overtime, perspective, teamLabel, tipoff, type B2BPair, type SeasonLine, type TeamRecord } from '../data/model';
 import { mergedChip, mergedDays, mergedLabel, mergedTip, type ThreeInFour } from '../data/scheduleTags';
 import type { OpponentSituation } from '../data/opponent';
 import { GameLinkIcon, seasonTip, TeamLogo, TipTime } from '../slate/parts';
@@ -67,6 +67,9 @@ export interface GameCardProps {
   tif?: ThreeInFour;
   /** National TV as one "TV" pill with the network names in its tooltip (calendar cells), instead of the names. */
   tvPill?: boolean;
+  /** CK-49: a League List row kept to one line: the competitions' short labels ("Cup", "Cup QF", "R2"; the full name in
+   * the tooltip) and the short TV pill (the networks in its hover). */
+  oneLine?: boolean;
   /**
    * Team list (desktop): schedule fatigue in two fixed-width columns — the team's Fatigue component between the time
    * and the team, the opponent's right after the opponent (from `teamFatigue`) — instead of the B2B labels among the tags.
@@ -288,7 +291,7 @@ function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame[
   );
 }
 
-export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month }: GameCardProps) {
+export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month }: GameCardProps) {
   // live scores (CK-21): the game final once ESPN has it finished; `live` while it is being played
   const { game, live } = useLive(snapshotGame, now);
   const iconUrl = linkIcon ? gameLinkProp?.(game) : undefined;
@@ -432,17 +435,18 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
         m.kind === 'cup' || m.kind === 'cup-final' ? (
           <CupLabel key={m.kind + m.short} game={game} className={`ck-tag ck-${m.kind}`} long={m.long}>
             {/* the fatigue columns leave no room for "NBA Cup West Quarterfinal" on the row's line: a knockout game is
-                "Cup QF" there (the full name in the tooltip); a group game keeps "NBA Cup" */}
-            {size === 'compact' || (cols && !cupTag && m.long !== 'NBA Cup') ? m.short : cupTag ?? m.long}
+                "Cup QF" there (the full name in the tooltip); a group game keeps "NBA Cup". A League List row (oneLine, CK-49):
+                the Slate's label ("Cup", "QF") */}
+            {oneLine ? slateMarkerText(m) : size === 'compact' || (cols && !cupTag && m.long !== 'NBA Cup') ? m.short : cupTag ?? m.long}
           </CupLabel>
         ) : (
           <span key={m.kind + m.short} className={`ck-tag ck-${m.kind}`} title={m.long}>
-            {size === 'compact' ? m.short : m.long}
+            {size === 'compact' || oneLine ? m.short : m.long}
           </span>
         ),
       )}
       {game.ifNecessary === 'true' && <span className="ck-tag">if nec.</span>}
-      {tv.length > 0 && tvPill && (
+      {tv.length > 0 && (tvPill || oneLine) && (
         <span className="ck-tag ck-tv ck-tv-short" data-tip={tv.join(' · ')} aria-label={`US national TV: ${tv.join(', ')}`} role="img" tabIndex={0} data-testid="tv-badge">
           TV
         </span>
@@ -547,7 +551,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
         {!cols && b2bLabels}
         {!cols && tifChip}
         {gameChips}
-        {tv.length > 0 && !tvPill && (
+        {tv.length > 0 && !(tvPill || oneLine) && (
           <span
             className="ck-tag ck-tv"
             title={tv.length > TV_NAMES_MAX ? undefined : 'US national TV'}
