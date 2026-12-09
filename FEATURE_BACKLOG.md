@@ -45,3 +45,13 @@ From the owner, 2026-12-09: "the hover over a legue in the gauntlet and on the r
 - The click is unchanged (CK-26: it opens the Cup page on that game's group or the bracket).
 - Same in the Slate kit, so the whiteboard's NBA Slate follows without a gauntlet change. (footykit's side is FK-104.)
 - Tests: hovering a Cup label shows no table rows.
+
+### CK-52 — Team logos bigger, and no white circle in copied images either
+**In short:** Team logos are drawn bigger everywhere, and the images you copy no longer put a white circle behind them.
+**Batch:** A
+
+From the owner, 2026-12-09: "take away the fucking white background on team logos everywhere and use the space to make the actual logos bigger" ("i meant for both calendarkit and footykit"). CK-41 already took the white circle off the screen, but it kept every logo at the size it had inside the circle ("same size and place"), and copied images still draw the circles. footykit's side is FK-100.
+- Every logo grows to fill the slot the circle used to fill: League List, week view, team calendar cells, Slate cards and the Slate kit, Standings, Cup pages and brackets, pickers, pop-ups. No row, cell or card changes size.
+- The thin light outline that keeps dark logos readable (`--ck-logo-outline`) stays; if it reads as a white background at the bigger size, thin it until it does not, and say so in the report.
+- Copied images: no white circle, same look as on screen.
+- Tests: a logo's drawn size equals its slot in each view; a copied Slate image has no light disc behind a logo.
