@@ -1,6 +1,6 @@
 // Copy as image: clicks the real buttons, reads the PNG back from the clipboard and checks its pixels. For every
 // export: not blank, size = element size × the pixel ratio used, no transparent corners (dark background), every
-// logo area holds logo pixels (not just its light disc), every tricode / "@" area holds text, every B2B mark is
+// logo area holds logo pixels (not just the background behind it: CK-52 took the light disc away), every tricode / "@" area holds text, every B2B mark is
 // yellow and every national-TV badge green in the image. PNGs are saved to test-output/copy-images/ (git-ignored).
 // Desktop XL only (1920 × 1080): the week view needs a desktop width; the copy code is the same at every width.
 
@@ -151,7 +151,6 @@ async function analyze(page: Page, png: string, target: Target): Promise<Report>
         }
       const failures: string[] = [];
       const counts: Record<string, number> = {};
-      const DISC = [226, 231, 238];
       for (const r of target.regions) {
         counts[r.kind] = (counts[r.kind] ?? 0) + 1;
         const x0 = Math.round(r.x * target.ratio);
@@ -165,7 +164,8 @@ async function analyze(page: Page, png: string, target: Target): Promise<Report>
           for (let x = x0; x < x1; x++) {
             const p = px(x, y);
             total++;
-            if (r.kind === 'logo' && dist(p, DISC) > 40) hit++;
+            // a logo: pixels unlike the slot's corner, which is the background (no disc since CK-52) — a blank logo has none
+            if (r.kind === 'logo' && dist(p, base) > 40) hit++;
             else if ((r.kind === 'text' || r.kind === 'score') && dist(p, base) > 60) hit++;
             else if (r.kind === 'rest' && dist(p, base) > 40) hit++; // muted date + "Rest"
             else if (r.kind === 'tif' && p[2]! > p[1]! + 20 && p[2]! > p[0]! + 8) hit++; // purple (blue well above green and red)
