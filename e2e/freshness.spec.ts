@@ -48,6 +48,7 @@ test('stamp in the viewer\'s zone (in ⓘ\'s popover), muted while fresh; orange
 
 test('Try again: the first request fails, the retry loads the schedule', async ({ page }) => {
   let n = 0;
+  await page.clock.setFixedTime(new Date('2026-11-15T15:00:00Z')); // a night with games (the real clock may land on a day without any)
   await page.route('**/data/schedule.json', (route) => (++n === 1 ? route.fulfill({ status: 503, body: 'down' }) : route.continue()));
   await page.goto('/calendar/');
   await expect(page.getByRole('alert')).toContainText('HTTP 503');
