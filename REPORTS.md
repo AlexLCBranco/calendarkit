@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch A: CK-48, CK-49
+
+**Built:** CK-48 — the two-row menu (v1.103.0): Slate · Schedule · Cup · Standings always on the top row with "calendarkit" at the left (footykit FK-106's look), the open section's parts on the second row, still 92 px; the trail is gone; the Slate is its own section (out of the List / Calendar switch). CK-49 — League List rows on one line (v1.104.0): a "TV" pill (networks on hover), "↗" and the series chip at the end of every row. v1.104.1: the row's hover copy button moved just outside the row so it no longer covers "↗".
+**Not built yet (session stopped to stay short, batch rule):** CK-50 (still trophy), CK-51 (Cup label hover without table), CK-52 (bigger logos, no disc in copies) — still Batch A, next session.
+**Choices made without asking** (say if you want any changed):
+- Slate's second row has the team box alone (no All teams); picking a team opens its List in Schedule. Schedule comes back to the team and view it was left on.
+- The Cup's pages (Groups · Bracket · Schedule · Simulator · History) are the Cup's parts at the left; on its Team schedule, All teams + the team box moved to the right with the list switches.
+- To keep rows to one line, League List competition labels are short ("Cup", "QF", full name on hover) and the list is a bit wider (925 px before the zoom, was 910; measured over the whole season); the map at 1280 is 299 px (was 314).
+**Checked automatically:** lint, typecheck, unit (986), Playwright (all four groups + perf). New: e2e/ck48.spec.ts, e2e/ck49.spec.ts. Three old tests were failing on today's date (no games on Dec 9): now pinned to a game night.
+**Blocked / ideas added:** none. **Test by hand:** only taste: the two header rows next to footykit's, and a busy League List night.
+
 ## 2026-12-08 — Batch: CK-47
 
 **Built:** CK-47 — The "⋯" game button also shows on the cards given to the whiteboard (v1.102.0). `SlateCopy` takes `gameMenu`: each card of a copy shown live gets the Slate page's button in the away row's "@" cell (❄ on a cold game), same card sizes. Without `gameMenu` a copy is as before, so calendarkit's own pages and the copied image are unchanged.
