@@ -479,6 +479,8 @@ test.describe('Cup schedule fits the window', () => {
   for (const size of [{ width: 1920, height: 950 }, { width: 1600, height: 1000 }]) {
     test(`${size.width}×${size.height}: League By group and By date, all 67 games on one screen, real and full-Cup data`, async ({ page }) => {
       await page.setViewportSize(size);
+      // a night with games (on the real clock a day without any, e.g. between the Cup's knockout nights, left the List empty)
+      await page.clock.setFixedTime(new Date('2026-11-15T15:00:00Z'));
       // the League List's row text at this size, to compare
       await page.goto(`${APP}?view=league&layout=list`);
       await expect(page.locator('.ck-card').first()).toBeVisible();
