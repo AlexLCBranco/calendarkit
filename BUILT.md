@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-09
+- League List: the row's copy button no longer covers "↗" (v1.104.1)
+  Pointing at a League List row shows its small copy button just outside the row's right end, so "↗" stays clickable.
 - CK-49 — League List: every game on one line, TV as a small pill you hover (v1.104.0)
   Every League List row is one line and the same height: a national TV game shows a small green "TV" pill (pointing at it names the networks), Cup games say "Cup" or "QF" (the full name on hover), and "↗" with the season-series chip end every row at the same place; the list is a little wider (925 px before the zoom).
 - CK-48 — The two-row menu: main sections on top, their parts under them, Slate always there (v1.103.0)

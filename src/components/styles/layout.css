@@ -71,6 +71,13 @@
 .ck-lday > .ck-daylist > .ck-card-regular > .ck-tags > .ck-slate-link {
   order: 2;
 }
+/* "↗" ends the row now: the row's hover copy button sits just outside its right edge (in the gap before the map; still
+   the row's child, so it stays while the pointer moves onto it), never over "↗" */
+.ck-lday > .ck-daylist > .ck-card-regular > .ck-copy-hover {
+  top: 50%;
+  right: -22px;
+  transform: translateY(-50%);
+}
 /* Calendar layouts fill the widget's height (desktop/tablet): equal rows share it; the page scrolls only when
    the content needs more. */
 .ck-root-grow {
