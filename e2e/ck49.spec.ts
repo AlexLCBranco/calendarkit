@@ -58,3 +58,24 @@ test('hovering the TV pill names the networks in full', async ({ page }) => {
   // the TV green stays (the pill's text and edge)
   expect(await pill.evaluate((p) => [getComputedStyle(p).color, getComputedStyle(p).borderTopColor])).toEqual(['rgb(63, 182, 139)', 'rgb(63, 182, 139)']);
 });
+
+test("a row's hover copy button covers neither ↗ nor the map (v1.104.1 put it over the map's edge at 1920)", async ({ page }) => {
+  await page.goto(`${APP}?view=league&layout=list&date=2026-11-02`);
+  await expect(page.locator('[data-testid="league-map"] .ck-map-svg')).toBeVisible();
+  const card = page.locator('[data-testid="league-list"] .ck-card').first();
+  await card.hover();
+  await expect(card.locator('> [data-testid="copy-game"]')).toHaveCSS('opacity', '1');
+  const r = await page.evaluate(() => {
+    const map = document.querySelector('[data-testid="league-map"]')!.getBoundingClientRect();
+    return [...document.querySelectorAll<HTMLElement>('[data-testid="league-list"] .ck-card')].map((c) => {
+      const b = c.querySelector(':scope > [data-testid="copy-game"]')!.getBoundingClientRect();
+      const l = c.querySelector('[data-testid="game-link"]')!.getBoundingClientRect();
+      return { id: c.dataset.gameId, overLink: b.left < l.right && b.right > l.left && b.top < l.bottom && b.bottom > l.top, pastMap: b.right - map.left, w: b.width };
+    });
+  });
+  for (const x of r) {
+    expect(x.overLink, x.id).toBe(false);
+    expect(x.pastMap, x.id).toBeLessThanOrEqual(0);
+    expect(x.w, x.id).toBeGreaterThan(0);
+  }
+});

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-09
+- League List: the row's copy button no longer reaches over the map (v1.107.1)
+  At 1920 px wide the small copy button beside a League List row reached 4 px over the map's edge; it now sits in the gap before the map, still clear of "↗".
 - CK-52 — Team logos bigger, and no white circle in copied images either (v1.107.0)
   Every team logo now fills the space its old white circle took (about a quarter bigger, no row or card changes size), and copied images show the logos as on screen, with no white circle behind them.
 - CK-51 — Hovering the "Cup" label no longer opens the group table (v1.106.0)

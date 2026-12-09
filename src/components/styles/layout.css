@@ -75,7 +75,7 @@
    the row's child, so it stays while the pointer moves onto it), never over "↗" */
 .ck-lday > .ck-daylist > .ck-card-regular > .ck-copy-hover {
   top: 50%;
-  right: -22px;
+  right: -17px; /* -22 reached 4 px over the map at 1920 (the gap before it is 18 px) */
   transform: translateY(-50%);
 }
 /* Calendar layouts fill the widget's height (desktop/tablet): equal rows share it; the page scrolls only when
