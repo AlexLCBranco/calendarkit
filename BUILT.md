@@ -18,6 +18,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - CK-48 — The two-row menu: main sections on top, their parts under them, Slate always there (v1.103.0)
   The header is two rows at the same 92 px: Slate, Schedule, Cup and Standings always on the top row (the open one lit), the open section's parts on the second row (All teams and the team box, the Cup's pages, the Standings seasons) with the page's own buttons at its right; the Slate left the List / Calendar switch and the "you are here" trail is gone.
 ### Internal
+- e2e: the Slate pixel comparison (slate-same) takes v1.107.0 as its reference, on purpose: CK-52 changes how the logos are drawn
 - e2e: the Cup schedule fit test pins its clock to a night with games (on a day without any, like today between the Cup's knockout nights, the League List it measures first was empty); so do the schedule's retry test and the smoke test; the Cup tag test reads the League List's short "Cup" (CK-49)
 
 ## 2026-12-08

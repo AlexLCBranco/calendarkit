@@ -11,7 +11,7 @@ import { APP } from './app';
 import { serveRef } from './refbuild';
 import { copySlate } from './slatecopy';
 
-const REF = { commit: '93eb300dc92fc4641df1f7cdb35bbc3b311d8b28', version: '1.96.0' }; // moved on purpose: CK-41 takes the logos' disc away (was bed0a48, v1.85.0)
+const REF = { commit: 'bb3792aa0e0ee1f21a94113772d8535e5eab0a25', version: '1.107.0' }; // moved on purpose: CK-52 makes the logos fill their slot and drops the disc from copies (was 93eb300, v1.96.0)
 const NOW = new Date('2026-11-15T15:00:00Z');
 const SIZES = [1, 5, 12, 15];
 
