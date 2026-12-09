@@ -6,16 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-51 — Hovering the "Cup" label does not open the group table
-**In short:** Pointing at a game's "Cup" label no longer pops up the group standings; it only says what the game is.
-**Batch:** A
-
-From the owner, 2026-12-09: "the hover over a legue in the gauntlet and on the regular websites shouldnt give me the standings". Today CK-27 pops up the game's group table.
-- The hover shows one line (NBA Cup, the group or the knockout round, what a click does). No table.
-- The click is unchanged (CK-26: it opens the Cup page on that game's group or the bracket).
-- Same in the Slate kit, so the whiteboard's NBA Slate follows without a gauntlet change. (footykit's side is FK-104.)
-- Tests: hovering a Cup label shows no table rows.
-
 ### CK-52 — Team logos bigger, and no white circle in copied images either
 **In short:** Team logos are drawn bigger everywhere, and the images you copy no longer put a white circle behind them.
 **Batch:** A

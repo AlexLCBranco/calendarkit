@@ -65,33 +65,34 @@ test.describe('CK-26: the Cup label opens the Cup page', () => {
   });
 });
 
-test('CK-27: hovering the Cup label shows the group, both teams highlighted; a click inside pins it', async ({ page }) => {
+test('CK-51: hovering the Cup label says what the game is in one line, no table; a click inside pins it', async ({ page }) => {
   await at(page, CUP_NIGHT, '?view=league&layout=slate');
   const label = page.locator('[data-testid="slate"] a[data-testid="cup-label"]').first();
   const g = byId.get((await label.getAttribute('data-cup-link'))!)!;
   await label.hover();
   const pop = page.getByTestId('cup-popup');
   await expect(pop).toBeVisible();
-  await expect(pop.getByTestId('cup-pop-group')).toHaveCount(1);
-  await expect(pop.getByTestId('cup-pop-group')).toHaveAttribute('data-group', g.gameSubLabel!);
-  await expect(pop.locator('tbody tr')).toHaveCount(5);
-  const on = await pop.locator('tbody tr[data-on]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-team')).sort());
-  expect(on).toEqual([g.awayTeam.teamTricode, g.homeTeam.teamTricode].sort());
-  // every row: a Cup record
-  for (const rec of await pop.locator('.ck-cuppop-rec').allTextContents()) expect(rec).toMatch(/^\d-\d$/);
-  await expect(pop.getByTestId('cup-pop-foot')).toHaveText('Click the label: Open the NBA Cup page');
+  await expect(pop.getByTestId('cup-pop-line')).toHaveText(`NBA Cup · ${g.gameSubLabel!.replace(' Group ', ' ')} · click: open the NBA Cup page`);
+  // no group table (CK-27's), no rows
+  await expect(pop.locator('table, tr')).toHaveCount(0);
   // away: closed fast
   await page.mouse.move(5, 600);
   await expect(pop).toBeHidden({ timeout: 1000 });
   // a click inside pins it
   await label.hover();
-  await pop.locator('th').first().click();
+  await pop.getByTestId('cup-pop-line').click();
   await expect(pop).toHaveAttribute('data-pinned', 'true');
   await page.mouse.move(5, 600);
   await page.waitForTimeout(300);
   await expect(pop).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(pop).toBeHidden();
+  // the League List row's label: the same one line, no table
+  await at(page, CUP_NIGHT, '?view=league&layout=list');
+  const rowLabel = page.locator('a[data-testid="cup-label"]').first();
+  await rowLabel.hover();
+  await expect(pop.getByTestId('cup-pop-line')).toContainText('NBA Cup · ');
+  await expect(pop.locator('table, tr')).toHaveCount(0);
 });
 
 test.describe('CK-28: a record opens the team\'s List', () => {

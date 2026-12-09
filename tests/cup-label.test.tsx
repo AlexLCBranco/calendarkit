@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
-// CK-26 / CK-27 / CK-28 / CK-31: the Cup label (a link to the Cup page, its group popup), the record link (the team's
+// CK-26 / CK-51 / CK-28 / CK-31: the Cup label (a link to the Cup page, its one-line popup), the record link (the team's
 // List) and the season-series popup's playoff games of a past season.
 import { cleanup, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cupStandingsOf } from '../src/data/cup';
-import { cupFocusOf, cupPath, cupPopupData } from '../src/data/cupPopup';
+import { cupFocusOf, cupPopupData } from '../src/data/cupPopup';
 import { pastPlayoffs, playoffLine, seriesKey, type HistSeason } from '../src/data/nbaHistory';
 import { pastMeetings, pastStatus, type PastSeasons } from '../src/data/pastSeries';
 import { CupLabel, CupLinkContext, CupPopupBody, cupLinkTarget, cupPageUrl } from '../src/slate/cupLink';
@@ -63,31 +62,21 @@ describe('CK-26: where a Cup label leads', () => {
   });
 });
 
-describe('CK-27: the popup of a group game', () => {
-  it('its data is the Cup standings\' table of that group, the two teams marked', () => {
-    const d = cupPopupData(data, groupGame.gameId)!;
-    expect(d.kind).toBe('groups');
-    if (d.kind !== 'groups') return;
-    const table = cupStandingsOf(data).standings.groups.find((g) => g.group === groupGame.gameSubLabel)!;
-    expect(d.tables).toEqual([table]);
-    expect(d.teams.sort()).toEqual([groupGame.awayTeam.teamId, groupGame.homeTeam.teamId].sort());
-  });
-  it('rendered: five teams in the standings\' order with W-L and differential, the game\'s two highlighted', () => {
-    const el = render(<CupPopupBody data={data} gameId={groupGame.gameId} linked />);
-    const table = cupStandingsOf(data).standings.groups.find((g) => g.group === groupGame.gameSubLabel)!;
-    const rows = [...el.container.querySelectorAll('tbody tr')];
-    expect(rows.map((r) => r.getAttribute('data-team'))).toEqual(table.teams.map((t) => t.tricode));
-    expect(rows.map((r) => r.querySelector('.ck-cuppop-rec')!.textContent)).toEqual(table.teams.map((t) => `${t.w}-${t.l}`));
-    expect(rows.filter((r) => r.hasAttribute('data-on')).map((r) => r.getAttribute('data-team')).sort()).toEqual([groupGame.awayTeam.teamTricode, groupGame.homeTeam.teamTricode].sort());
-    expect(el.getByTestId('cup-pop-foot').textContent).toBe('Click the label: Open the NBA Cup page');
-  });
-  it('a knockout game: each decided team\'s way through the Cup (none while the teams are not decided)', () => {
+describe('CK-51: the popup is one line, no table', () => {
+  it('a group game: its group; a knockout game: its round', () => {
+    expect(cupPopupData(data, groupGame.gameId)).toEqual({ kind: 'group', group: groupGame.gameSubLabel.replace(' Group ', ' ') });
     const d = cupPopupData(data, knockout.gameId)!;
     expect(d.kind).toBe('knockout');
-    if (d.kind === 'knockout') expect(d.paths.length).toBe([knockout.homeTeam.teamId, knockout.awayTeam.teamId].filter(Boolean).length);
-    const path = cupPath(data, groupGame.homeTeam.teamId);
-    expect(path[0]!.round).toBe('Group play');
-    expect(path[0]!.text).toMatch(/^\d(st|nd|rd|th) in (West|East) [ABC], \d-\d/);
+    if (d.kind === 'knockout') expect(['Quarterfinal', 'Semifinal', 'Final']).toContain(d.round);
+  });
+  it('rendered: "NBA Cup · West A · click: open the NBA Cup page", no table rows', () => {
+    const el = render(<CupPopupBody data={data} gameId={groupGame.gameId} linked />);
+    expect(el.getByTestId('cup-pop-line').textContent).toBe(`NBA Cup · ${groupGame.gameSubLabel.replace(' Group ', ' ')} · click: open the NBA Cup page`);
+    expect(el.container.querySelectorAll('table, tr')).toHaveLength(0);
+    cleanup();
+    const k = render(<CupPopupBody data={data} gameId={knockout.gameId} linked={false} />);
+    expect(k.getByTestId('cup-pop-line').textContent).toMatch(/^NBA Cup · (Quarterfinal|Semifinal|Final)$/);
+    expect(k.container.querySelectorAll('table, tr')).toHaveLength(0);
   });
   it('a game that is not a Cup game has no popup', () => {
     expect(cupPopupData(data, plain.gameId)).toBeUndefined();

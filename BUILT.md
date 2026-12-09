@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-09
+- CK-51 — Hovering the "Cup" label no longer opens the group table (v1.106.0)
+  Pointing at a game's "Cup" label shows one line (NBA Cup, its group or knockout round, and that a click opens the Cup page) instead of the group standings; the click is unchanged, and the whiteboard's NBA Slate follows.
 - CK-50 — Cup bracket: a still trophy (v1.105.0)
   The trophy in the middle of the Cup bracket no longer glows in and out or bobs: it is a still picture (the winner's path still lights up in their colour).
 - League List: the row's copy button no longer covers "↗" (v1.104.1)
