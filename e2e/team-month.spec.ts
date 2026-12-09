@@ -250,7 +250,7 @@ const LOGO_PAGES: [string, string][] = [
   ['Standings', '?view=standings'],
 ];
 for (const [name, search] of LOGO_PAGES) {
-  test(`logos on ${name}: no disc behind them, a light outline, the same slot as before`, async ({ page }) => {
+  test(`logos on ${name}: no disc behind them, a light outline, the logo fills the slot (CK-52)`, async ({ page }) => {
     await open(page, search);
     if (name === 'the team month') await page.getByTestId('team-picker').click(); // the picker's 30 logos too
     const logos = await page.evaluate(() =>
@@ -270,14 +270,14 @@ for (const [name, search] of LOGO_PAGES) {
       expect(l.border).toBe('0px');
       expect(l.shadow).toBe('none');
       expect(l.filter).toContain('drop-shadow');
-      // the disc's slot and the logo inside it, unchanged
+      // the disc's old slot, unchanged; the logo fills it (CK-52: it was the disc's inner 80 %)
       expect(Math.abs(l.w - l.slot)).toBeLessThanOrEqual(0.5);
-      expect(Math.abs(l.imgW - l.slot * 0.8)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(l.imgW - l.slot)).toBeLessThanOrEqual(0.5);
     }
   });
 }
 
-test('a copied image keeps the logo discs', async ({ page }) => {
+test('CK-52: a copied image has no logo discs, the outline kept', async ({ page }) => {
   await open(page);
   const look = await page.evaluate(() => {
     const cell = document.querySelector<HTMLElement>('.ck-team-grid .ck-cell-game')!;
@@ -287,6 +287,6 @@ test('a copied image keeps the logo discs', async ({ page }) => {
     cell.classList.remove('ck-capturing');
     return out;
   });
-  expect(look.bg).not.toBe('rgba(0, 0, 0, 0)');
-  expect(look.filter).toBe('none');
+  expect(look.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(look.filter).toContain('drop-shadow');
 });

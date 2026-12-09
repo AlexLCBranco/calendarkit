@@ -653,8 +653,8 @@ a.ck-streak-game:hover {
 }
 .ck-sq-logo img {
   display: block;
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
   filter: var(--ck-logo-outline);
 }

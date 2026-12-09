@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-09
+- CK-52 — Team logos bigger, and no white circle in copied images either (v1.107.0)
+  Every team logo now fills the space its old white circle took (about a quarter bigger, no row or card changes size), and copied images show the logos as on screen, with no white circle behind them.
 - CK-51 — Hovering the "Cup" label no longer opens the group table (v1.106.0)
   Pointing at a game's "Cup" label shows one line (NBA Cup, its group or knockout round, and that a click opens the Cup page) instead of the group standings; the click is unchanged, and the whiteboard's NBA Slate follows.
 - CK-50 — Cup bracket: a still trophy (v1.105.0)
