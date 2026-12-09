@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-09
+- CK-50 — Cup bracket: a still trophy (v1.105.0)
+  The trophy in the middle of the Cup bracket no longer glows in and out or bobs: it is a still picture (the winner's path still lights up in their colour).
 - League List: the row's copy button no longer covers "↗" (v1.104.1)
   Pointing at a League List row shows its small copy button just outside the row's right end, so "↗" stays clickable.
 - CK-49 — League List: every game on one line, TV as a small pill you hover (v1.104.0)

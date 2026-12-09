@@ -119,3 +119,19 @@ test('Groups after the last group night: the tables are final, not "if group pla
   await page.goto(`${APP}?view=cup&cup=standings`);
   await expect(page.getByTestId('cup-ifended')).toHaveText('Final group tables');
 });
+
+test('CK-50: the trophy is a still picture (no running animation, also on the trophy box)', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await page.goto(`${APP}?view=cup&cup=bracket`);
+  const trophy = page.locator('.ck-lb-trophy');
+  await expect(trophy).toBeVisible();
+  const moving = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.ck-lb-trophy, .ck-lb-champ, .ck-kb-trophy, .ck-hb-trophy')].map((e) => ({
+      cls: e.className,
+      name: getComputedStyle(e).animationName,
+      running: e.getAnimations().length,
+    })),
+  );
+  expect(moving.length).toBeGreaterThan(0);
+  for (const m of moving) expect(m, m.cls).toMatchObject({ name: 'none', running: 0 });
+});

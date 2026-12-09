@@ -161,14 +161,8 @@
 .ck-lb-trophy {
   font-size: 64px;
   line-height: 1;
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--ck-cup) 80%, transparent));
-  animation: ck-lb-glow 2.6s ease-in-out infinite;
-}
-@keyframes ck-lb-glow {
-  50% {
-    filter: drop-shadow(0 0 18px var(--ck-cup));
-    transform: translateY(-2px) scale(1.04);
-  }
+  /* a still picture (CK-50): no glow pulse, no bob */
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ck-cup) 80%, transparent));
 }
 .ck-lb-champ-q {
   font-size: 18px;
@@ -343,7 +337,6 @@ a.ck-lb-ghead:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ck-lb-trophy,
   .ck-lb-live,
   .ck-lb-line-live {
     animation: none;

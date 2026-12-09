@@ -6,15 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-50 — Cup bracket: a still trophy
-**In short:** The trophy in the middle of the Cup bracket ("Who lifts it?") stops moving: it is a still picture.
-**Batch:** A
-
-From the owner, 2026-12-09: "take away this trophy animation on calendarkit just gimme a static version".
-- `CupLiveBracket`'s trophy (`.ck-lb-trophy`, `bracket.css`) and its glow do not animate. Same for any other moving trophy (Cup history, the simulator's bracket), if one moves.
-- The winner's path lighting up in its team colour is not part of this.
-- Tests: the trophy element has no running animation.
-
 ### CK-51 — Hovering the "Cup" label does not open the group table
 **In short:** Pointing at a game's "Cup" label no longer pops up the group standings; it only says what the game is.
 **Batch:** A
