@@ -2,6 +2,15 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch A: CK-50, CK-51, CK-52
+
+**Built:** CK-50 — the Cup bracket's trophy is a still picture (v1.105.0; it was the only moving trophy). CK-51 — pointing at a "Cup" label shows one line, e.g. "NBA Cup · West A · click: open the NBA Cup page" or "NBA Cup · Semifinal", no group table or paths; the click is unchanged; the Slate kit has it too, so the whiteboard follows without a gauntlet change (v1.106.0). CK-52 — every team logo fills the slot its old circle took (it was 80 % of it; nothing changed size), day-strip and series-popup logos 13 → 16 px, and copied images have no light circle, same look as on screen (v1.107.0). v1.107.1: the League List row's copy button (moved outside the row in v1.104.1) reached 4 px over the map at 1920 px; it sits in the gap now.
+**The logo outline:** kept as it was; at the bigger size it still reads as a hairline, not a white background (checked on a copied Slate), so it was not thinned.
+**Batch A is done.** No batches left: the backlog is empty.
+**Checked automatically:** lint, typecheck, unit (985), Playwright (all four groups + perf). New: e2e/ck52.spec.ts; tests changed with CK-51/52 (one-line popup, logos fill the slot, copies without the disc); the Slate pixel comparison's reference moved to v1.107.0 on purpose; the copy check now finds a logo against its background.
+**Flaky:** notes.spec "two tabs" failed once (1 of 9 runs, then 6 of 6 alone; 11 of 11 on the code before this batch): the other tab's update overwrote a just-typed character. Untouched by this batch; worth a look if it repeats.
+**Blocked / ideas added:** none. **Test by hand:** only taste: the bigger logos on a busy night, and the outline on dark logos (SAS, MEM).
+
 ## 2026-12-09 — Batch A: CK-48, CK-49
 
 **Built:** CK-48 — the two-row menu (v1.103.0): Slate · Schedule · Cup · Standings always on the top row with "calendarkit" at the left (footykit FK-106's look), the open section's parts on the second row, still 92 px; the trail is gone; the Slate is its own section (out of the List / Calendar switch). CK-49 — League List rows on one line (v1.104.0): a "TV" pill (networks on hover), "↗" and the series chip at the end of every row. v1.104.1: the row's hover copy button moved just outside the row so it no longer covers "↗".
