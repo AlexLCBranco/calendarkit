@@ -6,16 +6,23 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-48 — "Slate" as a main menu tab, always there
-**In short:** The top bar gets a "Slate" tab beside Schedule, Cup and Standings that is on every page, so the day's Slate is always one click away.
+### CK-48 — The two-row menu: main sections on top, their parts under them, Slate always there
+**In short:** The header becomes two tidy rows, the main sections (Slate, Schedule, Cup, Standings) on top and the open section's parts under them, at the same height as today, so the Slate is one click away from every page.
 **Batch:** A
 
-From the owner, 2026-12-09: "the slate has to be like a main menu tab at all times on calendarkit and footykit". Today the Slate is one of the Schedule's views (List / Calendar / Slate), so it is not in reach from a team's page, the Cup or Standings. footykit's side is FK-106.
-- "Slate" is a main tab on every page: a team's views, Cup, Standings, History. One click opens the league's Slate on the day last looked at (today when none).
-- It leaves the List / Calendar / Slate view switch (no two ways shown side by side).
-- The top bar keeps one row and its height; nothing goes under the header line.
-- The page title, back / forward and the address keep working for the Slate as today.
-- Tests: from a team's calendar, the Cup and Standings, one click on "Slate" opens the Slate; the view switch no longer lists Slate.
+From the owner, 2026-12-09: "the slate has to be like a main menu tab at all times on calendarkit and footykit"; "there should be a main section and sub sections on the main menu not every tab put side by side on a straight line"; on a screenshot of Sofascore's two-row header: "i think this should be the baseline so no left side menus"; on the mock-up for both apps: "that looks better than the current design" and, once told it is the same 92 px as today's header, "if its the same size then im cool with it". Today the Slate is one of the Schedule's views (List / Calendar / Slate), out of reach from a team's page, the Cup and Standings. footykit's side is FK-106: the two headers must look like one site's.
+- Same height as today: the pinned header stays 92 px on a full-size window (top row 36 px, second row 38 px). Not one pixel taller, and nothing under it (CK-33 still holds). A test pins the height.
+- Top row: back / forward arrows and the app's name at the left; the main sections in the middle (the open one lit); the search at the right.
+- Second row: the open section's sub-sections at the left (the open one lit); that page's own controls at the right (dates, views, switches), as today.
+- The "you are here" trail goes: the lit section and lit sub-section say where you are. Every jump the trail's menus gave must still be one click away in the two rows.
+- No menu down the left side. No section hidden behind a hover: every main section is always on screen.
+- Old addresses, back / forward, page titles keep working.
+- Main sections and their parts:
+  - Slate: the league's Slate on the day last looked at (today when none). It leaves the List / Calendar / Slate switch.
+  - Schedule: "All teams" (always on screen, CK-33) · the team picker (a picked team shows as the lit part, with its logo and full name); List / Calendar and the dates at the right.
+  - Cup: the Cup's own pages as they are today (Groups, Bracket, Schedule, Simulator, History).
+  - Standings: its own pages and column sets as today.
+- Tests: the header is 92 px on every page; from a team's calendar, the Cup and Standings one click on "Slate" opens the Slate; the view switch no longer lists Slate.
 
 ### CK-49 — League List: every game on one line, TV as a small pill you hover
 **In short:** In the League List no game takes two lines any more: a national TV game shows a small TV pill in its row, and pointing at it names the channels.
