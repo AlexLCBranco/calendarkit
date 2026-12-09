@@ -20,6 +20,7 @@ const shot = (page: Page, name: string, project: string) => page.screenshot({ pa
 
 test('league view and team view render without console errors', async ({ page }, info) => {
   const errors = collectErrors(page);
+  await page.clock.setFixedTime(new Date('2026-11-15T15:00:00Z')); // a night with games (the real clock may land on a day without any)
   await page.goto('/calendar/');
 
   // League → List (default): game days with games, week strip, TV filter.
