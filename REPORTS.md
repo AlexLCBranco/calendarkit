@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-10 — Batch B: CK-54
+
+**Built:** CK-54 — Slate: a link to Underdog NBA's page on X (v1.109.0). The Slate's top line (after the first tip-off countdown) has one small "Underdog ↗" link, hover "Underdog NBA on X: who is in, who is out, starting fives", opening https://x.com/UnderdogNBA in a new tab. It is not in the copied image.
+**Account check (2026-12-10):** x.com answers 404 for @Underdog__NBA (the same as for a made-up name) and 200 for @UnderdogNBA, so the link uses @UnderdogNBA.
+**Gauntlet:** the whiteboard's Slate widget does not get the link by itself: the link is on calendarkit's own Slate page frame, not in the kit's cards. The address is in the kit now (`UNDERDOG_URL`), but showing it on the widget needs a gauntlet item.
+**Blocked:** none. **Ideas added:** none. **Test by hand:** nothing (e2e covers the link, the new tab and the copy).
+**Batches waiting:** none (backlog is empty).
+
 ## 2026-12-10 — Batch A: CK-53
 
 **Built:** CK-53 — Playoff race (v1.108.0). A "Playoff race" button beside "If the season ended today" in Standings (one of the two at a time) shows West and East side by side on one screen: all 15 teams, a line after 6th "▲ Straight to the playoffs" and after 10th "▲ Last play-in spot", 7th–10th marked "Play-in"; per team its record, games from each line ("2½ ahead", "1 behind", "level"), games left, last 5 (W/L squares), next 3 and its race games (count; hover lists them). Teams open their calendar, every result, next game and race game opens its game page. Under the tables the seven tie-breakers in plain words, in the NBA's order, the three-or-more rule, and a real tie from the table (today: "DAL and GSW are level at 12-10. DAL goes first on step 1…"). It follows the Standings' past date.

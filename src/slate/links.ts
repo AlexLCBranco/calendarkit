@@ -11,6 +11,9 @@ export type GameLink = (game: ScheduleGame) => string | undefined;
  * pattern as rotationkit: an empty value hides the "↗" on every game. The URL rule was verified on the live site on
  * 2026-10-29 (see gameLinkUrl).
  */
+/** CK-54: Underdog NBA's page on X (lineups, injury news; checked 2026-12-10: @Underdog__NBA no longer opens). */
+export const UNDERDOG_URL = 'https://x.com/UnderdogNBA';
+
 export const HOOPSJUNKIE_BASE_URL: string = 'https://hoopsjunkie.io';
 
 export const isGameLinkConfigured = (base: string = HOOPSJUNKIE_BASE_URL) => /^https?:\/\/\S+$/.test(base);

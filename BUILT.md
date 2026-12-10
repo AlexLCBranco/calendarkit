@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-10
+- CK-54 — Slate: a link to Underdog NBA's page on X (v1.109.0)
+  The Slate's top line has a small "Underdog ↗" link that opens Underdog NBA (@UnderdogNBA) on X in a new tab; it is not in the copied image.
 - CK-53 — Playoff race: who is in, who is in the play-in, who is out (v1.108.0)
   A "Playoff race" button beside "If the season ended today" in Standings shows West and East on one screen with the "Straight to the playoffs" and "Last play-in spot" lines, each team's games from both lines, last 5, next 3 and its games left against teams in the same race, and the tie-breakers in plain words with a tie from today's table.
 

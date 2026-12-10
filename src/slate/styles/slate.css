@@ -666,6 +666,19 @@ a.ck-streak-game:hover {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* The Slate page's "Underdog ↗" link to Underdog NBA on X (CK-54; SlateView's top line, never in a copy) */
+.ck-slate-underdog {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ck-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ck-slate-underdog:hover,
+.ck-slate-underdog:focus-visible {
+  color: var(--ck-text);
+  text-decoration: underline;
+}
 /* A card's game button (CK-15), in the away row's empty "@" cell: no width of its own */
 .ck-game-menu {
   width: 13px;
