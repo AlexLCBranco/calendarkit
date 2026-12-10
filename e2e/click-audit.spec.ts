@@ -11,10 +11,21 @@ import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
 
 const NOW = new Date('2026-11-15T15:00:00Z'); // Sun Nov 15, 12:00 in São Paulo (the tests' zone): games to come
-// the snapshot's last night with finals, read here: "a past night" opens the day after it, then steps back one day
+// the snapshot's last night with finals, read here: "a past night" opens on the next night with games (the day after
+// may have none), then steps back to it
 const raw = JSON.parse(readFileSync('public/data/schedule.json', 'utf8')) as { leagueSchedule: { gameDates: { games: { gameStatus: number; gameDateEst: string }[] }[] } };
 const lastFinal = raw.leagueSchedule.gameDates.flatMap((d) => d.games).filter((g) => g.gameStatus === 3).map((g) => g.gameDateEst.slice(0, 10)).sort().at(-1)!;
-const AFTER = new Date(Date.parse(`${lastFinal}T12:00:00Z`) + 86_400_000 + 3 * 3_600_000); // next day, 12:00 in São Paulo
+const nextNight = raw.leagueSchedule.gameDates.flatMap((d) => d.games).map((g) => g.gameDateEst.slice(0, 10)).filter((d) => d > lastFinal).sort()[0]!;
+const AFTER = new Date(Date.parse(`${nextNight}T12:00:00Z`) + 3 * 3_600_000); // that night, 12:00 in São Paulo
+/** Back to the last night with finals (the address writes the day looked at). */
+const backToFinals = async (p: Page) => {
+  for (let i = 0; i < 7 && !p.url().includes(`date=${lastFinal}`); i++) {
+    const before = p.url();
+    await p.getByRole('button', { name: 'Previous day' }).first().click();
+    await expect(p).not.toHaveURL(before);
+  }
+  await expect(p).toHaveURL(new RegExp(`date=${lastFinal}`));
+};
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-xl', 'desktop, 1920 px: every view fits'));
 
@@ -25,8 +36,8 @@ const VIEWS: View[] = [
   { name: 'League Calendar, 1 week', search: '?view=league&layout=calendar&weeks=1', ready: '.ck-month-game' },
   { name: 'League Calendar, 2 weeks', search: '?view=league&layout=calendar&weeks=2', ready: '.ck-month-game' },
   { name: 'Slate', search: '?view=league&layout=slate', ready: '.ck-slate-card' },
-  { name: 'Slate, a past night (finals)', search: '?view=league&layout=slate', ready: '.ck-slate-card', now: AFTER, prepare: (p) => p.getByRole('button', { name: 'Previous day' }).first().click() },
-  { name: 'League List, a past night (finals)', search: '?view=league&layout=list', ready: '[data-testid="league-list"] [data-game-id]', now: AFTER, prepare: (p) => p.getByRole('button', { name: 'Previous day' }).first().click() },
+  { name: 'Slate, a past night (finals)', search: '?view=league&layout=slate', ready: '.ck-slate-card', now: AFTER, prepare: backToFinals },
+  { name: 'League List, a past night (finals)', search: '?view=league&layout=list', ready: '[data-testid="league-list"] [data-game-id]', now: AFTER, prepare: backToFinals },
   { name: 'Team List with finals', search: '?view=team&layout=list&team=BOS', ready: '[data-testid="team-list"] article', now: AFTER },
   { name: 'Team List', search: '?view=team&layout=list&team=BOS', ready: '[data-testid="team-list"] article' },
   { name: 'Team Calendar', search: '?view=team&layout=calendar&team=BOS', ready: '.ck-team-grid [data-game-id]' },
