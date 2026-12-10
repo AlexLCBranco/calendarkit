@@ -21,13 +21,13 @@ const TITLE: Record<CellGamesKey, string> = {
 };
 const day = (d: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${d}T12:00:00Z`));
 
-export function CellGamesList({ teamId, cell, games, gameLink, timeZone }: { data: CalendarData; teamId: number; cell: CellGamesKey; games: ScheduleGame[]; gameLink?: GameLink; timeZone?: string }) {
+export function CellGamesList({ teamId, cell, title, games, gameLink, timeZone }: { data?: CalendarData; teamId: number; cell?: CellGamesKey; /** the heading after the count, in place of the cell's */ title?: string; games: ScheduleGame[]; gameLink?: GameLink; timeZone?: string }) {
   const tri = TEAM_BY_ID.get(teamId)?.tricode ?? '';
   return (
     <>
       <div className="ck-series-head">
         <span className="ck-series-title">
-          {tri} · {games.length} {TITLE[cell]}
+          {tri} · {games.length} {title ?? (cell ? TITLE[cell] : 'games')}
         </span>
       </div>
       <ul className="ck-st-games-list" data-testid="st-games">

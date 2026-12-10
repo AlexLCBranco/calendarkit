@@ -10,6 +10,7 @@ import { addDays, dateFormat } from '../data/model';
 import { cellGames, CLINCH_TEXT, fmtPct, fmtRec, leagueStandings, MOVE_DAYS, placesMoved, PLAY_IN_SEEDS, PLAYOFF_SEEDS, standingsDates, standingsOn, tieText, type CellGamesKey, type Rec, type SeededTeam, type SeedMove } from '../data/standings';
 import { DatePickButton, DatePicker } from './DatePicker';
 import PlayoffPicture from './PlayoffPicture';
+import PlayoffRace from './PlayoffRace';
 import type { PlayoffPicks } from '../data/playoffPicture';
 import type { ScenarioControl } from './ScenarioBar';
 import { CellGamesList, CELL_ATTR } from './StandingsGames';
@@ -187,13 +188,15 @@ export interface StandingsViewProps {
   onDate?: (date: string | undefined) => void;
   /** "If the season ended today": the play-in and the playoff bracket from the table on show, in place of the wide tables. */
   playoff?: { open: boolean; picks: PlayoffPicks; onOpen: (open: boolean) => void; onPicks: (picks: PlayoffPicks) => void; scenarios?: ScenarioControl<PlayoffPicks> };
+  /** The playoff race (CK-53): both conferences against the two lines, in place of the wide tables. */
+  race?: { open: boolean; onOpen: (open: boolean) => void };
 }
 
 /** The cells that open their games on hover (pinned by a click), CK-18. */
 const CELL_GAMES: Partial<Record<string, CellGamesKey>> = { wl: 'wl', w: 'wl', l: 'wl', left: 'left', leftHome: 'leftHome', leftRoad: 'leftRoad', leftB2b: 'leftB2b', b2b1: 'b2b1', b2b2: 'b2b2' };
 
 /** West and East side by side, one column set for both, one sort for both (each within its own conference). */
-export default function StandingsView({ data, set, gameLink, timeZone, today, date, onDate, playoff }: StandingsViewProps) {
+export default function StandingsView({ data, set, gameLink, timeZone, today, date, onDate, playoff, race }: StandingsViewProps) {
   // a past date is worked out when it is opened (cached per date), never ahead of it
   const dated = date ? standingsOn(data, date) : undefined;
   const games = dated?.games ?? data.games;
@@ -243,7 +246,7 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
   };
   return (
     <section className="ck-standings" aria-label="Standings" data-testid="standings" {...gamesPop.handlers}>
-      <div className={`ck-st-capture${playoff?.open ? ' ck-st-capture-po' : ''}`} data-testid="standings-capture" data-set={set}>
+      <div className={`ck-st-capture${playoff?.open ? ' ck-st-capture-po' : ''}${race?.open ? ' ck-st-capture-race' : ''}`} data-testid="standings-capture" data-set={set}>
         <header className="ck-st-head">
           {canNav && shown && (
             <span className="ck-st-datenav" data-capture-exclude="true">
@@ -285,8 +288,15 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
               {date ? `If the season ended on ${fmtDay(date)}` : 'If the season ended today'}
             </button>
           )}
+          {race && (
+            <button type="button" className="ck-today ck-po-toggle" aria-pressed={race.open} data-testid="race-toggle" data-capture-exclude="true" title={race.open ? 'Back to the full tables' : 'Who is in, who is in the play-in, who is out: every team against the two lines'} onClick={() => race.onOpen(!race.open)}>
+              Playoff race
+            </button>
+          )}
         </header>
-        {playoff?.open ? (
+        {race?.open ? (
+          <PlayoffRace standings={s} games={games} gameLink={gameLink} timeZone={timeZone} when={date ? `on ${fmtDay(date)}` : 'today'} seedCell={(t) => <Seed t={t} />} teamCell={(t) => <TeamCell t={t} />} />
+        ) : playoff?.open ? (
           <PlayoffPicture standings={s} picks={playoff.picks} onPicks={playoff.onPicks} scenarios={playoff.scenarios} table={(conf, out, inAs) => <MiniTable conf={conf} teams={teamsOf(s[conf])} testId="po-mini" out={out} inAs={inAs} brief />} />
         ) : (
         <>

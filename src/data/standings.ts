@@ -422,15 +422,16 @@ function value(c: Criterion, t: TeamStanding, tied: readonly TeamStanding[], ctx
   }
 }
 
+/** L.2.a: the order for two teams level on win %. */
+export const TWO_TEAM_ORDER: readonly Criterion[] = ['h2h', 'division-winner', 'division', 'conference', 'eligible-own', 'eligible-other', 'point-diff'];
+/** L.2.b: the order for three or more. */
+export const MULTI_TEAM_ORDER: readonly Criterion[] = ['division-winner', 'h2h', 'division', 'conference', 'eligible-own', 'point-diff'];
+
 /** L.2.a / L.2.b with L.2.c's restart. `divisionRace`: breaking a tie for a division title (no division-winner criterion). */
 function breakTie(tied: readonly TeamStanding[], ctx: Ctx, divisionRace: boolean): Broken[] {
   if (tied.length === 1) return [{ team: tied[0]!, steps: [], drawing: false }];
   const sameDivision = tied.every((t) => t.division === tied[0]!.division);
-  const criteria: Criterion[] = (
-    tied.length === 2
-      ? (['h2h', 'division-winner', 'division', 'conference', 'eligible-own', 'eligible-other', 'point-diff'] as const)
-      : (['division-winner', 'h2h', 'division', 'conference', 'eligible-own', 'point-diff'] as const)
-  ).filter((c) => (c !== 'division-winner' || !divisionRace) && (c !== 'division' || sameDivision));
+  const criteria: Criterion[] = (tied.length === 2 ? TWO_TEAM_ORDER : MULTI_TEAM_ORDER).filter((c) => (c !== 'division-winner' || !divisionRace) && (c !== 'division' || sameDivision));
   const among = tied.map((t) => t.tricode);
   for (const c of criteria) {
     const values = tied.map((t) => value(c, t, tied, ctx));

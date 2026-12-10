@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-10
+- CK-53 — Playoff race: who is in, who is in the play-in, who is out (v1.108.0)
+  A "Playoff race" button beside "If the season ended today" in Standings shows West and East on one screen with the "Straight to the playoffs" and "Last play-in spot" lines, each team's games from both lines, last 5, next 3 and its games left against teams in the same race, and the tie-breakers in plain words with a tie from today's table.
+
 ## 2026-12-09
 - League List: the row's copy button no longer reaches over the map (v1.107.1)
   At 1920 px wide the small copy button beside a League List row reached 4 px over the map's edge; it now sits in the gap before the map, still clear of "↗".

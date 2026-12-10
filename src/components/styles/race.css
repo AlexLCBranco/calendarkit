@@ -1,0 +1,139 @@
+/* Standings › Playoff race: the Standings tables' look, a line row after 6th and 10th, the teams out of every race
+   dimmed, the tie-breakers under the tables. West, East and the tie-breakers fit 1920 × 913 (e2e/playoff-race.spec.ts). */
+.ck-race {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ck-st-table.ck-race-table td {
+  height: 29px;
+}
+/* child CSS loads before standings.css: two classes to win */
+.ck-st-table.ck-race-table th,
+.ck-st-table.ck-race-table td {
+  padding: 0 5px;
+}
+.ck-race-off > td:not(.ck-st-team) {
+  opacity: 0.5;
+}
+.ck-race-off .ck-st-teamcell {
+  opacity: 0.6;
+}
+.ck-race-zone-playin > td {
+  background: color-mix(in srgb, var(--ck-playin) 7%, transparent);
+}
+.ck-race-teamcell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ck-race-playin {
+  padding: 0 6px;
+  border: 1px solid var(--ck-playin);
+  border-radius: 8px;
+  color: var(--ck-playin);
+  font-size: 11px;
+  line-height: 16px;
+}
+/* the two lines: a row of their own, the label pointing up at the teams above */
+.ck-st-table.ck-race-table .ck-race-line td {
+  height: 17px;
+  padding: 0 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.ck-race-line-playoffs td {
+  border-top: 2px solid var(--ck-playoffs);
+  color: var(--ck-playoffs);
+}
+.ck-race-line-playin td {
+  border-top: 2px dashed var(--ck-playin);
+  color: var(--ck-playin);
+}
+.ck-race-table th.ck-race-twoline {
+  line-height: 12px;
+}
+.ck-race-gap {
+  font-weight: 600;
+}
+.ck-race-far {
+  color: var(--ck-muted) !important;
+  font-weight: 400;
+}
+.ck-race-games {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+.ck-race-res {
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  text-decoration: none;
+  color: #0d1117;
+}
+.ck-race-w {
+  background: #4cc38a;
+}
+.ck-race-l {
+  background: #e5736d;
+}
+.ck-race-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 3px;
+  border: 1px solid var(--ck-border);
+  border-radius: 4px;
+  color: var(--ck-text);
+  font-size: 12px;
+  line-height: 19px;
+  text-decoration: none;
+}
+.ck-race-next-race {
+  border-color: var(--ck-accent);
+}
+a.ck-race-res:hover,
+a.ck-race-next:hover {
+  outline: 1px solid var(--ck-accent);
+}
+.ck-race-at {
+  color: var(--ck-muted);
+  font-size: 11px;
+}
+.ck-race-ties {
+  padding: 8px 12px;
+  background: var(--ck-surface);
+  border: 1px solid var(--ck-border);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ck-race-ties p {
+  margin: 0;
+}
+.ck-race-ties ol {
+  margin: 4px 0;
+  padding-left: 22px;
+  columns: 2;
+  column-gap: 32px;
+}
+.ck-race-ties-more,
+.ck-race-key {
+  color: var(--ck-muted);
+}
+.ck-race-example {
+  margin: 4px 0 !important;
+}
+/* under 1800 px the next games drop their logos (tricodes stay) */
+@media (max-width: 1800px) {
+  .ck-race-next img {
+    display: none;
+  }
+}

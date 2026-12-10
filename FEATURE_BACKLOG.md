@@ -6,24 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-53 — Playoff race: who is in, who is in the play-in, who is out
-**In short:** A new "Playoff race" page shows, for each conference, the teams fighting around the 6th-place line and the 10th-place line and how far each one is.
-**Batch:** A
-From I-8
-From the owner, 2026-12-10: "calendarkit i-8 playoff race would be cool somehow". The idea, as suggested on 2026-12-05
-after footykit's relegation race (FK-72):
-- West and East side by side, always on one page (owner's rule for standings), no scrolling to see the end.
-- Two lines in each conference, named in plain words: after 6th "Straight to the playoffs", after 10th "Last play-in
-  spot". 7th to 10th are marked "Play-in".
-- For each team near a line: its record, how many games it is from each line, games left, last 5, next 3, and the
-  games it still plays against the other teams in the race (those are the ones that count double).
-- Tie-breakers in words a 5-year-old reads, in order, with a real example from today's table when two teams are level.
-- Everything clickable as everywhere: a team opens its calendar, a game opens its game page.
-- It lives under Standings in the two-row menu (CK-48), next to the bracket from today's standings (CK-45).
-- "somehow": the owner gave no layout. Reuse the Standings page's look; if a choice is unclear, ask, do not guess.
-**Tests:** unit for the gaps, the lines and the tie-breaker order against a fixed table; e2e: the page fits one screen
-at 1920×1080 with the bookmarks bar, both conferences show, team and game clicks go where they should.
-
 ### CK-54 — Slate: a link to Underdog NBA's page on X
 **In short:** The Slate's top line gets a small "Underdog ↗" link that opens Underdog NBA's page on X (lineups and injury news) in a new tab.
 **Batch:** B

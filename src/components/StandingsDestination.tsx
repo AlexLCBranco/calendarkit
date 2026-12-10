@@ -61,6 +61,8 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   const [date, setDate] = useState<string>();
   // "If the season ended today": on or off, and its picks (kept while another page is on show)
   const [playoff, setPlayoff] = useState(false);
+  // the playoff race (CK-53); one of the two at a time, in place of the wide tables
+  const [race, setRace] = useState(false);
   const [playoffPicks, setPlayoffPicks] = useState<PlayoffPicks>(() => new Map());
   const playoffScenarios = useScenarios('playoff', playoffCodec);
   const [season, setSeason] = useState<number | undefined>(isHistoryYear(p.initialSeason) ? p.initialSeason : undefined);
@@ -80,7 +82,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
       setFocus({ year, series });
     },
     lookingAt: () => seasonDay(data, today),
-    label: () => (season ? `NBA ${seasonLabel(season)}` : stSet === 'main' ? 'Standings' : `Standings · ${COLUMN_SETS[stSet].label}`),
+    label: () => (season ? `NBA ${seasonLabel(season)}` : race ? 'Playoff race' : stSet === 'main' ? 'Standings' : `Standings · ${COLUMN_SETS[stSet].label}`),
     // the heading, both conference tables in the current column set and the legend, as on screen
     copy: (button) => {
       const node = root.current?.querySelector<HTMLElement>(season ? '[data-testid="nba-history"]' : '[data-testid="standings-capture"]');
@@ -101,7 +103,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </PageRow>
       }
       sub={
-        season || playoff ? null : (
+        season || playoff || race ? null : (
           <PageRow label="How">
             <Segmented label="Standings columns" value={stSet} options={SET_OPTIONS} onChange={setStSet} />
           </PageRow>
@@ -114,7 +116,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </Suspense>
       ) : (
         <Suspense fallback={<p className="ck-empty">Loading the standings…</p>}>
-          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: setPlayoff, onPicks: setPlayoffPicks, scenarios: playoffScenarios }} />
+          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: (o) => (setPlayoff(o), o && setRace(false)), onPicks: setPlayoffPicks, scenarios: playoffScenarios }} race={{ open: race, onOpen: (o) => (setRace(o), o && setPlayoff(false)) }} />
         </Suspense>
       )}
     </DestinationFrame>
