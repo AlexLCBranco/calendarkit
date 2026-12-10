@@ -2,6 +2,15 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-10 — Batch A: CK-53
+
+**Built:** CK-53 — Playoff race (v1.108.0). A "Playoff race" button beside "If the season ended today" in Standings (one of the two at a time) shows West and East side by side on one screen: all 15 teams, a line after 6th "▲ Straight to the playoffs" and after 10th "▲ Last play-in spot", 7th–10th marked "Play-in"; per team its record, games from each line ("2½ ahead", "1 behind", "level"), games left, last 5 (W/L squares), next 3 and its race games (count; hover lists them). Teams open their calendar, every result, next game and race game opens its game page. Under the tables the seven tie-breakers in plain words, in the NBA's order, the three-or-more rule, and a real tie from the table (today: "DAL and GSW are level at 12-10. DAL goes first on step 1…"). It follows the Standings' past date.
+**Your answers (2026-12-10):** all 15 teams shown, those within 3 games of a line lit, the rest dimmed; race games = games left against teams within 3 games of the same line (an outlined next game is one); opened from a button beside the bracket's.
+**Choices made without asking:** "games from a line" is games-behind against the team just across it, so a team that played fewer games can show "½ behind" while above it on win %; the two line columns are headed "Top 6" and "Top 10".
+**Batch A is done.** Waiting: Batch B (CK-54, Underdog link on the Slate).
+**Checked automatically:** lint, typecheck, unit (995), Playwright (all four groups + perf). New: tests/playoff-race.test.ts, e2e/playoff-race.spec.ts (fits 1920 × 913). The click audit failed on today's snapshot (no games on Dec 9, so its "past night" opened empty): fixed to step back to the last finals night. hover-close.spec failed once in a full group (known 100 ms flake), passed alone.
+**Blocked / ideas added:** none. **Test by hand:** only taste: whether the race page reads well on a real night.
+
 ## 2026-12-09 — Batch A: CK-50, CK-51, CK-52
 
 **Built:** CK-50 — the Cup bracket's trophy is a still picture (v1.105.0; it was the only moving trophy). CK-51 — pointing at a "Cup" label shows one line, e.g. "NBA Cup · West A · click: open the NBA Cup page" or "NBA Cup · Semifinal", no group table or paths; the click is unchanged; the Slate kit has it too, so the whiteboard follows without a gauntlet change (v1.106.0). CK-52 — every team logo fills the slot its old circle took (it was 80 % of it; nothing changed size), day-strip and series-popup logos 13 → 16 px, and copied images have no light circle, same look as on screen (v1.107.0). v1.107.1: the League List row's copy button (moved outside the row in v1.104.1) reached 4 px over the map at 1920 px; it sits in the gap now.

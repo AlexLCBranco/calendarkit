@@ -8,6 +8,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - CK-53 — Playoff race: who is in, who is in the play-in, who is out (v1.108.0)
   A "Playoff race" button beside "If the season ended today" in Standings shows West and East on one screen with the "Straight to the playoffs" and "Last play-in spot" lines, each team's games from both lines, last 5, next 3 and its games left against teams in the same race, and the tie-breakers in plain words with a tie from today's table.
 
+### Internal
+- e2e: the click audit's "past night" opens on the next night with games and steps back to the last finals night (the Dec 10 snapshot has no games on Dec 9, so it opened on an empty night)
+
 ## 2026-12-09
 - League List: the row's copy button no longer reaches over the map (v1.107.1)
   At 1920 px wide the small copy button beside a League List row reached 4 px over the map's edge; it now sits in the gap before the map, still clear of "↗".
