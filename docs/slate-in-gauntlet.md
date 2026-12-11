@@ -50,8 +50,9 @@ always shown (an empty box is the space Alex writes or draws over on the whitebo
 switched with ⇄ (PRE → LIVE → POST → PRE); the slot on show is saved with the note; **nothing switches it but Alex**
 (not tip-off, not the game ending). A note belongs to the **game** (its gameId), not to a widget, board or view: the same
 note shows and is editable everywhere that game appears. Format, `localStorage["ck:notes:v1"]`:
-`{ "<10-digit NBA gameId>": { "pre": string, "live": string, "post": string, "shown": "pre" | "live" | "post" } }`; a
-game whose note is empty and on PRE is removed; the key is removed when no note is left. A save writes only the games
+`{ "<10-digit NBA gameId>": { "pre": string, "live": string, "post": string, "shown": "pre" | "live" | "post", "marks"?: string[] } }`
+(`marks`, CK-55: the game's marks, ids from `MARKS` in `src/slate/marks.ts`; a reader that doesn't know the field
+must keep it when it saves the note, or the marks are lost); a game whose note is empty, on PRE and without marks is removed; the key is removed when no note is left. A save writes only the games
 changed in that tab onto what is stored then (another tab's notes on other games survive); last edit wins; a tab's own
 unsaved typing is never replaced by another tab's save. Notes live in that browser on that PC only (Export / Import in
 calendarkit's Slate toolbar is the backup).

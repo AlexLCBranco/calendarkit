@@ -31,14 +31,15 @@ async function open(page: Page, date: string, notes: boolean, base?: string) {
   await setNotes(page, notes);
 }
 
-/** Every element a card shows (the note box's inside left out: its width is the room left), in order. */
+/** Every element a card shows (the note box's inside left out: its width is the room left; the marks spot, CK-55, is
+    new: its place inside the card is ck55.spec.ts's), in order. */
 const partsOf = (page: Page) =>
   page.locator('[data-testid="slate"]').evaluate((root) =>
     [...root.querySelectorAll<HTMLElement>('.ck-slate-card')].map((c) => {
       const box = c.getBoundingClientRect();
       const out: string[] = [];
       const parts = [...c.querySelectorAll<HTMLElement>('*')]
-        .filter((e) => !e.closest('.ck-gnote') || e.classList.contains('ck-gnote'))
+        .filter((e) => (!e.closest('.ck-gnote') || e.classList.contains('ck-gnote')) && !e.closest('.ck-marks'))
         .map((e) => {
           const r = e.getBoundingClientRect();
           const cls = `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').trim().replace(/\s+/g, '.')}`;

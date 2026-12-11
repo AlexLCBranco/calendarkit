@@ -48,7 +48,12 @@ export async function copySlate(page: Page, testId: 'copy-view' | 'copy-selectio
             const t = n?.querySelector<HTMLElement>('.ck-gnote-text');
             const ir = c.querySelector('.ck-slate-info')!.getBoundingClientRect();
             const note = n && nr ? { x: nr.left - r0.left, y: nr.top - r0.top, w: nr.width, h: nr.height, slot: head?.querySelector('.ck-gnote-slot')?.textContent ?? '', text: t?.textContent ?? '', controls: c.querySelectorAll('.ck-gnote button, .ck-gnote textarea, .ck-gnote-head button, [data-testid="note-switch"]').length, cut: t ? t.scrollHeight - t.clientHeight : 0, scrollbar: t ? t.offsetWidth - t.clientWidth : 0, label: hr ? { x: hr.left - r0.left, y: hr.top - r0.top, w: hr.width, h: hr.height } : null, infoRight: ir.right - r0.left, infoBottom: ir.bottom - r0.top } : null;
-            return { id: c.getAttribute('data-game-id'), x: r.left - r0.left, y: r.top - r0.top, w: r.width, h: r.height, note };
+            // the game's marks (CK-55): the set ones only (never the faint unset eyes), inside the card, clear of the odds
+            const m = c.querySelector('[data-testid="marks-spot"]');
+            const mr = m?.getBoundingClientRect();
+            const oddsRight = Math.max(...[...c.querySelectorAll('.ck-slate-odds')].map((o) => o.getBoundingClientRect().right));
+            const marks = { set: m?.getAttribute('data-marks') ?? null, icons: m ? m.querySelectorAll('svg').length : 0, faint: c.querySelectorAll('.ck-mark-faint').length, inside: !mr || (mr.left >= r.left && mr.right <= r.right && mr.top >= r.top && mr.bottom <= r.bottom), clearOfOdds: !mr || mr.left >= oddsRight, box: mr ? { x: mr.left - r0.left, y: mr.top - r0.top, w: mr.width, h: mr.height } : null };
+            return { id: c.getAttribute('data-game-id'), x: r.left - r0.left, y: r.top - r0.top, w: r.width, h: r.height, note, marks };
           }),
         };
       }
@@ -63,7 +68,7 @@ export async function copySlate(page: Page, testId: 'copy-view' | 'copy-selectio
   await expect(button).toHaveAttribute('data-state', 'copied', { timeout: 60_000 });
   const ms = Date.now() - t0;
   await page.evaluate(() => (window as unknown as { __slateObs?: MutationObserver }).__slateObs?.disconnect());
-  const stage = (await page.evaluate(() => (window as unknown as { __slate: unknown }).__slate)) as { width: number; height: number; cols: number; nameFont: number; links: number; header: string | null; firstTip: boolean; underdog: boolean; headerBox: { x: number; y: number; w: number; h: number } | null; cards: { id: string; x: number; y: number; w: number; h: number; note: { x: number; y: number; w: number; h: number; slot: string; text: string; controls: number; cut: number; scrollbar: number; label: { x: number; y: number; w: number; h: number } | null; infoRight: number; infoBottom: number } | null }[] };
+  const stage = (await page.evaluate(() => (window as unknown as { __slate: unknown }).__slate)) as { width: number; height: number; cols: number; nameFont: number; links: number; header: string | null; firstTip: boolean; underdog: boolean; headerBox: { x: number; y: number; w: number; h: number } | null; cards: { id: string; x: number; y: number; w: number; h: number; note: { x: number; y: number; w: number; h: number; slot: string; text: string; controls: number; cut: number; scrollbar: number; label: { x: number; y: number; w: number; h: number } | null; infoRight: number; infoBottom: number } | null; marks: { set: string | null; icons: number; faint: number; inside: boolean; clearOfOdds: boolean; box: { x: number; y: number; w: number; h: number } | null } }[] };
   const ratio = Number((await button.getAttribute('data-captured'))!.split('@')[1]);
   const png = await page.evaluate(async () => {
     const item = (await navigator.clipboard.read()).find((i) => i.types.includes('image/png'))!;

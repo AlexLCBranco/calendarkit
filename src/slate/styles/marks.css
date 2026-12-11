@@ -1,0 +1,151 @@
+/* A game's marks (MarksSpot.tsx): the spot under the note's ⇄ in the card's top-right corner, in room the card already
+   has (absolutely placed: the card, the note and the Slate keep their sizes); its menu floats over the card. */
+.ck-marks {
+  position: absolute;
+  top: calc(var(--ck-slate-pad) + 23px);
+  right: var(--ck-slate-pad);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 1px 2px;
+  margin: 0;
+  font: inherit;
+  color: var(--ck-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ck-marks:hover,
+.ck-marks:focus-visible,
+.ck-marks[aria-expanded='true'] {
+  border-color: var(--ck-border);
+  outline: none;
+}
+.ck-marks:hover .ck-mark-faint,
+.ck-marks:focus-visible .ck-mark-faint {
+  opacity: 0.75;
+}
+/* the copy layout: under the label (and ⇄) in the stacked corner, wrapping inside its width (SLATE_COPY_HEAD) */
+.ck-marks-static {
+  position: static;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  height: auto;
+  max-width: 56px;
+  padding: 0;
+  border: 0;
+  cursor: default;
+}
+/* the icons' colours are the SVGs' own attributes (MarksSpot.tsx: the image copier ignores CSS on SVG shapes) */
+.ck-marks svg {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.ck-mark-faint {
+  opacity: 0.32;
+}
+.ck-mark-more {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--ck-text);
+}
+/* stay away: the card's team names and odds a little dimmer (the marks stay bright) */
+.ck-slate-card:has(.ck-marks[data-away]) .ck-slate-name,
+.ck-slate-card:has(.ck-marks[data-away]) .ck-slate-odds {
+  opacity: 0.5;
+}
+
+/* the menu, over the card */
+.ck-marks-menu {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--ck-surface);
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  color: var(--ck-text);
+  font-size: 12px;
+}
+.ck-marks-sec {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ck-muted);
+}
+.ck-marks-watch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.ck-marks-more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ck-border);
+}
+.ck-mark-opt,
+.ck-mark-part {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-align: left;
+  color: var(--ck-text);
+  background: transparent;
+  border: 1px solid var(--ck-border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.ck-mark-opt svg {
+  flex: none;
+}
+.ck-mark-opt:hover,
+.ck-mark-part:hover:not(:disabled),
+.ck-mark-opt:focus-visible,
+.ck-mark-part:focus-visible {
+  border-color: var(--ck-accent);
+  outline: none;
+}
+.ck-mark-opt[aria-pressed='true'],
+.ck-mark-part[aria-pressed='true'] {
+  border-color: var(--ck-accent);
+  background: color-mix(in srgb, var(--ck-accent) 18%, transparent);
+}
+.ck-marks-part {
+  display: flex;
+  gap: 4px;
+}
+.ck-mark-part {
+  flex: 1;
+  justify-content: center;
+}
+.ck-mark-part:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* the counts in the Slate's notes bar (SlateView): a click shows only those games */
+.ck-mark-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.ck-mark-count[aria-pressed='true'] {
+  border-color: var(--ck-accent);
+  color: var(--ck-text);
+}

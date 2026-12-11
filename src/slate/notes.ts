@@ -17,23 +17,29 @@ export interface GameNote {
   post: string;
   /** The slot on show; nothing switches it but the person (never the clock or the game's state). */
   shown: Slot;
+  /** The game's marks (marks.ts: watch, stay away, the one bet); none when unset. */
+  marks?: string[];
 }
 export type NotesMap = Record<string, GameNote>;
 
 export const EMPTY_NOTE: GameNote = Object.freeze({ pre: '', live: '', post: '', shown: 'pre' }) as GameNote;
-const isEmpty = (n: GameNote) => !n.pre && !n.live && !n.post && n.shown === 'pre';
+const isEmpty = (n: GameNote) => !n.pre && !n.live && !n.post && n.shown === 'pre' && !n.marks?.length;
+const sameMarks = (a?: string[], b?: string[]) => (a ?? []).join() === (b ?? []).join();
 
 /** Typing is saved this long after the last keystroke (and at once on a switch, a blur or leaving the page). */
 export const SAVE_DELAY_MS = 400;
 
-/** One note, checked: three strings and a known slot; anything else → undefined. */
+/** One note, checked: three strings, a known slot and optional marks (a list of strings); anything else → undefined. */
 function readNote(v: unknown): GameNote | undefined {
   if (!v || typeof v !== 'object') return undefined;
   const o = v as Record<string, unknown>;
   if (!SLOTS.every((s) => o[s] === undefined || typeof o[s] === 'string')) return undefined;
   const shown = o.shown === undefined ? 'pre' : o.shown;
   if (!SLOTS.includes(shown as Slot)) return undefined;
-  return { pre: (o.pre as string) ?? '', live: (o.live as string) ?? '', post: (o.post as string) ?? '', shown: shown as Slot };
+  if (o.marks !== undefined && !(Array.isArray(o.marks) && o.marks.every((m) => typeof m === 'string'))) return undefined;
+  const note: GameNote = { pre: (o.pre as string) ?? '', live: (o.live as string) ?? '', post: (o.post as string) ?? '', shown: shown as Slot };
+  if ((o.marks as string[] | undefined)?.length) note.marks = [...(o.marks as string[])];
+  return note;
 }
 
 /** A notes map, checked (game ids: digits); throws with a reason when it isn't one. */
@@ -69,12 +75,13 @@ export function parseExport(text: string): NotesMap {
   return parseNotes(v);
 }
 
-/** Import: for a game in both, each slot the file has text for wins (an empty slot in the file keeps ours); the file's shown slot wins. */
+/** Import: for a game in both, each slot the file has text for wins (an empty slot in the file keeps ours); the file's shown slot wins; the file's marks win when it has any. */
 export function mergeNotes(ours: NotesMap, theirs: NotesMap): NotesMap {
   const out = { ...ours };
   for (const [id, t] of Object.entries(theirs)) {
     const o = ours[id] ?? EMPTY_NOTE;
-    out[id] = { pre: t.pre || o.pre, live: t.live || o.live, post: t.post || o.post, shown: t.shown };
+    const marks = t.marks?.length ? t.marks : o.marks;
+    out[id] = { pre: t.pre || o.pre, live: t.live || o.live, post: t.post || o.post, shown: t.shown, ...(marks?.length ? { marks } : {}) };
   }
   return out;
 }
@@ -178,7 +185,7 @@ export function createNotesStore(storage: Storage | undefined = typeof localStor
     notes = next;
     for (const id of new Set([...Object.keys(before), ...Object.keys(next)])) {
       const [x, y] = [before[id] ?? EMPTY_NOTE, next[id] ?? EMPTY_NOTE];
-      if (x.pre !== y.pre || x.live !== y.live || x.post !== y.post || x.shown !== y.shown) notify(id);
+      if (x.pre !== y.pre || x.live !== y.live || x.post !== y.post || x.shown !== y.shown || !sameMarks(x.marks, y.marks)) notify(id);
     }
   };
   const onHide = () => flush();

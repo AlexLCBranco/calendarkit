@@ -65,6 +65,8 @@ export interface SlateDayProps {
   gameMenu?: boolean;
   /** The cold-weather store (liveColdStore()); none: no request, no flags. */
   cold?: SlateCold;
+  /** Only these games' cards (the Slate page's marks filter); none: every game. */
+  only?: (gameId: string) => boolean;
 }
 
 /**
@@ -103,20 +105,22 @@ function useNight(data: CalendarData, date: string, tvOnly: boolean, odds?: Slat
   return { nightCold, day, games, fates, chips, cup: cupKind(games, fates, chips) };
 }
 
-export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold }: SlateDayProps) {
-  const { nightCold, day, games, fates, chips, cup } = useNight(data, date, tvOnly, odds, cold);
+export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only }: SlateDayProps) {
+  const night = useNight(data, date, tvOnly, odds, cold);
+  const { nightCold, day, fates, chips, cup } = night;
+  const games = only ? night.games.filter((g) => only(g.gameId)) : night.games;
   const cols = notes ? slateColumns(width, cup) : slateInfoColumns(width, cup);
   useEffect(() => notes?.listen?.(), [notes]);
   return (
     <>
       {/* A game-less day of the season is reachable and says so */}
-      {games.length === 0 && (
+      {night.games.length === 0 && (
         <p className="ck-empty ck-no-games" data-testid="no-games" data-day={date}>
           {tvOnly ? 'No national TV games' : 'No games'} on {dateFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`))}
         </p>
       )}
       <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}`} data-cols={cols} data-cup={cup || undefined} style={slateVars(cols, cup)}>
-        {games.length > 0 && <SlateHeader date={date} data={data} countdown={data.byDate.get(date) ?? NO_GAMES} timeZone={timeZone} />}
+        {night.games.length > 0 && <SlateHeader date={date} data={data} countdown={data.byDate.get(date) ?? NO_GAMES} timeZone={timeZone} />}
         {games.map((g) => (
           <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(day, g)} live={gameLive(g, day)} cupNight={cup} fates={fates} chips={chips} gameMenu={gameMenu} cold={nightCold?.get(g.gameId)} />
         ))}

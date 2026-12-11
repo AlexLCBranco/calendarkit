@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-11
+- CK-55 — Slate: mark a game with the eyes, stay away and more (v1.110.0)
+  Under each card's ⇄ a faint pair of cartoon eyes opens a small menu: will watch / watched, live or recorded, whole game, 2H or 4Q, stay away (dims the card) and the one bet; set marks show as bright icons, are saved with the game's note, and the notes bar counts them ("eyes 2 · stay away 1 · one bet 1") with a click to show only those games.
 - Neutral-court badge: a quiet one-line chip instead of the white box (v1.109.1)
   The Cup Final's "Neutral · Hinkle Fieldhouse" is now a small dark chip on one line (the city is in its tooltip on the Slate).
 

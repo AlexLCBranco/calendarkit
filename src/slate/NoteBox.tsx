@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { nextSlot, SLOT_LABEL, type GameNote, type SlateNotes } from './notes';
+import { MarksSpot, MarksStatic } from './MarksSpot';
 
 const LABEL: Record<string, string> = { pre: 'pregame', live: 'live', post: 'postgame' };
 /** The on-screen box's height in lines, and a live copy's (notes.css uses the same number). Copied pictures are never
@@ -33,7 +34,7 @@ export function wheelPastNote(e: WheelEvent) {
 }
 
 /** The space label and its switch — the card's top-right corner (`slot` only: the copy's label, no switch). */
-function NoteHead({ slot, onSwitch, keepFocus = false, stack = false }: { slot: GameNote['shown']; onSwitch?: () => void; /** A press on ⇄ leaves the focus in the note (NoteLive: it stays open) */ keepFocus?: boolean; /** ⇄ under the label, not beside it: the copy layout, whose corner (SLATE_COPY_HEAD) is the label's width only (CK-11) */ stack?: boolean }) {
+function NoteHead({ slot, onSwitch, keepFocus = false, stack = false, marks }: { /** The copy layout: the game's set marks under the label (and ⇄) */ marks?: readonly string[]; slot: GameNote['shown']; onSwitch?: () => void; /** A press on ⇄ leaves the focus in the note (NoteLive: it stays open) */ keepFocus?: boolean; /** ⇄ under the label, not beside it: the copy layout, whose corner (SLATE_COPY_HEAD) is the label's width only (CK-11) */ stack?: boolean }) {
   const next = nextSlot(slot);
   return (
     <span className={`ck-gnote-head${stack ? ' ck-gnote-head-stack' : ''}`} data-testid="note-head">
@@ -45,6 +46,7 @@ function NoteHead({ slot, onSwitch, keepFocus = false, stack = false }: { slot: 
           ⇄
         </button>
       )}
+      {stack && <MarksStatic marks={marks} />}
     </span>
   );
 }
@@ -65,6 +67,7 @@ export function NoteBox({ store, gameId, label }: { store: SlateNotes; gameId: s
   return (
     <>
       <NoteHead slot={slot} onSwitch={() => store.set(gameId, { shown: nextSlot(slot) }, true)} />
+      <MarksSpot store={store} gameId={gameId} note={note} label={label} />
       <div className="ck-gnote" data-testid="note" data-slot={slot}>
         <span className="ck-gnote-grow" data-text={`${note[slot]} `}>
           <textarea
@@ -89,7 +92,7 @@ export function NoteBox({ store, gameId, label }: { store: SlateNotes; gameId: s
 export function NoteCopy({ note, onEdit, onSwitch }: { note: GameNote; onEdit?: () => void; /** NoteLive: ⇄ under the label, always (CK-11); never in images */ onSwitch?: () => void }) {
   return (
     <>
-      <NoteHead slot={note.shown} onSwitch={onSwitch} stack />
+      <NoteHead slot={note.shown} onSwitch={onSwitch} stack marks={note.marks} />
       <div className="ck-gnote ck-gnote-copy" data-testid="note" data-slot={note.shown} data-editable={onEdit ? 'true' : undefined} onClick={onEdit}>
         <span className="ck-gnote-grow">
           <span className="ck-gnote-text ck-gnote-static" data-testid="note-text">
@@ -126,7 +129,7 @@ export function NoteLive({ store, gameId, label }: { store: SlateNotes; gameId: 
   if (!editing) return <NoteCopy note={note} onEdit={() => setEditing(true)} onSwitch={onSwitch} />;
   return (
     <>
-      <NoteHead slot={slot} onSwitch={onSwitch} keepFocus stack />
+      <NoteHead slot={slot} onSwitch={onSwitch} keepFocus stack marks={note.marks} />
       <div className="ck-gnote ck-gnote-copy" data-testid="note" data-slot={slot} data-editable="true" data-editing="true">
         <span className="ck-gnote-grow ck-gnote-live" data-text={`${note[slot]} `}>
           <textarea
