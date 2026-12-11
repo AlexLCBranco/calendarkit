@@ -17,7 +17,7 @@ export function HandoffFailed({ reason, target, notes }: { reason: string; targe
   };
   return (
     <main className="handoff" data-testid="handoff-failed">
-      <h1>calendarkit has moved</h1>
+      <h1>CalendarKit has moved</h1>
       <p>
         Its new address is <a href={target}>{new URL(target).origin}/calendar/</a>. Your Slate notes could not be moved there:{' '}
         <span data-testid="handoff-reason">{reason}</span>.

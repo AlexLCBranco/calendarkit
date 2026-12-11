@@ -25,40 +25,40 @@ function open(initial = {}) {
 describe('pageTitle: every view', () => {
   it('league, slate, team (month, weeks, list), Cup tabs, Standings', () => {
     const title = open();
-    expect(title()).toBe('League · Nov 13 — calendarkit');
+    expect(title()).toBe('League · Nov 13 — CalendarKit');
     fireEvent.click(within(screen.getByTestId('date-block')).getByLabelText('Next day'));
-    expect(title()).toBe('League · Nov 14 — calendarkit');
+    expect(title()).toBe('League · Nov 14 — CalendarKit');
     goTo('Slate');
-    expect(title()).toBe('Slate · Nov 14 — calendarkit');
+    expect(title()).toBe('Slate · Nov 14 — CalendarKit');
     goTo('Schedule');
     click('Layout', 'Calendar');
-    expect(title()).toBe('League · Nov 8 – 14 — calendarkit');
+    expect(title()).toBe('League · Nov 8 – 14 — CalendarKit');
     click('Weeks', '2 weeks');
-    expect(title()).toBe('League · Nov 8 – 21 — calendarkit');
+    expect(title()).toBe('League · Nov 8 – 21 — CalendarKit');
     pickScope('Boston Celtics');
-    expect(title()).toBe('BOS schedule · Nov 2026 — calendarkit');
+    expect(title()).toBe('BOS schedule · Nov 2026 — CalendarKit');
     fireEvent.click(within(screen.getByTestId('date-block')).getByLabelText('Next month'));
-    expect(title()).toBe('BOS schedule · Dec 2026 — calendarkit');
+    expect(title()).toBe('BOS schedule · Dec 2026 — CalendarKit');
     pickScope('Miami Heat');
-    expect(title()).toMatch(/^MIA schedule · \w{3} 2026 — calendarkit$/);
+    expect(title()).toMatch(/^MIA schedule · \w{3} 2026 — CalendarKit$/);
     click('Span', '1 week');
-    expect(title()).toMatch(/^MIA schedule · \w{3} \d+ – (\d+|\w{3} \d+) — calendarkit$/);
+    expect(title()).toMatch(/^MIA schedule · \w{3} \d+ – (\d+|\w{3} \d+) — CalendarKit$/);
     click('Layout', 'List');
-    expect(title()).toMatch(/^MIA schedule · \w{3} 2026 — calendarkit$/);
+    expect(title()).toMatch(/^MIA schedule · \w{3} 2026 — CalendarKit$/);
     goTo('Cup');
-    expect(title()).toBe('Cup standings — calendarkit');
+    expect(title()).toBe('Cup standings — CalendarKit');
     click('Cup view', 'Schedule');
-    expect(title()).toBe('Cup schedule — calendarkit');
+    expect(title()).toBe('Cup schedule — CalendarKit');
     goTo('Standings');
-    expect(title()).toBe('Standings — calendarkit');
+    expect(title()).toBe('Standings — CalendarKit');
   });
 
   it('crossing a month or a year: "Nov 29 – Dec 5", "Dec 2026 – Jan 2027"', () => {
     const base = { state: { mode: 'league', layout: 'calendar', teamId: 1610612738, date: '2026-11-30', tvOnly: false, showRest: true, weeks: 1, teamSpan: 'month' }, leagueMonth: '2026-11', teamMonth: '2026-12', teamWeek: '2026-11-29', teamListMonth: '2026-12', teamListTo: '2027-01', cup: { tab: 'standings', list: 'league', by: 'group' }, at: '2026-11-30', label: '' } as ViewSnapshot;
-    expect(pageTitle(base)).toBe('League · Nov 29 – Dec 5 — calendarkit');
-    expect(pageTitle({ ...base, state: { ...base.state, mode: 'team', layout: 'list' } })).toBe('BOS schedule · Dec 2026 – Jan 2027 — calendarkit');
-    expect(pageTitle({ ...base, state: { ...base.state, mode: 'team', teamSpan: 2 } })).toBe('BOS schedule · Nov 29 – Dec 12 — calendarkit');
-    expect(pageTitle({ ...base, state: { ...base.state, mode: 'cup' }, cup: { ...base.cup, tab: 'history', hs: 2024 } })).toBe('Cup history · 2024 — calendarkit');
+    expect(pageTitle(base)).toBe('League · Nov 29 – Dec 5 — CalendarKit');
+    expect(pageTitle({ ...base, state: { ...base.state, mode: 'team', layout: 'list' } })).toBe('BOS schedule · Dec 2026 – Jan 2027 — CalendarKit');
+    expect(pageTitle({ ...base, state: { ...base.state, mode: 'team', teamSpan: 2 } })).toBe('BOS schedule · Nov 29 – Dec 12 — CalendarKit');
+    expect(pageTitle({ ...base, state: { ...base.state, mode: 'cup' }, cup: { ...base.cup, tab: 'history', hs: 2024 } })).toBe('Cup history · 2024 — CalendarKit');
   });
 });
 
@@ -68,7 +68,7 @@ describe('the app sets document.title on every navigation, back and forward incl
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify(raw), { status: 200 }));
     (window as { __ckOpenDate?: string }).__ckOpenDate = '2026-11-13';
     window.history.replaceState(null, '', '/calendar/?view=league&layout=list');
-    document.title = 'calendarkit — NBA schedule';
+    document.title = 'CalendarKit — NBA schedule';
   });
   afterEach(() => {
     delete (window as { __ckOpenDate?: string }).__ckOpenDate;
@@ -79,16 +79,16 @@ describe('the app sets document.title on every navigation, back and forward incl
     const { App } = await import('../src/App');
     render(<App />);
     await screen.findByRole('tablist', { name: 'Layout' });
-    expect(document.title).toBe('League · Nov 13 — calendarkit');
+    expect(document.title).toBe('League · Nov 13 — CalendarKit');
     fireEvent.click(within(screen.getByTestId('date-block')).getByLabelText('Next day'));
-    expect(document.title).toBe('League · Nov 14 — calendarkit');
+    expect(document.title).toBe('League · Nov 14 — CalendarKit');
     pickScope('Boston Celtics');
-    expect(document.title).toMatch(/^BOS schedule · \w{3} 202\d — calendarkit$/);
+    expect(document.title).toMatch(/^BOS schedule · \w{3} 202\d — CalendarKit$/);
     await act(async () => {
       window.history.back();
       await new Promise((r) => window.addEventListener('popstate', r, { once: true }));
     });
-    expect(document.title).toBe('League · Nov 14 — calendarkit');
+    expect(document.title).toBe('League · Nov 14 — CalendarKit');
     await act(async () => {
       window.history.forward();
       await new Promise((r) => window.addEventListener('popstate', r, { once: true }));

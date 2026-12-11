@@ -1,11 +1,11 @@
 // The browser tab's title for a page: the most specific part first, so it still reads in a narrow tab
-// ("BOS schedule · Nov 2026 — calendarkit", "Slate · Nov 13 — calendarkit", "Cup standings — calendarkit").
+// ("BOS schedule · Nov 2026 — CalendarKit", "Slate · Nov 13 — CalendarKit", "Cup standings — CalendarKit").
 
 import type { ViewSnapshot } from './components/calendarState';
 import { addDays, weekOf } from './data/model';
 import { TEAM_BY_ID } from './data/teams';
 
-export const SITE_NAME = 'calendarkit';
+export const SITE_NAME = 'CalendarKit';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const mon = (d: string) => MONTHS[Number(d.slice(5, 7)) - 1]!;
 /** "Nov 13" */

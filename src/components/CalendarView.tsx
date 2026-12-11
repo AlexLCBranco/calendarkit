@@ -6,6 +6,7 @@
 // Self-contained: inputs are the calendar data and a size. No routing, no global state, no page layout; the
 // host gets user intents through callbacks (onOpenGame, onStateChange, onNavigate).
 
+import { SITE_NAME } from '../pageTitle';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { localDate, type CalendarData } from '../data/model';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';
@@ -510,7 +511,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
           <div className="ck-head-row">
             {pageHistory && <PageArrows h={pageHistory} />}
             <span className="ck-app-name" data-testid="app-name">
-              calendarkit
+              {SITE_NAME}
             </span>
             <Sections value={section} sections={sections} onChange={goSection} />
             <span className="ck-head-end">

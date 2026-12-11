@@ -34,7 +34,7 @@ describe('top bar, global controls', () => {
     open();
     expect(globals()).toEqual(ALL);
     expect(where().map((t) => t.textContent)).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
-    expect(screen.getByTestId('app-name').textContent).toBe('calendarkit');
+    expect(screen.getByTestId('app-name').textContent).toBe('CalendarKit');
     expect(screen.queryByTestId('breadcrumb')).toBeNull(); // CK-48: the lit section and part say where you are
     const st = screen.getByTestId('standings-button');
     expect([st.textContent, st.getAttribute('title'), st.getAttribute('aria-label')]).toEqual(['', 'Quick standings', 'Quick standings']);

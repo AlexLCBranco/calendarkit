@@ -7,6 +7,7 @@
 // The window outlives the Slate (it belongs to the page, not the view): the button opens it through `livePopout` (a
 // small store) and the shell's <LivePopoutHost> renders into it, so going to another day, view or place keeps it.
 
+import { SITE_NAME } from '../pageTitle';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { overtimeOf, tipoff, type CalendarData } from '../data/model';
@@ -95,7 +96,7 @@ function createPopoutStore() {
       if (!api) return;
       const win = await api.requestWindow({ width: POP_WIDTH, height: popHeight(slateGames(data, date, tvOnly).length) });
       copyStyles(document, win.document);
-      win.document.title = 'Live scores — calendarkit';
+      win.document.title = `Live scores — ${SITE_NAME}`;
       // the window's own page (the widget's stylesheet has no body rules: it is shared with the gauntlet)
       Object.assign(win.document.body.style, { margin: '0', background: '#0f1115' });
       win.addEventListener('pagehide', () => cur?.win === win && set(undefined));

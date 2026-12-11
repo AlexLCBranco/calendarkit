@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-11
+- CK-57 — The name is written "CalendarKit" (v1.111.1)
+  The header and every browser tab title now read "CalendarKit"; addresses, file names and saved data keep "calendarkit".
 - CK-56 — Slate notes: colour or style only the words you selected (v1.111.0)
   Select words in a note and a small bar above them colours them (white, red, yellow, green, blue, grey) or makes them bold, italic, underlined, struck through or highlighted; the rest stays as it was, old notes open unchanged, and the styles show in Copy as image.
 - CK-55 — Slate: mark a game with the eyes, stay away and more (v1.110.0)

@@ -58,7 +58,7 @@ test('every page: 92 px header, two rows (36 + 38), the four sections all on scr
     expect(m.sections, name).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
     expect(m.lit, name).toEqual([name === 'Slate' ? 'Slate' : name.startsWith('Cup') ? 'Cup' : name.startsWith('Standings') ? 'Standings' : 'Schedule']);
     expect(m.inside, name).toBe(true);
-    expect(m.app, name).toBe('calendarkit');
+    expect(m.app, name).toBe('CalendarKit');
     expect(m.crumbs, name).toBe(0);
     expect(m.sideMenu, name).toBe(false);
   }

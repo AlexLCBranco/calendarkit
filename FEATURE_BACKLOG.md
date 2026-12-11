@@ -6,18 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-57 — The name is written "CalendarKit"
-**In short:** Everywhere the site shows its own name it reads "CalendarKit", with the two capital letters.
-**Batch:** A
-From the owner, 2026-12-10, about backlogkit BL-46 ("should be written like BacklogKit low caps feels stupid"): "that
-should be a standard for all apps with like first letter caps in that situation and if theres a secondary letter that
-deserves caps do that too".
-Today: the browser tab reads "calendarkit — NBA schedule" (`index.html`) and "calendarkit — Slate part" (`slate.html`).
-- The browser tab's titles (the two files above and `pageTitle`), the header and any other text the owner reads say
-  "CalendarKit".
-- Nothing in addresses, file names, the repo name, package names or storage keys changes.
-**Tests:** unit for the page titles; e2e: the tab title on the schedule and on the Slate starts with "CalendarKit".
-
 ### CK-58 — League calendar: no more "2 weeks"
 **In short:** The league's calendar shows one week only; the "1 week / 2 weeks" switch is gone there.
 **Batch:** B
