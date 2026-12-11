@@ -27,9 +27,10 @@ describe('knockoutVenue', () => {
 });
 
 describe('where it shows', () => {
-  it('the Slate on the Championship night: the NEUTRAL badge with the arena, no HOST tag; a quarterfinal night: venue TBD', () => {
+  it('the Slate on the Championship night: the one-line neutral chip with the arena (city in its tooltip), no HOST tag; a quarterfinal night: venue TBD', () => {
     render(<SlateDay data={data} date={final.dateEt} timeZone="UTC" />);
-    expect(screen.getByTestId('venue-neutral').textContent).toBe('Neutral · Hinkle Fieldhouse, Indianapolis');
+    expect(screen.getByTestId('venue-neutral').textContent).toBe('Neutral · Hinkle Fieldhouse');
+    expect(screen.getByTestId('venue-neutral').getAttribute('title')).toContain('Indianapolis');
     expect(screen.queryByTestId('venue-host')).toBeNull();
     cleanup();
     render(<SlateDay data={data} date={qf.dateEt} timeZone="UTC" />);

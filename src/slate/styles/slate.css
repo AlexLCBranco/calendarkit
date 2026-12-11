@@ -607,7 +607,7 @@ a.ck-streak-game:hover {
   color: #ffb3ae;
 }
 
-/* The one venue marker (VenueMarker.tsx): HOST on the host team, a high-contrast NEUTRAL badge with the arena */
+/* The one venue marker (VenueMarker.tsx): HOST on the host team, a quiet one-line NEUTRAL chip with the arena */
 .ck-venue-host {
   padding: 0 4px;
   border-radius: 4px;
@@ -618,12 +618,18 @@ a.ck-streak-game:hover {
   letter-spacing: 0.05em;
 }
 .ck-venue-neutral {
-  padding: 2px 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--ck-border);
   border-radius: 4px;
-  background: #f5f5f5;
-  color: #111;
+  background: var(--ck-surface-2);
+  color: var(--ck-muted);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .ck-venue-tbd {
   color: var(--ck-muted);

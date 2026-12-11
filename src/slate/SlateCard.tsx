@@ -401,7 +401,7 @@ export function StakeChips({ chips, fate }: { chips?: StakeChip[]; fate?: 'in' |
 
 /**
  * A knockout card's track — the venue, from the feed (knockoutVenue): "HOST" on the host team's row;
- * the Championship's "Neutral · Hinkle Fieldhouse, Indianapolis" on the first row (neither team gets HOST); "venue TBD"
+ * the Championship's "Neutral · Hinkle Fieldhouse" (city in its tooltip) on the first row (neither team gets HOST); "venue TBD"
  * while the feed hasn't set it.
  */
 function KoTrack({ data, game, teamId, home }: { data: CalendarData; game: ScheduleGame; teamId: number; home: boolean }) {
@@ -411,7 +411,7 @@ function KoTrack({ data, game, teamId, home }: { data: CalendarData; game: Sched
   return (
     <span className="ck-slate-cup ck-slate-ko" data-testid="slate-ko">
       {venue.kind === 'host' && venue.teamId === teamId && teamId !== 0 && <HostTag />}
-      {!home && venue.kind !== 'host' && <VenueBadge venue={venue} />}
+      {!home && venue.kind !== 'host' && <VenueBadge venue={venue} compact />}
       {prep && (
         <span className="ck-ko-prep" data-testid="ko-prep" data-tip={prep.tip} title={prep.tip}>
           {prep.text}
