@@ -106,7 +106,6 @@ describe('Schedule controls', () => {
     ['League List', () => {}],
     ['Slate', () => goTo('Slate')],
     ['League Calendar', () => (goTo('Schedule'), fireEvent.click(tabs('Layout').getByRole('tab', { name: 'Calendar' })))],
-    ['League Calendar 2 weeks', () => fireEvent.click(tabs('Weeks').getByRole('tab', { name: '2 weeks' }))],
     ['Team Calendar', () => pickScope('Boston Celtics')],
     ['Team Calendar 1 week', () => fireEvent.click(tabs('Span').getByRole('tab', { name: '1 week' }))],
     ['Team List', () => fireEvent.click(tabs('Layout').getByRole('tab', { name: 'List' }))],

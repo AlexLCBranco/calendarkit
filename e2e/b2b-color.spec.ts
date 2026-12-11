@@ -25,10 +25,11 @@ test('B2B yellow everywhere; stale stamp still orange', async ({ page }) => {
   // the data stamp is stale at this clock: orange, its own variable
   expect(await css('[data-testid="data-updated"]', 'color')).toBe(ORANGE);
   expect(await page.locator('.ck-root').evaluate((e) => getComputedStyle(e).getPropertyValue('--ck-stale').trim())).toBe('#e08a3c');
-  // week view, 2 weeks (no component): the 2nd night's tricode filled, the 1st ringed
-  await page.goto('/calendar/?view=league&layout=calendar&date=2026-11-15&weeks=2');
-  expect(await css('.ck-month-game .ck-fm-n2', 'background-color')).toBe(YELLOW);
-  expect(await css('.ck-month-game .ck-fm-n1', 'outline-color')).toBe(YELLOW);
+  // League Calendar (one week since CK-58, with the Fatigue component): its badges yellow, no marks on the tricodes
+  await page.goto('/calendar/?view=league&layout=calendar&date=2026-11-15');
+  await expect(page.locator('.ck-month-game .ck-fx-b2b').first()).toBeVisible();
+  expect(await css('.ck-month-game .ck-fx-b2b', 'background-color')).toBe(YELLOW);
+  expect(await page.locator('.ck-month-game .ck-fm-n1, .ck-month-game .ck-fm-n2').count()).toBe(0);
   // Team List: labels, bracket, opponent dot and "2/2"
   await page.goto('/calendar/?view=team&layout=list&team=ORL');
   // (the Fatigue component's badge and night icons in the columns, both teams)

@@ -29,8 +29,8 @@ export function openGameInRotationkit(gameId: string, open: (url: string) => voi
 export const appGameLink = isGameLinkConfigured() ? (g: Parameters<typeof gameLinkUrl>[0]) => gameLinkUrl(g) : undefined;
 
 /**
- * URL: ?view=league|team|cup|standings&layout=list|calendar|slate&team=&weeks=2&span=1w|2w&tv=1&set=<standings columns> (no date; weeks: League → Calendar rows; span:
- * Team → Calendar weeks, none = month). Links from before the List | Calendar switch have no layout: ?view=team opened the
+ * URL: ?view=league|team|cup|standings&layout=list|calendar|slate&team=&span=1w|2w&tv=1&set=<standings columns> (no date; span: Team → Calendar
+ * weeks, none = month; an old link's `weeks=` (the league calendar's 2 weeks, gone) is ignored). Links from before the List | Calendar switch have no layout: ?view=team opened the
  * team month grid (→ Calendar), ?view=league the day list (→ List). "Show rest days" is not in it (on at
  * every load, unchecking lasts until a reload; an old link's `rest=` is ignored).
  */
@@ -47,7 +47,6 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
     date: p.get('date') ?? undefined,
     tvOnly: p.get('tv') === '1' ? true : undefined,
     teamSpan: p.get('span') === '1w' ? 1 : p.get('span') === '2w' ? 2 : undefined,
-    weeks: p.get('weeks') === '2' ? 2 : p.get('weeks') === '1' ? 1 : undefined,
     teamDate: /^\d{4}-\d{2}-\d{2}$/.test(p.get('on') ?? '') ? p.get('on')! : undefined,
     // Standings: the column set
     st: view === 'standings' && isStandingsSet(p.get('set')) ? (p.get('set') as StandingsSet) : undefined,
@@ -71,7 +70,6 @@ export function teamLinkUrl({ teamId, layout, date, state }: TeamTarget, pathnam
   p.set('view', 'team');
   p.set('layout', layout);
   p.set('team', TEAM_BY_ID.get(teamId)?.tricode ?? '');
-  if (state.weeks === 2) p.set('weeks', '2');
   if (state.tvOnly) p.set('tv', '1');
   if (state.teamSpan !== 'month') p.set('span', `${state.teamSpan}w`);
   p.set('on', date);
@@ -116,7 +114,6 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
   if (schedule) p.set('layout', s.layout);
   if (s.mode === 'team') p.set('team', TEAM_BY_ID.get(s.teamId)?.tricode ?? '');
   if (schedule) p.set('date', snap.at);
-  if (s.weeks === 2) p.set('weeks', '2');
   if (s.tvOnly) p.set('tv', '1');
   if (s.teamSpan !== 'month') p.set('span', `${s.teamSpan}w`);
   if (s.mode === 'standings' && snap.sy) p.set('season', String(snap.sy));

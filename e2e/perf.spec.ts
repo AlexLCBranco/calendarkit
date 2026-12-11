@@ -345,8 +345,8 @@ test('switching views: click → next frame', async ({ page }) => {
   for (const [name] of steps) check(name, median(times.get(name)!), 'switch');
 });
 
-// Marquee select (2026-10-24): a box dragged across the busiest 2 weeks of the league week view (110 game lines) and
-// down the Team List with auto-scroll. Frame times from requestAnimationFrame and long tasks during the gesture.
+// Marquee select (2026-10-24): a box dragged across a busy week of the League Calendar (one week since CK-58; it was
+// the busiest 2 weeks, 110 game lines) and down the Team List with auto-scroll. Frame times from requestAnimationFrame and long tasks during the gesture.
 // Not against a baseline (new): must stay smooth — p95 frame within two refreshes, no long task over 100 ms in total.
 test('marquee drag across busy views: frame times and long tasks', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
@@ -384,7 +384,7 @@ test('marquee drag across busy views: frame times and long tasks', async ({ page
     expect.soft(r.p95, 'p95 frame within two refreshes').toBeLessThanOrEqual(34);
     expect.soft(r.long, 'long tasks during the drag').toBeLessThanOrEqual(100);
   };
-  await gesture('?view=league&layout=calendar&date=2026-12-27&weeks=2', 'view', [1860, 1040]);
+  await gesture('?view=league&layout=calendar&date=2026-12-27', 'view', [1860, 1040]);
   await gesture('?view=team&layout=list&team=LAL', [900, 300], [905, 1060], 1500);
 });
 
@@ -401,11 +401,11 @@ test.afterAll(() => {
 });
 
 // NAV_PATTERN.md §5–6 (CK-25): a click that changes the page (a chip, a How, a place) is on screen in under 100 ms
-// for data already loaded, on the heaviest page (the League Calendar, 2 weeks: ~110 game lines). Timed here, alone on
+// for data already loaded, on a heavy page (the League Calendar, one week since CK-58; it was 2 weeks, ~110 game lines). Timed here, alone on
 // the machine; under parallel tests the same clicks took up to ~120 ms.
-test('the shared layout: a click on loaded data is painted in under 100 ms (League Calendar, 2 weeks)', async ({ page }) => {
+test('the shared layout: a click on loaded data is painted in under 100 ms (League Calendar)', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  await page.goto('/calendar/?view=league&layout=calendar&weeks=2&date=2026-11-02');
+  await page.goto('/calendar/?view=league&layout=calendar&date=2026-11-02');
   await expect(page.locator('.ck-week-view')).toBeVisible();
   const clickTime = (sel: string) =>
     page.evaluate(

@@ -157,14 +157,13 @@ test('team list: dragging to the bottom edge auto-scrolls and selects rows beyon
   expect(got.length).toBeGreaterThan(onScreen);
 });
 
-test('league list, team calendar (month / 1 week / 2 weeks), league week view (1 / 2 weeks): exactly the games the box touches', async ({ page }, info) => {
+test('league list, team calendar (month / 1 week / 2 weeks), league week view: exactly the games the box touches', async ({ page }, info) => {
   const cases: { search: string; sel: string; from: number; to: number }[] = [
     { search: '?view=league&layout=list&date=2026-11-15', sel: '.ck-lday .ck-card', from: 1, to: 4 },
     { search: '?view=team&layout=calendar&team=BOS', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 1, to: 3 },
     { search: '?view=team&layout=calendar&team=BOS&span=1w', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 0, to: 2 },
     { search: '?view=team&layout=calendar&team=BOS&span=2w', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 1, to: 4 },
     { search: '?view=league&layout=calendar&date=2026-11-15', sel: '.ck-week-grid .ck-month-game', from: 2, to: 6 },
-    { search: '?view=league&layout=calendar&date=2026-11-15&weeks=2', sel: '.ck-week-grid .ck-month-game', from: 3, to: 9 },
   ];
   for (const k of cases) {
     await open(page, k.search);

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-// League → Calendar: week view (1 or 2 week rows, 7 equal day columns, every game of each day at full line size,
-// grouped by local tip-off time; 2 weeks flow into as many columns as fit), week navigation and month popup, TV
-// pill, B2B dots. Count grid below the measured width cutoff.
+// League → Calendar: week view (one week row, 7 equal day columns, every game of each day at full line size in one
+// column, grouped by local tip-off time), week navigation and month popup, TV pill, fatigue. Count grid below the measured width cutoff.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -11,19 +10,18 @@ import { data as realData } from './feed';
 import { dataOf, game, TEAM } from './synthetic';
 import { TEAMS } from '../src/data/teams';
 import type { CalendarData } from '../src/data/model';
-import { timeGroups } from '../src/components/dayflow';
 
 afterEach(cleanup);
 
-const { CalendarView, monthColumns } = CV;
+const { CalendarView } = CV;
 const WEEK_MIN_WIDTH = (CV as Record<string, unknown>).WEEK_MIN_WIDTH as number | undefined;
 
 const WIDE = { width: 1248, height: 800 }; // 1280 px window (the week view needs ≥ 1179 px for its 155 px line)
 const XL = { width: 1840, height: 1000 }; // 1920 px window (1 column per day)
 const NOW = Date.parse('2026-10-23T15:00:00Z');
 
-function openWeek(data: CalendarData, date: string, size = WIDE, timeZone = 'UTC', weeks: 1 | 2 = 1, onStateChange?: (s: CV.CalendarState) => void) {
-  const el = render(<CalendarView data={data} size={size} now={NOW} timeZone={timeZone} initial={{ date, layout: 'calendar', weeks }} onStateChange={onStateChange} />);
+function openWeek(data: CalendarData, date: string, size = WIDE, timeZone = 'UTC', onStateChange?: (s: CV.CalendarState) => void) {
+  const el = render(<CalendarView data={data} size={size} now={NOW} timeZone={timeZone} initial={{ date, layout: 'calendar' }} onStateChange={onStateChange} />);
   return el;
 }
 const region = () => screen.getByRole('region', { name: 'League week' });
@@ -43,23 +41,20 @@ describe('week view: structure', () => {
     expect(region().textContent).not.toMatch(/\+\s*\d+\s*more/i);
   });
 
-  it('game count per week matches the data, for every week of the season, in 1- and 2-week mode', () => {
-    for (const weeks of [1, 2] as const) {
-      openWeek(realData, realData.dates[0]!, WIDE, 'UTC', weeks);
-      let start = weekOf(realData.dates[0]!)[0]!;
-      let guard = 0;
-      while (start <= realData.dates.at(-1)! && guard++ < 60) {
-        const want = Array.from({ length: 7 * weeks }, (_, i) => realData.byDate.get(addDays(start, i))?.length ?? 0).reduce((a, b) => a + b, 0);
-        expect(region().querySelectorAll('[data-game-id]').length, `${weeks}w ${start}`).toBe(want);
-        expect(shownDates()).toHaveLength(7 * weeks);
-        const next = screen.getByLabelText(weeks === 1 ? 'Next week' : 'Next 2 weeks') as HTMLButtonElement;
-        if (next.disabled) break;
-        fireEvent.click(next);
-        start = addDays(start, 7 * weeks);
-      }
-      expect(guard).toBeGreaterThan(weeks === 1 ? 25 : 12);
-      cleanup();
+  it('game count per week matches the data, for every week of the season', () => {
+    openWeek(realData, realData.dates[0]!);
+    let start = weekOf(realData.dates[0]!)[0]!;
+    let guard = 0;
+    while (start <= realData.dates.at(-1)! && guard++ < 60) {
+      const want = Array.from({ length: 7 }, (_, i) => realData.byDate.get(addDays(start, i))?.length ?? 0).reduce((a, b) => a + b, 0);
+      expect(region().querySelectorAll('[data-game-id]').length, start).toBe(want);
+      expect(shownDates()).toHaveLength(7);
+      const next = screen.getByLabelText('Next week') as HTMLButtonElement;
+      if (next.disabled) break;
+      fireEvent.click(next);
+      start = addDays(start, 7);
     }
+    expect(guard).toBeGreaterThan(25);
     // ~110 renders of a full week in jsdom take 4–6 s: above Vitest's 5 s default on a busy machine
   }, 30_000);
 
@@ -119,35 +114,27 @@ describe('week view: structure', () => {
     expect((within(empty as HTMLElement).getByTestId('day-header') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('rows are equal (1fr each) and the 7 columns equal', () => {
-    for (const weeks of [1, 2] as const) {
-      openWeek(realData, '2026-11-15', XL, 'UTC', weeks);
-      const grid = region().querySelector<HTMLElement>('[role="grid"]')!;
-      expect(grid.style.gridTemplateRows).toBe(`repeat(${weeks}, 1fr)`);
-      expect(grid.classList).toContain('ck-grid'); // repeat(7, minmax(0, 1fr)) columns (calendar.css)
-      cleanup();
-    }
+  it('one week: 7 equal columns, one row of day cells', () => {
+    openWeek(realData, '2026-11-15', XL);
+    const grid = region().querySelector<HTMLElement>('[role="grid"]')!;
+    expect(grid.classList).toContain('ck-grid'); // repeat(7, minmax(0, 1fr)) columns (calendar.css)
+    expect(shownDates()).toEqual(weekOf('2026-11-15'));
   });
 });
 
 describe('week view: navigation', () => {
-  it('prev/next by 1 week, or by 2 weeks in 2-week mode; disabled at the season’s ends', () => {
+  it('prev/next by 1 week; disabled at the season’s ends', () => {
     const onStateChange = vi.fn();
-    openWeek(realData, '2026-11-15', WIDE, 'UTC', 1, onStateChange);
+    openWeek(realData, '2026-11-15', WIDE, 'UTC', onStateChange);
     expect(title()).toBe('Nov 15 – 21, 2026');
     fireEvent.click(screen.getByLabelText('Next week'));
     expect(title()).toBe('Nov 22 – 28, 2026');
     fireEvent.click(screen.getByLabelText('Next week'));
     expect(title()).toBe('Nov 29 – Dec 5, 2026');
-    expect(onStateChange).toHaveBeenLastCalledWith(expect.objectContaining({ date: '2026-11-29', weeks: 1 }));
-    fireEvent.click(screen.getByRole('tab', { name: '2 weeks' }));
-    expect(shownDates()).toEqual(Array.from({ length: 14 }, (_, i) => addDays('2026-11-29', i)));
-    expect(title()).toBe('Nov 29 – Dec 12, 2026');
-    expect(onStateChange).toHaveBeenLastCalledWith(expect.objectContaining({ weeks: 2 }));
-    fireEvent.click(screen.getByLabelText('Previous 2 weeks'));
-    expect(title()).toBe('Nov 15 – 28, 2026');
-    fireEvent.click(screen.getByRole('tab', { name: '1 week' }));
-    expect(title()).toBe('Nov 15 – 21, 2026');
+    expect(onStateChange).toHaveBeenLastCalledWith(expect.objectContaining({ date: '2026-11-29' }));
+    expect(shownDates()).toEqual(weekOf('2026-11-29'));
+    fireEvent.click(screen.getByLabelText('Previous week'));
+    expect(title()).toBe('Nov 22 – 28, 2026');
     cleanup();
     openWeek(realData, realData.dates[0]!);
     expect((screen.getByLabelText('Previous week') as HTMLButtonElement).disabled).toBe(true);
@@ -189,7 +176,7 @@ describe('week view: navigation', () => {
   });
 
   it('TV games only: every day lists only national-TV games, and never more than all games', () => {
-    const el = openWeek(realData, '2026-11-15', WIDE, 'UTC', 2);
+    const el = openWeek(realData, '2026-11-15');
     const all = new Map(shownDates().map((d) => [d!, lines(el.container, d!).length]));
     fireEvent.click(screen.getByLabelText('TV games only'));
     for (const d of shownDates()) {
@@ -235,18 +222,16 @@ describe('columns', () => {
   const cols = (cell: Element) => [...cell.querySelectorAll('.ck-month-day > .ck-mcol')];
   const ids = (root: Element) => [...root.querySelectorAll('[data-game-id]')].map((l) => l.getAttribute('data-game-id'));
 
-  it('column count (round 4, 155 px line): one column per day in both modes, at 1920 and 1280', () => {
-    expect(monthColumns(1840)).toBe(1);
-    expect(monthColumns(1248)).toBe(1);
-    for (const weeks of [1, 2] as const) {
-      openWeek(realData, '2026-11-15', XL, SP, weeks);
-      expect(cols(cellOf(region(), '2026-11-15')), `${weeks}w`).toHaveLength(1);
+  it('column count (round 4, 155 px line): one column per day, at 1920 and 1280', () => {
+    for (const size of [XL, WIDE]) {
+      openWeek(realData, '2026-11-15', size, SP);
+      expect(cols(cellOf(region(), '2026-11-15')), `${size.width}`).toHaveLength(1);
       cleanup();
     }
   });
 
-  it('2 weeks at 1920 px: every day one column, every game in tip-off order, no label ends the column', () => {
-    const el = openWeek(realData, '2026-11-15', XL, SP, 2);
+  it('1920 px: every day one column, every game in tip-off order, no label ends the column', () => {
+    const el = openWeek(realData, '2026-11-15', XL, SP);
     for (const date of shownDates()) {
       const games = realData.byDate.get(date!) ?? [];
       if (!games.length) continue;
@@ -255,20 +240,6 @@ describe('columns', () => {
       expect(ids(c[0]!), date!).toEqual(games.map((g) => g.gameId));
       expect([...c[0]!.querySelectorAll('.ck-tlabel, [data-game-id]')].at(-1)!.matches('[data-game-id]'), date!).toBe(true);
     }
-  });
-
-  // flowDay still balances several columns (a cell as wide as 2 lines: windows ≥ ~2600 px)
-  it('flowDay: newspaper order, a split group repeats its label, no split when an unsplit layout is as balanced', () => {
-    const eight = Array.from({ length: 8 }, (_, i) => game({ date: '2026-11-20', utc: '2026-11-20T22:00:00Z', away: TEAMS[2 * i]!.id, home: TEAMS[2 * i + 1]!.id }));
-    eight.push(game({ date: '2026-11-20', utc: '2026-11-21T03:00:00Z', away: TEAMS[16]!.id, home: TEAMS[17]!.id }));
-    const [a, b] = CV.flowDay(timeGroups(eight, 'UTC'), 2);
-    expect(a!.map((g) => g.label)).toEqual(['22:00']);
-    expect(b!.map((g) => [g.label, g.repeat])).toEqual([['22:00', true], ['03:00 (+1)', false]]);
-    expect([...a!, ...b!].flatMap((g) => g.games.map((x) => x.gameId))).toEqual(eight.map((g) => g.gameId));
-    const six = [0, 0, 0, 1, 1, 1].map((h, i) => game({ date: '2026-11-21', utc: `2026-11-21T2${h}:00:00Z`, away: TEAMS[2 * i]!.id, home: TEAMS[2 * i + 1]!.id }));
-    const [c, d] = CV.flowDay(timeGroups(six, 'UTC'), 2);
-    expect([c!.map((g) => g.label), d!.map((g) => g.label)]).toEqual([['20:00'], ['21:00']]);
-    expect([...c!, ...d!].some((g) => g.repeat)).toBe(false);
   });
 });
 
@@ -298,7 +269,7 @@ describe('TV pill and fatigue marks (league)', () => {
     expect(screen.getByRole('tooltip').textContent).toBe(pill.getAttribute('data-tip'));
   });
 
-  it('fatigue marks (round 4, 2 weeks): fill on the 2/2 team, ring on the 1/2 team, both teams marked; no dot, labels or bars; none in 1 week (round 6)', () => {
+  it('fatigue (round 6): the Fatigue component under the line; the tricodes keep no yellow fill or ring; no dot, labels or bars', () => {
     const d = dataOf([
       game({ id: '0022609801', date: '2026-11-01', utc: '2026-11-01T23:00:00Z', home: TEAM.BOS, away: TEAM.NYK }),
       game({ id: '0022609802', date: '2026-11-01', utc: '2026-11-01T23:30:00Z', home: TEAM.DEN, away: TEAM.MIA }),
@@ -306,17 +277,9 @@ describe('TV pill and fatigue marks (league)', () => {
       game({ id: '0022609902', date: '2026-11-02', utc: '2026-11-03T00:30:00Z', home: TEAM.DEN, away: TEAM.NYK }),
     ]);
     const one = openWeek(d, '2026-11-02');
-    // 1 week shows the Fatigue component under the line: the tricodes keep no yellow fill or ring
     expect(one.container.querySelectorAll('.ck-mfx .ck-fx-b2b').length).toBeGreaterThan(0);
     expect(one.container.querySelector('.ck-fm-n1, .ck-fm-n2')).toBeNull();
-    cleanup();
-    const el = openWeek(d, '2026-11-02', WIDE, 'UTC', 2);
-    const marks = (id: string, cls: string) => [...el.container.querySelectorAll(`[data-game-id="${id}"] .${cls}`)].map((m) => m.closest('.ck-mtri')!.getAttribute('data-tricode'));
-    expect(marks('0022609901', 'ck-fm-n2')).toEqual(['BOS']);
-    expect(marks('0022609902', 'ck-fm-n2')).toEqual(['NYK', 'DEN']);
-    expect(marks('0022609801', 'ck-fm-n1')).toEqual(['NYK', 'BOS']);
-    expect(marks('0022609802', 'ck-fm-n1')).toEqual(['DEN']);
-    expect(el.container.querySelector('.ck-b2b-mark, .ck-b2b-label, .ck-b2b-bar')).toBeNull();
+    expect(one.container.querySelector('.ck-b2b-mark, .ck-b2b-label, .ck-b2b-bar')).toBeNull();
   });
 });
 

@@ -57,14 +57,26 @@ describe('a reload keeps the page', () => {
     expect(screen.getByTestId('day-title').textContent).toBe('Tuesday, November 17, 2026');
   });
 
-  it('League Calendar: the week; 2 weeks kept', async () => {
+  it('League Calendar: the week', async () => {
     const snap = await snapAfter(() => {
       fireEvent.click(tabs('Layout').getByRole('tab', { name: 'Calendar' }));
-      fireEvent.click(tabs('Weeks').getByRole('tab', { name: '2 weeks' }));
-      fireEvent.click(screen.getByLabelText('Next 2 weeks'));
+      fireEvent.click(screen.getByLabelText('Next week'));
+      fireEvent.click(screen.getByLabelText('Next week'));
     });
     reload(snap);
-    expect(screen.getByTestId('period-title').textContent).toBe('Nov 29 – Dec 12, 2026');
+    expect(screen.getByTestId('period-title').textContent).toBe('Nov 29 – Dec 5, 2026');
+  });
+
+  it('CK-58: a page saved with the league calendar in "2 weeks" (an older version) opens as one week, no switch', async () => {
+    const snap = await snapAfter(() => fireEvent.click(tabs('Layout').getByRole('tab', { name: 'Calendar' })));
+    const old = { ...snap, state: { ...snap.state, weeks: 2 } };
+    const r = reloadedState(entry(old))!;
+    render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={r} />);
+    const week = screen.getByRole('region', { name: 'League week' });
+    expect(week.querySelectorAll('[role="gridcell"]')).toHaveLength(7);
+    expect(screen.getByTestId('period-title').textContent).toBe('Nov 15 – 21, 2026');
+    expect(screen.queryByRole('tablist', { name: 'Weeks' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: '2 weeks' })).toBeNull();
   });
 
   it('Team Calendar: the month; and its week view keeps its week', async () => {

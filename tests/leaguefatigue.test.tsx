@@ -16,7 +16,6 @@ afterEach(cleanup);
 
 const NOW = Date.parse('2026-10-23T15:00:00Z');
 const XL = { width: 1840, height: 1000 };
-const LEGEND = '■ 2nd night · ▢ 1st night · ✈ changed cities · 3-in-4';
 /** Views with the Fatigue component: League List (desktop) and the 1-week view. The leg dot, the merged chip; no
  * tricode keys (the tricodes there have no yellow marks). */
 const LEGEND_FX = 'B2B back-to-back, 1st night (again tomorrow) · B2B 2nd night (played yesterday) ·  home  away, earlier night first, tonight solid · 3in4 · 2nd 3 games in 4 days, tonight the 2nd · 4d since last game · 4d until next · 2d 2 days';
@@ -154,18 +153,6 @@ function check(root: ParentNode, sel: string, ids: string[], component = false) 
   return n;
 }
 
-describe('week view', () => {
-  it('every line of two weeks: marks on both tricodes, tooltip per team; no B2B dot; legend under the grid', () => {
-    const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-11-01', weeks: 2 }} />).container;
-    const ids = [...el.querySelectorAll<HTMLElement>('.ck-month-game')].map((l) => l.dataset.gameId!);
-    expect(ids.length).toBeGreaterThan(80);
-    expect(check(el, '.ck-fm', ids)).toBe(2 * ids.length);
-    expect(el.querySelector('.ck-b2b-mark')).toBeNull();
-    expect(el.querySelectorAll('.ck-month-game .ck-fm-n2').length).toBeGreaterThan(5);
-    expect(el.querySelector('[data-testid="fatigue-legend"]')?.textContent).toBe(LEGEND);
-  });
-});
-
 describe('Fatigue component (round 5)', () => {
   const icons = (fx: Element) => [...fx.querySelectorAll('.ck-fx-icon')].map((i) => `${i.getAttribute('data-kind')}${i.classList.contains('ck-fx-tonight') ? '!' : ''}`);
   const row = (el: Element, id: string) => el.querySelector(`[data-testid="league-list"] .ck-card[data-game-id="${id}"]`)!;
@@ -224,13 +211,13 @@ describe('Fatigue component (round 5)', () => {
     expect(icons(home1)).toEqual(['home!', 'away']);
   });
 
-  it('week view: compact components under the 1-week lines whose teams have fatigue; none in 2-week mode', () => {
+  it('week view: compact components under the lines whose teams have fatigue', () => {
     const f = leagueFatigue(data);
     const has = (id: string, t: number) => {
       const x = f.get(id)!.get(t)!;
       return x.nights.length > 0 || !!x.tif || breaks(t).has(id);
     };
-    const one = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-11-01', weeks: 1 }} />).container;
+    const one = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-11-01' }} />).container;
     let rows = 0;
     for (const l of one.querySelectorAll<HTMLElement>('.ck-month-game')) {
       const g = data.games.find((x) => x.gameId === l.dataset.gameId)!;
@@ -249,10 +236,6 @@ describe('Fatigue component (round 5)', () => {
     }
     expect(rows).toBeGreaterThan(20);
     expect(one.querySelector('[data-testid="fatigue-legend"]')?.textContent).toBe(LEGEND_FX);
-    cleanup();
-    const two = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-11-01', weeks: 2 }} />).container;
-    expect(two.querySelectorAll('.ck-fx')).toHaveLength(0);
-    expect(two.querySelectorAll('.ck-fm-plane').length).toBeGreaterThan(0);
   });
 });
 
@@ -288,7 +271,7 @@ describe('pop-up (round 6): the merged stretch and its day strip', () => {
     expect(cells.map((c) => c.getAttribute('data-kind'))).toEqual(['game', 'rest', 'tonight', 'game', 'rest', 'game']);
     expect(cells.map((c) => c.getAttribute('data-date'))).toEqual(['2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02']);
     expect(cells.map((c) => c.querySelector('.ck-tip-num')!.textContent)).toEqual(['Oct 28', '29', '30', '31', 'Nov 1', '2']);
-    // the tricode's own pop-up (2-week view / tablets) is the same, strip included
+    // the tricode's own pop-up (tablets) is the same, strip included
     expect(el.querySelector(`[data-game-id="${g.gameId}"] .ck-fm[data-tip-days]`)).not.toBeNull();
     // the other pop-up lines stay: HOU on Oct 23 (2nd of its Oct 21–26 stretch), whose record going in is known (the
     // saved feed is from Oct 23, so Oct 30's isn't)

@@ -38,8 +38,6 @@ export interface SelectionCaptureProps {
   teamMonth?: boolean;
   /** League week view: the on-screen line variables (`style` of .ck-week-view), so lines are drawn at the same size. */
   weekStyle?: string;
-  /** League week view: 1 week (the lines get their Fatigue row, as on screen). */
-  weeks?: 1 | 2;
   /** Cup schedule: only its rows' Cup tags and night headings, as on screen. */
   cup?: boolean;
 }
@@ -98,7 +96,7 @@ function TeamDays({ data, teamId, now, timeZone, games, cellWidth, teamScale = 1
 }
 
 /** League week view: each day with selected games as its cell (same lines, time groups), at the on-screen size. */
-function WeekDays({ data, timeZone, games, cellWidth, weekStyle, weeks }: SelectionCaptureProps & { games: ScheduleGame[] }) {
+function WeekDays({ data, timeZone, games, cellWidth, weekStyle }: SelectionCaptureProps & { games: ScheduleGame[] }) {
   const ref = useRef<HTMLElement>(null);
   // the live view's line variables (set before the capture waits its two frames)
   useLayoutEffect(() => {
@@ -116,7 +114,7 @@ function WeekDays({ data, timeZone, games, cellWidth, weekStyle, weeks }: Select
                   <div className="ck-tlabel">{grp.label}</div>
                   <ul className="ck-tgames">
                     {grp.games.map((g) => (
-                      <MonthGameLine key={g.gameId} data={data} game={g} fxRow={weeks === 1} />
+                      <MonthGameLine key={g.gameId} data={data} game={g} />
                     ))}
                   </ul>
                 </div>

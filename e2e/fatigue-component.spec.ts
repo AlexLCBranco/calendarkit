@@ -91,7 +91,7 @@ for (const size of SIZES) {
 
   test(`week view (1 week) ${size.width}×${size.height}: compact components under the line's sides, aligned, inside the cell, no page scroll`, async ({ page }) => {
     for (const date of ['2026-11-01', '2027-01-03']) {
-      await open(page, size, `?view=league&layout=calendar&date=${date}&weeks=1`);
+      await open(page, size, `?view=league&layout=calendar&date=${date}`);
       const r = await page.evaluate(() => {
         const bad: string[] = [];
         const widths = new Set<string>();
@@ -179,7 +179,7 @@ for (const size of SIZES) {
   test(`leg dot ${size.width}×${size.height}: left of "B2B" on a 1st night, right of it on a 2nd, in both columns of every view; never flips`, async ({ page }) => {
     const seen = new Set<string>();
     const views: [string, string][] = [
-      ['?view=league&layout=calendar&date=2026-11-01&weeks=1', '.ck-month-game'],
+      ['?view=league&layout=calendar&date=2026-11-01', '.ck-month-game'],
       ['?view=team&layout=list&team=LAL', '[data-testid="team-list"] .ck-card'],
     ];
     for (const [search, rowSel] of views) {
@@ -203,9 +203,8 @@ for (const size of SIZES) {
       page.locator(sel).evaluateAll((els) => els.filter((e) => getComputedStyle(e).backgroundColor === 'rgb(245, 224, 66)' || (getComputedStyle(e).outlineStyle !== 'none' && getComputedStyle(e).outlineColor === 'rgb(245, 224, 66)')).length);
     const legend = page.getByTestId('fatigue-legend');
     const FX = /^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · +home +away, earlier night first, tonight solid · 3in4 · 2nd 3 games in 4 days, tonight the 2nd · 4d since last game · 4d until next · 2d 2 days$/;
-    const MARKS = '■ 2nd night · ▢ 1st night · ✈ changed cities · 3-in-4';
     // League List (a component for each team) and the 1-week view (the component row)
-    for (const search of ['?view=league&layout=list&date=2026-10-24', '?view=league&layout=calendar&date=2026-11-01&weeks=1']) {
+    for (const search of ['?view=league&layout=list&date=2026-10-24', '?view=league&layout=calendar&date=2026-11-01']) {
       await open(page, size, search);
       expect(await page.locator('.ck-fx-b2b').count(), search).toBeGreaterThan(3);
       expect(await page.locator('.ck-fm-n1, .ck-fm-n2').count(), search).toBe(0);
@@ -214,13 +213,12 @@ for (const size of SIZES) {
       await expect(legend).toHaveText(FX);
       expect(await legend.evaluate((l) => l.scrollWidth <= l.clientWidth), 'legend not cut off').toBe(true);
     }
-    // the 2-week view has no component: the boxes stay, with their legend
+    // an old 2-weeks address (CK-58 took the 2-week view away) opens the 1-week view: the component, no boxes
     await open(page, size, '?view=league&layout=calendar&date=2026-11-01&weeks=2');
-    expect(await page.locator('.ck-fx').count()).toBe(0);
-    expect(await page.locator('.ck-fm-n2').count()).toBeGreaterThan(3);
-    expect(await page.locator('.ck-fm-n1').count()).toBeGreaterThan(3);
-    expect(await yellow('.ck-fm-n2')).toBe(await page.locator('.ck-fm-n2').count());
-    await expect(legend).toHaveText(MARKS);
+    await expect(page.locator('.ck-week-grid [role=gridcell]')).toHaveCount(7);
+    expect(await page.locator('.ck-fx-b2b').count()).toBeGreaterThan(3);
+    expect(await page.locator('.ck-fm-n1, .ck-fm-n2').count()).toBe(0);
+    await expect(legend).toHaveText(FX);
     // the League List narrower than the component needs (tablets): boxes and their legend
     await page.setViewportSize({ width: 900, height: size.height });
     await page.goto('/calendar/?view=league&layout=list&date=2026-10-24');
@@ -254,7 +252,7 @@ for (const size of SIZES) {
     for (const c of chips) expect(c.inside, c.chip).toBe(true);
     expect(new Set(chips.map((c) => c.fxW)).size).toBe(1);
     // the week view: compact "7in11", both components under the line, apart; game text unchanged
-    await open(page, size, '?view=league&layout=calendar&date=2027-02-04&weeks=1');
+    await open(page, size, '?view=league&layout=calendar&date=2027-02-04');
     chips = await fit('.ck-month-game');
     expect(chips.map((c) => c.chip)).toContain('7in11');
     for (const c of chips) expect(c.inside, c.chip).toBe(true);

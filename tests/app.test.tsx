@@ -106,9 +106,9 @@ describe('App: URL state for the List | Calendar switch', () => {
     await open('?view=league&layout=list&date=2026-10-22');
     expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri(day)?, Oct(ober)? 23, 2026$/);
     cleanup();
-    await open('?view=league&layout=calendar&date=2026-12-01&weeks=2');
+    await open('?view=league&layout=calendar&date=2026-12-01');
     fireEvent.click(screen.getByRole('tab', { name: 'List' }));
-    expect(window.location.search).toMatch(/weeks=2/); // kept from the URL
+    expect(window.location.search).toMatch(/view=league&layout=list/); // the rest of the URL counted
     expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri(day)?, Oct(ober)? 23, 2026$/); // today, not the URL's Dec 1
     // The address names the day on show (today), though a load never reads it
     expect(new URLSearchParams(window.location.search).get('date')).toBe('2026-10-23');
@@ -129,14 +129,15 @@ describe('App: URL state for the List | Calendar switch', () => {
     expect(readUrlState('?view=team&on=2026-11-1').teamDate).toBeUndefined();
   });
 
-  it('?weeks=2 opens two week rows; links without it get one week; the toggle writes it', async () => {
+  it('CK-58: an old link with weeks=2 opens the league calendar (one week, no error) and the address drops it', async () => {
     const { readUrlState } = await import('../src/App');
-    expect(readUrlState('?view=league&layout=calendar&date=2026-11-15&weeks=2')).toMatchObject({ mode: 'league', layout: 'calendar', date: '2026-11-15', weeks: 2 });
-    expect(readUrlState('?view=league&layout=calendar&date=2026-11-15').weeks).toBeUndefined();
-    expect(readUrlState('?view=league&date=2026-11-15')).toMatchObject({ layout: undefined, weeks: undefined }); // → List
+    const s = readUrlState('?view=league&layout=calendar&date=2026-11-15&weeks=2');
+    expect(s).toMatchObject({ mode: 'league', layout: 'calendar', date: '2026-11-15' });
+    expect('weeks' in s).toBe(false);
     await open('?view=league&layout=calendar&date=2026-11-15&weeks=2');
+    expect(screen.queryByRole('tab', { name: '2 weeks' })).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'List' }));
-    expect(window.location.search).toMatch(/weeks=2/); // kept for the next time the calendar opens
+    expect(window.location.search).not.toMatch(/weeks=/);
   });
 
   it('the layout and the TV filter are written to the URL and kept across League ↔ Team', async () => {

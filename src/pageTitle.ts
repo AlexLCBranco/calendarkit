@@ -33,7 +33,7 @@ export function pagePart(snap: ViewSnapshot): string {
   if (s.layout === 'slate') return `Slate · ${md(snap.at)}`;
   if (s.layout === 'calendar') {
     const start = weekOf(s.date)[0]!;
-    return `League · ${range(start, addDays(start, 7 * s.weeks - 1))}`;
+    return `League · ${range(start, addDays(start, 6))}`;
   }
   return `League · ${md(snap.at)}`;
 }

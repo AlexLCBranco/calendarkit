@@ -46,7 +46,7 @@ test('League List: back to the default day, disabled there', async ({ page }) =>
   expect(ms).toBeLessThan(250);
 });
 
-test('League Calendar: the week of the default day (1 and 2 weeks)', async ({ page }) => {
+test('League Calendar: the week of the default day', async ({ page }) => {
   await open(page, '?view=league&layout=calendar');
   await expect(page.getByTestId('period-title')).toContainText('Nov 15 – 21, 2026');
   await expect(today(page)).toBeDisabled();
@@ -56,10 +56,10 @@ test('League Calendar: the week of the default day (1 and 2 weeks)', async ({ pa
   await today(page).click();
   await expect(page.getByTestId('period-title')).toContainText('Nov 15 – 21, 2026');
   await expect(page.locator('[data-date="2026-11-15"].ck-cell-today')).toBeVisible();
-  await page.getByRole('tab', { name: '2 weeks' }).click();
-  await page.getByLabel('Previous 2 weeks').click();
+  await page.getByLabel('Previous week').click();
+  await expect(today(page)).toBeEnabled();
   await today(page).click();
-  await expect(page.getByTestId('period-title')).toContainText('Nov 15 – 28, 2026');
+  await expect(page.getByTestId('period-title')).toContainText('Nov 15 – 21, 2026');
   await expect(today(page)).toBeDisabled();
 });
 

@@ -44,9 +44,9 @@ import { fullName, isCompact, type WidgetSize } from './widget';
 import './calendar.css';
 
 // The widgets live in their own files; re-exported here so hosts and tests keep one entry point.
-export { flowDay, monthCellInner, monthColumns, MONTH_COL_GAP, MONTH_LINE, MONTH_LINE_WIDTH, WEEK_MIN_WIDTH, WEEK_SCALE_MAX, weekScale, type ColumnGroup } from './dayflow';
+export { monthCellInner, MONTH_LINE, MONTH_LINE_WIDTH, WEEK_MIN_WIDTH, WEEK_SCALE_MAX, weekScale } from './dayflow';
 export { LeagueListView, type LeagueListViewProps } from './LeagueListView';
-export { LeagueWeekView, type LeagueWeekViewProps, type WeekCount } from './LeagueWeekView';
+export { LeagueWeekView, type LeagueWeekViewProps } from './LeagueWeekView';
 export { MonthNavigator, type MonthNavigatorProps } from './MonthNavigator';
 export { TeamHeader } from './TeamHeader';
 export { TeamListView, type TeamListHandle, type TeamListViewProps } from './TeamListView';
@@ -85,7 +85,7 @@ export interface CalendarViewProps {
   onOpenGame?: (gameId: string) => void;
   /** The game page URL for a game (or undefined): every matchup (lists, calendar cells, week lines) links to it, new tab. */
   gameLink?: GameLink;
-  /** Told whenever the user changes mode, layout, team, day, weeks or the TV filter (e.g. to sync a URL). */
+  /** Told whenever the user changes mode, layout, team, day, span or the TV filter (e.g. to sync a URL). */
   onStateChange?: (state: CalendarState) => void;
   /** Shown first in the top bar (e.g. "NBA schedule 2026-27"). */
   title?: string;
@@ -132,7 +132,6 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     date: initial?.date && /^\d{4}-\d{2}-\d{2}$/.test(initial.date) ? initial.date : seasonDay(data, localDate(now, timeZone)),
     tvOnly: initial?.tvOnly ?? false,
     showRest: initial?.showRest ?? true,
-    weeks: initial?.weeks === 2 ? 2 : 1,
     teamSpan: initial?.teamSpan === 1 || initial?.teamSpan === 2 ? initial.teamSpan : 'month',
   }));
   const stateRef = useRef(state);
@@ -213,7 +212,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const marquee = useRef<HTMLDivElement>(null);
   const onMarquee = useMarqueeSelection(selection, marquee);
   // a new view, team, span or toggle clears it; the destinations clear it on their own periods and views
-  const viewKey = [state.mode, state.layout, state.teamId, state.tvOnly, state.showRest, state.weeks, state.teamSpan, compact].join('|');
+  const viewKey = [state.mode, state.layout, state.teamId, state.tvOnly, state.showRest, state.teamSpan, compact].join('|');
   useEffect(() => selection.clear(), [viewKey, selection]);
 
   // Team links open the team's Calendar (List is one click away in its bar). The date being looked at is read when a
@@ -341,7 +340,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       const inCup = s.mode === 'cup' && fits;
       const other = inCup || (s.mode === 'standings' && fits);
       return {
-        page: JSON.stringify([s.mode, other ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.weeks, s.teamSpan, s.showRest, inCup ? c.pageKey() : '', other && !inCup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0] : '']),
+        page: JSON.stringify([s.mode, other ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.teamSpan, s.showRest, inCup ? c.pageKey() : '', other && !inCup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0] : '']),
         date: JSON.stringify([s.date, ...scheduleApi.current!.dateKey(), inCup ? c.night : '']),
       };
     },

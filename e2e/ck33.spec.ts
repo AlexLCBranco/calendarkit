@@ -139,7 +139,6 @@ test('the month\'s name keeps its width, so the arrows don\'t jump between month
 const PAGES: [string, string][] = [
   ['League List', '?view=league&layout=list'],
   ['League Calendar, 1 week', '?view=league&layout=calendar'],
-  ['League Calendar, 2 weeks', '?view=league&layout=calendar&weeks=2'],
   ['Slate', '?view=league&layout=slate'],
   ['Team List', '?view=team&layout=list&team=LAL'],
   ['Team Calendar, month', LAKERS],

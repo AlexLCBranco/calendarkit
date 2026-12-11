@@ -6,20 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-58 — League calendar: no more "2 weeks"
-**In short:** The league's calendar shows one week only; the "1 week / 2 weeks" switch is gone there.
-**Batch:** B
-From the owner, 2026-12-11, about the league's Calendar view: "i think the 2 weeks view is stupid like initially i thot
-it was possible to have a full leagues calendar inside one calendar screen".
-- Schedule → All teams → Calendar is always one week. The "1 week / 2 weeks" switch is removed from that screen and its
-  place in the header row is left free (CK-61 uses it).
-- A saved or linked "2 weeks" choice for the league opens as one week, with no error.
-- The team's calendar keeps its 1 week / 2 weeks / month choice, untouched.
-- Remove the code only the league's 2-weeks view used (`weeks` in `LeagueWeekView.tsx`, `flowDay` and the two-week
-  spacing in `dayflow.ts`) if nothing else uses it.
-**Tests:** unit for the saved "2 weeks" choice opening as one week; e2e: the switch is absent on the league's calendar and
-still there, and working, on a team's calendar.
-
 ### CK-59 — League calendar: the week starts today
 **In short:** The league's calendar opens on today plus the next six days, not on Sunday to Saturday.
 **Batch:** B

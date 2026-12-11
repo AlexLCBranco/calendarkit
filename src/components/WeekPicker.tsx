@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { addDays, monthOf, type CalendarData } from '../data/model';
-import type { WeekCount } from './LeagueWeekView';
 import { MonthNavigator } from './MonthNavigator';
 import type { WidgetSize } from './widget';
 
 /** Month popup of the week view: game counts per day; a click jumps to that day's week. */
-export function WeekPicker({ data, start, weeks, tvOnly, size, today, onPick, onClose }: { data: CalendarData; start: string; weeks: WeekCount; tvOnly: boolean; size: WidgetSize; today: string; onPick: (date: string) => void; onClose: () => void }) {
+export function WeekPicker({ data, start, tvOnly, size, today, onPick, onClose }: { data: CalendarData; start: string; tvOnly: boolean; size: WidgetSize; today: string; onPick: (date: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(monthOf(addDays(start, 3)));
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -23,7 +22,7 @@ export function WeekPicker({ data, start, weeks, tvOnly, size, today, onPick, on
         data={data}
         month={month}
         onMonthChange={setMonth}
-        selectedDates={Array.from({ length: 7 * weeks }, (_, i) => addDays(start, i))}
+        selectedDates={Array.from({ length: 7 }, (_, i) => addDays(start, i))}
         onSelectDate={onPick}
         tvOnly={tvOnly}
         size={{ width: Math.min(size.width, 360), height: 360 }}

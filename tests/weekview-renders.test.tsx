@@ -28,7 +28,7 @@ describe('league week view load', () => {
     render(<CalendarView data={data} size={{ width: 1920, height: 1080 }} now={Date.parse('2026-11-15T15:00:00Z')} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-11-15' }} />);
     const lines = document.querySelectorAll('.ck-week-view [data-game-id]').length;
     expect(lines).toBeGreaterThan(30);
-    expect(document.querySelector('.ck-week-view')!.getAttribute('data-weeks')).toBe('1');
+    expect(document.querySelectorAll('.ck-week-view [role="gridcell"]')).toHaveLength(7); // one week
     // one call per line, plus the view's own (busiest day) and a few outside the lines
     expect(calls.n).toBeLessThanOrEqual(lines + 3);
   });

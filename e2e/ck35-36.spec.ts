@@ -130,7 +130,7 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
   });
 
   test('League week view: the Slate of that day, not the List the day\'s own button opens; back returns', async ({ page }) => {
-    await at(page, XMAS, '?view=league&layout=calendar&weeks=1');
+    await at(page, XMAS, '?view=league&layout=calendar');
     const label = page.locator(`.ck-month-cell[data-date="${XMAS}"] [data-testid="big-day"]`);
     await expect(label).toHaveText('Christmas');
     await label.click();
@@ -142,7 +142,7 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
   });
 
   test('League week view: a holiday without games (Thanksgiving) is a link too', async ({ page }) => {
-    await at(page, '2026-11-25', '?view=league&layout=calendar&weeks=1');
+    await at(page, '2026-11-25', '?view=league&layout=calendar');
     const label = page.locator('.ck-month-cell[data-date="2026-11-26"] [data-testid="big-day"]');
     await expect(label).toHaveText('Thanksgiving');
     await label.click();

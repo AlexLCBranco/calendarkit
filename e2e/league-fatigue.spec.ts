@@ -1,5 +1,5 @@
 // Fatigue on the tricodes in the league views, in a real browser at 1280 and 1920: the marks take
-// no width (week-view lines stay 155 px in 2-week mode, nothing overflows its line or column), the plane clears the
+// no width (nothing overflows its line or column), the plane clears the
 // "@" and the TV pill, the colours (yellow fill / ring, purple underline), the tooltip for that team on hover and
 // focus, and the legend under the week grid. Prints the line widths. (The League List is in flux — PROJECT.md, Test
 // tiers — so its marks' geometry and its legend's place are not tested here.)
@@ -56,7 +56,6 @@ const geometry = (page: Page, lineSel: string) =>
   }, lineSel);
 
 for (const [name, search] of [
-  ['week view, 2 weeks', '?view=league&layout=calendar&date=2027-01-03&weeks=2'],
   ['week view, 1 week', '?view=league&layout=calendar&date=2027-01-03'],
 ] as const) {
   test(`${name}: marks take no width, plane clear of "@" / TV / tricodes, colours, tooltip, legend`, async ({ page }, info) => {
@@ -65,7 +64,6 @@ for (const [name, search] of [
     console.log(`[league-fatigue] ${info.project.name} ${name}: ${r.marks} marks, line widths ${r.widths.join(', ')}`);
     expect(r.marks).toBeGreaterThan(10);
     expect(r.bad).toEqual([]);
-    if (name === 'week view, 2 weeks') expect(r.widths).toEqual(['155.00']); // the aligned line
     // tooltip for that team, on hover and on focus
     const tip = page.getByTestId('tooltip');
     const scope = '';
@@ -85,8 +83,8 @@ for (const [name, search] of [
     await expect(tip).toHaveText(/^[A-Z]{3} — (rested|\d+ days off)/);
     // legend: visible, inside the window, under the grid / list
     const legend = page.getByTestId('fatigue-legend');
-    // The view with the Fatigue component (1 week) explains it; 2 weeks keeps the tricode legend
-    await expect(legend).toHaveText(name === 'week view, 2 weeks' ? '■ 2nd night · ▢ 1st night · ✈ changed cities · 3-in-4' : /^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · +home +away, earlier night first, tonight solid · 3in4 · 2nd 3 games in 4 days, tonight the 2nd · 4d since last game · 4d until next · 2d 2 days$/);
+    // the view has the Fatigue component, and the legend explains it
+    await expect(legend).toHaveText(/^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · +home +away, earlier night first, tonight solid · 3in4 · 2nd 3 games in 4 days, tonight the 2nd · 4d since last game · 4d until next · 2d 2 days$/);
     // inside the window once the page rows have scrolled away (NAV_PATTERN.md)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const lb = (await legend.boundingBox())!;

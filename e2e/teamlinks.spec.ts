@@ -139,7 +139,6 @@ const VIEWS: { name: string; search: string; scope: string; layout?: 'calendar';
   { name: 'League List + map', search: '?view=league&layout=list&date=2026-11-16', scope: '[data-testid="league-list"]', date: '2026-11-16', kinds: ['[data-testid="league-list"] .ck-team', '[data-testid="league-list"] .ck-logo-backing'] },
   { name: 'Slate', search: '?view=league&layout=slate&date=2026-11-16', scope: '[data-testid="slate"]', date: '2026-11-16', kinds: ['[data-testid="slate"] .ck-slate-name', '[data-testid="slate"] .ck-logo-backing'] },
   { name: 'League week', search: '?view=league&layout=calendar&date=2026-11-16', scope: '.ck-week-view', date: TODAY, kinds: ['.ck-week-view .ck-mtri', '.ck-week-view .ck-logo-backing'] },
-  { name: 'League 2 weeks', search: '?view=league&layout=calendar&weeks=2&date=2026-11-16', scope: '.ck-week-view', date: TODAY, kinds: ['.ck-week-view .ck-mtri'] },
   { name: 'Team List + map', search: '?view=team&layout=list&team=LAL', scope: '[data-testid="team-list"]', date: (d) => d.startsWith('2026-11'), kinds: ['[data-testid="team-list"] .ck-team', '[data-testid="team-list"] .ck-logo-backing'] },
   { name: 'Team Calendar (month)', search: '?view=team&layout=calendar&team=LAL', scope: '.ck-team-grid', layout: 'calendar', date: TODAY, kinds: ['.ck-team-grid .ck-team.ck-opp', '.ck-team-grid .ck-logo-backing'] },
   { name: 'Team Calendar (2 weeks)', search: '?view=team&layout=calendar&team=LAL&span=2w', scope: '.ck-team-grid', layout: 'calendar', title: 'Nov 15 – 28, 2026', date: TODAY, kinds: ['.ck-team-grid .ck-team.ck-opp'] },

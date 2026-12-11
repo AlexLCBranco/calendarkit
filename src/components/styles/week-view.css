@@ -66,10 +66,9 @@
 .ck-cell-today .ck-wday-num {
   color: var(--ck-accent);
 }
-/* A day's time groups flow as one list down column 1, then column 2 (columns set inline; see flowDay). */
+/* A day's time groups, one list down the cell's single column. */
 .ck-month-day {
   display: grid;
-  column-gap: var(--ck-col-gap);
   align-items: start;
   justify-content: start;
   margin-top: 4px;

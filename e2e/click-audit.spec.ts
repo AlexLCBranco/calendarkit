@@ -33,8 +33,7 @@ type View = { name: string; search: string; ready: string; now?: Date; prepare?:
 
 const VIEWS: View[] = [
   { name: 'League List', search: '?view=league&layout=list', ready: '[data-testid="league-list"] [data-game-id]' },
-  { name: 'League Calendar, 1 week', search: '?view=league&layout=calendar&weeks=1', ready: '.ck-month-game' },
-  { name: 'League Calendar, 2 weeks', search: '?view=league&layout=calendar&weeks=2', ready: '.ck-month-game' },
+  { name: 'League Calendar, 1 week', search: '?view=league&layout=calendar', ready: '.ck-month-game' },
   { name: 'Slate', search: '?view=league&layout=slate', ready: '.ck-slate-card' },
   { name: 'Slate, a past night (finals)', search: '?view=league&layout=slate', ready: '.ck-slate-card', now: AFTER, prepare: backToFinals },
   { name: 'League List, a past night (finals)', search: '?view=league&layout=list', ready: '[data-testid="league-list"] [data-game-id]', now: AFTER, prepare: backToFinals },
@@ -112,7 +111,7 @@ for (const v of VIEWS)
   });
 
 test('popups: streak and season series — every game in them is its game page, every team a team link', async ({ page }) => {
-  await open(page, VIEWS[4]!); // a past night's Slate: streaks and series chips with finals
+  await open(page, VIEWS.find((v) => v.name === 'Slate, a past night (finals)')!); // a past night's Slate: streaks and series chips with finals
   expect(await page.locator('.ck-slate-score:not(:empty)').count()).toBeGreaterThan(0);
   const streak = page.locator('[data-testid="slate-streak"][data-streak]').first();
   await streak.hover();
@@ -135,7 +134,7 @@ test('popups: streak and season series — every game in them is its game page, 
 });
 
 test('a score click opens its game page in a new tab and this page stays', async ({ page, context }) => {
-  await open(page, VIEWS[4]!);
+  await open(page, VIEWS.find((v) => v.name === 'Slate, a past night (finals)')!);
   const score = page.locator('.ck-slate-score:not(:empty)').first();
   await expect(score).toBeVisible();
   const before = page.url();

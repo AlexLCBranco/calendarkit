@@ -2,7 +2,6 @@
 // apart from CalendarView.tsx so the destination files and the shell can import them without importing each other.
 
 import { dateFormat, hasNationalTv, isOver, teamGames, type CalendarData } from '../data/model';
-import type { WeekCount } from './LeagueWeekView';
 import type { StandingsSet } from './standingsSets';
 import type { ValueStore } from './valueStore';
 import { fmtMonth } from './widget';
@@ -24,8 +23,6 @@ export interface CalendarState {
   tvOnly: boolean;
   /** Team → List: a quiet row for each day without a game. On by default; the app shell never stores it. */
   showRest: boolean;
-  /** League → Calendar: 1 or 2 week rows. */
-  weeks: WeekCount;
   /** Team → Calendar: month, 1 week or 2 weeks; kept across teams and List ↔ Calendar. */
   teamSpan: TeamSpan;
 }

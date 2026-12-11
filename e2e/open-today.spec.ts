@@ -44,9 +44,9 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
       await page.goto('/calendar/?view=league&layout=calendar&date=2026-10-22');
       await ready(page);
       await expect(period(page)).toHaveText(/^Nov 15 – 21, 2026/);
-      await page.goto('/calendar/?view=league&layout=calendar&weeks=2&date=2027-02-01');
+      await page.goto('/calendar/?view=league&layout=calendar&date=2027-02-01');
       await ready(page);
-      await expect(period(page)).toHaveText(/^Nov 15 – 28, 2026/);
+      await expect(period(page)).toHaveText(/^Nov 15 – 21, 2026/);
     });
 
     test('midnight while on today: the List moves to the new day, the week view to the new week', async ({ page }) => {

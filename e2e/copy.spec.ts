@@ -205,12 +205,10 @@ async function check(page: Page, name: string, { png, target }: { png: string; t
 
 // A week far ahead of the snapshot: a final line drops its TV pill, so a week stops having pills once played.
 const AHEAD = '2027-03-07';
-test('whole view: league week view (1 and 2 weeks)', async ({ page }) => {
+test('whole view: league week view', async ({ page }) => {
   await open(page, `?view=league&layout=calendar&date=${AHEAD}`);
   await expect(page.getByRole('region', { name: 'League week' })).toBeVisible();
   await check(page, 'view-league-week', await copyView(page), ['logo', 'text', 'b2b', 'tv']);
-  await page.getByRole('tab', { name: '2 weeks' }).click();
-  await check(page, 'view-league-2weeks', await copyView(page), ['logo', 'text', 'b2b', 'tv']);
 });
 
 test('whole view: team calendar and the whole Team List month', async ({ page }, info) => {
@@ -316,8 +314,8 @@ test('a single game: league list card, team list card with B2B and TV', async ({
   await check(page, 'game-team-list', await copyPart(page, row, 'copy-game'), ['logo', 'text', 'b2b']);
 });
 
-test('final scores are in the images: week view (1 and 2 weeks), league list day, team calendar, team list', async ({ page }) => {
-  // seven copies, the last a full Team List (~4500 × 13600 px). Measured (after trimming the copied style
+test('final scores are in the images: week view, league list day, team calendar, team list', async ({ page }) => {
+  // six copies, the last a full Team List (~4500 × 13600 px). Measured (after trimming the copied style
   // properties, copyAsImage.ts CAPTURE_SKIP_STYLE): 18.7 s locally, 23.7 s on a CI runner before the trim. Earlier
   // CI failures were not a slow test but one stalled copy (the full Team List still "idle" after 40+ s, where it
   // normally takes ~5 s); the 150 s budget hid that. 90 s = ~4× the CI time.
@@ -339,10 +337,6 @@ test('final scores are in the images: week view (1 and 2 weeks), league list day
   expect(scores(v)).toBe(2 * inWeek);
   // logos on every line (scores in their own slots)
   await check(page, 'scores-league-week', v, ['logo', 'text', 'score']);
-  await page.getByRole('tab', { name: '2 weeks' }).click();
-  v = await copyView(page);
-  expect(scores(v)).toBe(2 * finals.filter((d) => d >= '2026-10-18' && d <= '2026-10-31').length);
-  await check(page, 'scores-league-2weeks', v, ['logo', 'text', 'score']);
 
   await open(page, '?view=league&layout=list&date=2026-10-21');
   const day = page.locator('.ck-lday[data-day="2026-10-21"]');
@@ -497,7 +491,6 @@ test('selection images: only the selected games, in on-screen order, as drawn in
     { name: 'team-calendar-1w', search: '?view=team&layout=calendar&team=LAL&span=1w', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 0, to: 2, heads: true },
     { name: 'team-calendar-2w', search: '?view=team&layout=calendar&team=LAL&span=2w', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 1, to: 4, heads: true },
     { name: 'league-week-1w', search: '?view=league&layout=calendar&date=2026-11-15', sel: '.ck-week-grid .ck-month-game', from: 2, to: 7, heads: true },
-    { name: 'league-week-2w', search: '?view=league&layout=calendar&date=2026-11-15&weeks=2', sel: '.ck-week-grid .ck-month-game', from: 4, to: 12, heads: true },
   ];
   for (const [i, k] of cases.entries()) {
     await open(page, k.search);

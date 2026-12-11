@@ -1,4 +1,4 @@
-// League → Calendar on desktop: 7 day columns, 1 or 2 week rows, every game of each day as a line.
+// League → Calendar on desktop: 7 day columns, one week, every game of each day as a line.
 
 import { BigDayLabel } from '../slate/bigDay';
 import { seriesLine } from '../slate/series';
@@ -6,7 +6,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from '
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { addDays, finalScore, hasNationalTv, nationalTv, overtime, teamLabel, type CalendarData } from '../data/model';
 import { CopyButton } from './CopyButton';
-import { busiestDayHeight, flowDay, MONTH_LINE, TWO_WEEK_SPACING, scoreFontFor, lineWidth, MONTH_COL_GAP, monthCellInner, monthColumns, ROOMY_WIDTH, scaleLine, timeGroups, weekScale } from './dayflow';
+import { busiestDayHeight, scoreFontFor, lineWidth, monthCellInner, ROOMY_WIDTH, scaleLine, timeGroups, weekScale } from './dayflow';
 import { hasFatigue, leagueFatigue, type TeamFatigue } from '../data/fatigue';
 import { Fatigue } from './Fatigue';
 import { FATIGUE_LEGEND_H, FatigueLegend, FatigueMark } from './FatigueMark';
@@ -15,13 +15,10 @@ import { TeamLink } from '../slate/teamLink';
 import { LiveLabel, useLive } from '../slate/live';
 import { fmtDate, plural, type WidgetSize } from './widget';
 
-export type WeekCount = 1 | 2;
-
 export interface LeagueWeekViewProps {
   data: CalendarData;
-  /** First day shown (a Sunday). */
+  /** First day shown. */
   start: string;
-  weeks: WeekCount;
   tvOnly: boolean;
   size: WidgetSize;
   /** Local calendar date to highlight as today. */
@@ -49,8 +46,8 @@ function MonthTri({ team, fatigue, score, component }: { team: ScheduleGame['hom
 /** A score in its own slot (empty before the game, so the "@" stays put); `live`: a score so far (no winner yet). */
 const MonthScore = ({ score, live }: { score?: { n: number; win: boolean }; live?: number }) => <span className={`ck-mscore${score?.win ? ' ck-score-win' : ''}${live !== undefined ? ' ck-score-live' : ''}`}>{score?.n ?? live}</span>;
 
-/** `fxRow` (1-week mode): a second row with each team's compact Fatigue component under its side, when either has any. */
-export function MonthGameLine({ data, game: snapshotGame, gameLink, fxRow = false }: { data: CalendarData; game: ScheduleGame; gameLink?: GameLink; fxRow?: boolean }) {
+/** A second row with each team's compact Fatigue component under its side, when either has any. */
+export function MonthGameLine({ data, game: snapshotGame, gameLink }: { data: CalendarData; game: ScheduleGame; gameLink?: GameLink }) {
   // live scores (CK-21): final once ESPN has it finished; the score so far and LIVE while it is being played
   const { game, live } = useLive(snapshotGame);
   const tv = nationalTv(game);
@@ -61,7 +58,7 @@ export function MonthGameLine({ data, game: snapshotGame, gameLink, fxRow = fals
   const ot = fin && overtime(game);
   const away = fat?.get(game.awayTeam.teamId);
   const home = fat?.get(game.homeTeam.teamId);
-  const fx = fxRow && (hasFatigue(away) || hasFatigue(home));
+  const fx = hasFatigue(away) || hasFatigue(home);
   return (
     <li
       className={`ck-month-game${fin ? ' ck-month-final' : ''}${live ? ' ck-month-live' : ''}${fx ? ' ck-month-fx' : ''}`}
@@ -74,11 +71,11 @@ export function MonthGameLine({ data, game: snapshotGame, gameLink, fxRow = fals
       {/* logos, tricodes, scores and "@": the link to the game page (a subgrid on the line's columns) */}
       <MatchLink game={game} gameLink={gameLink} className="ck-mline">
         <TeamLogo team={game.awayTeam} />
-        <MonthTri team={game.awayTeam} fatigue={away} component={fxRow} score={fin && { n: fin.score, win: fin.win }} />
+        <MonthTri team={game.awayTeam} fatigue={away} component score={fin && { n: fin.score, win: fin.win }} />
         <MonthScore score={fin && { n: fin.score, win: fin.win }} live={live?.away} />
         <span className="ck-at">@</span>
         <MonthScore score={fin && { n: fin.oppScore, win: !fin.win }} live={live?.home} />
-        <MonthTri team={game.homeTeam} fatigue={home} component={fxRow} score={fin && { n: fin.oppScore, win: !fin.win }} />
+        <MonthTri team={game.homeTeam} fatigue={home} component score={fin && { n: fin.oppScore, win: !fin.win }} />
         <TeamLogo team={game.homeTeam} />
       </MatchLink>
       <span className="ck-tv-slot">
@@ -106,20 +103,18 @@ export function MonthGameLine({ data, game: snapshotGame, gameLink, fxRow = fals
 }
 
 /**
- * League → Calendar: 7 equal day columns, one or two week rows, every game of each day at full line size
- * (logos + tricodes, "AWAY @ HOME"; TV pill; fatigue marks on the tricodes), grouped by local tip-off time. 1 week: one column
- * of games per day; 2 weeks: the day flows into as many columns as fit (see flowDay). Rows are equal and fill the
- * height they're given. A day header opens that day in the list.
+ * League → Calendar: 7 equal day columns, one week, every game of each day at full line size
+ * (logos + tricodes, "AWAY @ HOME"; TV pill; fatigue marks on the tricodes), grouped by local tip-off time, one column
+ * of games per day. The row fills the height it's given. A day header opens that day in the list.
  */
-export function LeagueWeekView({ data, start, weeks, tvOnly, size, today, timeZone, onSelectDate, gameLink }: LeagueWeekViewProps) {
-  const cols = weeks === 1 ? 1 : monthColumns(size.width);
-  // 1 week: lines scaled to the day cell (see weekScale). The cell's width is pure maths; its height is the widget
+export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onSelectDate, gameLink }: LeagueWeekViewProps) {
+  // Lines scaled to the day cell (see weekScale). The cell's width is pure maths; its height is the widget
   // height below the grid's top (measured; it doesn't depend on the scale, so no feedback loop).
   const fxGame = useMemo(() => {
     const fat = leagueFatigue(data);
     return (g: ScheduleGame) => [...(fat.get(g.gameId)?.values() ?? [])].some(hasFatigue);
   }, [data]);
-  const busiest = useMemo(() => busiestDayHeight(data.byDate, timeZone, weeks === 1 ? fxGame : undefined), [data, timeZone, weeks, fxGame]);
+  const busiest = useMemo(() => busiestDayHeight(data.byDate, timeZone, fxGame), [data, timeZone, fxGame]);
   const grid = useRef<HTMLDivElement>(null);
   // Undefined until measured, and the days' games render only then. Before, the first render laid out every
   // line at scale 1, the measure (a forced layout) changed the scale and everything rendered and laid out again — on
@@ -133,8 +128,8 @@ export function LeagueWeekView({ data, start, weeks, tvOnly, size, today, timeZo
   }, [size.width, size.height]);
   const measured = gridTop !== undefined;
   const pad = size.width < ROOMY_WIDTH ? 2 : 4;
-  const scale = weeks === 1 ? weekScale(monthCellInner(size.width), size.height - (gridTop ?? 0) - FATIGUE_LEGEND_H - 2 * pad - 2, busiest) : 1;
-  const L = weeks === 1 ? scaleLine(scale) : { ...MONTH_LINE, ...TWO_WEEK_SPACING };
+  const scale = weekScale(monthCellInner(size.width), size.height - (gridTop ?? 0) - FATIGUE_LEGEND_H - 2 * pad - 2, busiest);
+  const L = scaleLine(scale);
   const vars = {
     '--ck-logo': `${L.logo}px`,
     '--ck-gap': `${L.gap}px`,
@@ -153,17 +148,16 @@ export function LeagueWeekView({ data, start, weeks, tvOnly, size, today, timeZo
     '--ck-label-line': String(L.labelLine),
     '--ck-dot': `${L.dot}px`,
     '--ck-score-font': `${scoreFontFor(L.score)}px`, // not L.scoreFont: see scoreFontFor
-    '--ck-col-gap': `${MONTH_COL_GAP}px`,
     '--ck-line': `${lineWidth(L)}px`,
     '--ck-fx-row': `${L.fxRow}px`,
     '--ck-fx-gap': `${L.fxGap}px`,
     '--ck-fx-font': `${L.fxFont}px`,
   } as CSSProperties;
-  const dates = Array.from({ length: 7 * weeks }, (_, i) => addDays(start, i));
+  const dates = Array.from({ length: 7 }, (_, i) => addDays(start, i));
 
   return (
-    <section className={`ck-week-view${size.width < ROOMY_WIDTH ? ' ck-month-tight' : ''}`} aria-label="League week" data-weeks={weeks} data-scale={scale} style={vars}>
-      <div ref={grid} className="ck-grid ck-week-grid" role="grid" style={{ gridTemplateRows: `repeat(${weeks}, 1fr)` }}>
+    <section className={`ck-week-view${size.width < ROOMY_WIDTH ? ' ck-month-tight' : ''}`} aria-label="League week" data-scale={scale} style={vars}>
+      <div ref={grid} className="ck-grid ck-week-grid" role="grid">
         {dates.map((date) => {
           const all = data.byDate.get(date) ?? [];
           const games = tvOnly ? all.filter(hasNationalTv) : all;
@@ -194,30 +188,26 @@ export function LeagueWeekView({ data, start, weeks, tvOnly, size, today, timeZo
               </div>
               {games.length > 0 && <CopyButton hover label="Copy day as image" of=".ck-month-cell" testId="copy-day" />}
               {games.length > 0 && measured && (
-                <div className="ck-month-day" data-cols={cols} style={{ gridTemplateColumns: `repeat(${cols}, var(--ck-line))` }}>
-                  {flowDay(timeGroups(games, timeZone), cols, L).map((col, ci) => (
-                    <div key={ci} className="ck-mcol">
-                      {col.map((grp) => (
-                        <div key={grp.label} className="ck-tgroup">
-                          <div className="ck-tlabel" data-repeat={grp.repeat || undefined}>
-                            {grp.label}
-                          </div>
-                          <ul className="ck-tgames">
-                            {grp.games.map((g) => (
-                              <MonthGameLine key={g.gameId} data={data} game={g} gameLink={gameLink} fxRow={weeks === 1} />
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
+                <div className="ck-month-day" style={{ gridTemplateColumns: 'var(--ck-line)' }}>
+                  <div className="ck-mcol">
+                    {timeGroups(games, timeZone).map((grp) => (
+                      <div key={grp.label} className="ck-tgroup">
+                        <div className="ck-tlabel">{grp.label}</div>
+                        <ul className="ck-tgames">
+                          {grp.games.map((g) => (
+                            <MonthGameLine key={g.gameId} data={data} game={g} gameLink={gameLink} />
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
           );
         })}
       </div>
-      <FatigueLegend component={weeks === 1} />
+      <FatigueLegend component />
     </section>
   );
 }

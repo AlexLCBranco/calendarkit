@@ -6,7 +6,7 @@ import type { CalendarState } from '../src/components/CalendarView';
 import { TEAMS } from '../src/data/teams';
 import { teamCalendarUrl } from '../src/slate';
 
-const DEFAULTS: CalendarState = { mode: 'league', layout: 'slate', teamId: 0, date: '2026-11-13', tvOnly: false, showRest: true, weeks: 1, teamSpan: 'month' };
+const DEFAULTS: CalendarState = { mode: 'league', layout: 'slate', teamId: 0, date: '2026-11-13', tvOnly: false, showRest: true, teamSpan: 'month' };
 
 describe('teamCalendarUrl', () => {
   it("is calendarkit's own team link (Team Calendar on that date) for every team", () => {

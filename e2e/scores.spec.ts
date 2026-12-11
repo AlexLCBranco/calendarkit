@@ -1,5 +1,5 @@
 // Final scores in every view, against the served snapshot (games with gameStatus 3), at the desktop widths (1280,
-// 1920): League List rows, league week view (1 and 2 weeks: score in its own slot, fits it, no TV pill, "@" column
+// 1920): League List rows, league week view (score in its own slot, fits it, no TV pill, "@" column
 // straight), Team Calendar cells (every team with a final game). Prints the Team Calendar scale and the score
 // widths. Clock: Nov 15, 2026 (games from Oct 23 on are over but not final in the snapshot: unchanged).
 
@@ -47,10 +47,10 @@ test('League List: every final game shows "AWAY a @ h HOME", winner bold', async
   }
 });
 
-for (const weeks of [1, 2] as const) {
-  test(`week view, ${weeks} week(s): score in its own slot (fits), logos kept, no TV pill, "@" column straight`, async ({ page }, info) => {
-    await open(page, `?view=league&layout=calendar&date=2026-10-20${weeks === 2 ? '&weeks=2' : ''}`);
-    const all = (await finals(page)).filter((g) => g.date >= '2026-10-18' && g.date <= (weeks === 1 ? '2026-10-24' : '2026-10-31'));
+{
+  test('week view: score in its own slot (fits), logos kept, no TV pill, "@" column straight', async ({ page }, info) => {
+    await open(page, '?view=league&layout=calendar&date=2026-10-20');
+    const all = (await finals(page)).filter((g) => g.date >= '2026-10-18' && g.date <= '2026-10-24');
     expect(all.length).toBeGreaterThan(10);
     const r = await page.evaluate((ids) => {
       const out: string[] = [];
@@ -78,13 +78,14 @@ for (const weeks of [1, 2] as const) {
       const font = getComputedStyle(document.querySelector('.ck-mscore')!).fontSize;
       return { out, widest, slot, scale, line, font };
     }, all.map((g) => g.gameId));
-    console.log(`[scores] ${info.project.name} ${weeks}w: scale ${r.scale}, line ${r.line.toFixed(2)} px, score font ${r.font}, widest score ${r.widest.toFixed(2)} of ${r.slot.toFixed(2)} px slot`);
+    console.log(`[scores] ${info.project.name} 1w: scale ${r.scale}, line ${r.line.toFixed(2)} px, score font ${r.font}, widest score ${r.widest.toFixed(2)} of ${r.slot.toFixed(2)} px slot`);
     expect(r.out).toEqual([]);
     for (const g of all) {
       const line = page.locator(`.ck-month-game[data-game-id="${g.gameId}"]`);
       expect(await line.locator('.ck-mscore').allTextContents()).toEqual([String(g.away.score), String(g.home.score)]);
     }
-    expect(await page.locator('.ck-month-day').first().getAttribute('data-cols')).toBe('1'); // 155 px line: one column per day
+    // one column of games per day
+    expect(await page.locator('.ck-month-day').evaluateAll((days) => days.filter((d) => d.querySelectorAll(':scope > .ck-mcol').length !== 1).length)).toBe(0);
   });
 }
 
@@ -170,8 +171,8 @@ test('overtime marker: League List, Team List (worst case in its slot), week vie
   expect(r.spill, 'tricode/score text inside its slot').toBe(0);
   // week view: in the TV column of the final line, inside the line
   const g = ots[0]!;
-  for (const weeks of [1, 2]) {
-    await open(page, `?view=league&layout=calendar&date=${g.date}&weeks=${weeks}`);
+  {
+    await open(page, `?view=league&layout=calendar&date=${g.date}`);
     const w = await page.locator(`.ck-month-game[data-game-id="${g.gameId}"]`).evaluate((line) => {
       const o = line.querySelector('.ck-tv-slot .ck-ot')!;
       const range = document.createRange();

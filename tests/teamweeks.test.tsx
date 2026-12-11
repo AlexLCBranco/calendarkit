@@ -26,7 +26,7 @@ const shownDates = () => [...document.querySelectorAll<HTMLElement>('.ck-team-gr
 const open = (initial: object = {}, size = WIDE) => render(<CalendarView data={data} size={size} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'calendar', teamId: TEAM.BOS, ...initial }} />);
 
 describe('control + URL', () => {
-  it('"1 week | 2 weeks | Month" only in Team → Calendar; Month by default; kept across teams and List ↔ Calendar', () => {
+  it('"1 week | 2 weeks | Month" only in Team → Calendar; Month by default; kept across teams and List ↔ Calendar; the League Calendar has no weeks switch', () => {
     open();
     expect(within(screen.getByRole('tablist', { name: 'Span' })).getAllByRole('tab').map((t) => t.textContent)).toEqual(['1w', '2w', 'Mo']); // Short labels under 1560 px (names: '1 week', '2 weeks', 'Month')
     expect(spanTab('Month').getAttribute('aria-selected')).toBe('true');
@@ -41,7 +41,7 @@ describe('control + URL', () => {
     expect(document.querySelector('.ck-team-month')!.getAttribute('data-span')).toBe('2w');
     clearScope();
     expect(screen.queryByRole('tablist', { name: 'Span' })).toBeNull();
-    expect(screen.getByRole('tablist', { name: 'Weeks' })).toBeTruthy(); // the league's own control is unchanged
+    expect(screen.queryByRole('tablist', { name: 'Weeks' })).toBeNull(); // the League Calendar is always one week (CK-58)
   });
 
   it('URL: span=1w / 2w; old links (no span) open Month', () => {

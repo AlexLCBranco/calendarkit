@@ -68,8 +68,8 @@ test('league week view: every game listed with local logos, no broken images, no
   } else {
     await expect(page.getByRole('region', { name: 'League week' })).toBeVisible();
     await expect(page.locator('[data-date="2026-11-02"] .ck-month-game')).toHaveCount(15);
-    // two weeks around Nov 15 (9 games in many time groups): the day flow across columns
-    await page.goto('/calendar/?view=league&layout=calendar&date=2026-11-15&weeks=2');
+    // the week of Nov 15 (Nov 15: 9 games in many time groups): one column of games per day (one week only since CK-58)
+    await page.goto('/calendar/?view=league&layout=calendar&date=2026-11-15');
     await expect(page.locator('[data-date="2026-11-15"] .ck-month-game')).toHaveCount(9);
     await page.waitForFunction(() => [...document.images].every((i) => i.complete));
     expect(await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('600 11px "Inter ck"')))).toBe(true);
@@ -83,9 +83,8 @@ test('league week view: every game listed with local logos, no broken images, no
       const lines = [...document.querySelectorAll('.ck-month-game')];
       const cell = document.querySelector('[data-date="2026-11-15"]')!;
       const ci = inner(cell);
-      const colGap = parseFloat(getComputedStyle(cell.querySelector('.ck-month-day')!).columnGap);
       const lineW = box(lines[0]!).width;
-      // Nov 15 (9 games, many time groups): the day flows as one list down column 1, then column 2.
+      // Nov 15 (9 games, many time groups): the day is one list down a single column.
       const nov15 = document.querySelector('[data-date="2026-11-15"]')!;
       const flow = [...nov15.querySelectorAll('.ck-mcol')].map((col) => {
         const items = [...col.querySelectorAll('.ck-tlabel, li')];
@@ -104,11 +103,10 @@ test('league week view: every game listed with local logos, no broken images, no
       const imgs = [...document.querySelectorAll('.ck-week-view img')];
       return {
         content: box(document.querySelector('.ck-root')!).width,
-        cols: Number(cell.querySelector('.ck-month-day')!.getAttribute('data-cols')),
+        cols: cell.querySelectorAll('.ck-month-day > .ck-mcol').length,
+        scale: Number(document.querySelector<HTMLElement>('.ck-week-view')!.dataset.scale),
         cellInner: ci.right - ci.left,
         lineW,
-        colGap,
-        spare: ci.right - ci.left - (2 * lineW + colGap),
         flow,
         unit,
         visual,
@@ -123,13 +121,14 @@ test('league week view: every game listed with local logos, no broken images, no
         clipped: lines.filter((l) => { const c = inner(l.closest('.ck-cell')!); const b = box(l); return b.left < c.left - 0.5 || b.right > c.right + 0.5; }).length,
         triOverflow: [...document.querySelectorAll('.ck-mtri')].filter((t) => box(t.firstElementChild!).width > box(t).width + 0.01).length,
         visibleText: document.querySelector('.ck-week-view')!.textContent ?? '',
-        lineTexts: lines.map((l) => l.textContent ?? ''),
+        // the line's own text: the fatigue row under it (.ck-mfx) has its own checks
+        lineTexts: lines.map((l) => [...l.childNodes].filter((n) => !(n as Element).classList?.contains('ck-mfx')).map((n) => n.textContent).join('')),
         // the "@" sits between the away tricode and the home logo without touching either
         atClear: lines.filter((l) => { const at = box(l.querySelector('.ck-at')!); const t = l.querySelectorAll('.ck-mtri-text'); const logo = l.querySelectorAll('.ck-logo-backing')[1]!; return !(at.width > 0 && at.left >= box(t[0]!).right && at.right <= box(logo).left); }).length,
       };
     });
     console.log(`[${project}] content ${r.content}px, cols ${r.cols}, cell inner ${r.cellInner.toFixed(2)}px, line ${r.lineW.toFixed(2)}px, spare ${(r.cellInner - r.lineW).toFixed(2)}px, font ${r.font}, logo ${r.logo}px`);
-    expect(r.images).toBeGreaterThan(150);
+    expect(r.images).toBeGreaterThanOrEqual(2 * r.lineTexts.length); // two logos per game line
     expect(r.broken).toEqual([]);
     expect(r.unbacked).toBe(0);
     expect(r.clipped).toBe(0);
@@ -142,8 +141,10 @@ test('league week view: every game listed with local logos, no broken images, no
     const line = /^[A-Z]{3}(?:@[A-Z]{3}|\d{1,3}@\d{1,3}[A-Z]{3}(?:\d?OT\d?)?)(?:TV|LIVE)*$/;
     expect(r.lineTexts.every((t) => line.test(t)), r.lineTexts.find((t) => !line.test(t))).toBe(true);
     if (project === 'desktop' || project === 'desktop-xl') {
-      expect(r.font).toBe('11px'); // same game-line size at 1280 and 1920
-      expect(r.logo).toBe(16);
+      // the one-week lines are scaled to the day cell: at least the 11 px / 16 px line at 1280 and 1920
+      expect(r.scale).toBeGreaterThanOrEqual(1);
+      expect(parseFloat(r.font)).toBeGreaterThanOrEqual(11);
+      expect(r.logo).toBeGreaterThanOrEqual(16);
     }
     // the aligned 155 px line: one column of games per day at 1280 and 1920
     expect(r.cols).toBe(1);
@@ -153,7 +154,7 @@ test('league week view: every game listed with local logos, no broken images, no
     expect(r.visual).toEqual(r.domOrder);
     if (project === 'desktop-xl') {
       expect(r.content).toBeGreaterThanOrEqual(1700);
-      expect(r.cellInner - r.lineW).toBeGreaterThanOrEqual(90); // 155 of 249.42 px
+      expect(r.lineW).toBeLessThanOrEqual(r.cellInner);
     }
     // TV pill tooltip: network names on hover (one floating tooltip, never clipped by the cell). A played game has
     // its score in the pill's place, so this part is on a week still to come in the snapshot.

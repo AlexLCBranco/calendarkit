@@ -62,7 +62,7 @@ describe('NBA Cup knockout games (Dec 9–16, 2025): link from the feed\'s ET da
     }
   });
 
-  for (const initial of [{ date: '2025-12-09' }, { layout: 'calendar', date: '2025-12-09' }, { layout: 'calendar', date: '2025-12-09', weeks: 2 }] as const) {
+  for (const initial of [{ date: '2025-12-09' }, { layout: 'calendar', date: '2025-12-09' }] as const) {
     it(`the views link every knockout game to it: ${JSON.stringify(initial)}`, () => {
       const el = render(<CalendarView data={data} size={XL} now={NOW} initial={initial} gameLink={appGameLink} />).container;
       const seen = new Set<string>();
@@ -71,8 +71,8 @@ describe('NBA Cup knockout games (Dec 9–16, 2025): link from the feed\'s ET da
         expect(a.getAttribute('href'), id).toBe(EXPECTED[id]);
         seen.add(id);
       }
-      // the League List shows Dec 9 only (one day); the week views: Dec 7–13 / Dec 7–20
-      expect(seen.size).toBe(initial.layout === 'calendar' ? ('weeks' in initial ? 7 : 6) : 2);
+      // the League List shows Dec 9 only (one day); the League Calendar: Dec 7–13
+      expect(seen.size).toBe(initial.layout === 'calendar' ? 6 : 2);
     });
   }
 });

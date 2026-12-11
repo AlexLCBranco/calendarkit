@@ -46,7 +46,7 @@ describe('team links open the Calendar', () => {
 });
 
 describe('side arrows beside the calendar', () => {
-  it('Team Calendar: a month, then a week; League Calendar: 1 or 2 weeks; none on the lists or the Slate', () => {
+  it('Team Calendar: a month, then a week; League Calendar: one week; none on the lists or the Slate', () => {
     open();
     expect(screen.queryByTestId('side-prev')).toBeNull();
     goTo('Slate');
@@ -60,8 +60,7 @@ describe('side arrows beside the calendar', () => {
     expect(week()).toBe('Nov 15 – 21, 2026');
     fireEvent.click(screen.getByTestId('side-prev'));
     expect(week()).toBe(w0);
-    fireEvent.click(tabs('Weeks').getByRole('tab', { name: '2 weeks' }));
-    expect(screen.getByTestId('side-next').getAttribute('aria-label')).toBe('Forward 2 weeks');
+    expect(screen.queryByRole('tablist', { name: 'Weeks' })).toBeNull();
     pickScope('Boston Celtics');
     const title = () => within(screen.getByTestId('date-block')).getByTestId('period-title').textContent;
     expect(title()).toBe('November 2026');

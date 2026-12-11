@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Larger games where there is room: 1-week League Calendar lines scaled to the day cell (weekScale), Team Calendar
-// cell content scaled to the cell (measured probe; CSS zoom). 2-week mode and phone cells keep their size.
+// cell content scaled to the cell (measured probe; CSS zoom). A narrow widget and phone cells keep their size.
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
@@ -33,7 +33,7 @@ describe('weekScale (1-week League Calendar)', () => {
     expect(s * busiest).toBeLessThanOrEqual((h - WEEK_HEAD_H) * WEEK_SCALE_FILL);
   });
 
-  it('never above WEEK_SCALE_MAX, never below 1 (the 2-week size), 0.05 steps; limited by width or height', () => {
+  it('never above WEEK_SCALE_MAX, never below 1 (the base size), 0.05 steps; limited by width or height', () => {
     expect(weekScale(5000, 5000, busiest)).toBe(WEEK_SCALE_MAX);
     expect(weekScale(MONTH_LINE_WIDTH, 400, busiest)).toBe(1); // the width cutoff: a full-size line just fits
     expect(weekScale(100, 100, busiest)).toBe(1);
@@ -51,30 +51,19 @@ describe('weekScale (1-week League Calendar)', () => {
 });
 
 describe('week view sizes', () => {
-  it('1 week: lines larger than in 2-week mode (logos, tricodes, labels, TV pill, B2B dot all scaled)', () => {
-    const one = render(<LeagueWeekView data={data} start="2026-12-27" weeks={1} tvOnly={false} size={XL} onSelectDate={() => {}} />);
-    const v1 = one.container.querySelector('.ck-week-view')!;
-    const s = Number(v1.getAttribute('data-scale'));
+  it('1920 px: lines scaled 1.25× (logos, tricodes, labels, TV pill, B2B dot, score, line width all scaled)', () => {
+    const v = render(<LeagueWeekView data={data} start="2026-12-27" tvOnly={false} size={XL} onSelectDate={() => {}} />).container.querySelector('.ck-week-view')!;
+    const s = Number(v.getAttribute('data-scale'));
     expect(s).toBe(1.25);
-    cleanup();
-    const two = render(<LeagueWeekView data={data} start="2026-12-27" weeks={2} tvOnly={false} size={XL} onSelectDate={() => {}} />);
-    const v2 = two.container.querySelector('.ck-week-view')!;
-    expect(v2.getAttribute('data-scale')).toBe('1');
     for (const [name, base] of [['--ck-logo', 16], ['--ck-font', 11], ['--ck-label-font', 10], ['--ck-pill', 15], ['--ck-dot', 5], ['--ck-at-font', 9], ['--ck-score', 16], ['--ck-line', 155]] as const) {
-      expect(vars(v2).getPropertyValue(name), name).toBe(`${base}px`);
-      expect(vars(v1).getPropertyValue(name), name).toBe(`${base * s}px`);
+      expect(vars(v).getPropertyValue(name), name).toBe(`${base * s}px`);
     }
   });
 
-  it('2 weeks: 155 px line (round 4), one column per day at 1920 px', () => {
-    const el = render(<LeagueWeekView data={data} start="2026-11-15" weeks={2} tvOnly={false} size={XL} onSelectDate={() => {}} />);
-    expect(el.container.querySelector('.ck-month-day')!.getAttribute('data-cols')).toBe('1');
-    expect(vars(el.container.querySelector('.ck-week-view')!).getPropertyValue('--ck-line')).toBe('155px');
-  });
-
-  it('a narrow widget keeps the full-size line (scale 1) and the same columns', () => {
-    const el = render(<LeagueWeekView data={data} start="2026-11-15" weeks={1} tvOnly={false} size={{ width: 900, height: 800 }} onSelectDate={() => {}} />);
+  it('a narrow widget keeps the full-size 155 px line (scale 1)', () => {
+    const el = render(<LeagueWeekView data={data} start="2026-11-15" tvOnly={false} size={{ width: 900, height: 800 }} onSelectDate={() => {}} />);
     expect(el.container.querySelector('.ck-week-view')!.getAttribute('data-scale')).toBe('1');
+    expect(vars(el.container.querySelector('.ck-week-view')!).getPropertyValue('--ck-line')).toBe('155px');
   });
 });
 
@@ -127,7 +116,7 @@ describe('score font per slot (fits with exact and with whole-pixel digit widths
   // Linux CI measured: 8.2 px → 15.00, 8.61 px → 18.00, 12.3 px → 24.00 (each digit rounded to whole px)
   // rounded with a 0.1 px margin (round(w + 0.1)): 8.5 px digits are 5.497 px, too close to rounding up
   const fits = (f: number, slot: number) => SCORE3_EM * f <= slot + 1e-9 && 3 * Math.round((SCORE3_EM / 3) * f + 0.1) <= slot + 1e-9;
-  it('2 weeks (16 px slot): 8.2 px; 1280 px 1 week (scale 1.05, 16.8 px slot): 8.3 px; 1920 px 1 week (24 px): 12.3 px', async () => {
+  it('16 px slot (scale 1): 8.2 px; 1280 px 1 week (scale 1.05, 16.8 px slot): 8.3 px; 1920 px 1 week (24 px): 12.3 px', async () => {
     const { scoreFontFor } = await import('../src/components/dayflow');
     expect(scoreFontFor(16)).toBe(8.2);
     expect(scoreFontFor(16 * 1.05)).toBe(8.3);

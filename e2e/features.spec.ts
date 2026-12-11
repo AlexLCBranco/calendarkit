@@ -155,13 +155,11 @@ test('uniform cells; Team Calendar fills the window without page scroll (5- and 
     expect(await page.evaluate(() => [...document.querySelectorAll('.ck-team-grid .ck-day-cell')].filter((c) => c.scrollHeight > c.clientHeight + 1).length)).toBe(0);
   }
   if (weekView(p)) {
-    for (const weeks of [1, 2]) {
-      await open(page, `?view=league&layout=calendar&weeks=${weeks}`);
-      const s = await cellSizes(page, '.ck-week-view [role="gridcell"]');
-      expect(s.n).toBe(7 * weeks);
-      expect(s.wSpread).toBeLessThanOrEqual(0.5);
-      expect(s.hSpread).toBeLessThanOrEqual(0.5);
-    }
+    await open(page, '?view=league&layout=calendar');
+    const s = await cellSizes(page, '.ck-week-view [role="gridcell"]');
+    expect(s.n).toBe(7);
+    expect(s.wSpread).toBeLessThanOrEqual(0.5);
+    expect(s.hSpread).toBeLessThanOrEqual(0.5);
   } else {
     await open(page, '?view=league&layout=calendar');
     const s = await cellSizes(page, '.ck-count-grid .ck-count-cell');
@@ -225,7 +223,7 @@ test('team calendar: content scaled to the cell, nothing clipped in any cell —
   for (const [weeks, s] of seen) console.log(`[${p}] team calendar ${weeks}-week months: fullest cell ${s.cell}, content ${s.used.toFixed(1)} of ${s.room.toFixed(1)} px`);
 });
 
-test('league week view: 7 equal columns, counts match the data, toggle, prev/next, month popup, day header → list', async ({ page }, info) => {
+test('league week view: 7 equal columns, counts match the data, prev/next, month popup, day header → list', async ({ page }, info) => {
   test.skip(!weekView(info.project.name), 'count grid below the width cutoff');
   const errors = collectErrors(page);
   const p = info.project.name;
@@ -243,16 +241,11 @@ test('league week view: 7 equal columns, counts match the data, toggle, prev/nex
 
   await page.getByLabel('Next week').click();
   await expect(title).toHaveText(/^Nov 22 – 28, 2026/);
-  await expect(lines).toHaveCount(count('2026-11-22', 7));
-  await page.getByRole('tab', { name: '2 weeks' }).click();
-  await expect(page).toHaveURL(/weeks=2/);
-  await expect(title).toHaveText(/^Nov 22 – Dec 5, 2026/);
-  await expect(lines).toHaveCount(count('2026-11-22', 14));
-  await page.getByLabel('Previous 2 weeks').click();
-  await expect(title).toHaveText(/^Nov 8 – 21, 2026/);
-  await expect(lines).toHaveCount(count('2026-11-08', 14));
-  await page.mouse.move(0, 0);
-  await shot(page, 'league-calendar-2w', p);
+  await page.getByLabel('Previous week').click();
+  await expect(title).toHaveText(/^Nov 15 – 21, 2026/);
+  await page.getByLabel('Previous week').click();
+  await expect(title).toHaveText(/^Nov 8 – 14, 2026/);
+  await expect(lines).toHaveCount(count('2026-11-08', 7));
 
   // month popup (the calendar icon after ›, as in every view): counts per day, jump to any week
   await page.getByTestId('date-pick').click();
@@ -262,8 +255,8 @@ test('league week view: 7 equal columns, counts match the data, toggle, prev/nex
   await popup.getByLabel('Next month').click();
   await popup.getByLabel(`December 23: ${count('2026-12-23', 1)} games`).click();
   await expect(popup).toBeHidden();
-  await expect(title).toHaveText(/^Dec 20, 2026 – Jan 2, 2027|^Dec 20 – Jan 2/);
-  await expect(lines).toHaveCount(count('2026-12-20', 14));
+  await expect(title).toHaveText(/^Dec 20 – 26, 2026/);
+  await expect(lines).toHaveCount(count('2026-12-20', 7));
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   // day header → League List at that day
   await page.locator('[data-date="2026-12-23"] [data-testid="day-header"]').click();
@@ -272,7 +265,7 @@ test('league week view: 7 equal columns, counts match the data, toggle, prev/nex
   expect(errors).toEqual([]);
 });
 
-test('league week view fits without page scroll (1920×1080 and 1280×900): every week of the season, 1 and 2 weeks', async ({ page }, info) => {
+test('league week view fits without page scroll (1920×1080 and 1280×900): every week of the season', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths');
   const P = info.project.name;
   test.setTimeout(240_000);
@@ -282,19 +275,15 @@ test('league week view fits without page scroll (1920×1080 and 1280×900): ever
   const perWeek = new Map<string, number>();
   for (const g of games) perWeek.set(sunday(dateOf(g)), (perWeek.get(sunday(dateOf(g))) ?? 0) + 1);
   const busiest = [...perWeek].sort((a, b) => b[1] - a[1])[0]!;
-  const busiest2 = [...perWeek.keys()].map((w) => [w, perWeek.get(w)! + (perWeek.get(addDays(w, 7)) ?? 0)] as const).sort((a, b) => b[1] - a[1])[0]!;
-  console.log(`[${P}] busiest week ${busiest[0]} (${busiest[1]} games), busiest 2 weeks from ${busiest2[0]} (${busiest2[1]} games)`);
-  const lineWidths: Record<number, number> = {};
-  for (const weeks of [1, 2]) {
-    await open(page, `?view=league&layout=calendar&date=${first}&weeks=${weeks}`);
+  console.log(`[${P}] busiest week ${busiest[0]} (${busiest[1]} games)`);
+  {
+    await open(page, `?view=league&layout=calendar&date=${first}`);
     let worst = { spare: Infinity, start: '', need: 0, cell: 0 };
     let maxScroll = 0;
     const size = await page.evaluate(() => ({ scale: Number(document.querySelector<HTMLElement>('.ck-week-view')!.dataset.scale), line: document.querySelector('.ck-month-game')!.getBoundingClientRect().width, logo: document.querySelector('.ck-month-game .ck-logo-backing')?.getBoundingClientRect().width ?? 0 /* 0: every game of the week is final */, font: getComputedStyle(document.querySelector('.ck-mtri')!).fontSize }));
-    console.log(`[${P}] ${weeks} week(s): scale ${size.scale}, line ${size.line} px, logo ${size.logo} px, tricode ${size.font}`);
-    lineWidths[weeks] = size.line;
-    // the aligned 155 px line: 1 week about 1.25× at 1920 (1.5× with the 119 px line), 1× at 1280
-    if (weeks === 1) expect(size.scale).toBeGreaterThanOrEqual(P === 'desktop-xl' ? 1.25 : 1);
-    else expect([size.scale, size.line, size.font]).toEqual([1, 155, '11px']);
+    console.log(`[${P}] scale ${size.scale}, line ${size.line} px, logo ${size.logo} px, tricode ${size.font}`);
+    // the aligned 155 px line: about 1.25× at 1920 (1.5× with the 119 px line), 1× at 1280
+    expect(size.scale).toBeGreaterThanOrEqual(P === 'desktop-xl' ? 1.25 : 1);
     for (let guard = 0; guard < 40; guard++) {
       const r = await page.evaluate(() => {
         const cells = [...document.querySelectorAll<HTMLElement>('.ck-week-view [role="gridcell"]')];
@@ -320,26 +309,47 @@ test('league week view fits without page scroll (1920×1080 and 1280×900): ever
         });
         return { start: cells[0]!.dataset.date!, scroll: document.documentElement.scrollHeight - document.documentElement.clientHeight, games: document.querySelectorAll('.ck-week-view li').length, cells: out };
       });
-      // no page scroll anywhere (2 weeks at 1280 × 900 used to scroll by up to 164 px; e2e/two-week-fit.spec.ts)
+      // no page scroll anywhere
       maxScroll = Math.max(maxScroll, r.scroll);
-      expect(r.scroll, `${weeks}w ${r.start}`).toBeLessThanOrEqual(await scrollAway(page));
+      expect(r.scroll, `${r.start}`).toBeLessThanOrEqual(await scrollAway(page));
       // the crooked check must see every line's parts (it silently checked nothing once the line got its link wrapper)
       expect(await page.locator('.ck-mline > :nth-child(1)').count()).toBe(r.games);
-      expect(r.cells.reduce((n, c) => n + c.clipped, 0), `${weeks}w ${r.start}`).toBe(0);
-      expect(r.cells.flatMap((c) => c.crooked), `${weeks}w ${r.start}: columns not straight`).toEqual([]);
-      expect(r.games).toBe([...Array(7 * weeks)].reduce((n, _, i) => n + games.filter((g) => dateOf(g) === addDays(r.start, i)).length, 0));
+      expect(r.cells.reduce((n, c) => n + c.clipped, 0), `${r.start}`).toBe(0);
+      expect(r.cells.flatMap((c) => c.crooked), `${r.start}: columns not straight`).toEqual([]);
+      expect(r.games).toBe([...Array(7)].reduce((n, _, i) => n + games.filter((g) => dateOf(g) === addDays(r.start, i)).length, 0));
       for (const c of r.cells) if (c.spare < worst.spare) worst = { spare: c.spare, start: r.start, need: c.need, cell: c.h };
-      const next = page.getByLabel(weeks === 1 ? 'Next week' : 'Next 2 weeks');
+      const next = page.getByLabel('Next week');
       if (await next.isDisabled()) break;
       await next.click();
       await expect(page.locator('.ck-week-view [role="gridcell"]').first()).not.toHaveAttribute('data-date', r.start);
     }
-    console.log(`[${P}] ${weeks} week(s): tallest day content ${worst.need.toFixed(1)} px in a ${worst.cell.toFixed(1)} px cell (week of ${worst.start}), ${worst.spare.toFixed(1)} px to spare, most page scroll ${maxScroll} px`);
+    console.log(`[${P}] tallest day content ${worst.need.toFixed(1)} px in a ${worst.cell.toFixed(1)} px cell (week of ${worst.start}), ${worst.spare.toFixed(1)} px to spare, most page scroll ${maxScroll} px`);
     expect(worst.spare).toBeGreaterThanOrEqual(0);
   }
-  // 1-week lines larger than 2-week at 1920; the same at 1280 (1 week: 164.9 px cells, the 155 px line at 1×)
-  if (P === 'desktop-xl') expect(lineWidths[1]).toBeGreaterThan(lineWidths[2]!);
-  else expect(lineWidths[1]).toBe(lineWidths[2]);
+});
+
+test('CK-58: the league calendar has no 1 week / 2 weeks switch; a team\'s calendar still has 1 week / 2 weeks / Month and it works', async ({ page }, info) => {
+  test.skip(!weekView(info.project.name), 'count grid below the width cutoff');
+  const errors = collectErrors(page);
+  const days = page.locator('.ck-week-grid [role=gridcell]');
+  // the league calendar: one week, no switch anywhere on the page
+  await open(page, '?view=league&layout=calendar');
+  await expect(days).toHaveCount(7);
+  await expect(page.getByRole('tab', { name: '1 week' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: '2 weeks' })).toHaveCount(0);
+  await expect(page.getByLabel('Next 2 weeks')).toHaveCount(0);
+  // an old link with weeks=2 opens one week too
+  await open(page, '?view=league&layout=calendar&weeks=2');
+  await expect(days).toHaveCount(7);
+  await expect(page.getByRole('tab', { name: '2 weeks' })).toHaveCount(0);
+  // a team's calendar keeps its switch, and it works
+  await open(page, '?view=team&layout=calendar&team=BOS');
+  const span = page.getByRole('tablist', { name: 'Span' });
+  for (const name of ['1 week', '2 weeks', 'Month']) await expect(span.getByRole('tab', { name, exact: true })).toBeVisible();
+  await span.getByRole('tab', { name: '2 weeks', exact: true }).click();
+  await expect(page.locator('.ck-team-grid')).toHaveAttribute('data-weeks', '2');
+  await expect(page).toHaveURL(/span=2w/);
+  expect(errors).toEqual([]);
 });
 
 test('week view width cutoff: full-size lines at the cutoff, count grid one pixel below', async ({ page }, info) => {
@@ -526,8 +536,8 @@ test('lists capped at ~960 px (Team List 1110 px) and centered — the desktop L
 
 test('TV games only: per day never more games than without the filter, and every game shown has a national broadcaster', async ({ page }, info) => {
   const p = info.project.name;
-  // The list shows one day — Nov 16, which has a national TV game (Nov 15 has none)
-  await open(page, weekView(p) ? '?view=league&layout=calendar&date=2026-11-15&weeks=2' : '?view=league&layout=list&date=2026-11-16');
+  // The list shows one day — Nov 16, which has a national TV game (Nov 15 has none); the week view the week of Nov 15 (Nov 16 in it)
+  await open(page, weekView(p) ? '?view=league&layout=calendar&date=2026-11-15' : '?view=league&layout=list&date=2026-11-16');
   const games = await feed(page);
   const national = new Set(games.filter((g) => (g.broadcasters.nationalBroadcasters ?? []).length > 0).map((g) => g.gameId));
   const perDay = () =>
@@ -537,7 +547,7 @@ test('TV games only: per day never more games than without the filter, and every
       return out;
     });
   const before = await perDay();
-  expect(Object.keys(before).length).toBe(weekView(p) ? 14 : 1);
+  expect(Object.keys(before).length).toBe(weekView(p) ? 7 : 1);
   await setOption(page, 'TV games only', true);
   await expect(page).toHaveURL(/tv=1/);
   const after = await perDay();

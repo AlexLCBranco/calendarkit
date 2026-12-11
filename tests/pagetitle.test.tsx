@@ -33,8 +33,6 @@ describe('pageTitle: every view', () => {
     goTo('Schedule');
     click('Layout', 'Calendar');
     expect(title()).toBe('League · Nov 8 – 14 — CalendarKit');
-    click('Weeks', '2 weeks');
-    expect(title()).toBe('League · Nov 8 – 21 — CalendarKit');
     pickScope('Boston Celtics');
     expect(title()).toBe('BOS schedule · Nov 2026 — CalendarKit');
     fireEvent.click(within(screen.getByTestId('date-block')).getByLabelText('Next month'));
@@ -54,7 +52,7 @@ describe('pageTitle: every view', () => {
   });
 
   it('crossing a month or a year: "Nov 29 – Dec 5", "Dec 2026 – Jan 2027"', () => {
-    const base = { state: { mode: 'league', layout: 'calendar', teamId: 1610612738, date: '2026-11-30', tvOnly: false, showRest: true, weeks: 1, teamSpan: 'month' }, leagueMonth: '2026-11', teamMonth: '2026-12', teamWeek: '2026-11-29', teamListMonth: '2026-12', teamListTo: '2027-01', cup: { tab: 'standings', list: 'league', by: 'group' }, at: '2026-11-30', label: '' } as ViewSnapshot;
+    const base = { state: { mode: 'league', layout: 'calendar', teamId: 1610612738, date: '2026-11-30', tvOnly: false, showRest: true, teamSpan: 'month' }, leagueMonth: '2026-11', teamMonth: '2026-12', teamWeek: '2026-11-29', teamListMonth: '2026-12', teamListTo: '2027-01', cup: { tab: 'standings', list: 'league', by: 'group' }, at: '2026-11-30', label: '' } as ViewSnapshot;
     expect(pageTitle(base)).toBe('League · Nov 29 – Dec 5 — CalendarKit');
     expect(pageTitle({ ...base, state: { ...base.state, mode: 'team', layout: 'list' } })).toBe('BOS schedule · Dec 2026 – Jan 2027 — CalendarKit');
     expect(pageTitle({ ...base, state: { ...base.state, mode: 'team', teamSpan: 2 } })).toBe('BOS schedule · Nov 29 – Dec 12 — CalendarKit');

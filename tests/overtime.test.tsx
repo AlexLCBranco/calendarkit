@@ -71,14 +71,11 @@ describe('team views', () => {
 
 describe('week view', () => {
   it('in the final line\'s empty TV slot (no width added), and in the aria-label', () => {
-    for (const weeks of [1, 2] as const) {
-      const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-11-10', weeks }} />).container;
-      const line = el.querySelector(`.ck-month-game[data-game-id="${ot.gameId}"]`)!;
-      expect(line.querySelector('.ck-tv-slot .ck-ot')?.textContent).toBe('OT');
-      expect(line.getAttribute('aria-label')).toContain('final 118–121 (OT)');
-      expect(el.querySelector(`.ck-month-game[data-game-id="${ot2.gameId}"] .ck-ot`)?.textContent).toBe('2OT');
-      expect(el.querySelector(`.ck-month-game[data-game-id="${reg.gameId}"] .ck-ot`)).toBeNull();
-      cleanup();
-    }
+    const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-11-10' }} />).container;
+    const line = el.querySelector(`.ck-month-game[data-game-id="${ot.gameId}"]`)!;
+    expect(line.querySelector('.ck-tv-slot .ck-ot')?.textContent).toBe('OT');
+    expect(line.getAttribute('aria-label')).toContain('final 118–121 (OT)');
+    expect(el.querySelector(`.ck-month-game[data-game-id="${ot2.gameId}"] .ck-ot`)?.textContent).toBe('2OT');
+    expect(el.querySelector(`.ck-month-game[data-game-id="${reg.gameId}"] .ck-ot`)).toBeNull();
   });
 });

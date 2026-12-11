@@ -33,7 +33,6 @@ describe('URL ↔ state round-trips', () => {
     ['league list', () => {}],
     ['league slate', () => goTo('Slate')],
     ['league week', () => (goTo('Schedule'), click('Layout', 'Calendar'))],
-    ['league 2 weeks', () => click('Weeks', '2 weeks')],
     ['TV only', () => fireEvent.click(screen.getByLabelText('TV games only'))],
     ['team calendar', () => pickScope('Boston Celtics')],
     ['team 1 week', () => click('Span', '1 week')],
@@ -61,7 +60,6 @@ describe('URL ↔ state round-trips', () => {
       }
       if (s.mode === 'team') expect(back.teamId, name).toBe(s.teamId);
       expect(!!back.tvOnly, name).toBe(s.tvOnly);
-      expect(back.weeks ?? 1, name).toBe(s.weeks);
       expect(back.teamSpan ?? 'month', name).toBe(s.teamSpan);
       if (s.mode === 'cup') {
         expect(back.cup?.tab, name).toBe(snap.cup.tab);
@@ -72,7 +70,7 @@ describe('URL ↔ state round-trips', () => {
   });
 
   it('the Cup Team list’s team is in the address (ct=)', () => {
-    const url = urlOf({ state: { mode: 'cup', layout: 'list', teamId: TEAM.BOS, date: '2026-11-15', tvOnly: false, showRest: true, weeks: 1, teamSpan: 'month' }, cup: { tab: 'schedule', list: 'team', by: 'group', teamId: TEAM.MIA }, leagueMonth: '2026-11', teamMonth: '2026-11', teamWeek: '2026-11-15', teamListMonth: '2026-11', at: '2026-11-15', label: '' }, '/calendar/');
+    const url = urlOf({ state: { mode: 'cup', layout: 'list', teamId: TEAM.BOS, date: '2026-11-15', tvOnly: false, showRest: true, teamSpan: 'month' }, cup: { tab: 'schedule', list: 'team', by: 'group', teamId: TEAM.MIA }, leagueMonth: '2026-11', teamMonth: '2026-11', teamWeek: '2026-11-15', teamListMonth: '2026-11', at: '2026-11-15', label: '' }, '/calendar/');
     expect(url).toBe('/calendar/?view=cup&cup=schedule&cl=team&ct=MIA');
     expect(readUrlState('?view=cup&cup=schedule&cl=team&ct=MIA').cup).toEqual({ tab: 'schedule', list: 'team', by: 'group', teamId: TEAM.MIA });
   });
@@ -147,8 +145,7 @@ describe('restore', () => {
   it('puts a page back as it was — view, team, date, options, Cup sub-view — and tells nothing', async () => {
     const { calls, handle } = open({ date: '2026-11-15' });
     click('Layout', 'Calendar');
-    click('Weeks', '2 weeks');
-    const week2 = calls.at(-1)!.snap;
+    const week = calls.at(-1)!.snap;
     goTo('Cup');
     click('Cup view', 'Schedule');
     click('Cup layout', 'By date');
@@ -158,9 +155,9 @@ describe('restore', () => {
     goTo('Schedule');
     pickScope('Miami Heat');
     const n = calls.length;
-    act(() => handle.current!.restore(week2));
-    expect(screen.getByRole('region', { name: 'League week' }).getAttribute('data-weeks')).toBe('2');
-    expect(within(screen.getByTestId('date-block')).getByTestId('period-title').textContent).toBe('Nov 15 – 28, 2026');
+    act(() => handle.current!.restore(week));
+    expect(screen.getByRole('region', { name: 'League week' })).toBeTruthy();
+    expect(within(screen.getByTestId('date-block')).getByTestId('period-title').textContent).toBe('Nov 15 – 21, 2026');
     act(() => handle.current!.restore(cupByDate));
     await screen.findByTestId('cup-league');
     expect(screen.getByTestId('cup-league').dataset.by).toBe('date');

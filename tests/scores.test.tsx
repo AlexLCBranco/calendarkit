@@ -85,30 +85,28 @@ describe('Team Calendar', () => {
   });
 });
 
-describe('League week view (1 and 2 weeks)', () => {
-  for (const weeks of [1, 2] as const) {
-    it(`${weeks} week(s): final lines show "[logo] AWAY a @ h HOME [logo]" (round 4: scores in their own slots, logos kept), no TV pill; upcoming lines: empty score slots`, () => {
-      const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-10-20', weeks }} />).container;
-      for (const g of finals) {
-        const line = el.querySelector(`.ck-month-game[data-game-id="${g.gameId}"]`)!;
-        expect([...line.querySelectorAll('img')].map((i) => i.getAttribute('src')), g.gameId).toEqual([`/calendar/logos/${g.awayTeam.teamTricode}.svg`, `/calendar/logos/${g.homeTeam.teamTricode}.svg`]);
-        expect([...line.querySelector('.ck-mline')!.children, line.querySelector('.ck-tv-slot')!].map((c) => c.textContent!.trim())).toEqual(['', g.awayTeam.teamTricode, String(g.awayTeam.score), '@', String(g.homeTeam.score), g.homeTeam.teamTricode, '', '']);
-        expect([...line.querySelectorAll('.ck-mscore')].map((s) => s.classList.contains('ck-score-win'))).toEqual([won(g, 'away'), won(g, 'home')]);
-        expect([...line.querySelectorAll('.ck-mtri')].map((s) => s.classList.contains('ck-loss'))).toEqual([!won(g, 'away'), !won(g, 'home')]);
-        expect(line.querySelector('.ck-tv-pill')).toBeNull();
-        expect(line.querySelector('.ck-tv-slot')).not.toBeNull(); // the TV column stays reserved
-        expect(line.getAttribute('aria-label')).toContain(`final ${g.awayTeam.score}–${g.homeTeam.score}`);
-      }
-      const upcoming = [...el.querySelectorAll('.ck-month-game')].filter((l) => !finals.some((g) => g.gameId === l.getAttribute('data-game-id')));
-      expect(upcoming.length).toBeGreaterThan(10);
-      for (const l of upcoming) {
-        const g = data.games.find((x) => x.gameId === l.getAttribute('data-game-id'))!;
-        expect([...l.querySelectorAll('.ck-mscore')].map((s) => s.textContent)).toEqual(['', '']);
-        expect(l.querySelectorAll('img')).toHaveLength([g.awayTeam, g.homeTeam].filter((t) => t.teamId).length);
-        expect(!!l.querySelector('.ck-tv-pill')).toBe(hasNationalTv(g));
-      }
-    });
-  }
+describe('League week view', () => {
+  it('final lines show "[logo] AWAY a @ h HOME [logo]" (round 4: scores in their own slots, logos kept), no TV pill; upcoming lines: empty score slots', () => {
+    const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-10-20' }} />).container;
+    for (const g of finals) {
+      const line = el.querySelector(`.ck-month-game[data-game-id="${g.gameId}"]`)!;
+      expect([...line.querySelectorAll('img')].map((i) => i.getAttribute('src')), g.gameId).toEqual([`/calendar/logos/${g.awayTeam.teamTricode}.svg`, `/calendar/logos/${g.homeTeam.teamTricode}.svg`]);
+      expect([...line.querySelector('.ck-mline')!.children, line.querySelector('.ck-tv-slot')!].map((c) => c.textContent!.trim())).toEqual(['', g.awayTeam.teamTricode, String(g.awayTeam.score), '@', String(g.homeTeam.score), g.homeTeam.teamTricode, '', '']);
+      expect([...line.querySelectorAll('.ck-mscore')].map((s) => s.classList.contains('ck-score-win'))).toEqual([won(g, 'away'), won(g, 'home')]);
+      expect([...line.querySelectorAll('.ck-mtri')].map((s) => s.classList.contains('ck-loss'))).toEqual([!won(g, 'away'), !won(g, 'home')]);
+      expect(line.querySelector('.ck-tv-pill')).toBeNull();
+      expect(line.querySelector('.ck-tv-slot')).not.toBeNull(); // the TV column stays reserved
+      expect(line.getAttribute('aria-label')).toContain(`final ${g.awayTeam.score}–${g.homeTeam.score}`);
+    }
+    const upcoming = [...el.querySelectorAll('.ck-month-game')].filter((l) => !finals.some((g) => g.gameId === l.getAttribute('data-game-id')));
+    expect(upcoming.length).toBeGreaterThan(10);
+    for (const l of upcoming) {
+      const g = data.games.find((x) => x.gameId === l.getAttribute('data-game-id'))!;
+      expect([...l.querySelectorAll('.ck-mscore')].map((s) => s.textContent)).toEqual(['', '']);
+      expect(l.querySelectorAll('img')).toHaveLength([g.awayTeam, g.homeTeam].filter((t) => t.teamId).length);
+      expect(!!l.querySelector('.ck-tv-pill')).toBe(hasNationalTv(g));
+    }
+  });
 });
 
 describe('Team List', () => {

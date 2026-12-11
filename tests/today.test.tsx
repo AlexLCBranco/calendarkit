@@ -49,19 +49,18 @@ describe('Today button', () => {
     expect(document.querySelector(`[data-day="${data.dates.at(-1)}"]`)).toBeTruthy();
   });
 
-  it('League Calendar (week view, 1 and 2 weeks): jumps to the week of the default day', () => {
+  it('League Calendar (week view): jumps to the week of the default day', () => {
     render(<CalendarView data={data} size={DESKTOP} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2027-01-12' }} />);
     expect(screen.getByTestId('period-title').textContent).toContain('Jan 10 – 16, 2027');
     expect(today().disabled).toBe(false);
     fireEvent.click(today());
     expect(screen.getByTestId('period-title').textContent).toContain('Nov 15 – 21, 2026');
     expect(today().disabled).toBe(true);
-    fireEvent.click(screen.getByRole('tab', { name: '2 weeks' }));
-    expect(today().disabled).toBe(true);
-    fireEvent.click(screen.getByLabelText('Next 2 weeks'));
+    fireEvent.click(screen.getByLabelText('Next week'));
+    expect(screen.getByTestId('period-title').textContent).toContain('Nov 22 – 28, 2026');
     expect(today().disabled).toBe(false);
     fireEvent.click(today());
-    expect(screen.getByTestId('period-title').textContent).toContain('Nov 15 – 28, 2026');
+    expect(screen.getByTestId('period-title').textContent).toContain('Nov 15 – 21, 2026');
   });
 
   it('Team Calendar: jumps to the current month (clamped into the season)', () => {
