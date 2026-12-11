@@ -9,6 +9,16 @@ Rules:
 - Any shipped version can be rebuilt from git (check out the version's commit, `npm ci`, `npx vite`) to take a new screenshot. Mocks exist only as the pictures here.
 - Owner's standing rules (2026-11-21): nothing crosses the header line; the header line never moves down (92px is the most it can be); no always-on-screen team chips.
 
+## 2026-12-11 — Mock C: second row in three zones (team left, date centre, view right) — chosen (CK-64, CK-65)
+![](shots/2026-12-11-mock-C-row-three-zones.png)
+Header 92px, unchanged. Team list, team calendar, league list, Slate, top to bottom. The owner's problem with the row: the dead space between "Today" and the standing. In the mock the date sits about 100px right of the main tabs' centre; the spec asks for it under them.
+
+## 2026-12-11 — Mocks A (joined boxes) and B (quiet, no boxes): the same left-packed row restyled — rejected
+![](shots/2026-12-11-mock-A-row-joined-boxes.png)
+![](shots/2026-12-11-mock-B-row-quiet.png)
+The owner: "theres no clear winner here". Both kept the hole in the row. C uses A's boxes. The row as it was that day:
+![](shots/2026-12-11-v-now-row.png)
+
 ## 2026-11-22 — v1.96.0 (CK-38 … CK-42): team month redesign — shipped
 ![](shots/2026-11-22-v1.96.0-team-month-redesign.png)
 Header 92px · calendar starts 98px (its own line; the weekday names at 147px) · day box 142px. A line above the grid (team name 34px, record 24px, place 18px, the month 26px centred; all four clickable), four-line game cells (time + Cup / TV chips, one-line matchup, a logo line per team), TV cells with the Slate's green outline and tint, logos without the white disc (light outline), "Fatigue info" in Options. Designed live by the owner in his browser: `docs/mocks/ck-38-team-month-fatigue-off.jpg`, `docs/mocks/ck-39-cells-fatigue-on-closeup.png`.
