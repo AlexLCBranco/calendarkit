@@ -10,6 +10,7 @@ import { CalendarView } from '../src/components/CalendarView';
 import { createNotesStore, EMPTY_NOTE, exportFile, mergeNotes, NOTES_KEY, parseExport, SAVE_DELAY_MS } from '../src/components/notes';
 import { slateColumns, slateNoteWidth, SLATE_NOTE_MIN } from '../src/components/slate';
 import { data } from './feed';
+import { noteValue, typeNote } from './noteField';
 
 const NOW = Date.parse('2026-11-15T15:00:00Z');
 const XL = { width: 1840, height: 1000 };
@@ -25,9 +26,9 @@ const open = (now = NOW, initial = {}) => {
 };
 const cards = () => [...document.querySelectorAll<HTMLElement>('[data-testid="slate"] .ck-slate-card')];
 const box = (i: number) => within(cards()[i]!);
-const type = (i: number, text: string) => fireEvent.change(box(i).getByTestId('note-text'), { target: { value: text } });
+const type = (i: number, text: string) => typeNote(box(i).getByTestId('note-text'), text);
 const slot = (i: number) => box(i).getByTestId('note-slot').textContent;
-const text = (i: number) => (box(i).getByTestId('note-text') as HTMLTextAreaElement).value;
+const text = (i: number) => noteValue(box(i).getByTestId('note-text'));
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -251,7 +252,7 @@ describe('note layout and wheel', () => {
   });
   it('a wheel over an unfocused note scrolls the page (default prevented, the scroller moved); a focused note keeps it', () => {
     open();
-    const t = box(0).getByTestId('note-text') as HTMLTextAreaElement;
+    const t = box(0).getByTestId('note-text') as HTMLElement;
     const scrollBy = vi.fn();
     const proto = Element.prototype as unknown as { scrollBy?: unknown };
     const old = proto.scrollBy;

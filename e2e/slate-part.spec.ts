@@ -123,7 +123,8 @@ for (const date of [DAY, PLAYED]) {
     expect(appLogos.every((l) => l[3])).toBe(true);
     // the notes are the same ones (one origin)
     await expect(widget.locator(`[data-game-id="${ids[0]}"] [data-testid="note-slot"]`)).toHaveText('POST');
-    await expect(widget.locator(`[data-game-id="${ids[0]}"] textarea`)).toHaveValue(notes.post);
+    // innerText: the note's line breaks are <br> in the editable box (CK-56)
+    await expect.poll(() => widget.locator(`[data-game-id="${ids[0]}"] [data-testid="note-text"]`).innerText()).toBe(notes.post);
   });
 }
 
@@ -164,7 +165,7 @@ test('requests: its own files, the snapshot once for 3 widgets, the logos — no
   expect(c, 'timers / frames asked for at rest').toEqual({ n: 0, what: [] });
   expect(urls.length).toBe(before);
   // typing: only the save's debounce, then quiet again
-  await page.locator('textarea').first().fill('x');
+  await page.locator('.ck-gnote-rich').first().fill('x');
   await page.waitForTimeout(1000);
   await page.evaluate(() => (window as unknown as { __ckCount: { reset: () => void } }).__ckCount.reset());
   await page.waitForTimeout(2000);
@@ -176,10 +177,10 @@ test('a note typed in calendarkit shows in the widget at once, and back (one ori
   const id = await page.locator('[data-testid="slate"] .ck-slate-card').first().getAttribute('data-game-id');
   const widget = await context.newPage();
   await openWidget(widget, `date=${DAY}&width=1800`);
-  await page.locator(`[data-game-id="${id}"] textarea`).fill('typed in calendarkit');
-  await expect(widget.locator(`[data-game-id="${id}"] textarea`)).toHaveValue('typed in calendarkit');
+  await page.locator(`[data-game-id="${id}"] [data-testid="note-text"]`).fill('typed in calendarkit');
+  await expect(widget.locator(`[data-game-id="${id}"] [data-testid="note-text"]`)).toHaveText('typed in calendarkit');
   await widget.locator(`[data-game-id="${id}"] [data-testid="note-switch"]`).click();
-  await widget.locator(`[data-game-id="${id}"] textarea`).fill('typed in the widget');
+  await widget.locator(`[data-game-id="${id}"] [data-testid="note-text"]`).fill('typed in the widget');
   await expect(page.locator(`[data-game-id="${id}"] [data-testid="note-slot"]`)).toHaveText('LIVE');
-  await expect(page.locator(`[data-game-id="${id}"] textarea`)).toHaveValue('typed in the widget');
+  await expect(page.locator(`[data-game-id="${id}"] [data-testid="note-text"]`)).toHaveText('typed in the widget');
 });

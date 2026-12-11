@@ -101,11 +101,11 @@ test('type → reload → back, by gameId (also on the same game reached by anot
   await expect(page.getByTestId('slate')).toBeVisible();
   await setNotes(page, true);
   await expect(cards(page).first()).toBeVisible();
-  await expect(page.locator(`.ck-slate-card[data-game-id="${id}"] [data-testid="note-text"]`)).toHaveValue('Injury report: questionable');
+  await expect(page.locator(`.ck-slate-card[data-game-id="${id}"] [data-testid="note-text"]`)).toHaveText('Injury report: questionable');
   await page.getByLabel('Next day').click();
   await expect(page.locator(`.ck-slate-card[data-game-id="${id}"]`)).toHaveCount(0);
   await page.getByLabel('Previous day').click();
-  await expect(page.locator(`.ck-slate-card[data-game-id="${id}"] [data-testid="note-text"]`)).toHaveValue('Injury report: questionable');
+  await expect(page.locator(`.ck-slate-card[data-game-id="${id}"] [data-testid="note-text"]`)).toHaveText('Injury report: questionable');
   // keyed by gameId only
   expect(Object.keys(await stored(page))).toEqual([id]);
   await expect(card(page, 0).getByTestId('note-slot')).toHaveText('PRE');
@@ -128,7 +128,7 @@ test('three slots: all texts kept through switching; the slot left on show comes
   const seen: string[] = [];
   for (let i = 0; i < 6; i++) {
     await c.getByTestId('note-switch').click();
-    seen.push(`${await c.getByTestId('note-slot').textContent()}:${await t.inputValue()}`);
+    seen.push(`${await c.getByTestId('note-slot').textContent()}:${await t.innerText()}`);
   }
   expect(seen).toEqual(['PRE:pre text', 'LIVE:live text', 'POST:post text', 'PRE:pre text', 'LIVE:live text', 'POST:post text']);
   await saved(page, id, { pre: 'pre text', live: 'live text', post: 'post text', shown: 'post' });
@@ -136,7 +136,7 @@ test('three slots: all texts kept through switching; the slot left on show comes
   await expect(page.getByTestId('slate')).toBeVisible();
   await setNotes(page, true);
   await expect(card(page, 0).getByTestId('note-slot')).toHaveText('POST');
-  await expect(card(page, 0).getByTestId('note-text')).toHaveValue('post text');
+  await expect(card(page, 0).getByTestId('note-text')).toHaveText('post text');
   // the clock past tip-off and past "over": still POST (nothing switches by itself)
   const tip = await page.evaluate(async (id) => {
     const raw = await (await fetch('/calendar/data/schedule.json')).json();
@@ -182,18 +182,33 @@ test('two tabs: typing and switching in one shows up in the other; the typing ta
   const there = other.locator(`.ck-slate-card[data-game-id="${id}"] [data-testid="note-text"]`);
   await box.click();
   await page.keyboard.type('first line');
-  await expect(there).toHaveValue('first line', { timeout: 5000 });
+  await expect(there).toHaveText('first line', { timeout: 5000 });
   // the other tab edits another game meanwhile; this tab keeps typing in the middle of its text
   const id2 = (await card(page, 1).getAttribute('data-game-id'))!;
   await other.locator(`.ck-slate-card[data-game-id="${id2}"] [data-testid="note-text"]`).click();
   await other.keyboard.type('from the other tab');
-  await box.evaluate((t: HTMLTextAreaElement) => t.setSelectionRange(5, 5));
+  // the caret after "first" (the field is an editable box: CK-56)
+  await box.evaluate((t) => {
+    const r = document.createRange();
+    r.setStart(t.firstChild!, 5);
+    document.getSelection()!.removeAllRanges();
+    document.getSelection()!.addRange(r);
+  });
   await page.keyboard.type('_X');
-  await expect(page.locator(`.ck-slate-card[data-game-id="${id2}"] [data-testid="note-text"]`)).toHaveValue('from the other tab', { timeout: 5000 });
+  await expect(page.locator(`.ck-slate-card[data-game-id="${id2}"] [data-testid="note-text"]`)).toHaveText('from the other tab', { timeout: 5000 });
   await page.keyboard.type('Y');
-  expect(await box.inputValue()).toBe('first_XY line');
-  expect(await box.evaluate((t: HTMLTextAreaElement) => [t.selectionStart, document.activeElement === t])).toEqual([8, true]);
-  await expect(there).toHaveValue('first_XY line', { timeout: 5000 });
+  expect(await box.innerText()).toBe('first_XY line');
+  // the caret: the length of the text before it
+  expect(
+    await box.evaluate((t) => {
+      const sel = document.getSelection()!;
+      const r = document.createRange();
+      r.setStart(t, 0);
+      r.setEnd(sel.focusNode!, sel.focusOffset);
+      return [r.toString().length, document.activeElement === t];
+    }),
+  ).toEqual([8, true]);
+  await expect(there).toHaveText('first_XY line', { timeout: 5000 });
   // a switch travels too
   await page.locator(`.ck-slate-card[data-game-id="${id}"] [data-testid="note-switch"]`).click();
   await expect(other.locator(`.ck-slate-card[data-game-id="${id}"] [data-testid="note-slot"]`)).toHaveText('LIVE');
@@ -290,12 +305,12 @@ test('export → clear → import: the same notes and slots; merge rule; a malfo
   await page.reload();
   await expect(page.getByTestId('slate')).toBeVisible();
   await setNotes(page, true);
-  await expect(card(page, 0).getByTestId('note-text')).toHaveValue('');
+  await expect(card(page, 0).getByTestId('note-text')).toHaveText('');
   await page.getByTestId('notes-file').setInputFiles(path);
   await expect(page.getByTestId('notes-message')).toHaveText('Imported notes for 2 games.');
   expect(await stored(page)).toEqual(all);
   await expect(card(page, 0).getByTestId('note-slot')).toHaveText('LIVE');
-  await expect(card(page, 0).getByTestId('note-text')).toHaveValue('A live');
+  await expect(card(page, 0).getByTestId('note-text')).toHaveText('A live');
   // merge: the file's text wins per slot, an empty slot in the file keeps ours
   await card(page, 1).getByTestId('note-text').fill('B pre, edited here');
   await card(page, 1).getByTestId('note-switch').click();
@@ -380,7 +395,7 @@ test('typing on a 15-game night: no other card\'s DOM changes; keystroke → nex
     const cs = [...document.querySelectorAll('.ck-slate-card')].slice(1);
     const mo = new MutationObserver((m) => (w.__muts += m.length));
     for (const c of cs) mo.observe(c, { subtree: true, childList: true, attributes: true, characterData: true });
-    const t = document.querySelector<HTMLTextAreaElement>('.ck-slate-card [data-testid="note-text"]')!;
+    const t = document.querySelector<HTMLElement>('.ck-slate-card [data-testid="note-text"]')!;
     t.addEventListener('keydown', () => {
       const t0 = performance.now();
       requestAnimationFrame(() => w.__times.push(performance.now() - t0));

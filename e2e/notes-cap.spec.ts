@@ -24,7 +24,7 @@ test('every note box is 3 lines, empty or not: a short and a long note give the 
   const t = c.getByTestId('note-text');
   const measure = () =>
     c.evaluate((e) => {
-      const t = e.querySelector<HTMLTextAreaElement>('.ck-gnote-text')!;
+      const t = e.querySelector<HTMLElement>('.ck-gnote-text')!;
       const cs = getComputedStyle(t);
       return { card: e.getBoundingClientRect().height, box: t.getBoundingClientRect().height, line: parseFloat(cs.lineHeight), pad: parseFloat(cs.paddingTop), font: cs.fontSize, overflowY: cs.overflowY, inner: t.scrollHeight - t.clientHeight, bar: t.offsetWidth - t.clientWidth };
     });

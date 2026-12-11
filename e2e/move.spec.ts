@@ -136,15 +136,15 @@ test('notes on the old address are handed over once: same notes (every slot, the
   expect(await notesAt(page)).toEqual(NOTES);
   await setNotes(page, true); // the Slate opens with notes hidden
   await expect(page.locator(`[data-game-id="${A}"] [data-testid="note-slot"]`)).toHaveText('LIVE');
-  await expect(page.locator(`[data-game-id="${A}"] textarea`)).toHaveValue('Live note A');
-  await expect(page.locator(`[data-game-id="${B}"] textarea`)).toHaveValue('Post only B');
+  await expect(page.locator(`[data-game-id="${A}"] [data-testid="note-text"]`)).toHaveText('Live note A');
+  await expect(page.locator(`[data-game-id="${B}"] [data-testid="note-text"]`)).toHaveText('Post only B');
   // the notes never stayed in the address bar or the history
   expect(page.url()).not.toContain('ck-handoff');
   expect(await page.evaluate(() => history.length)).toBeLessThanOrEqual(2);
 
   // a second visit: no second hand-off — a note changed since at the new address stays as it is
-  await page.locator(`[data-game-id="${A}"] textarea`).fill('Edited at the new address');
-  await page.locator(`[data-game-id="${A}"] textarea`).blur();
+  await page.locator(`[data-game-id="${A}"] [data-testid="note-text"]`).fill('Edited at the new address');
+  await page.locator(`[data-game-id="${A}"] [data-testid="note-text"]`).blur();
   const nav2 = navigations(page);
   await page.goto(`${OLD}/?view=league&layout=list`);
   // As above, the page may already have written its own date= when the URL is checked (a race that failed
@@ -217,8 +217,8 @@ test('a gauntlet page (same origin) reads the schedule from /calendar/data/ and 
   await page.goto(`${NEW}/calendar/?view=league&layout=slate`);
   await expect(page.getByTestId('slate')).toBeVisible();
   await setNotes(page, true);
-  await page.locator(`[data-game-id="${A}"] textarea`).fill('typed in calendarkit');
-  await page.locator(`[data-game-id="${A}"] textarea`).blur();
+  await page.locator(`[data-game-id="${A}"] [data-testid="note-text"]`).fill('typed in calendarkit');
+  await page.locator(`[data-game-id="${A}"] [data-testid="note-text"]`).blur();
   const board = await context.newPage();
   const cors: string[] = [];
   board.on('console', (m) => /CORS|Access-Control/i.test(m.text()) && cors.push(m.text()));

@@ -1,4 +1,5 @@
-// Slate note box: the game's note under its team rows, the card's full width — a text field the person types in,
+// Slate note box: the game's note under its team rows, the card's full width — a text field the person types in (words
+// can be styled: RichField),
 // three spaces (PRE / LIVE / POST) switched with [⇄], the space on show saved with the note. The label and the switch
 // sit in the card's top-right corner (beside the odds), not in the box. It subscribes to its own game only
 // (useSyncExternalStore on the notes store), so typing re-renders this box and nothing else. The box is always NOTE_LINES
@@ -8,6 +9,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { nextSlot, SLOT_LABEL, type GameNote, type SlateNotes } from './notes';
 import { MarksSpot, MarksStatic } from './MarksSpot';
+import { RichField, RichText } from './RichField';
+import type { NoteFmt } from './richNote';
 
 const LABEL: Record<string, string> = { pre: 'pregame', live: 'live', post: 'postgame' };
 /** The on-screen box's height in lines, and a live copy's (notes.css uses the same number). Copied pictures are never
@@ -25,7 +28,7 @@ function scroller(el: HTMLElement): Element {
 
 /** A wheel over an unfocused note scrolls what is behind it, as if the note weren't a scroll box. */
 export function wheelPastNote(e: WheelEvent) {
-  const t = e.currentTarget as HTMLTextAreaElement;
+  const t = e.currentTarget as HTMLElement;
   if (document.activeElement === t || e.ctrlKey) return;
   e.preventDefault();
   const target = scroller(t);
@@ -57,7 +60,8 @@ export function NoteBox({ store, gameId, label }: { store: SlateNotes; gameId: s
     () => store.get(gameId),
   );
   const slot = note.shown;
-  const field = useRef<HTMLTextAreaElement>(null);
+  const field = useRef<HTMLDivElement>(null);
+  const onChange = useCallback((text: string, fmt: NoteFmt | undefined) => store.set(gameId, { [slot]: text, fmt } as Partial<GameNote>), [store, gameId, slot]);
   // non-passive (React's onWheel can't preventDefault)
   useEffect(() => {
     const t = field.current;
@@ -70,16 +74,7 @@ export function NoteBox({ store, gameId, label }: { store: SlateNotes; gameId: s
       <MarksSpot store={store} gameId={gameId} note={note} label={label} />
       <div className="ck-gnote" data-testid="note" data-slot={slot}>
         <span className="ck-gnote-grow" data-text={`${note[slot]} `}>
-          <textarea
-            ref={field}
-            className="ck-gnote-text"
-            data-testid="note-text"
-            aria-label={`${SLOT_LABEL[slot]} note, ${label}`}
-            spellCheck={false}
-            value={note[slot]}
-            onChange={(e) => store.set(gameId, { [slot]: e.target.value } as Partial<GameNote>)}
-            onBlur={() => store.flush()}
-          />
+          <RichField note={note} slot={slot} fieldRef={field} label={`${SLOT_LABEL[slot]} note, ${label}`} onChange={onChange} onBlur={() => store.flush()} />
         </span>
       </div>
     </>
@@ -96,7 +91,7 @@ export function NoteCopy({ note, onEdit, onSwitch }: { note: GameNote; onEdit?: 
       <div className="ck-gnote ck-gnote-copy" data-testid="note" data-slot={note.shown} data-editable={onEdit ? 'true' : undefined} onClick={onEdit}>
         <span className="ck-gnote-grow">
           <span className="ck-gnote-text ck-gnote-static" data-testid="note-text">
-            {note[note.shown]}
+            <RichText note={note} slot={note.shown} />
           </span>
         </span>
       </div>
@@ -117,14 +112,20 @@ export function NoteLive({ store, gameId, label }: { store: SlateNotes; gameId: 
     () => store.get(gameId),
   );
   const [editing, setEditing] = useState(false);
-  const field = useRef<HTMLTextAreaElement>(null);
+  const field = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const t = field.current;
     if (!editing || !t) return;
     t.focus({ preventScroll: true });
-    t.setSelectionRange(t.value.length, t.value.length);
+    // the caret at the end
+    const r = document.createRange();
+    r.selectNodeContents(t);
+    r.collapse(false);
+    document.getSelection()?.removeAllRanges();
+    document.getSelection()?.addRange(r);
   }, [editing]);
   const slot = note.shown;
+  const onChange = useCallback((text: string, fmt: NoteFmt | undefined) => store.set(gameId, { [slot]: text, fmt } as Partial<GameNote>), [store, gameId, slot]);
   const onSwitch = () => store.set(gameId, { shown: nextSlot(slot) }, true);
   if (!editing) return <NoteCopy note={note} onEdit={() => setEditing(true)} onSwitch={onSwitch} />;
   return (
@@ -132,14 +133,12 @@ export function NoteLive({ store, gameId, label }: { store: SlateNotes; gameId: 
       <NoteHead slot={slot} onSwitch={onSwitch} keepFocus stack marks={note.marks} />
       <div className="ck-gnote ck-gnote-copy" data-testid="note" data-slot={slot} data-editable="true" data-editing="true">
         <span className="ck-gnote-grow ck-gnote-live" data-text={`${note[slot]} `}>
-          <textarea
-            ref={field}
-            className="ck-gnote-text"
-            data-testid="note-text"
-            aria-label={`${SLOT_LABEL[slot]} note, ${label}`}
-            spellCheck={false}
-            value={note[slot]}
-            onChange={(e) => store.set(gameId, { [slot]: e.target.value } as Partial<GameNote>)}
+          <RichField
+            note={note}
+            slot={slot}
+            fieldRef={field}
+            label={`${SLOT_LABEL[slot]} note, ${label}`}
+            onChange={onChange}
             onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
             onBlur={() => {
               store.flush();

@@ -9,12 +9,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { SlateCopy } from '../src/slate/SlateCard';
 import { createNotesStore } from '../src/slate/notes';
 import { data } from './feed';
+import { noteValue, typeNote } from './noteField';
 
 const games = data.byDate.get('2026-10-23')!.slice(0, 4);
 const memory = () => createNotesStore(undefined, undefined);
 const card = (c: HTMLElement, i: number) => c.querySelectorAll<HTMLElement>('.ck-slate-card')[i]!;
 const box = (c: HTMLElement, i: number) => card(c, i).querySelector<HTMLElement>('[data-testid="note"]')!;
-const field = (c: HTMLElement, i: number) => card(c, i).querySelector<HTMLTextAreaElement>('textarea[data-testid="note-text"]');
+const field = (c: HTMLElement, i: number) => card(c, i).querySelector<HTMLElement>('.ck-gnote-rich[data-testid="note-text"]');
 
 afterEach(cleanup);
 
@@ -29,7 +30,7 @@ describe('SlateCopy editNotes (NoteLive)', () => {
     expect(live.querySelectorAll('[data-testid="slate-countdown"]')).toHaveLength(1);
     expect(still.querySelectorAll('[data-testid="slate-countdown"]')).toHaveLength(0);
     expect(strip(live)).toBe(still.innerHTML);
-    expect(live.querySelectorAll('textarea')).toHaveLength(0);
+    expect(live.querySelectorAll('.ck-gnote-rich')).toHaveLength(0);
     // CK-11: the switch is always there in the live copy, stacked under the label; never in images
     expect(live.querySelectorAll('[data-testid="note-switch"]')).toHaveLength(games.length);
     expect(live.querySelectorAll('.ck-gnote-head-stack [data-testid="note-switch"]')).toHaveLength(games.length);
@@ -46,11 +47,11 @@ describe('SlateCopy editNotes (NoteLive)', () => {
     const t = field(c, 1)!;
     expect(t).not.toBeNull();
     expect(document.activeElement).toBe(t);
-    expect(t.value).toBe('First line');
+    expect(noteValue(t)).toBe('First line');
     expect(card(c, 1).querySelector('[data-testid="note-switch"]')).not.toBeNull();
     // only that card opened
-    expect(c.querySelectorAll('textarea')).toHaveLength(1);
-    fireEvent.change(t, { target: { value: 'First line\nSecond line' } });
+    expect(c.querySelectorAll('.ck-gnote-rich')).toHaveLength(1);
+    typeNote(t, 'First line\nSecond line');
     expect(store.get(id).pre).toBe('First line\nSecond line');
     // Enter is the field's own (a new line): nothing closes it
     fireEvent.keyDown(t, { key: 'Enter' });
@@ -64,7 +65,7 @@ describe('SlateCopy editNotes (NoteLive)', () => {
     const id = games[0]!.gameId;
     const { container: c } = render(<SlateCopy data={data} games={games} cols={2} cardWidth={944} timeZone="UTC" notes={store} editNotes />);
     fireEvent.click(box(c, 0));
-    fireEvent.change(field(c, 0)!, { target: { value: 'Closing lineup' } });
+    typeNote(field(c, 0)!, 'Closing lineup');
     expect(saved).toHaveLength(0); // the store's delay
     fireEvent.blur(field(c, 0)!);
     expect(saved.length).toBeGreaterThan(0);
@@ -89,7 +90,7 @@ describe('SlateCopy editNotes (NoteLive)', () => {
     expect(down.defaultPrevented).toBe(true);
     fireEvent.click(sw);
     expect(store.get(id).shown).toBe('live');
-    expect(field(c, 2)!.value).toBe('live text');
+    expect(noteValue(field(c, 2)!)).toBe('live text');
     expect(card(c, 2).querySelector('[data-testid="note-slot"]')!.textContent).toBe('LIVE');
   });
 

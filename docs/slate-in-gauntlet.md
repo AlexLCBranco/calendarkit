@@ -50,9 +50,12 @@ always shown (an empty box is the space Alex writes or draws over on the whitebo
 switched with ⇄ (PRE → LIVE → POST → PRE); the slot on show is saved with the note; **nothing switches it but Alex**
 (not tip-off, not the game ending). A note belongs to the **game** (its gameId), not to a widget, board or view: the same
 note shows and is editable everywhere that game appears. Format, `localStorage["ck:notes:v1"]`:
-`{ "<10-digit NBA gameId>": { "pre": string, "live": string, "post": string, "shown": "pre" | "live" | "post", "marks"?: string[] } }`
+`{ "<10-digit NBA gameId>": { "pre": string, "live": string, "post": string, "shown": "pre" | "live" | "post", "marks"?: string[], "fmt"?: { "pre"?: Seg[], "live"?: Seg[], "post"?: Seg[] } } }`
 (`marks`, CK-55: the game's marks, ids from `MARKS` in `src/slate/marks.ts`; a reader that doesn't know the field
-must keep it when it saves the note, or the marks are lost); a game whose note is empty, on PRE and without marks is removed; the key is removed when no note is left. A save writes only the games
+must keep it when it saves the note, or the marks are lost; `fmt`, CK-56: a slot's styled words, `Seg` = a plain string
+or `[text, { c?: "white"|"red"|"yellow"|"green"|"blue"|"grey", b?, i?, u?, s?, h?: 1 }]` (`src/slate/richNote.ts`), used
+only while its texts put together are exactly that slot's text — a writer that changes the text without it makes the slot
+plain again, never wrongly styled; the note field is an editable box, `RichField`, in NoteBox and NoteLive); a game whose note is empty, on PRE and without marks is removed; the key is removed when no note is left. A save writes only the games
 changed in that tab onto what is stored then (another tab's notes on other games survive); last edit wins; a tab's own
 unsaved typing is never replaced by another tab's save. Notes live in that browser on that PC only (Export / Import in
 calendarkit's Slate toolbar is the backup).

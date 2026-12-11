@@ -3,12 +3,13 @@
 // its notes store is an input (the default, localNotesStore, is one per page with one storage listener however many
 // grids show it); at rest it starts no timer and makes no request — typing starts only the save's debounce.
 
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_NOTE, localNotesStore, NOTES_KEY, SAVE_DELAY_MS, SlateDay, type GameNote, type SlateNotes } from '../src/slate';
 import { data } from './feed';
+import { noteValue, typeNote } from './noteField';
 
 afterEach(cleanup);
 beforeEach(() => localStorage.clear());
@@ -78,9 +79,9 @@ describe('the notes store is an input', () => {
       subscribe: (_id, fn) => (fns.add(fn), () => fns.delete(fn)),
     };
     const { container } = render(<SlateDay data={data} date={DAY} notes={store} width={1840} />);
-    const box = container.querySelector<HTMLTextAreaElement>(`[data-game-id="${GAMES[0]!.gameId}"] textarea`)!;
-    expect(box.value).toBe('from the host');
-    fireEvent.change(box, { target: { value: 'typed' } });
+    const box = container.querySelector<HTMLElement>(`[data-game-id="${GAMES[0]!.gameId}"] .ck-gnote-rich`)!;
+    expect(noteValue(box)).toBe('from the host');
+    typeNote(box, 'typed');
     expect(notes.get(GAMES[0]!.gameId)!.live).toBe('typed');
     expect(localStorage.getItem(NOTES_KEY)).toBeNull();
   });
@@ -111,17 +112,17 @@ describe('the notes store is an input', () => {
       </>,
     );
     const id = GAMES[1]!.gameId;
-    const box = (w: string) => container.querySelector<HTMLTextAreaElement>(`[data-w="${w}"] [data-game-id="${id}"] textarea`)!;
-    fireEvent.change(box('a'), { target: { value: 'from widget a' } });
-    expect(box('b').value).toBe('from widget a');
+    const box = (w: string) => container.querySelector<HTMLElement>(`[data-w="${w}"] [data-game-id="${id}"] .ck-gnote-rich`)!;
+    typeNote(box('a'), 'from widget a');
+    expect(noteValue(box('b'))).toBe('from widget a');
     const saved = JSON.stringify({ [id]: { pre: 'from another tab', live: '', post: '', shown: 'pre' } });
     act(() => {
       localNotesStore().flush();
       localStorage.setItem(NOTES_KEY, saved);
       window.dispatchEvent(new StorageEvent('storage', { key: NOTES_KEY, newValue: saved }));
     });
-    expect(box('a').value).toBe('from another tab');
-    expect(box('b').value).toBe('from another tab');
+    expect(noteValue(box('a'))).toBe('from another tab');
+    expect(noteValue(box('b'))).toBe('from another tab');
   });
 });
 
@@ -145,7 +146,7 @@ describe('nothing ticking at rest, no requests of its own (1.7)', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(raf).not.toHaveBeenCalled();
     expect(interval).not.toHaveBeenCalled();
-    fireEvent.change(container.querySelector('textarea')!, { target: { value: 'x' } });
+    typeNote(container.querySelector('.ck-gnote-rich')!, 'x');
     expect(vi.getTimerCount()).toBe(1);
     act(() => vi.advanceTimersByTime(SAVE_DELAY_MS));
     expect(vi.getTimerCount()).toBe(0);

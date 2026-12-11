@@ -33,7 +33,7 @@ test('live copy: ⇄ on every card at rest and while typing, never over the odds
   await clearOfOdds(page);
   // typing in a note: still there, still clear
   await page.getByTestId('note').first().click();
-  await expect(page.locator('textarea[data-testid="note-text"]')).toBeFocused();
+  await expect(page.locator('.ck-gnote-rich[data-testid="note-text"]')).toBeFocused();
   await clearOfOdds(page);
   // at rest, a press switches the space without opening the note
   await page.keyboard.press('Escape');
@@ -41,7 +41,7 @@ test('live copy: ⇄ on every card at rest and while typing, never over the odds
   const before = await card.getByTestId('note-slot').getAttribute('data-slot');
   await card.getByTestId('note-switch').click();
   await expect(card.getByTestId('note-slot')).not.toHaveAttribute('data-slot', before!);
-  await expect(page.locator('textarea')).toHaveCount(0);
+  await expect(page.locator('.ck-gnote-rich')).toHaveCount(0);
 });
 
 test('the Slate itself: ⇄ never over the odds', async ({ page }) => {

@@ -5,6 +5,8 @@
 // is about defaults). Saved as typed (debounced) and on every slot switch; other open tabs follow through the `storage`
 // event (last edit wins); a card subscribes to its own game only, so typing re-renders that card alone.
 
+import { readSegs, type NoteFmt } from './richNote';
+
 export const NOTES_KEY = 'ck:notes:v1';
 export const SLOTS = ['pre', 'live', 'post'] as const;
 export type Slot = (typeof SLOTS)[number];
@@ -19,17 +21,21 @@ export interface GameNote {
   shown: Slot;
   /** The game's marks (marks.ts: watch, stay away, the one bet); none when unset. */
   marks?: string[];
+  /** The slots' styled versions (richNote.ts); a slot's is used only while it is exactly that slot's text. */
+  fmt?: NoteFmt;
 }
 export type NotesMap = Record<string, GameNote>;
 
 export const EMPTY_NOTE: GameNote = Object.freeze({ pre: '', live: '', post: '', shown: 'pre' }) as GameNote;
 const isEmpty = (n: GameNote) => !n.pre && !n.live && !n.post && n.shown === 'pre' && !n.marks?.length;
 const sameMarks = (a?: string[], b?: string[]) => (a ?? []).join() === (b ?? []).join();
+const sameFmt = (a?: NoteFmt, b?: NoteFmt) => JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
 
 /** Typing is saved this long after the last keystroke (and at once on a switch, a blur or leaving the page). */
 export const SAVE_DELAY_MS = 400;
 
-/** One note, checked: three strings, a known slot and optional marks (a list of strings); anything else → undefined. */
+/** One note, checked: three strings, a known slot, optional marks (a list of strings) and optional styled slots (fmt);
+    anything else → undefined. */
 function readNote(v: unknown): GameNote | undefined {
   if (!v || typeof v !== 'object') return undefined;
   const o = v as Record<string, unknown>;
@@ -39,6 +45,18 @@ function readNote(v: unknown): GameNote | undefined {
   if (o.marks !== undefined && !(Array.isArray(o.marks) && o.marks.every((m) => typeof m === 'string'))) return undefined;
   const note: GameNote = { pre: (o.pre as string) ?? '', live: (o.live as string) ?? '', post: (o.post as string) ?? '', shown: shown as Slot };
   if ((o.marks as string[] | undefined)?.length) note.marks = [...(o.marks as string[])];
+  if (o.fmt !== undefined) {
+    if (!o.fmt || typeof o.fmt !== 'object' || Array.isArray(o.fmt)) return undefined;
+    const fmt: NoteFmt = {};
+    for (const slot of SLOTS) {
+      const v = (o.fmt as Record<string, unknown>)[slot];
+      if (v === undefined) continue;
+      const segs = readSegs(v);
+      if (!segs) return undefined;
+      if (segs.length) fmt[slot] = segs;
+    }
+    if (Object.keys(fmt).length) note.fmt = fmt;
+  }
   return note;
 }
 
@@ -81,7 +99,13 @@ export function mergeNotes(ours: NotesMap, theirs: NotesMap): NotesMap {
   for (const [id, t] of Object.entries(theirs)) {
     const o = ours[id] ?? EMPTY_NOTE;
     const marks = t.marks?.length ? t.marks : o.marks;
-    out[id] = { pre: t.pre || o.pre, live: t.live || o.live, post: t.post || o.post, shown: t.shown, ...(marks?.length ? { marks } : {}) };
+    // a slot's styled version goes with the text that wins
+    const fmt: NoteFmt = {};
+    for (const slot of SLOTS) {
+      const seg = t[slot] ? t.fmt?.[slot] : o.fmt?.[slot];
+      if (seg) fmt[slot] = seg;
+    }
+    out[id] = { pre: t.pre || o.pre, live: t.live || o.live, post: t.post || o.post, shown: t.shown, ...(marks?.length ? { marks } : {}), ...(Object.keys(fmt).length ? { fmt } : {}) };
   }
   return out;
 }
@@ -185,7 +209,7 @@ export function createNotesStore(storage: Storage | undefined = typeof localStor
     notes = next;
     for (const id of new Set([...Object.keys(before), ...Object.keys(next)])) {
       const [x, y] = [before[id] ?? EMPTY_NOTE, next[id] ?? EMPTY_NOTE];
-      if (x.pre !== y.pre || x.live !== y.live || x.post !== y.post || x.shown !== y.shown || !sameMarks(x.marks, y.marks)) notify(id);
+      if (x.pre !== y.pre || x.live !== y.live || x.post !== y.post || x.shown !== y.shown || !sameMarks(x.marks, y.marks) || !sameFmt(x.fmt, y.fmt)) notify(id);
     }
   };
   const onHide = () => flush();

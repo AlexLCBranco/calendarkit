@@ -30,6 +30,8 @@ export {
   type Slot,
   type SlateNotes,
 } from './notes';
+// Styled notes (CK-56): a slot's styled words, and the six colours
+export { NOTE_COLORS, segsFor, type NoteFmt, type Seg, type SegStyle } from './richNote';
 export { slateColumns, slateCopyCardWidth, slateCopyColumns, slateImageSize, slateInfoColumns, slateNoteWidth, slatePixelRatio, SLATE_CARD_WIDTH, SLATE_COPY_GAP, SLATE_COPY_MARGIN, SLATE_INFO_WIDTH, SLATE_NOTE_MIN } from './layout';
 export { useTooltip, type StripGame, type StripGames } from './tooltip';
 // The day strips' matchups for useTooltip (opponent, vs / @, its page), as CalendarView gives them

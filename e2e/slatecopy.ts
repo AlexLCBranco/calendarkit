@@ -47,7 +47,7 @@ export async function copySlate(page: Page, testId: 'copy-view' | 'copy-selectio
             const hr = c.querySelector('.ck-gnote-slot')?.getBoundingClientRect();
             const t = n?.querySelector<HTMLElement>('.ck-gnote-text');
             const ir = c.querySelector('.ck-slate-info')!.getBoundingClientRect();
-            const note = n && nr ? { x: nr.left - r0.left, y: nr.top - r0.top, w: nr.width, h: nr.height, slot: head?.querySelector('.ck-gnote-slot')?.textContent ?? '', text: t?.textContent ?? '', controls: c.querySelectorAll('.ck-gnote button, .ck-gnote textarea, .ck-gnote-head button, [data-testid="note-switch"]').length, cut: t ? t.scrollHeight - t.clientHeight : 0, scrollbar: t ? t.offsetWidth - t.clientWidth : 0, label: hr ? { x: hr.left - r0.left, y: hr.top - r0.top, w: hr.width, h: hr.height } : null, infoRight: ir.right - r0.left, infoBottom: ir.bottom - r0.top } : null;
+            const note = n && nr ? { x: nr.left - r0.left, y: nr.top - r0.top, w: nr.width, h: nr.height, slot: head?.querySelector('.ck-gnote-slot')?.textContent ?? '', text: t?.textContent ?? '', controls: c.querySelectorAll('.ck-gnote button, .ck-gnote textarea, .ck-gnote [contenteditable], .ck-gnote-head button, [data-testid="note-switch"]').length, cut: t ? t.scrollHeight - t.clientHeight : 0, scrollbar: t ? t.offsetWidth - t.clientWidth : 0, label: hr ? { x: hr.left - r0.left, y: hr.top - r0.top, w: hr.width, h: hr.height } : null, infoRight: ir.right - r0.left, infoBottom: ir.bottom - r0.top } : null;
             // the game's marks (CK-55): the set ones only (never the faint unset eyes), inside the card, clear of the odds
             const m = c.querySelector('[data-testid="marks-spot"]');
             const mr = m?.getBoundingClientRect();

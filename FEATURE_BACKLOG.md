@@ -6,23 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-56 — Slate notes: colour or style only the words you selected
-**In short:** In a game's note, select a few words and make just those red, bold and so on.
-**Batch:** A
-From the owner, 2026-12-10, with a screenshot of Slate notes (one with words typed in capitals to stand out): "i should
-get the option of changing the color and other forms of changing the text inside the slate ... not just the full text
-but like a portion of the text that i select with the cursor and find a way of doing that for the slates of claendarkit
-and footykit".
-- While writing a note, selecting part of it shows a small bar above the selection: colour (a short fixed row: white,
-  red, yellow, green, blue, grey), bold, italic, underline, strikethrough, highlight. Only the selected words change.
-- The note keeps its fixed size and its own scroll bar. Saving on click-away stays.
-- Notes written before this item open unchanged (plain text is still a valid note). The pregame, live and postgame
-  spaces each keep their own styled text.
-- The same styled note shows in the Slate widget on the gauntlet (gauntlet GT-41) and in "Copy as image".
-- Keep it light: no heavy editor library if the styling can be done without one; the Slate speed tests must still pass.
-**Tests:** unit for reading old plain notes and for saving / reading styled ones; e2e: colour two words, reload → kept,
-rest untouched; each button; click-away saves; an old note still opens; copy as image shows the colours.
-
 ### CK-57 — The name is written "CalendarKit"
 **In short:** Everywhere the site shows its own name it reads "CalendarKit", with the two capital letters.
 **Batch:** A
