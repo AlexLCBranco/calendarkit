@@ -11,7 +11,7 @@ CK-57 — "CalendarKit" (v1.111.1): the header and every tab title.
 **Gauntlet:** an older pinned calendarkit in the gauntlet drops marks and styles of a note it saves (text survives); GT-41 should pin v1.111.1 or later.
 **Known flake:** notes "two tabs" test loses the typed text about 1 in 10 runs, on the old code too (a cross-tab save race).
 **Blocked:** none. **Ideas added:** none. **Test by hand:** how the eyes, the menu and the style bar feel.
-**Batches waiting:** B (CK-58–61), C (CK-62, CK-63), D (CK-64; CK-65 blocked on your pick).
+**Batches waiting:** B (CK-58–61), C (CK-62, CK-63), D (CK-64, CK-65).
 
 ## 2026-12-10 — Batch B: CK-54
 
