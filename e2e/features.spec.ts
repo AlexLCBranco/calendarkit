@@ -255,8 +255,10 @@ test('league week view: 7 equal columns, counts match the data, prev/next, month
   await popup.getByLabel('Next month').click();
   await popup.getByLabel(`December 23: ${count('2026-12-23', 1)} games`).click();
   await expect(popup).toBeHidden();
-  await expect(title).toHaveText(/^Dec 20 – 26, 2026/);
-  await expect(lines).toHaveCount(count('2026-12-20', 7));
+  // CK-59: the day picked is the first column (no longer its Sunday-Saturday week)
+  await expect(title).toHaveText(/^Dec 23 – 29, 2026/);
+  await expect(page.locator('.ck-week-view [role="gridcell"]').first()).toHaveAttribute('data-date', '2026-12-23');
+  await expect(lines).toHaveCount(count('2026-12-23', 7));
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   // day header → League List at that day
   await page.locator('[data-date="2026-12-23"] [data-testid="day-header"]').click();

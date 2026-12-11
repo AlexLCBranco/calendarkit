@@ -40,7 +40,7 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
       await page.reload();
       await ready(page);
       await expect(title(page)).toHaveText('Monday, November 16, 2026');
-      // the week view: the week of today, whatever the URL says
+      // the week view: the seven days from today, whatever the URL says
       await page.goto('/calendar/?view=league&layout=calendar&date=2026-10-22');
       await ready(page);
       await expect(period(page)).toHaveText(/^Nov 15 – 21, 2026/);
@@ -63,7 +63,7 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
       await page.clock.setSystemTime(local(zone, '2026-11-21T23:58:00'));
       await page.goto('/calendar/?view=league&layout=calendar');
       await ready(page);
-      await expect(period(page)).toHaveText(/^Nov 15 – 21, 2026/);
+      await expect(period(page)).toHaveText(/^Nov 21 – 27, 2026/); // CK-59: the seven days from today
       await page.clock.runFor('03:00');
       await expect(period(page)).toHaveText(/^Nov 22 – 28, 2026/);
       await expect(page.locator('.ck-cell-today')).toHaveAttribute('data-date', '2026-11-22');
@@ -86,9 +86,9 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
       await page.goto('/calendar/?view=league&layout=calendar');
       await ready(page);
       await page.getByLabel('Previous week').click();
-      await expect(period(page)).toHaveText(/^Nov 8 – 14, 2026/);
+      await expect(period(page)).toHaveText(/^Nov 14 – 20, 2026/);
       await page.clock.runFor('03:00');
-      await expect(period(page)).toHaveText(/^Nov 8 – 14, 2026/);
+      await expect(period(page)).toHaveText(/^Nov 14 – 20, 2026/);
       await page.getByTestId('today').click();
       await expect(period(page)).toHaveText(/^Nov 22 – 28, 2026/);
     });

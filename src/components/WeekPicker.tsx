@@ -1,11 +1,11 @@
-// Month popup of the week view: game counts per day; a click jumps to that day's week.
+// Month popup of the week view: game counts per day; a click puts that day in the first column.
 
 import { useEffect, useRef, useState } from 'react';
 import { addDays, monthOf, type CalendarData } from '../data/model';
 import { MonthNavigator } from './MonthNavigator';
 import type { WidgetSize } from './widget';
 
-/** Month popup of the week view: game counts per day; a click jumps to that day's week. */
+/** Month popup of the week view: game counts per day; a click puts that day in the first column. */
 export function WeekPicker({ data, start, tvOnly, size, today, onPick, onClose }: { data: CalendarData; start: string; tvOnly: boolean; size: WidgetSize; today: string; onPick: (date: string) => void; onClose: () => void }) {
   const [month, setMonth] = useState(monthOf(addDays(start, 3)));
   const ref = useRef<HTMLDivElement>(null);

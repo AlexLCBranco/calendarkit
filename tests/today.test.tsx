@@ -49,9 +49,9 @@ describe('Today button', () => {
     expect(document.querySelector(`[data-day="${data.dates.at(-1)}"]`)).toBeTruthy();
   });
 
-  it('League Calendar (week view): jumps to the week of the default day', () => {
+  it('League Calendar (week view): Today puts the default day in the first column (CK-59)', () => {
     render(<CalendarView data={data} size={DESKTOP} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2027-01-12' }} />);
-    expect(screen.getByTestId('period-title').textContent).toContain('Jan 10 – 16, 2027');
+    expect(screen.getByTestId('period-title').textContent).toContain('Jan 12 – 18, 2027');
     expect(today().disabled).toBe(false);
     fireEvent.click(today());
     expect(screen.getByTestId('period-title').textContent).toContain('Nov 15 – 21, 2026');

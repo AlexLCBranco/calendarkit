@@ -147,7 +147,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     const old = seasonDay(data, was);
     const all = listDays(data, s.tvOnly);
     // the league date: the List's day at the top, or the week view's week
-    if (s.layout !== 'calendar' ? nearestDay(all, s.date) === nearestDay(all, old) : weekOf(s.date)[0] === weekOf(old)[0]) update({ date: seasonDay(data, today) });
+    if (s.layout !== 'calendar' ? nearestDay(all, s.date) === nearestDay(all, old) : s.date === old) update({ date: seasonDay(data, today) });
     setLeagueMonth((m) => (m === monthOf(old) ? monthOf(seasonDay(data, today)) : m));
     setTeamMonth((m) => (m === teamMonthOf(data, was) ? teamMonthOf(data, today) : m));
     setTeamWeek((w) => (w === teamWeekOf(data, was) ? teamWeekOf(data, today) : w));
@@ -229,14 +229,14 @@ export function ScheduleDestination(p: ScheduleProps) {
       pick: compact ? undefined : { open: datePick, onToggle: () => setDatePick((o) => !o) },
     };
   } else if (weekView) {
-    const start = weekOf(state.date)[0]!;
+    const start = state.date;
     const span = 7;
     nav = {
       title: fmtRange(start, addDays(start, span - 1)),
       unit: 'week',
       onPrev: () => update({ date: addDays(start, -span) }),
       onNext: () => update({ date: addDays(start, span) }),
-      prevDisabled: start <= weekOf(data.dates[0] ?? start)[0]!,
+      prevDisabled: start <= (data.dates[0] ?? start),
       nextDisabled: addDays(start, span) > (data.dates.at(-1) ?? start),
       pick: { open: picking, onToggle: () => setPicking((p) => !p) },
     };
@@ -259,7 +259,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     } else if (list || slate) {
       const day = nearestDay(days, def);
       nav = { ...nav, onToday: asJump(() => update({ date: day })), todayDisabled: nearestDay(days, state.date) === day };
-    } else if (weekView) nav = { ...nav, onToday: asJump(() => update({ date: def })), todayDisabled: weekOf(state.date)[0] === weekOf(def)[0] };
+    } else if (weekView) nav = { ...nav, onToday: asJump(() => update({ date: def })), todayDisabled: state.date === def };
     else nav = { ...nav, onToday: asJump(() => setLeagueMonth(monthOf(def))), todayDisabled: leagueMonth === monthOf(def) };
   }
 
@@ -348,7 +348,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   // Marquee selection of games (desktop/tablet, mouse): only to copy several games as one image
   const selKind: SelectionKind | undefined = compact ? undefined : team ? (list ? 'team-list' : 'team-calendar') : slate ? 'league-slate' : list ? 'league-list' : weekView ? 'league-week' : undefined;
   // another period or day clears it (scrolling the League List doesn't); the shell clears it on the rest
-  const shownWeek = weekView ? weekOf(state.date)[0] : '';
+  const shownWeek = weekView ? state.date : '';
   const slateDay = slate ? state.date : '';
   useEffect(() => selection.clear(), [teamMonth, teamWeek, leagueMonth, shownWeek, slateDay, selection]);
   const [selCapture, copyListSelection] = useSelectionCopy(root, selection);
@@ -375,8 +375,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     }
     if (list || slate) return nearestDay(days, state.date);
     if (weekView) {
-      const start = weekOf(state.date)[0]!;
-      return inRange(start, addDays(start, 6));
+      return inRange(state.date, addDays(state.date, 6));
     }
     return inRange(`${leagueMonth}-01`, `${leagueMonth}-31`);
   };
@@ -428,7 +427,7 @@ export function ScheduleDestination(p: ScheduleProps) {
         return `${t ? `${t.city} ${t.name}` : 'Team'}, ${period}`;
       }
       const view = slate ? 'Slate' : list ? 'List' : 'Calendar';
-      const when = list || slate ? listTitle(nearestDay(days, state.date), true) : weekView ? fmtRange(weekOf(state.date)[0]!, addDays(weekOf(state.date)[0]!, 6)) : fmtShortMonth(leagueMonth);
+      const when = list || slate ? listTitle(nearestDay(days, state.date), true) : weekView ? fmtRange(state.date, addDays(state.date, 6)) : fmtShortMonth(leagueMonth);
       return `All teams, ${view} · ${when}`;
     },
     copy: copyView,
@@ -462,14 +461,14 @@ export function ScheduleDestination(p: ScheduleProps) {
       {picking && weekView && (
         <WeekPicker
           data={data}
-          start={weekOf(state.date)[0]!}
+          start={state.date}
           tvOnly={state.tvOnly}
           size={size}
           today={today}
           onPick={(date) => {
             setPicking(false);
             jump();
-            update({ date: weekOf(date)[0]! });
+            update({ date });
           }}
           onClose={() => setPicking(false)}
         />
@@ -591,7 +590,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       </div>
     );
   } else if (list) body = leagueList;
-  else if (weekView) body = <LeagueWeekView data={data} start={weekOf(state.date)[0]!} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} gameLink={gameLink} />;
+  else if (weekView) body = <LeagueWeekView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} gameLink={gameLink} />;
   else body = <MonthNavigator today={today} data={data} month={leagueMonth} onMonthChange={setLeagueMonth} selectedDate={state.date} onSelectDate={openDay} tvOnly={state.tvOnly} size={size} nav={false} />;
 
   return (
@@ -625,7 +624,7 @@ export function ScheduleDestination(p: ScheduleProps) {
               <div className="ck-llist">{listDay ? <ListDaySection day={listDay} data={data} compact={compact} fatigueSlots={size.width >= LIST_MAX_WIDTH} now={now} timeZone={timeZone} series /> : <p className="ck-empty">No games.</p>}</div>
             </section>
           ) : weekView ? (
-            <LeagueWeekView data={data} start={weekOf(state.date)[0]!} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} />
+            <LeagueWeekView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} />
           ) : (
             <MonthNavigator today={today} data={data} month={leagueMonth} onMonthChange={setLeagueMonth} selectedDate={state.date} onSelectDate={openDay} tvOnly={state.tvOnly} size={size} nav={false} />
           )}

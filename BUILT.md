@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-11
+- CK-59 — League calendar: the week starts today (v1.113.0)
+  The league's calendar opens on today plus the next six days instead of Sunday to Saturday; the arrows move seven days and a date picked in the date picker becomes the first column.
 - CK-58 — League calendar: no more "2 weeks" (v1.112.0)
   Schedule → All teams → Calendar always shows one week and its "1 week / 2 weeks" switch is gone; an old link or saved page with "2 weeks" opens as one week, and a team's calendar keeps 1 week / 2 weeks / Month.
 - CK-57 — The name is written "CalendarKit" (v1.111.1)

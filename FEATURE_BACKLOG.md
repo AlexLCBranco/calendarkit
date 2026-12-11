@@ -6,22 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-59 — League calendar: the week starts today
-**In short:** The league's calendar opens on today plus the next six days, not on Sunday to Saturday.
-**Batch:** B
-From the owner, 2026-12-11: "im only trying to polish this week thing because looking at a weekly view and noticing a
-bigger schedule of the full league helps a lot with planning". Proposed in chat (on a Friday five of the seven columns
-were finished games, useless for planning) and accepted ("sure whatever").
-- Opening the league's calendar, and the "Today" button, show seven columns: today first, then the next six days.
-  "Today" is the site's own today (the late-night rule stays: a game that runs past midnight belongs to the day before).
-- The arrows move seven days back or forward. Picking a date in the date picker puts that date in the first column.
-- The range in the header reads the real days shown (for example "Dec 11 – 17, 2026"). Today's column keeps its highlight.
-- A reload keeps the week that was open. Links and the back / forward arrows keep working.
-- Only the league's calendar changes. The team's calendar keeps its weeks as they are.
-**Tests:** unit for the seven days from a given today (also across a month's and a year's end, and with a late-night
-game); e2e: the first column is today, the arrows move seven days, "Today" comes back, a picked date is the first
-column, a reload keeps the week.
-
 ### CK-60 — League calendar: games you can read without squinting
 **In short:** In the league's week, every game is one wide line with much bigger text, and nothing has to be squinted at.
 **Batch:** B

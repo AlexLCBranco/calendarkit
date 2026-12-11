@@ -4,7 +4,8 @@ import { BigDayLabel } from '../slate/bigDay';
 import { seriesLine } from '../slate/series';
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { addDays, finalScore, hasNationalTv, nationalTv, overtime, teamLabel, type CalendarData } from '../data/model';
+import { finalScore, hasNationalTv, nationalTv, overtime, teamLabel, type CalendarData } from '../data/model';
+import { leagueWeek } from './calendarState';
 import { CopyButton } from './CopyButton';
 import { busiestDayHeight, scoreFontFor, lineWidth, monthCellInner, ROOMY_WIDTH, scaleLine, timeGroups, weekScale } from './dayflow';
 import { hasFatigue, leagueFatigue, type TeamFatigue } from '../data/fatigue';
@@ -17,7 +18,7 @@ import { fmtDate, plural, type WidgetSize } from './widget';
 
 export interface LeagueWeekViewProps {
   data: CalendarData;
-  /** First day shown. */
+  /** First day shown (see leagueWeek). */
   start: string;
   tvOnly: boolean;
   size: WidgetSize;
@@ -153,7 +154,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
     '--ck-fx-gap': `${L.fxGap}px`,
     '--ck-fx-font': `${L.fxFont}px`,
   } as CSSProperties;
-  const dates = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const dates = leagueWeek(start);
 
   return (
     <section className={`ck-week-view${size.width < ROOMY_WIDTH ? ' ck-month-tight' : ''}`} aria-label="League week" data-scale={scale} style={vars}>

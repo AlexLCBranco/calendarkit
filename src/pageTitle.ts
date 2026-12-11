@@ -2,7 +2,7 @@
 // ("BOS schedule · Nov 2026 — CalendarKit", "Slate · Nov 13 — CalendarKit", "Cup standings — CalendarKit").
 
 import type { ViewSnapshot } from './components/calendarState';
-import { addDays, weekOf } from './data/model';
+import { addDays } from './data/model';
 import { TEAM_BY_ID } from './data/teams';
 
 export const SITE_NAME = 'CalendarKit';
@@ -32,8 +32,7 @@ export function pagePart(snap: ViewSnapshot): string {
   }
   if (s.layout === 'slate') return `Slate · ${md(snap.at)}`;
   if (s.layout === 'calendar') {
-    const start = weekOf(s.date)[0]!;
-    return `League · ${range(start, addDays(start, 6))}`;
+    return `League · ${range(s.date, addDays(s.date, 6))}`;
   }
   return `League · ${md(snap.at)}`;
 }

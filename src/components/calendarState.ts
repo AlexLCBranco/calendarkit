@@ -1,7 +1,7 @@
 // The widget's state and page types, and the pure helpers the shell (CalendarView) and its destinations share. Kept
 // apart from CalendarView.tsx so the destination files and the shell can import them without importing each other.
 
-import { dateFormat, hasNationalTv, isOver, teamGames, type CalendarData } from '../data/model';
+import { addDays, dateFormat, hasNationalTv, isOver, teamGames, type CalendarData } from '../data/model';
 import type { StandingsSet } from './standingsSets';
 import type { ValueStore } from './valueStore';
 import { fmtMonth } from './widget';
@@ -18,7 +18,7 @@ export interface CalendarState {
   /** List, Calendar or Slate; kept when switching League ↔ Team (Team shows its List while it is Slate). */
   layout: CalendarLayout;
   teamId: number;
-  /** League views: the day at the top of the list; the week view shows this day's week. */
+  /** League views: the day at the top of the list; the week view's first day (leagueWeek). */
   date: string;
   tvOnly: boolean;
   /** Team → List: a quiet row for each day without a game. On by default; the app shell never stores it. */
@@ -97,6 +97,12 @@ export const STALE_AFTER_MS = 36 * 3_600_000;
 
 /** The width under which the one-row bar uses its short labels (it fits one row down to ~1240 px). */
 export const BAR_SHORT_BELOW = 1560;
+
+/**
+ * League → Calendar: the seven days on show, `start` first (the state's date: today when the page opens, the day picked
+ * in the date picker, ± 7 days with the arrows), so the week is for planning ahead instead of a fixed Sunday–Saturday.
+ */
+export const leagueWeek = (start: string): string[] => Array.from({ length: 7 }, (_, i) => addDays(start, i));
 
 /** The league views' day for the local date `today` (the page always opens on it): today, kept inside the season. */
 export function seasonDay(data: CalendarData, today: string): string {

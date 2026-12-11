@@ -50,7 +50,7 @@ test('League List: every final game shows "AWAY a @ h HOME", winner bold', async
 {
   test('week view: score in its own slot (fits), logos kept, no TV pill, "@" column straight', async ({ page }, info) => {
     await open(page, '?view=league&layout=calendar&date=2026-10-20');
-    const all = (await finals(page)).filter((g) => g.date >= '2026-10-18' && g.date <= '2026-10-24');
+    const all = (await finals(page)).filter((g) => g.date >= '2026-10-20' && g.date <= '2026-10-26') // Oct 20–26 on show (CK-59);
     expect(all.length).toBeGreaterThan(10);
     const r = await page.evaluate((ids) => {
       const out: string[] = [];

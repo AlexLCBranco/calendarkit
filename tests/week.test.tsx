@@ -5,11 +5,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import * as CV from '../src/components/CalendarView';
-import { addDays, hasNationalTv, nationalTv, tipoff, weekOf } from '../src/data/model';
+import { addDays, hasNationalTv, nationalTv, tipoff } from '../src/data/model';
 import { data as realData } from './feed';
 import { dataOf, game, TEAM } from './synthetic';
 import { TEAMS } from '../src/data/teams';
 import type { CalendarData } from '../src/data/model';
+import { leagueWeek } from '../src/components/calendarState';
 
 afterEach(cleanup);
 
@@ -32,29 +33,33 @@ const shownDates = () => [...region().querySelectorAll('[role="gridcell"]')].map
 const title = () => screen.getByTestId('period-title').textContent!.replace('▾', '').trim();
 
 describe('week view: structure', () => {
-  it('opens on the default day’s week: 7 day cells Sun–Sat, every game of each day, none hidden', () => {
+  it('opens with today in the first column (CK-59): 7 day cells Fri–Thu, every game of each day, none hidden', () => {
     render(<CalendarView data={realData} size={WIDE} now={NOW} timeZone="UTC" initial={{ layout: 'calendar' }} />);
-    const week = weekOf('2026-10-23');
+    const week = leagueWeek('2026-10-23');
+    expect(week).toEqual(['2026-10-23', '2026-10-24', '2026-10-25', '2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29']);
     expect(shownDates()).toEqual(week);
-    expect(title()).toBe('Oct 18 – 24, 2026');
+    expect(title()).toBe('Oct 23 – 29, 2026');
     for (const d of week) expect(lines(region(), d).map((l) => l.getAttribute('data-game-id')), d).toEqual((realData.byDate.get(d) ?? []).map((g) => g.gameId));
     expect(region().textContent).not.toMatch(/\+\s*\d+\s*more/i);
   });
 
-  it('game count per week matches the data, for every week of the season', () => {
+  it('game count per week matches the data, for every 7 days of the season from its first day', () => {
     openWeek(realData, realData.dates[0]!);
-    let start = weekOf(realData.dates[0]!)[0]!;
+    let start = realData.dates[0]!;
     let guard = 0;
     while (start <= realData.dates.at(-1)! && guard++ < 60) {
       const want = Array.from({ length: 7 }, (_, i) => realData.byDate.get(addDays(start, i))?.length ?? 0).reduce((a, b) => a + b, 0);
       expect(region().querySelectorAll('[data-game-id]').length, start).toBe(want);
-      expect(shownDates()).toHaveLength(7);
+      expect(shownDates()).toEqual(leagueWeek(start));
       const next = screen.getByLabelText('Next week') as HTMLButtonElement;
       if (next.disabled) break;
       fireEvent.click(next);
       start = addDays(start, 7);
     }
-    expect(guard).toBeGreaterThan(25);
+    // every 7-day block from the first game day to the last (Oct 20 – Apr 11: 174 days, 25 blocks), each visited once
+    const days = (Date.parse(realData.dates.at(-1)!) - Date.parse(realData.dates[0]!)) / 86_400_000 + 1;
+    expect(guard).toBe(Math.ceil(days / 7));
+    expect(guard).toBe(25);
     // ~110 renders of a full week in jsdom take 4–6 s: above Vitest's 5 s default on a busy machine
   }, 30_000);
 
@@ -109,7 +114,12 @@ describe('week view: structure', () => {
     const el = openWeek(realData, '2026-10-23');
     expect(cellOf(el.container, '2026-10-23').classList).toContain('ck-cell-today');
     expect(el.container.querySelectorAll('.ck-cell-today')).toHaveLength(1);
-    const empty = cellOf(el.container, '2026-10-19');
+    cleanup();
+    // the first day of the season without games (today's seven days, Oct 23–29, all have games), in the first column
+    let gap = realData.dates[0]!;
+    while (realData.byDate.get(gap)?.length) gap = addDays(gap, 1);
+    const el2 = openWeek(realData, gap);
+    const empty = cellOf(el2.container, gap);
     expect(empty.querySelector('[data-game-id]')).toBeNull();
     expect((within(empty as HTMLElement).getByTestId('day-header') as HTMLButtonElement).disabled).toBe(true);
   });
@@ -118,7 +128,7 @@ describe('week view: structure', () => {
     openWeek(realData, '2026-11-15', XL);
     const grid = region().querySelector<HTMLElement>('[role="grid"]')!;
     expect(grid.classList).toContain('ck-grid'); // repeat(7, minmax(0, 1fr)) columns (calendar.css)
-    expect(shownDates()).toEqual(weekOf('2026-11-15'));
+    expect(shownDates()).toEqual(leagueWeek('2026-11-15'));
   });
 });
 
@@ -132,7 +142,7 @@ describe('week view: navigation', () => {
     fireEvent.click(screen.getByLabelText('Next week'));
     expect(title()).toBe('Nov 29 – Dec 5, 2026');
     expect(onStateChange).toHaveBeenLastCalledWith(expect.objectContaining({ date: '2026-11-29' }));
-    expect(shownDates()).toEqual(weekOf('2026-11-29'));
+    expect(shownDates()).toEqual(leagueWeek('2026-11-29'));
     fireEvent.click(screen.getByLabelText('Previous week'));
     expect(title()).toBe('Nov 22 – 28, 2026');
     cleanup();
@@ -144,27 +154,29 @@ describe('week view: navigation', () => {
     expect(title()).toMatch(/2027$/);
   });
 
-  it('title across a year: "Dec 27, 2026 – Jan 2, 2027"', () => {
+  it('title across a year: "Dec 30, 2026 – Jan 5, 2027"', () => {
     openWeek(realData, '2026-12-30');
-    expect(title()).toBe('Dec 27, 2026 – Jan 2, 2027');
+    expect(title()).toBe('Dec 30, 2026 – Jan 5, 2027');
   });
 
-  it('the calendar icon (round 21; was the title) opens a month popup with counts per day; a day jumps to its week; Escape closes', () => {
-    openWeek(realData, '2026-11-15');
+  it('the calendar icon (round 21; was the title) opens a month popup with counts per day; a day becomes the first column (CK-59, no snapping to Sunday); Escape closes', () => {
+    openWeek(realData, '2026-11-18');
     fireEvent.click(screen.getByTestId('date-pick'));
     const popup = screen.getByRole('dialog', { name: 'Jump to a week' });
     expect(within(popup).getByLabelText(`November 2: 15 games`)).toBeTruthy();
     expect(within(popup).getByText('November 2026')).toBeTruthy();
-    for (const d of weekOf('2026-11-15')) expect(popup.querySelector(`[data-date="${d}"]`)!.classList).toContain('ck-cell-selected');
+    expect(popup.querySelectorAll('.ck-cell-selected')).toHaveLength(7);
+    for (const d of leagueWeek('2026-11-18')) expect(popup.querySelector(`[data-date="${d}"]`)!.classList).toContain('ck-cell-selected');
     fireEvent.click(within(popup).getByLabelText('Next month'));
     expect(within(popup).getByText('December 2026')).toBeTruthy();
     fireEvent.click(within(popup).getByLabelText(`December 16: ${realData.byDate.get('2026-12-16')!.length} games`));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(title()).toBe('Dec 13 – 19, 2026');
+    expect(title()).toBe('Dec 16 – 22, 2026');
+    expect(shownDates()).toEqual(leagueWeek('2026-12-16'));
     fireEvent.click(screen.getByTestId('date-pick'));
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(title()).toBe('Dec 13 – 19, 2026');
+    expect(title()).toBe('Dec 16 – 22, 2026');
   });
 
   it('a day header opens League → List at that day', () => {

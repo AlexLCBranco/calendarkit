@@ -56,8 +56,9 @@ describe('side arrows beside the calendar', () => {
     expect(screen.getByTestId('side-next').getAttribute('aria-label')).toBe('Forward one week');
     const week = () => within(screen.getByTestId('date-block')).getByTestId('period-title').textContent;
     const w0 = week();
+    expect(w0).toBe('Nov 13 – 19, 2026'); // the page's date is the first column (CK-59)
     fireEvent.click(screen.getByTestId('side-next'));
-    expect(week()).toBe('Nov 15 – 21, 2026');
+    expect(week()).toBe('Nov 20 – 26, 2026');
     fireEvent.click(screen.getByTestId('side-prev'));
     expect(week()).toBe(w0);
     expect(screen.queryByRole('tablist', { name: 'Weeks' })).toBeNull();

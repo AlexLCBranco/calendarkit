@@ -80,7 +80,7 @@ test('the season\'s edges: ← disabled on opening night, → on the last game d
   await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
 });
 
-test('week view: the week of Nov 1 shows Nov 3 as a visible, empty day', async ({ page }) => {
+test('week view: the week from Nov 2 shows Nov 3 as a visible, empty day', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('?view=league&layout=calendar&date=2026-11-02');
   const cell = page.locator(`.ck-month-cell[data-date="${NOV3}"]`);

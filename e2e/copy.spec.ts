@@ -321,7 +321,7 @@ test('final scores are in the images: week view, league list day, team calendar,
   // normally takes ~5 s); the 150 s budget hid that. 90 s = ~4× the CI time.
   test.setTimeout(90_000);
   await open(page, '?view=league&layout=calendar&date=2026-10-20');
-  // the snapshot's final games: Oct 20–22, 2026 (week of Oct 18)
+  // the snapshot's final games: Oct 20–22, 2026 (the week on show is Oct 20–26: CK-59, the date is the first column)
   const finals = await page.evaluate(async () => {
     const feed = await (await fetch('/calendar/data/schedule.json')).json();
     return feed.leagueSchedule.gameDates
@@ -331,7 +331,7 @@ test('final scores are in the images: week view, league list day, team calendar,
   });
   expect(finals.length).toBeGreaterThan(10);
   const scores = (v: { target: Target }) => v.target.regions.filter((r) => r.kind === 'score').length;
-  const inWeek = finals.filter((d) => d >= '2026-10-18' && d <= '2026-10-24').length;
+  const inWeek = finals.filter((d) => d >= '2026-10-20' && d <= '2026-10-26').length;
 
   let v = await copyView(page);
   expect(scores(v)).toBe(2 * inWeek);
