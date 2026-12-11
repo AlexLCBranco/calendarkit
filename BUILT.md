@@ -14,6 +14,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - Neutral-court badge: a quiet one-line chip instead of the white box (v1.109.1)
   The Cup Final's "Neutral · Hinkle Fieldhouse" is now a small dark chip on one line (the city is in its tooltip on the Slate).
 
+### Internal
+- e2e: the Slate pixel test's reference moves to v1.110.0 (CK-55's marks spot); specs read the note as an editable box (CK-56)
+
 ## 2026-12-10
 - CK-54 — Slate: a link to Underdog NBA's page on X (v1.109.0)
   The Slate's top line has a small "Underdog ↗" link that opens Underdog NBA (@UnderdogNBA) on X in a new tab; it is not in the copied image.

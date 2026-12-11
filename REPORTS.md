@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-11 — Batch A: CK-55, CK-56, CK-57
+
+**Built:** CK-55 — Slate marks (v1.110.0): under each card's ⇄, faint cartoon eyes; a click opens a menu (will watch / watched, live / recorded, whole game / 2H / 4Q, stay away, the one bet). Set marks show as bright icons with the words on hover, are saved with the game's note and kept over a reload; stay away dims the card's names and odds; the notes bar shows "eyes · stay away · one bet" counts (they fit at 1280 and 1920) and a click filters the night; Copy as image draws the set marks only. Card and Slate sizes are unchanged (tested with 0, 1 and 4 marks).
+CK-56 — Styled words in notes (v1.111.0): select words, a small bar above them sets one of six colours, bold, italic, underline, strikethrough or highlight. Old notes open unchanged; each space keeps its own styling; Copy as image shows it. No editor library.
+CK-57 — "CalendarKit" (v1.111.1): the header and every tab title.
+**Choices made without asking:** the marks spot is on cards with notes shown only (Hide all notes leaves no room). "+1" is built as "+N" (how many are hidden); with today's marks at most 3 icons ever show. CK-57 renames only: tab titles keep the page first ("Slate · Dec 11 — CalendarKit"), not "starts with CalendarKit" as the test line said.
+**Gauntlet:** an older pinned calendarkit in the gauntlet drops marks and styles of a note it saves (text survives); GT-41 should pin v1.111.1 or later.
+**Known flake:** notes "two tabs" test loses the typed text about 1 in 10 runs, on the old code too (a cross-tab save race).
+**Blocked:** none. **Ideas added:** none. **Test by hand:** how the eyes, the menu and the style bar feel.
+**Batches waiting:** B (CK-58–61), C (CK-62, CK-63), D (CK-64; CK-65 blocked on your pick).
+
 ## 2026-12-10 — Batch B: CK-54
 
 **Built:** CK-54 — Slate: a link to Underdog NBA's page on X (v1.109.0). The Slate's top line (after the first tip-off countdown) has one small "Underdog ↗" link, hover "Underdog NBA on X: who is in, who is out, starting fives", opening https://x.com/UnderdogNBA in a new tab. It is not in the copied image.
