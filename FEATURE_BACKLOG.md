@@ -179,3 +179,49 @@ A V1".
 list, the league's calendar, a team's calendar and a Slate card opens the view with the right teams, the game's column is
 highlighted in both lanes, the arrows move 7 days, a reload keeps it, team clicks and score clicks go where they went
 before, no scroll bar.
+
+### CK-63 — Matchup view: the two teams' lists side by side
+**In short:** The matchup view of CK-62 gets a List switch: the two teams' lists side by side, one row per day, so the same date is on the same line for both teams.
+**Batch:** C
+From the owner, 2026-12-11: "i want the 2 teams list mode that we just went through on the calendar mode but now on the
+list mode", then, with a screenshot of a team's list: "two separate lines for both teams side by side here im fine with
+some information being cut to make it work".
+- Where: on the matchup view (CK-62), a "List | Calendar" switch. Calendar is CK-62's two lanes; List is this item. The
+  way in is the same click on the "@". The address keeps the choice (reload, shared link, back / forward).
+- The screen: one column of dates in the middle, the away team's list on its left, the home team's list on its right.
+  One row per day, the same 14 days as CK-62 (the game's day, 7 before, 6 after); the arrows move 7 days.
+- A team's side is that team's list row as it is today, cut to: the time, the team's own fatigue chips, the matchup
+  with the score when played, the opponent's fatigue chips, the record and the streak. The road trip / homestand bar and
+  label stay on that side's outer edge.
+- Cut from the rows (they stay in the hover of the row): the game number (G25), the season-series chip (G1/2), the ↗
+  link, the TV badge. The date is written once, in the middle column.
+- A day a team doesn't play is the thin "Rest" row on its side, as in the team's list.
+- The game that opened the view is one highlighted row across both sides. Other games between the same two teams in
+  the 14 days get a lighter mark.
+- Above each side: the team's logo, name and record; a click opens that team's schedule. Clicks inside the rows go
+  where they go in the team's list.
+- No scroll bar across the page and no smaller text than the team's list (full-size window at 1920 × 1080 with the
+  bookmarks bar on). If a side still doesn't fit, cut the opponent's 3in4 / 4in6 / 6in9 chips first (their B2B and
+  rest-days chips stay) and say so in the report.
+**Tests:** e2e: the switch shows the two lists and the address keeps it over a reload; the same date is on the same
+line on both sides; the opening game's row is highlighted across both; a rest day shows "Rest" on the right side only
+when only that team rests; the arrows move 7 days; no sideways scroll bar at 1920 × 1080.
+
+### CK-64 — The "All teams" button is easy to see
+**In short:** The "All teams" button beside the team picker becomes as visible as the picker itself, so it is not missed.
+**Batch:** D
+From the owner, 2026-12-11: he asked for a full-league button in the picker ("the full league should be a button here
+for everything first of all like first line"), did not see the "All teams" button that is already beside the picker,
+then found it ("oh hello there"). It is there but too faint: grey text on a dark pill beside a bright picker.
+- The button, when a team is open: text as bright as the picker's text and a border as visible as the picker's. When
+  the league is open it stays lit as it is today.
+- Same place, same size: the header's height and the row's order do not change.
+- Nothing is added inside the picker's panel.
+**Tests:** e2e: on a team's page the button's text colour is the picker's text colour; the header's height is unchanged.
+
+### CK-65 — A better-looking day picker
+**In short:** The day picker of the league's list (‹ date › calendar Today) gets a new look; its size can stay.
+**Batch:** D
+Blocked: which look does the owner want? He picks from variants shown in Claude chat.
+From the owner, 2026-12-11, with a screenshot of the picker on "Tuesday, December 1, 2026": "this day picker has to
+look better not in size necessarily but it doesnt look great".
