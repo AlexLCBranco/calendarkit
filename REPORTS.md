@@ -2,6 +2,15 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-11 — Batch B: CK-58, CK-59
+
+**Built:** CK-58 — League calendar: no more "2 weeks" (v1.112.0): Schedule → All teams → Calendar is always one week; the switch is gone and its place in the header row is free; an old link or saved page with "2 weeks" opens as one week; a team's calendar keeps 1 week / 2 weeks / Month. The code only the 2 weeks used is removed.
+CK-59 — League calendar: the week starts today (v1.113.0): today plus the next six days; the arrows move seven days, Today comes back, a picked date is the first column, a reload and back / forward keep the week.
+**Not built (stopped at half the session's context, the batch rule):** CK-60 and CK-61 stay in Ready, Batch B, for the next session.
+**CK-60 answer recorded:** measured at 1920 × 913, every chip on one line allows only about 9.4 px text (today 11 px); the owner chose "build it as written". It is an **Answered** line under CK-60.
+**Test by hand:** nothing (all checks automated).
+**Note:** the browser tab title of the league calendar has no year ("League · Dec 11 – 17"); the page heading has it. Unchanged from before.
+
 ## 2026-12-11 — Batch A: CK-55, CK-56, CK-57
 
 **Built:** CK-55 — Slate marks (v1.110.0): under each card's ⇄, faint cartoon eyes; a click opens a menu (will watch / watched, live / recorded, whole game / 2H / 4Q, stay away, the one bet). Set marks show as bright icons with the words on hover, are saved with the game's note and kept over a reload; stay away dims the card's names and odds; the notes bar shows "eyes · stay away · one bet" counts (they fit at 1280 and 1920) and a click filters the night; Copy as image draws the set marks only. Card and Slate sizes are unchanged (tested with 0, 1 and 4 marks).

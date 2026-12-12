@@ -9,6 +9,7 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 ### CK-60 — League calendar: games you can read without squinting
 **In short:** In the league's week, every game is one wide line with much bigger text, and nothing has to be squinted at.
 **Batch:** B
+**Answered (2026-12-11):** measured at 1920 × 913 (cell ~249 px inside, chips ~66 px each at today's 11 px), every chip on the line allows only about 9.4 px, smaller than today; which trade-off? → build it as written, the largest size that fits, and report the reached size.
 From the owner, 2026-12-11, with a screenshot of the league's week of Dec 6 – 12 (v1.109.1): "lets fix this section of
 the website that ive never used really cause its trash", and "first thing is not having to squint my eyes to look at
 these fucking games".
