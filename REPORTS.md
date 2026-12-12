@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-11 — Batch C: CK-62, CK-63
+
+**Built:** CK-62 — Matchup view (v1.116.0): a click on the "@" / "vs" of any game (league list and calendar, team list and calendar, Slate cards, Cup schedule) opens both teams' lanes, away on top, over 14 days (7 before, 6 after); the game's column is lit in both lanes, other meetings lighter; arrows ±7 days; own address, reload, shared link, back / forward; tab title "SAS @ BOS — schedules". Lane text is sized to the largest that fits every cell on show: at 1920 × 913 it was at least the team's 2-weeks calendar (scale 1.85) in all 30 games sampled across the season (1.85–2.05).
+CK-63 — Matchup lists (v1.117.0): a List | Calendar switch; the two Team List rows side by side, dates once in the middle, one line per day, the opening game's row lit across; rows cut as the spec says (game number, series, ↗, TV / Cup tags are in the row's hover). Both sides fit at 1920 × 913 with the list's own text size, so no opponent chips were cut.
+**Choices made without asking:** a played game shows its score in place of the time, and road trip labels read "Home · 2/5" / "Road · 2/5" in the lanes (full text in the tooltip), to keep the text at the 2-weeks size; ctrl / middle-click on the "@" still opens the game page in a new tab; the arrows are day steps (Back skips them, like the date arrows); the next "@" in a tab opens the view last chosen; desktop only, like the Slate and Cup.
+**Changed for you:** in the team calendar cells and league calendar lines the "@" used to be part of the game link; there, the game page is now the score (or Enter / middle-click) — for a game not yet played that leaves no plain-click way to its page in those two views.
+**Blocked:** none. **Test by hand:** whether the lanes and lists read well on your screen.
+
 ## 2026-12-11 — Batch B: CK-60, CK-61
 
 **Built:** CK-60 — League calendar: one line per game (v1.114.0): logo, team, its chips, score, @, score, its chips, team, logo, TV / OT, as wide as the day. **Reached size at 1920 × 1080 with the bookmarks bar: 9.13 px letters and scores** (aim 14 px; 150 games this season have both teams' full chip sets, and the line must fit them). That is smaller than the old 11 px, as the Answered line said. Busiest day (15 games) and a 13-game day: no scroll bar. Loser's contrast 5.6 : 1. Days with no score drop the score slots; the legend grows with the lines.
