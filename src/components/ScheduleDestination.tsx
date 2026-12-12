@@ -10,6 +10,7 @@ import { localNotesStore } from '../slate/notes';
 import type { SlateOdds } from '../slate/odds';
 import type { SlateCold } from '../slate/weather';
 import { slateCopyCup } from '../slate/SlateCard';
+import { countdown, nextBigDay } from '../data/holidays';
 import { fmtShortMonth, fmtMonthSpan, seasonDay, teamDefaultDate, teamListTarget, type CalendarLayout, type CalendarState, type TeamLayout, type TeamSpan, type ViewSnapshot } from './calendarState';
 import { CaptureStage, CAPTURE_PAD } from './CaptureStage';
 import { capturePixelRatio, copyAsImage, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
@@ -441,8 +442,26 @@ export function ScheduleDestination(p: ScheduleProps) {
   // The controls, in this order: All teams, the team box (and the team's Injuries link); List · Calendar · Slate; the
   // the Team Calendar's span, then the date block; the options in the Options popover
   const position = team && list && !compact ? conferencePositions(data).get(state.teamId) : undefined;
+  // the next holiday or big date off screen, 14 days or fewer away (CK-61): a note in the row; a click opens the week
+  // that starts on that day
+  const nextBig = weekView ? nextBigDay(data, today, Array.from({ length: 7 }, (_, i) => addDays(weekOf(state.date)[0]!, i))) : undefined;
   const date = (
     <>
+      {nextBig && (
+        <button
+          type="button"
+          className="ck-next-bigday"
+          data-testid="next-bigday"
+          data-day={nextBig.date}
+          title={`Show the week from ${nextBig.label}`}
+          onClick={() => {
+            jump();
+            update({ date: nextBig.date });
+          }}
+        >
+          {nextBig.label} {countdown(today, nextBig.date)}
+        </button>
+      )}
       {team && !list && !compact && (
         <Segmented
           label="Span"

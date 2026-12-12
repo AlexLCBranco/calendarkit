@@ -27,12 +27,13 @@ export function bigDayLinkTarget(target: EventTarget | null): { el: HTMLElement;
 /**
  * The day's label ("Christmas", "MLK Day"), or nothing on an ordinary day. `plain`: never a link (the Slate's header).
  * `inButton`: the label sits inside a <button> (a month navigator's day), where an <a> isn't allowed: the same link
- * as a span.
+ * as a span. `count`: written after the label ("MLK Day · in 4 days"; the league calendar's day headers).
  */
-export function BigDayLabel({ data, date, className = '', plain = false, inButton = false }: { data: CalendarData; date: string; className?: string; plain?: boolean; inButton?: boolean }) {
+export function BigDayLabel({ data, date, className = '', plain = false, inButton = false, count }: { data: CalendarData; date: string; className?: string; plain?: boolean; inButton?: boolean; count?: string }) {
   const links = useContext(BigDayLinkContext);
-  const d = bigDayOf(data, date);
-  if (!d) return null;
+  const big = bigDayOf(data, date);
+  if (!big) return null;
+  const d = count ? { ...big, label: `${big.label} · ${count}` } : big;
   const href = plain ? '' : (links?.href(date) ?? '');
   const tip = d.tip.replace(/\n/g, '. ');
   if (!href)

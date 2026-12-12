@@ -4,6 +4,8 @@ import { BigDayLabel } from '../slate/bigDay';
 import { seriesLine } from '../slate/series';
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
+import { bigDayOf, countdown } from '../data/holidays';
+import { isCupGame } from '../data/cupSchedule';
 import { finalScore, hasNationalTv, nationalTv, overtime, teamLabel, type CalendarData } from '../data/model';
 import { leagueWeek } from './calendarState';
 import { CopyButton } from './CopyButton';
@@ -62,7 +64,8 @@ export function MonthGameLine({ data, game: snapshotGame, gameLink }: { data: Ca
   const fx = hasFatigue(away) || hasFatigue(home);
   return (
     <li
-      className={`ck-month-game${fin ? ' ck-month-final' : ''}${live ? ' ck-month-live' : ''}${fx ? ' ck-month-fx' : ''}`}
+      // national TV and Cup games are marked on the whole line (a bar at its left edge, a brighter line: week-view.css)
+      className={`ck-month-game${fin ? ' ck-month-final' : ''}${live ? ' ck-month-live' : ''}${fx ? ' ck-month-fx' : ''}${tv.length ? ' ck-month-tv' : ''}${isCupGame(game) ? ' ck-month-cup' : ''}`}
       data-game-id={game.gameId}
       // No room for the series chip on a line; the series is the line's tooltip (its marks and TV
       // pill keep their own)
@@ -182,7 +185,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
             <div
               key={date}
               role="gridcell"
-              className={`ck-cell ck-month-cell${games.length ? ' ck-cell-game' : ''}${today === date ? ' ck-cell-today' : ''}`}
+              className={`ck-cell ck-month-cell${games.length ? ' ck-cell-game' : ''}${today === date ? ' ck-cell-today' : ''}${bigDayOf(data, date) ? ' ck-cell-bigday' : ''}`}
               data-date={date}
               data-count={games.length}
             >
@@ -200,7 +203,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
                 <span className="ck-wday-num">{first ? fmtDate(date, { month: 'short', day: 'numeric' }) : Number(date.slice(8))}</span>
                 {games.length > 0 && <span className="ck-wday-count">{plural(games.length)}</span>}
               </button>
-              <BigDayLabel data={data} date={date} className=" ck-bigday-wday" />
+              <BigDayLabel data={data} date={date} className=" ck-bigday-wday" count={today ? countdown(today, date) : undefined} />
               </div>
               {games.length > 0 && <CopyButton hover label="Copy day as image" of=".ck-month-cell" testId="copy-day" />}
               {games.length > 0 && measured && (

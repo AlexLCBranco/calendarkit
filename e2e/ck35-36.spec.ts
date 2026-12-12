@@ -132,7 +132,7 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
   test('League week view: the Slate of that day, not the List the day\'s own button opens; back returns', async ({ page }) => {
     await at(page, XMAS, '?view=league&layout=calendar');
     const label = page.locator(`.ck-month-cell[data-date="${XMAS}"] [data-testid="big-day"]`);
-    await expect(label).toHaveText('Christmas');
+    await expect(label).toHaveText('Christmas · today'); // CK-61: the count from today
     await label.click();
     await onSlate(page, 'SLATE · 25-12 · NBA');
     await expect(page.getByTestId('league-list')).toHaveCount(0);
@@ -144,7 +144,7 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
   test('League week view: a holiday without games (Thanksgiving) is a link too', async ({ page }) => {
     await at(page, '2026-11-25', '?view=league&layout=calendar');
     const label = page.locator('.ck-month-cell[data-date="2026-11-26"] [data-testid="big-day"]');
-    await expect(label).toHaveText('Thanksgiving');
+    await expect(label).toHaveText('Thanksgiving · tomorrow'); // CK-61: the count from today
     await label.click();
     await expect(page.getByTestId('slate')).toBeVisible();
   });

@@ -6,30 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-61 — League calendar: big nights and holidays stand out
-**In short:** In the league's week, national TV games, Cup games, holidays and your own watch marks jump out, and a holiday says how many days away it is.
-**Batch:** B
-From the owner, 2026-12-11: "yeah holidays and stuff like that should be highlighted like oh look mlk day is 4 days from
-now". The TV, Cup and watch-marks parts were proposed in chat for the same reason (the view is for planning the week)
-and the owner did not object.
-Needs CK-58 to CK-60 (same batch, built first) and reads the marks of CK-55 (Batch A, built before this batch).
-- National TV games: the whole line is marked (a coloured bar at its left edge and a brighter line), not only the small
-  "TV" pill. The pill and its hover stay.
-- NBA Cup games: the line carries the Cup's colour the same way. The day's "Cup semifinals" / "Cup final" label stays.
-- A holiday or relevant date (the list in `src/data/holidays.ts`) on screen: its whole column gets a soft highlight and
-  its name in the column's header with the count from today: "MLK Day · in 4 days", "· tomorrow", "· today". A past one
-  shows the name only. A click on the name opens that day's Slate (CK-36's rule).
-- The next holiday or relevant date that is not on screen, when it is 14 days or fewer from today: one short note in the
-  header row's free space (where the "1 week / 2 weeks" switch was), "MLK Day in 12 days". A click jumps to the week
-  that starts on that day. Only the next one is shown; with none inside 14 days, nothing is shown. The header row does
-  not get taller and nothing crosses its line.
-- Watch marks (CK-55): a game's set marks show as their small icons at the end of its line, with the same words on
-  hover. "Stay away" dims the line's teams the way it dims the card. Marks are set on the Slate only; here they are shown.
-- A line can carry more than one of these at once (a Cup game on national TV that you marked) and stay one line.
-**Tests:** unit for the day count (today, tomorrow, in N days, past) and for "the next one within 14 days"; e2e: a TV
-line and a Cup line carry their marks, a week with a holiday shows the highlighted column and the count, the note shows
-and jumps, the name opens the Slate, a marked game shows its icons, the header's height is unchanged.
-
 ### CK-62 — Matchup view: both teams' schedules at once
 **In short:** Click the "@" of any game and see the two teams' schedules, one above the other on the same days, without opening each calendar.
 **Batch:** C

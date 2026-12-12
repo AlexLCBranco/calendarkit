@@ -292,3 +292,59 @@
   padding: 0 0.44em;
   line-height: 1.44em;
 }
+
+/* National TV and Cup games: the whole line marked, not only the TV pill — a bar in the cell's padding at the line's
+   left edge (it takes no width) and a brighter line. A Cup game on national TV: the bar in both colours. */
+.ck-month-game.ck-month-tv,
+.ck-month-game.ck-month-cup {
+  position: relative;
+  border-radius: 3px;
+  --ck-mark-c: var(--ck-tv);
+  background: color-mix(in srgb, var(--ck-mark-c) 13%, transparent);
+}
+.ck-month-game.ck-month-cup {
+  --ck-mark-c: var(--ck-cup);
+}
+.ck-month-game.ck-month-tv::before,
+.ck-month-game.ck-month-cup::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ck-mark-c);
+  pointer-events: none;
+}
+.ck-month-game.ck-month-tv.ck-month-cup::before {
+  background: linear-gradient(var(--ck-tv) 50%, var(--ck-cup) 50%);
+}
+.ck-month-tight .ck-month-game.ck-month-tv::before,
+.ck-month-tight .ck-month-game.ck-month-cup::before {
+  left: -2px;
+  width: 2px;
+}
+/* A holiday or big date on screen: the whole column softly tinted in the big-day colour */
+.ck-month-cell.ck-cell-bigday {
+  background: color-mix(in srgb, var(--ck-bigday, #e0a458) 7%, var(--ck-surface));
+}
+/* The next big day off screen, in the header row: one short link-like note */
+.ck-next-bigday {
+  flex: none;
+  margin: 0 8px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--ck-bigday, #e0a458) 55%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ck-bigday, #e0a458);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ck-next-bigday:hover {
+  background: color-mix(in srgb, var(--ck-bigday, #e0a458) 14%, transparent);
+}

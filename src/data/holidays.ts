@@ -151,3 +151,30 @@ export function bigDayOf(data: CalendarData, date: string): { label: string; tip
   const list = bigDays(data).get(date);
   return list?.length ? { label: list.map((d) => d.label).join(' · '), tip: list.map((d) => d.why).join('\n') } : undefined;
 }
+
+/** Whole days from `today` to `date` (both YYYY-MM-DD; negative: past). */
+export const daysUntil = (today: string, date: string) => Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
+
+/** The count on a big day's label: "today", "tomorrow", "in 4 days"; undefined for a past day. */
+export function countdown(today: string, date: string): string | undefined {
+  const n = daysUntil(today, date);
+  return n < 0 ? undefined : n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
+}
+
+/** How far ahead the next big day off screen is announced (days). */
+export const NEXT_BIG_DAY_WITHIN = 14;
+
+/**
+ * The next big day after `today` (today included) that is not among `shown`, when it is NEXT_BIG_DAY_WITHIN days or
+ * fewer away: its date, label ("MLK Day", or two joined by " · ") and day count; else undefined. Only the next one.
+ */
+export function nextBigDay(data: CalendarData, today: string, shown: readonly string[]): { date: string; label: string; days: number } | undefined {
+  const skip = new Set(shown);
+  let best: string | undefined;
+  for (const date of bigDays(data).keys()) {
+    const n = daysUntil(today, date);
+    if (n < 0 || n > NEXT_BIG_DAY_WITHIN || skip.has(date)) continue;
+    if (!best || date < best) best = date;
+  }
+  return best ? { date: best, label: bigDayOf(data, best)!.label, days: daysUntil(today, best) } : undefined;
+}
