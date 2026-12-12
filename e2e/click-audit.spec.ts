@@ -11,10 +11,11 @@ import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
 
 const NOW = new Date('2026-11-15T15:00:00Z'); // Sun Nov 15, 12:00 in São Paulo (the tests' zone): games to come
-// the snapshot's last night with finals, read here: "a past night" opens on the next night with games (the day after
-// may have none), then steps back to it
-const raw = JSON.parse(readFileSync('public/data/schedule.json', 'utf8')) as { leagueSchedule: { gameDates: { games: { gameStatus: number; gameDateEst: string }[] }[] } };
-const lastFinal = raw.leagueSchedule.gameDates.flatMap((d) => d.games).filter((g) => g.gameStatus === 3).map((g) => g.gameDateEst.slice(0, 10)).sort().at(-1)!;
+// the snapshot's last night with regular-season finals, read here: "a past night" opens on the next night with games
+// (the day after may have none), then steps back to it. Regular season only (game ids "002…"): a night holding only the
+// Cup final (it doesn't count in the standings) has no streak chips
+const raw = JSON.parse(readFileSync('public/data/schedule.json', 'utf8')) as { leagueSchedule: { gameDates: { games: { gameId: string; gameStatus: number; gameDateEst: string }[] }[] } };
+const lastFinal = raw.leagueSchedule.gameDates.flatMap((d) => d.games).filter((g) => g.gameStatus === 3 && g.gameId.startsWith('002')).map((g) => g.gameDateEst.slice(0, 10)).sort().at(-1)!;
 const nextNight = raw.leagueSchedule.gameDates.flatMap((d) => d.games).map((g) => g.gameDateEst.slice(0, 10)).filter((d) => d > lastFinal).sort()[0]!;
 const AFTER = new Date(Date.parse(`${nextNight}T12:00:00Z`) + 3 * 3_600_000); // that night, 12:00 in São Paulo
 /** Back to the last night with finals (the address writes the day looked at). */

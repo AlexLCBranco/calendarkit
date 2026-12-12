@@ -14,6 +14,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 ### Internal
 - Tests read the short day ("Fri, Dec 11") and the new row; Batch D report
+- click-audit test: the "past night" is the last night with regular-season finals (the Cup final has no streaks)
 
 ## 2026-12-11
 - CK-63 — Matchup view: the two teams' lists side by side (v1.117.0)
