@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-12
+- League calendar: team codes no longer run past their space on some screens (v1.119.1)
+  In the league's week, each game line's team-code slot has a little more room, so codes like MEM and GSW stay inside it on every system; the line's text is 9.0 px instead of 9.1 px at 1920 × 1080.
 - CK-65 — The date control is one box (v1.119.0)
   The arrows, the date and the calendar button are one box with thin lines either side of a shorter date ("Fri, Dec 11", no year; months stay "December 2026"), with "Today" as its own box beside it, on every page that has the date control.
 - CK-64 — The menu's second row in three zones: team left, date centre, view right (v1.118.0)

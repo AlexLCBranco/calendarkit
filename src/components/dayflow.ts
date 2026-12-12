@@ -14,6 +14,11 @@ import { tipoff } from '../data/model';
  * digits, SCORE3_EM wide, fit: 8.2 px → 15.91 px of 16). `fxRow` / `fxGap` / `fxFont`: the second row under a game
  * whose teams have fatigue (the compact Fatigue component under each team; its font ≈ 0.72 × `font`).
  */
+/** The widest tricode at the line's 11 px (MEM, semibold, the bundled Inter). */
+export const WIDEST_TRI_PX = 26.95;
+/** Room (px, at the drawn size) the tricode slot keeps beyond the widest tricode: Chrome on Linux rounds each glyph's
+ * width to a whole px at small sizes, up to +0.5 px per letter, so a 3-letter code can draw ~1.5 px wider than here. */
+export const TRI_ROUNDING_ROOM = 1.5;
 export const MONTH_LINE = { logo: 16, gap: 1, tri: 28, sgap: 2, score: 16, sep: 12, atFont: 9, pillGap: 2, pill: 15, font: 11, labelFont: 10, rowGap: 3, groupGap: 7, labelGap: 2, dot: 5, scoreFont: 8.2, fxRow: 11, fxGap: 1, fxFont: 7.9, labelLine: 1.25 } as const;
 /** Width of the widest 3-digit score in em: tabular digits, bundled Inter, weight 500–700 (measured: 15.52 px at 8 px). */
 export const SCORE3_EM = 1.94;
@@ -114,8 +119,9 @@ export const FX_COMPACT_EM = 8.35;
  * width), so the "@" is at one x down a day; 150 games of the 2026-27 season have both teams' full chip sets, so the
  * widest real line is this one. The score is at the tricodes' size (`score`: 3 tabular digits at 11 px, 21.3 px, plus
  * rounding room; see scoreFontFor). Logos a little smaller than the two-row line's, since the line is width-bound.
+ * `tri`: wider than the two-row line's, so the widest tricode keeps TRI_ROUNDING_ROOM at the drawn size.
  */
-export const ONE_LINE: MonthLine = { ...MONTH_LINE, logo: 14, score: 22, fxSide: 2 };
+export const ONE_LINE: MonthLine = { ...MONTH_LINE, logo: 14, score: 22, fxSide: 2, tri: 30 };
 /** The one-line game's width (px) at geometry `L` (scaleLine of ONE_LINE); `scores`: the score slots are there. */
 export const oneLineWidth = (L: MonthLine, scores = true) => 2 * (L.logo + L.gap + L.tri + (L.fxSide ?? 0) + FX_COMPACT_EM * L.fxFont + L.sgap + (scores ? L.score : 0)) + L.sep + L.pillGap + L.pill;
 /** Below this tricode size (px) the one-line game is too small to read: narrower windows keep the two-row line. */

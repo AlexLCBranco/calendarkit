@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { CalendarView, LeagueWeekView, TeamMonthGrid, TEAM_SCALE_MAX } from '../src/components/CalendarView';
-import { SCORE3_EM, busiestDayHeight, columnHeight, MONTH_LINE, MONTH_LINE_WIDTH, monthCellInner, scaleLine, timeGroups, WEEK_HEAD_H, WEEK_SCALE_FILL, WEEK_SCALE_MAX, weekScale, lineWidth, FX_COMPACT_EM, ONE_LINE, ONE_LINE_MIN_FONT, oneLineScale, oneLineWidth, scaleOneLine, seasonHeights } from '../src/components/dayflow';
+import { SCORE3_EM, busiestDayHeight, columnHeight, MONTH_LINE, MONTH_LINE_WIDTH, monthCellInner, scaleLine, timeGroups, WEEK_HEAD_H, WEEK_SCALE_FILL, WEEK_SCALE_MAX, weekScale, lineWidth, FX_COMPACT_EM, ONE_LINE, ONE_LINE_MIN_FONT, oneLineScale, oneLineWidth, scaleOneLine, seasonHeights, TRI_ROUNDING_ROOM, WIDEST_TRI_PX } from '../src/components/dayflow';
 import { FATIGUE_LEGEND_H } from '../src/components/FatigueMark';
 import { hasFatigue, leagueFatigue } from '../src/data/fatigue';
 import { data } from './feed';
@@ -62,8 +62,13 @@ describe('oneLineScale (CK-60: one line per game)', () => {
     const s = oneLineScale(w, h, busiest)!;
     expect(oneLineWidth(scaleOneLine(s))).toBeLessThanOrEqual(w - 1);
     expect(oneLineWidth(scaleOneLine(s + 0.01))).toBeGreaterThan(w - 1);
-    // the reached size at 1920 (aim was 14 px; written here so a change shows): 0.83 × 11 px = 9.13 px
-    expect(s).toBe(0.83);
+    // the reached size at 1920 (aim was 14 px; written here so a change shows): 0.82 × 11 px = 9.02 px (0.83 before the tricode slot kept rounding room)
+    expect(s).toBe(0.82);
+  });
+
+  it('the widest tricode (MEM) keeps room for Linux Chrome rounding each glyph to a whole px (CI drew it 0.5+ px past its slot)', () => {
+    const s = oneLineScale(w, h, busiest)!;
+    expect((ONE_LINE.tri - WIDEST_TRI_PX) * s).toBeGreaterThanOrEqual(TRI_ROUNDING_ROOM);
   });
 
   it('the season’s busiest day fits the column below the day header (every day checked)', () => {
@@ -77,7 +82,7 @@ describe('oneLineScale (CK-60: one line per game)', () => {
   it('a day without scores drops the score slots; the empty chip slots stay (the "@" at one x)', () => {
     const L = scaleOneLine(1);
     expect(oneLineWidth(L) - oneLineWidth(L, false)).toBe(2 * ONE_LINE.score);
-    expect(oneLineWidth(L)).toBeCloseTo(2 * (14 + 1 + 28 + 2 + FX_COMPACT_EM * 7.9 + 2 + 22) + 12 + 2 + 15, 6);
+    expect(oneLineWidth(L)).toBeCloseTo(2 * (14 + 1 + 30 + 2 + FX_COMPACT_EM * 7.9 + 2 + 22) + 12 + 2 + 15, 6);
   });
 
   it('too small to read (under ONE_LINE_MIN_FONT): undefined, the two-row line stays (1280 px window)', () => {

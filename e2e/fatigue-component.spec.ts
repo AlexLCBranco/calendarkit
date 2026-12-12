@@ -284,9 +284,9 @@ for (const size of SIZES) {
     // so the busiest day is taller; then 1.1 at 1920 × 911 again — the one-row bar gives the week 34 px back; 1.05 since
     // every game shows its rest (2-day marks too), so nearly every line has a fatigue row
     // 1 at both sizes since CK-25: the pinned header leaves the week view 36 px less than the old one-row bar did;
-    // 1920 since CK-60: one line per game, the chips beside the teams (0.83, 9.13 px: width-bound)
+    // 1920 since CK-60: one line per game, the chips beside the teams (0.82, 9.02 px: width-bound)
     const one = size.width >= 1920;
-    expect(row.scale).toBe(one ? '0.83' : '1');
-    expect(row.tri).toBe(one ? '9.13px' : '11px');
+    expect(row.scale).toBe(one ? '0.82' : '1');
+    expect(row.tri).toBe(one ? '9.02px' : '11px');
   });
 }

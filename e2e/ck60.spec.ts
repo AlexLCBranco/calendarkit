@@ -6,7 +6,7 @@
 
 import { expect, test, type Page } from './fixtures';
 
-const REACHED = 9.13;
+const REACHED = 9.02;
 const VIEW = { width: 1920, height: 913 };
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-xl', 'the 1920 window'));
