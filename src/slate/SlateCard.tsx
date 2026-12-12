@@ -28,7 +28,7 @@ import { SeriesChip } from './series';
 import { leagueRematches, leagueSeries } from '../data/series';
 import { fmtOdds, gameLive, gameOdds, withFinals, type DayOdds, type GameLive, type GameOdds, type SlateOdds } from './odds';
 import { LiveLabel } from './live';
-import { MatchupAt } from './matchupLink';
+import { useMatchupAtProps } from './matchupLink';
 import { GameLinkIcon, ScoreLink, seasonTip, TeamLogo, TipTime } from './parts';
 import { TeamLink, teamListTip } from './teamLink';
 import { CupLabel } from './cupLink';
@@ -308,6 +308,8 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
  */
 function TeamRow({ menu, cold, cup, team, gameId, f, line, score, url, odds, provider, home = false }: { /** The away row: the game button in its empty "@" cell (its label) */ menu?: string; /** feels-like °C at tip-off (the away row shows the mark) */ cold?: number; url?: string; cup?: { data: CalendarData; game: ScheduleGame; live?: GameLive; gameLink?: GameLink; fates?: Decided; chips?: Map<number, StakeChip[]> }; team: ScheduleGame['homeTeam']; gameId: string; f?: TeamFatigue; line?: SeasonLine; score?: { n: number; win: boolean; /** a score so far (CK-21): no winner, not dimmed */ live?: boolean }; odds?: number; provider?: string; home?: boolean }) {
   const t = TEAM_BY_ID.get(team.teamId);
+  // the home row's "@": both teams' schedules under a host (CK-62)
+  const atProps = useMatchupAtProps(gameId);
   const rec = line?.record;
   const streak = line?.streak;
   const tip = line && seasonTip(line) ? `${teamLabel(team)}: ${seasonTip(line)}` : undefined;
@@ -315,8 +317,8 @@ function TeamRow({ menu, cold, cup, team, gameId, f, line, score, url, odds, pro
   const out = cup?.game.isCupGroupGame && cup.fates?.fate.get(team.teamId) === 'out' ? ' ck-cup-out-row' : '';
   return (
     <span className={`ck-slate-row${loss}${out}`} data-side={home ? 'home' : 'away'}>
-      <span className="ck-slate-at" aria-hidden={!home && !menu && !isCold(cold)}>
-        {home ? <MatchupAt gameId={gameId} className="ck-slate-at-text">@</MatchupAt> : menu ? <GameMenuButton gameId={gameId} label={menu} cold={cold} /> : <ColdMark cold={cold} />}
+      <span className="ck-slate-at" aria-hidden={!home && !menu && !isCold(cold)} {...(home ? atProps : {})}>
+        {home ? '@' : menu ? <GameMenuButton gameId={gameId} label={menu} cold={cold} /> : <ColdMark cold={cold} />}
       </span>
       <TeamLogo team={team} />
       {/* The name and, right after it, the final score (the game's page) */}

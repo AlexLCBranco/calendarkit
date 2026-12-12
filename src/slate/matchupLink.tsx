@@ -22,6 +22,15 @@ export function MatchupAt({ gameId, className, children }: { gameId: string; cla
   );
 }
 
+/**
+ * The marks that make an existing element a game's "@" (the Slate's "@" cell, whose parts stay as they were), or
+ * none without a host.
+ */
+export function useMatchupAtProps(gameId: string | undefined) {
+  const on = useContext(MatchupLinkContext);
+  return on && gameId ? { 'data-matchup': gameId, title: MATCHUP_TIP, 'data-testid': 'matchup-at' } : {};
+}
+
 /** The game id of the "@" an event happened on, or undefined. */
 export function matchupTarget(target: EventTarget | null): string | undefined {
   const el = target instanceof Element ? target.closest<HTMLElement>(`[${MATCHUP_ATTR}]`) : null;

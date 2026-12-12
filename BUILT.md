@@ -29,6 +29,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   The Cup Final's "Neutral · Hinkle Fieldhouse" is now a small dark chip on one line (the city is in its tooltip on the Slate).
 
 ### Internal
+- The Slate card's "@" opens the matchup from its own cell, so the card's parts are unchanged (v1.117.1)
 - e2e: the Slate pixel test's reference moves to v1.110.0 (CK-55's marks spot); specs read the note as an editable box (CK-56)
 
 ## 2026-12-10

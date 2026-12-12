@@ -1,18 +1,15 @@
 /* The matchup page (CK-62): two lanes (the away team on top) over the same 14 day columns; the "@" that opens it. */
 
 /* the "@" / "vs" of a game under a host: a press opens both schedules */
-.ck-root .ck-at-link {
+.ck-root [data-matchup] {
   cursor: pointer;
-  border-radius: 3px;
 }
-.ck-root .ck-at-link:hover {
+/* the hover look only (an image is drawn without it: nothing else of the "@" changes) */
+.ck-root:not(.ck-capturing) [data-matchup]:hover {
   color: var(--ck-accent);
   background: rgb(78 161 255 / 0.16);
+  border-radius: 3px;
   text-decoration: none;
-}
-.ck-capturing .ck-at-link {
-  background: none;
-  color: inherit;
 }
 
 .ck-matchup-title {
