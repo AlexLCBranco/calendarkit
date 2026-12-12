@@ -34,19 +34,21 @@ export const appGameLink = isGameLinkConfigured() ? (g: Parameters<typeof gameLi
  * team month grid (→ Calendar), ?view=league the day list (→ List). "Show rest days" is not in it (on at
  * every load, unchecking lasts until a reload; an old link's `rest=` is ignored).
  */
-export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string } {
+export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string; mu?: { game: string } } {
   const p = new URLSearchParams(search);
   const cupTeam = TEAMS.find((t) => t.tricode === p.get('ct')?.toUpperCase());
   const team = TEAMS.find((t) => t.tricode === p.get('team')?.toUpperCase());
   const view = p.get('view');
   const layout = p.get('layout');
   return {
-    mode: view === 'team' ? 'team' : view === 'league' ? 'league' : view === 'cup' ? 'cup' : view === 'standings' ? 'standings' : undefined,
+    mode: view === 'team' ? 'team' : view === 'league' ? 'league' : view === 'cup' ? 'cup' : view === 'standings' ? 'standings' : view === 'matchup' && p.get('game') ? 'matchup' : undefined,
     layout: layout === 'list' || layout === 'calendar' || layout === 'slate' ? layout : view === 'team' ? 'calendar' : undefined,
     teamId: team?.id,
     date: p.get('date') ?? undefined,
     tvOnly: p.get('tv') === '1' ? true : undefined,
     teamSpan: p.get('span') === '1w' ? 1 : p.get('span') === '2w' ? 2 : undefined,
+    // the matchup page (CK-62): its game; the days on show start a week before it
+    mu: view === 'matchup' && p.get('game') ? { game: p.get('game')! } : undefined,
     teamDate: /^\d{4}-\d{2}-\d{2}$/.test(p.get('on') ?? '') ? p.get('on')! : undefined,
     // Standings: the column set
     st: view === 'standings' && isStandingsSet(p.get('set')) ? (p.get('set') as StandingsSet) : undefined,
@@ -109,13 +111,17 @@ const e2eOpenDate = () => (window as { __ckOpenDate?: unknown }).__ckOpenDate as
 export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): string {
   const s = snap.state;
   const p = new URLSearchParams();
-  const schedule = s.mode !== 'cup' && s.mode !== 'standings';
+  const schedule = s.mode !== 'cup' && s.mode !== 'standings' && s.mode !== 'matchup';
   p.set('view', s.mode);
   if (schedule) p.set('layout', s.layout);
   if (s.mode === 'team') p.set('team', TEAM_BY_ID.get(s.teamId)?.tricode ?? '');
   if (schedule) p.set('date', snap.at);
   if (s.tvOnly) p.set('tv', '1');
   if (s.teamSpan !== 'month') p.set('span', `${s.teamSpan}w`);
+  if (s.mode === 'matchup' && snap.mu) {
+    p.set('game', snap.mu.game);
+    p.set('layout', s.layout === 'list' ? 'list' : 'calendar');
+  }
   if (s.mode === 'standings' && snap.sy) p.set('season', String(snap.sy));
   else if (s.mode === 'standings' && snap.st && snap.st !== 'main') p.set('set', snap.st);
   if (s.mode === 'cup') {

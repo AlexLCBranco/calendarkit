@@ -1,0 +1,59 @@
+// CK-62: the matchup view's days (the game's day, 7 before, 6 after) and the days the two teams share.
+import { describe, expect, it } from 'vitest';
+import { matchupDays, matchupFrom, matchupTeams, meetings, sharedDays, MATCHUP_DAYS } from '../src/data/matchup';
+import { addDays, teamGames } from '../src/data/model';
+import { TEAMS } from '../src/data/teams';
+import { data } from './feed';
+
+const id = (tri: string) => TEAMS.find((t) => t.tricode === tri)!.id;
+
+describe('matchup days', () => {
+  it('14 days: the game day is the 8th, 7 days before it and 6 after', () => {
+    const days = matchupDays(matchupFrom('2026-12-13'));
+    expect(days).toHaveLength(MATCHUP_DAYS);
+    expect(days[0]).toBe('2026-12-06');
+    expect(days[7]).toBe('2026-12-13');
+    expect(days.at(-1)).toBe('2026-12-19');
+  });
+
+  it('crosses a month and a year', () => {
+    const days = matchupDays(matchupFrom('2027-01-03'));
+    expect(days[0]).toBe('2026-12-27');
+    expect(days).toContain('2026-12-31');
+    expect(days).toContain('2027-01-01');
+    expect(days.at(-1)).toBe('2027-01-09');
+  });
+
+  it('the away team first', () => {
+    const g = data.games.find((x) => x.gameType === 'regular')!;
+    expect(matchupTeams(g)).toEqual([g.awayTeam.teamId, g.homeTeam.teamId]);
+  });
+});
+
+describe('days two teams share', () => {
+  const BOS = id('BOS');
+  const NYK = id('NYK');
+  const game = teamGames(data, BOS).find((g) => g.homeTeam.teamId === NYK || g.awayTeam.teamId === NYK)!;
+  const days = matchupDays(matchupFrom(game.dateEt));
+
+  it('their meeting is one of their meetings in the 14 days, and every meeting is a game between them', () => {
+    const m = meetings(data, BOS, NYK, days);
+    expect(m.get(game.dateEt)?.gameId).toBe(game.gameId);
+    for (const [d, g] of m) {
+      expect(days).toContain(d);
+      expect([g.homeTeam.teamId, g.awayTeam.teamId].sort()).toEqual([BOS, NYK].sort());
+    }
+  });
+
+  it('a day is shared exactly when both teams play on it', () => {
+    const shared = sharedDays(data, BOS, NYK, days);
+    const plays = (t: number, d: string) => teamGames(data, t).some((g) => g.dateEt === d);
+    for (const d of days) expect(shared.includes(d)).toBe(plays(BOS, d) && plays(NYK, d));
+    expect(shared).toContain(game.dateEt);
+  });
+
+  it('a team that rests every day of the window shares none', () => {
+    const before = addDays(teamGames(data, BOS)[0]!.dateEt, -30);
+    expect(sharedDays(data, BOS, NYK, matchupDays(before))).toEqual([]);
+  });
+});

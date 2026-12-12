@@ -6,35 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-62 — Matchup view: both teams' schedules at once
-**In short:** Click the "@" of any game and see the two teams' schedules, one above the other on the same days, without opening each calendar.
-**Batch:** C
-From the owner, 2026-12-11: "i need a mode or something where i get to see 2 teams schedules of a specific game at the
-same time so lets say the spurs and the celtics are playing i want to see both schedules at once without having to click
-both calendars individually I UNDERSTAND THAT DEPTH OF A COMBINED CLAENDAR WILL BE SHORTER JUST TRY TO MAKE IT WORK FOR
-A V1".
-- The way in: a click on the "@" (or "vs") between the two teams of a game, everywhere the site shows a game (the
-  league's list and calendar, the team's list and calendar, the Slate's cards, the Cup's schedule). Today the "@" does
-  nothing; the other clicks stay (scores → the game's page, teams → the team's schedule). Hovering the "@" says "Both
-  schedules".
-- The screen: two lanes, one per team (the away team on top), over the same row of days, so a date is in the same
-  column in both lanes. 14 days: the game's day with the 7 days before and the 6 after. Arrows move 7 days.
-- The game that opened the view: its column is highlighted through both lanes. Other games between the same two teams
-  in the 14 days get a lighter mark.
-- A lane's cell is the team's calendar cell: the opponent with "vs" / "@", the score or the time, and the same marks as
-  the team's calendar (B2B and its leg, 3-in-4, rest days, road trip / homestand, the opponent's fatigue). A day the team
-  doesn't play is an empty cell, so rest is seen at a glance.
-- At each lane's left: the team's logo, name and record; a click opens that team's schedule.
-- The page has its own address (a reload and a shared link open the same two teams and game; back / forward work) and
-  its own tab title ("SAS @ BOS — schedules").
-- No scroll bar on the page (full-size window at 1920 × 1080 with the bookmarks bar on); the text is at least as large
-  as the team's 2-weeks calendar.
-- v1 stops here: it opens from a game only (no picking any two teams by hand), no month view, no list view.
-**Tests:** unit for the 14 days around a game and for the days two teams share; e2e: a click on the "@" in the league's
-list, the league's calendar, a team's calendar and a Slate card opens the view with the right teams, the game's column is
-highlighted in both lanes, the arrows move 7 days, a reload keeps it, team clicks and score clicks go where they went
-before, no scroll bar.
-
 ### CK-63 — Matchup view: the two teams' lists side by side
 **In short:** The matchup view of CK-62 gets a List switch: the two teams' lists side by side, one row per day, so the same date is on the same line for both teams.
 **Batch:** C

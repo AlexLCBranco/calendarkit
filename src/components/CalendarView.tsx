@@ -21,6 +21,8 @@ import { stripGamesOf } from '../slate/stripGames';
 import { TeamLinkContext, teamLinkTarget, type TeamLinks } from '../slate/teamLink';
 import { CupLinkContext, cupLinkTarget, useCupPopup, type CupLinks } from '../slate/cupLink';
 import { BigDayLinkContext, bigDayLinkTarget, type BigDayLinks } from '../slate/bigDay';
+import { MatchupLinkContext, matchupTarget } from '../slate/matchupLink';
+import { MatchupDestination, type MatchupApi } from './MatchupDestination';
 import { cupFocusOf, cupFocusParam, type CupFocus } from '../data/cupPopup';
 import { useTooltip } from '../slate/tooltip';
 import { BAR_SHORT_BELOW, seasonDay, type CalendarHandle, type CalendarState, type CupState, type Destination, type PageHistory, type TeamLayout, type TeamTarget, type ViewSnapshot } from './calendarState';
@@ -67,7 +69,7 @@ export interface CalendarViewProps {
    * opened in a new tab): the Team view opens on this date instead of the next game. `snap` (a reloaded tab): the page
    * as it was — its months, weeks, the Team List's row at the top and the scroll position (the state comes in the rest).
    */
-  initial?: Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; /** Standings, a past season: the playoff series outlined */ ss?: string; snap?: ViewSnapshot };
+  initial?: Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; /** Standings, a past season: the playoff series outlined */ ss?: string; /** The matchup page's game (a shared link) */ mu?: { game: string; from?: string }; snap?: ViewSnapshot };
   /**
    * The URL of a team's Team view (team links: Ctrl / middle-click → new tab). Given → every team name, logo
    * and tricode is a link (a plain click switches to that Team view here); none → no team links.
@@ -166,13 +168,15 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const slateFits = !compact && size.width >= SLATE_MIN_WIDTH;
   const cup = state.mode === 'cup' && slateFits;
   const standings = state.mode === 'standings' && slateFits;
-  const destination: Destination = cup ? 'cup' : standings ? 'standings' : 'schedule';
+  // the matchup page (CK-62): desktop only, like the Cup; narrower, the League views
+  const matchup = state.mode === 'matchup' && slateFits;
+  const destination: Destination = cup ? 'cup' : standings ? 'standings' : matchup ? 'matchup' : 'schedule';
   // CK-48: the header's main sections. The Slate is its own section (the League's Slate layout); Schedule comes back to
   // the team (or All teams) and the view it was last left on.
-  const section: Section = destination === 'schedule' && slate ? 'slate' : destination;
+  const section: Section = destination === 'schedule' && slate ? 'slate' : destination === 'matchup' ? 'schedule' : destination;
   const lastScope = useRef<'league' | 'team'>(state.mode === 'team' ? 'team' : 'league');
   const lastLayout = useRef<'list' | 'calendar'>(state.layout === 'calendar' ? 'calendar' : 'list');
-  if (section === 'schedule') {
+  if (destination === 'schedule' && section === 'schedule') {
     lastScope.current = state.mode === 'team' ? 'team' : 'league';
     lastLayout.current = state.layout === 'calendar' ? 'calendar' : 'list';
   }
@@ -200,9 +204,10 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const scheduleApi = useRef<ScheduleApi>(undefined);
   const cupApi = useRef<CupApi>(undefined);
   const standingsApi = useRef<StandingsApi>(undefined);
+  const matchupApi = useRef<MatchupApi>(undefined);
   const destRef = useRef(destination);
   destRef.current = destination;
-  const apiOf = (): DestinationApi => (destRef.current === 'cup' ? cupApi : destRef.current === 'standings' ? standingsApi : scheduleApi).current!;
+  const apiOf = (): DestinationApi => (destRef.current === 'cup' ? cupApi : destRef.current === 'standings' ? standingsApi : destRef.current === 'matchup' ? matchupApi : scheduleApi).current!;
   /** The date on show in the active destination. */
   const lookingAt = () => apiOf().lookingAt();
 
@@ -267,6 +272,14 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     update({ mode: 'standings' });
     standingsApi.current!.showSeries(year, key);
   };
+  /** A game's "@" (CK-62): both teams' schedules around its day, as a new page. */
+  const openMatchup = (gameId: string) => {
+    setStPop(false);
+    update({ mode: 'matchup', layout: 'calendar' });
+    matchupApi.current!.open(gameId);
+  };
+  const openMatchupRef = useRef(openMatchup);
+  openMatchupRef.current = openMatchup;
   const openCupRef = useRef(openCup);
   openCupRef.current = openCup;
   // Big-day labels (holidays, big NBA dates): the league Slate of that day, as a new page (back returns here)
@@ -292,6 +305,16 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         if (dayHit.el instanceof HTMLAnchorElement && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // the browser's new tab / window
         e.preventDefault();
         openBigDayRef.current(dayHit.date);
+        return;
+      }
+      const matchupHit = matchupTarget(e.target);
+      if (matchupHit) {
+        // a ctrl / shift / middle click is the browser's (the game link around the "@" opens in a new tab, as before)
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        // never the game link around the "@" or a cell's own click
+        e.stopPropagation();
+        e.preventDefault();
+        openMatchupRef.current(matchupHit);
         return;
       }
       const cupHit = cupLinkTarget(e.target);
@@ -338,15 +361,16 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       const { state: s, slateFits: fits } = shown.current;
       const c = cupApi.current!;
       const inCup = s.mode === 'cup' && fits;
-      const other = inCup || (s.mode === 'standings' && fits);
+      const inMatchup = s.mode === 'matchup' && fits;
+      const other = inCup || inMatchup || (s.mode === 'standings' && fits);
       return {
-        page: JSON.stringify([s.mode, other ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.teamSpan, s.showRest, inCup ? c.pageKey() : '', other && !inCup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0] : '']),
-        date: JSON.stringify([s.date, ...scheduleApi.current!.dateKey(), inCup ? c.night : '']),
+        page: JSON.stringify([s.mode, other ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.teamSpan, s.showRest, inCup ? c.pageKey() : '', other && !inCup && !inMatchup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0] : '', inMatchup ? matchupApi.current!.keys()[0] : '']),
+        date: JSON.stringify([s.date, ...scheduleApi.current!.dateKey(), inCup ? c.night : '', inMatchup ? matchupApi.current!.keys()[1] : '']),
       };
     },
     snap: (): ViewSnapshot => {
       const sch = scheduleApi.current!.snap();
-      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, top: sch.top, at: lookingAt(), label: apiOf().label() };
+      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, mu: matchupApi.current!.page, top: sch.top, at: lookingAt(), label: apiOf().label() };
     },
     check: () => {
       const k = history.keys();
@@ -394,6 +418,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     cupApi.current!.restore(snap.cup);
     standingsApi.current!.setSet(snap.st ?? 'main');
     standingsApi.current!.setSeason(snap.sy);
+    matchupApi.current!.restore(snap.mu);
     setStPop(false);
     pendingScroll.current = snap.scroll && snap.scroll.id !== 'team-list' ? snap.scroll : undefined;
     scrollAt.current = undefined;
@@ -484,13 +509,15 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     <CupLinkContext.Provider value={cupHref && slateFits ? cupLinks : undefined}>
     {/* the Slate needs a desktop window: narrower, the big-day labels stay plain */}
     <BigDayLinkContext.Provider value={dayHref && slateFits ? dayLinks : undefined}>
+    {/* the matchup page is a desktop page: narrower, the "@" stays plain */}
+    <MatchupLinkContext.Provider value={slateFits}>
     {/* live scores (CK-21) from the odds store: every view reads them through useLive */}
     <LiveScores.Provider value={odds}>
     <ClockProvider clock={clock}>
       <div
         ref={root}
         onPointerDownCapture={teamHref ? teamPress : undefined}
-        onClickCapture={teamHref || cupHref || dayHref ? teamClick : undefined}
+        onClickCapture={teamClick}
         className={`ck-root ck-select-area${compact ? ' ck-compact' : ''}${barShort ? ' ck-bar-short' : ''}${compact || size.width < 1200 ? ' ck-bar-wrap' : ''}${teamMap ? ' ck-team-side' : ''}${fill ? ' ck-root-fill' : ' ck-root-grow'}`}
         onPointerDown={(e) => {
           if (apiOf().selKind) onMarquee(e);
@@ -536,6 +563,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         {/* every destination stays mounted, so its state lasts as long as the page; only the active one renders */}
         <ScheduleDestination {...shared} openStandings={() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(undefined))} size={scheduleSize} active={destination === 'schedule'} odds={odds} cold={cold} teamDate={initial?.teamDate} initialSnap={initial?.snap} openTeam={openTeamStable} onTop={onTop} api={scheduleApi} />
         <CupDestination {...shared} active={cup} initial={initial?.cup} api={cupApi} />
+        <MatchupDestination {...shared} active={matchup} initial={initial?.snap?.mu ?? initial?.mu} api={matchupApi} />
         <StandingsDestination {...shared} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} api={standingsApi} />
         {stPop && slateFits && (
           <Suspense fallback={null}>
@@ -555,6 +583,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       </div>
     </ClockProvider>
     </LiveScores.Provider>
+    </MatchupLinkContext.Provider>
     </BigDayLinkContext.Provider>
     </CupLinkContext.Provider>
     </TeamLinkContext.Provider>

@@ -23,6 +23,7 @@ const CUP_TAB = { standings: 'Cup standings', bracket: 'Cup bracket', schedule: 
 export function pagePart(snap: ViewSnapshot): string {
   const s = snap.state;
   if (s.mode === 'standings') return 'Standings';
+  if (s.mode === 'matchup') return snap.label.split(' · ')[0] ?? 'Matchup';
   if (s.mode === 'cup') return snap.cup.tab === 'history' && snap.cup.hs ? `Cup history · ${snap.cup.hs}${snap.cup.hv === 'bracket' ? ' bracket' : ''}` : CUP_TAB[snap.cup.tab] ?? 'Cup';
   if (s.mode === 'team') {
     const tri = TEAM_BY_ID.get(s.teamId)?.tricode ?? 'Team';
@@ -38,4 +39,7 @@ export function pagePart(snap: ViewSnapshot): string {
 }
 
 /** "BOS schedule · Nov 2026 — calendarkit" */
-export const pageTitle = (snap: ViewSnapshot) => `${pagePart(snap)} — ${SITE_NAME}`;
+export const pageTitle = (snap: ViewSnapshot) => (snap.state.mode === 'matchup' && snap.mu ? matchupTitle(snap.label) : `${pagePart(snap)} — ${SITE_NAME}`);
+
+/** The matchup page's own title, as its spec gives it: "SAS @ BOS — schedules" (its label starts with the matchup). */
+const matchupTitle = (label: string) => `${label.split(' · ')[0]} — schedules`;

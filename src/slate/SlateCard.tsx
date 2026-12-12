@@ -28,6 +28,7 @@ import { SeriesChip } from './series';
 import { leagueRematches, leagueSeries } from '../data/series';
 import { fmtOdds, gameLive, gameOdds, withFinals, type DayOdds, type GameLive, type GameOdds, type SlateOdds } from './odds';
 import { LiveLabel } from './live';
+import { MatchupAt } from './matchupLink';
 import { GameLinkIcon, ScoreLink, seasonTip, TeamLogo, TipTime } from './parts';
 import { TeamLink, teamListTip } from './teamLink';
 import { CupLabel } from './cupLink';
@@ -315,7 +316,7 @@ function TeamRow({ menu, cold, cup, team, gameId, f, line, score, url, odds, pro
   return (
     <span className={`ck-slate-row${loss}${out}`} data-side={home ? 'home' : 'away'}>
       <span className="ck-slate-at" aria-hidden={!home && !menu && !isCold(cold)}>
-        {home ? '@' : menu ? <GameMenuButton gameId={gameId} label={menu} cold={cold} /> : <ColdMark cold={cold} />}
+        {home ? <MatchupAt gameId={gameId} className="ck-slate-at-text">@</MatchupAt> : menu ? <GameMenuButton gameId={gameId} label={menu} cold={cold} /> : <ColdMark cold={cold} />}
       </span>
       <TeamLogo team={team} />
       {/* The name and, right after it, the final score (the game's page) */}

@@ -1,0 +1,29 @@
+// The "@" (or "vs") between a game's two teams opens the matchup view (CK-62): both teams' schedules over the same
+// days. Like the team links: the "@" is marked only under a `MatchupLinkContext` provider (calendarkit's CalendarView);
+// elsewhere (the gauntlet's Slate, images, tests without a host) it is the plain text it always was. The host handles
+// every "@" with its one capture-phase click handler (`matchupTarget`), so no listener per game.
+
+import { createContext, useContext, type ReactNode } from 'react';
+
+/** On when the host opens the matchup view. */
+export const MatchupLinkContext = createContext(false);
+
+export const MATCHUP_TIP = 'Both schedules';
+export const MATCHUP_ATTR = 'data-matchup';
+
+/** The "@" / "vs" of a game: a press opens both teams' schedules under a host; plain text elsewhere. */
+export function MatchupAt({ gameId, className, children }: { gameId: string; className: string; children: ReactNode }) {
+  const on = useContext(MatchupLinkContext);
+  if (!on || !gameId) return <span className={className}>{children}</span>;
+  return (
+    <span className={`${className} ck-at-link`} data-matchup={gameId} title={MATCHUP_TIP} aria-label={`${MATCHUP_TIP} (${String(children).trim()})`} data-testid="matchup-at">
+      {children}
+    </span>
+  );
+}
+
+/** The game id of the "@" an event happened on, or undefined. */
+export function matchupTarget(target: EventTarget | null): string | undefined {
+  const el = target instanceof Element ? target.closest<HTMLElement>(`[${MATCHUP_ATTR}]`) : null;
+  return el?.dataset.matchup || undefined;
+}

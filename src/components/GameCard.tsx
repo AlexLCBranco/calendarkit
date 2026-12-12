@@ -20,6 +20,7 @@ import './calendar.css';
 import { StreakChip } from '../slate/streakPopup';
 import type { RunKind } from '../data/runs';
 import { LiveLabel, liveFrom, useLive } from '../slate/live';
+import { MatchupAt } from '../slate/matchupLink';
 
 /** A road trip / homestand game's label ("Road trip · 3/5"); its tooltip names that game's place, the dates and the cities. */
 export function RunLabel({ kind, text, tip, days, games }: { kind: RunKind; text: string; tip: string; days: string; /** the run's game ids (the strip's matchups) */ games?: string }) {
@@ -368,7 +369,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
     side && !teamFirst ? (
       <span className="ck-matchup">
         <MatchLink game={game} gameLink={gameLink} className="ck-side">
-          <span className="ck-vsat">{side.home ? 'vs' : '@'}</span> {logos && <TeamLogo team={side.opponent} />}
+          <MatchupAt gameId={game.gameId} className="ck-vsat">{side.home ? 'vs' : '@'}</MatchupAt> {logos && <TeamLogo team={side.opponent} />}
           <TeamLink teamId={side.opponent.teamId} className={`ck-team ck-opp${loss(false)}`}>
             {teamLabel(side.opponent)}
             {oppDot && <B2BDot tip={oppDot} />}
@@ -396,7 +397,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
             {score(shown?.score, !!result?.win)}
           </span>{' '}
           <span className="ck-side">
-            <span className="ck-vsat">{side ? (side.home ? 'vs' : '@') : '@'}</span>{' '}
+            <MatchupAt gameId={game.gameId} className="ck-vsat">{side ? (side.home ? 'vs' : '@') : '@'}</MatchupAt>{' '}
             {score(shown?.oppScore, !!result && !result.win)}
             {(shown || scoreSlots) && ' '}
             <TeamLink teamId={second.teamId} className={`ck-team${side ? ' ck-opp' : ''}${loss(false)}`} title={oppRec} data-opp-rec={oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined}>

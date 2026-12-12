@@ -28,6 +28,7 @@ import { TeamLink } from '../slate/teamLink';
 import type { GameLink } from './GameCard';
 import { FatigueLegend, FatigueMark } from './FatigueMark';
 import { TeamHeader } from './TeamHeader';
+import { MatchupAt } from '../slate/matchupLink';
 import { rowDate, TeamListView } from './TeamListView';
 import { WeekStrip } from './WeekStrip';
 import { fmtDate, leagueZoom, plural, type WidgetSize } from './widget';
@@ -135,7 +136,7 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
       {by === 'group' ? <span className="ck-cg-date">{rowDate(g.dateEt)}</span> : result}
       <span className="ck-cg-match">
         <TeamLogo team={g.awayTeam} />
-        {team(g.awayTeam, !!r?.win)} <span className="ck-vsat">@</span> {team(g.homeTeam, !!r && !r.win)}
+        {team(g.awayTeam, !!r?.win)} <MatchupAt gameId={g.gameId} className="ck-vsat">@</MatchupAt> {team(g.homeTeam, !!r && !r.win)}
         <TeamLogo team={g.homeTeam} />
         {/* "H": the full "HOST" made a knockout row 15 px wider than its panel at 1600 × 1000 */}
         {venue?.kind === 'host' && <HostTag compact />}

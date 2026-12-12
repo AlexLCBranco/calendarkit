@@ -1,0 +1,186 @@
+/* The matchup page (CK-62): two lanes (the away team on top) over the same 14 day columns; the "@" that opens it. */
+
+/* the "@" / "vs" of a game under a host: a press opens both schedules */
+.ck-root .ck-at-link {
+  cursor: pointer;
+  border-radius: 3px;
+}
+.ck-root .ck-at-link:hover {
+  color: var(--ck-accent);
+  background: rgb(78 161 255 / 0.16);
+  text-decoration: none;
+}
+.ck-capturing .ck-at-link {
+  background: none;
+  color: inherit;
+}
+
+.ck-matchup-title {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ck-matchup-when {
+  font-weight: 400;
+  color: var(--ck-muted);
+}
+
+.ck-lanes {
+  display: grid;
+  --ck-logo: 15px;
+  grid-template-columns: 84px repeat(14, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3px;
+  box-sizing: border-box;
+  padding-bottom: 2px;
+}
+.ck-lane-day {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ck-muted);
+  padding: 1px 0;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.ck-lane-wd {
+  font-weight: 600;
+}
+.ck-lane-today {
+  color: var(--ck-accent);
+  font-weight: 700;
+}
+.ck-lane-day.ck-lane-focus {
+  background: rgb(78 161 255 / 0.22);
+  color: var(--ck-text);
+  font-weight: 700;
+}
+.ck-lane-day.ck-lane-meet {
+  background: rgb(78 161 255 / 0.09);
+}
+
+/* the lane's head: logo, name (a team link), record */
+.ck-lane-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  background: var(--ck-surface);
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  padding: 4px;
+  min-width: 0;
+}
+.ck-lane-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--ck-text);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.ck-lane-head {
+  --ck-logo: 40px;
+}
+.ck-lane-name {
+  overflow-wrap: anywhere;
+}
+.ck-lane-rec {
+  color: var(--ck-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ck-lane-cell {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px;
+}
+.ck-lane-empty {
+  background: transparent;
+  border-style: dashed;
+  border-color: rgb(42 47 58 / 0.7);
+}
+/* the game that opened the page: its column through both lanes; other meetings of the two teams, lighter */
+.ck-lane-cell.ck-lane-focus {
+  border-color: var(--ck-accent);
+  box-shadow: inset 0 0 0 1px var(--ck-accent);
+  background: rgb(78 161 255 / 0.12);
+}
+.ck-lane-cell.ck-lane-meet {
+  border-color: rgb(78 161 255 / 0.55);
+  background: rgb(78 161 255 / 0.05);
+}
+
+/* a lane's game: the team's calendar cell, lines stacked to fit the narrow column, scaled to the column */
+.ck-lane-card.ck-card {
+  zoom: var(--ck-lane-scale, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.2;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.ck-lane-top,
+.ck-lane-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+.ck-lane-match {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.ck-lane-match .ck-vsat {
+  color: var(--ck-muted);
+  font-weight: 400;
+  font-size: 0.85em;
+}
+.ck-lane-score {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.ck-lane-win {
+  color: #57c785;
+}
+.ck-lane-loss {
+  color: #e5736b;
+}
+.ck-lane-card .ck-oppline {
+  display: flex;
+  flex-wrap: wrap;
+  white-space: normal;
+  line-height: 1.15;
+}
+/* the widest chips ("7in11 · 2nd") break inside the pill rather than shrink the whole page's text */
+.ck-lane-card .ck-tif {
+  white-space: normal;
+}
+.ck-lane-card .ck-run-label {
+  position: static;
+  padding: 0 3px;
+  letter-spacing: 0;
+}
+.ck-matchup-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ck-lanes {
+  flex: 1 1 0;
+  min-height: 0;
+}

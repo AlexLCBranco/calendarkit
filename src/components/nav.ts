@@ -5,7 +5,7 @@
 import type { Destination } from './calendarState';
 
 /** CK-48: the header's main sections (top row, always all on screen): the Slate is its own section, not a Schedule view. */
-export type Section = 'slate' | Destination;
+export type Section = 'slate' | Exclude<Destination, 'matchup'>;
 export const SECTIONS: [Section, string, string][] = [
   ['slate', 'Slate', 'The night’s games as cards, with odds and notes'],
   ['schedule', 'Schedule', 'Every game: the whole league or one team, as a list or a calendar'],

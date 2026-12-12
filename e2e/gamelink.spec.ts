@@ -136,7 +136,8 @@ for (const [name, search, hostSel] of [
     // click and keyboard (Enter): each opens the page in a new tab; the app stays
     for (const how of ['click', 'enter'] as const) {
       const popup = context.waitForEvent('page');
-      if (how === 'click') await link.click();
+      // a score (or the week line's score slot): the "@" in the middle opens both schedules (CK-62), the names their teams
+      if (how === 'click') await (icon ? link : link.locator('.ck-mscore, .ck-score').first()).click();
       else {
         await link.focus();
         await page.keyboard.press('Enter');

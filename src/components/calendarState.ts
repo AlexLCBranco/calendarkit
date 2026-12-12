@@ -7,7 +7,7 @@ import type { ValueStore } from './valueStore';
 import { fmtMonth } from './widget';
 
 /** League, Team, or (desktop) Cup: the NBA Cup group standings, or (desktop) Standings. */
-export type CalendarMode = 'team' | 'league' | 'cup' | 'standings';
+export type CalendarMode = 'team' | 'league' | 'cup' | 'standings' | 'matchup';
 /** List, Calendar, or (League, desktop) Slate: a day of games as cards. */
 export type CalendarLayout = 'list' | 'calendar' | 'slate';
 /** Team → Calendar: a month grid (default) or 1 or 2 week rows. */
@@ -28,7 +28,7 @@ export interface CalendarState {
 }
 
 /** The top bar's destinations; Schedule is League or Team by the scope picker. */
-export type Destination = 'schedule' | 'cup' | 'standings';
+export type Destination = 'schedule' | 'cup' | 'standings' | 'matchup';
 export type CupState = { tab: 'standings' | 'bracket' | 'schedule' | 'simulator' | 'history'; /** The History season (none: the summary) */ hs?: number; /** A History season's view (CK-43): the full-screen bracket, or its Groups layout (none) */ hv?: 'bracket'; list: 'league' | 'team'; by: 'group' | 'date'; teamId?: number; night?: string; /** A Cup label's target: the group brought into view ("West Group A") or "bracket" */ focus?: string };
 export const CUP_START: CupState = { tab: 'standings', list: 'league', by: 'group' };
 
@@ -50,6 +50,8 @@ export interface ViewSnapshot {
   top?: string;
   /** The view's scroller (by its data-testid) and how far it was scrolled. */
   scroll?: { id: string; top: number };
+  /** The matchup page (CK-62): its game and first day on show. */
+  mu?: { game: string; from: string };
   /** The date looked at (YYYY-MM-DD), for the address. */
   at: string;
   /** For the ← → tooltips: "Boston Celtics, Oct 2026". */

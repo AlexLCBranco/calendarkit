@@ -58,7 +58,7 @@ export function scheduleShape(state: CalendarState, size: WidgetSize) {
   // League → Slate, the Cup and Standings: desktop only. A narrower widget shows the League views meanwhile (the state
   // keeps "slate" or "cup", so they come back).
   const slateFits = !compact && size.width >= SLATE_MIN_WIDTH;
-  const other = (state.mode === 'cup' || state.mode === 'standings') && slateFits;
+  const other = (state.mode === 'cup' || state.mode === 'standings' || state.mode === 'matchup') && slateFits;
   const slate = !team && !other && state.layout === 'slate' && slateFits;
   const list = state.layout === 'list' || (state.layout === 'slate' && !slate);
   const teamMap = team && list && !compact && teamMapFits(size.width);

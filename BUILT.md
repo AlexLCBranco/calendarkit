@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-11
+- CK-62 — Matchup view: both teams' schedules at once (v1.116.0)
+  A click on the "@" (or "vs") of any game opens both teams' schedules, the away team on top, over the same 14 days (7 before the game, 6 after) with the game's column lit and other meetings of the two lighter; the arrows move 7 days and the page has its own address.
 - League calendar opens faster (v1.115.1)
   Opening Schedule → All teams → Calendar or switching to it is painted in about 50 ms instead of 100–150 ms (the season's busiest day is worked out once, not on every opening).
 - CK-61 — League calendar: big nights and holidays stand out (v1.115.0)

@@ -17,6 +17,7 @@ import { MatchLink, TeamLogo, type GameLink } from './GameCard';
 import { TeamLink } from '../slate/teamLink';
 import { LiveLabel, useLive } from '../slate/live';
 import { fmtDate, plural, type WidgetSize } from './widget';
+import { MatchupAt } from '../slate/matchupLink';
 
 export interface LeagueWeekViewProps {
   data: CalendarData;
@@ -77,7 +78,7 @@ export function MonthGameLine({ data, game: snapshotGame, gameLink }: { data: Ca
         <TeamLogo team={game.awayTeam} />
         <MonthTri team={game.awayTeam} fatigue={away} component score={fin && { n: fin.score, win: fin.win }} />
         <MonthScore score={fin && { n: fin.score, win: fin.win }} live={live?.away} />
-        <span className="ck-at">@</span>
+        <MatchupAt gameId={game.gameId} className="ck-at">@</MatchupAt>
         <MonthScore score={fin && { n: fin.oppScore, win: !fin.win }} live={live?.home} />
         <MonthTri team={game.homeTeam} fatigue={home} component score={fin && { n: fin.oppScore, win: !fin.win }} />
         <TeamLogo team={game.homeTeam} />
