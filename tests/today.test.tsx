@@ -90,7 +90,9 @@ describe('Today button', () => {
   it('sits after the next arrow and the calendar icon (round 21), and is left out on phones', () => {
     render(<CalendarView data={data} size={DESKTOP} now={NOW} timeZone="UTC" />);
     expect(screen.getByLabelText('Next day').nextElementSibling).toBe(screen.getByTestId('date-pick'));
-    expect(screen.getByTestId('date-pick').nextElementSibling).toBe(today());
+    // the arrows, the date and the calendar icon are one box (CK-64/65); Today comes right after it
+    expect(screen.getByTestId('date-pick').nextElementSibling).toBeNull();
+    expect(screen.getByTestId('date-box').nextElementSibling).toBe(today());
     cleanup();
     render(<CalendarView data={data} size={PHONE} now={NOW} timeZone="UTC" />);
     expect(screen.queryByTestId('today')).toBeNull();

@@ -27,26 +27,29 @@ export interface PeriodNavProps {
 export function PeriodNav({ title, unit, onPrev, onNext, prevDisabled, nextDisabled, testId = 'period-title', onTitleClick, titleExpanded, onToday, todayDisabled, pick, titleClass = '' }: PeriodNavProps) {
   return (
     <div className="ck-nav ck-period">
-      <button type="button" className="ck-arrow" aria-label={`Previous ${unit}`} title={`Previous ${unit}`} disabled={prevDisabled} onClick={onPrev}>
-        ‹
-      </button>
-      {onTitleClick ? (
-        <button type="button" className="ck-nav-title ck-title-button" data-testid={testId} aria-haspopup="dialog" aria-expanded={titleExpanded} onClick={onTitleClick}>
-          {title}
-          <span className="ck-caret" aria-hidden="true">
-            ▾
-          </span>
+      {/* the arrows, the date and the calendar button: one group (the second row centres it, CK-64) */}
+      <span className="ck-date-box" data-testid="date-box">
+        <button type="button" className="ck-arrow" aria-label={`Previous ${unit}`} title={`Previous ${unit}`} disabled={prevDisabled} onClick={onPrev}>
+          ‹
         </button>
-      ) : (
-        <h2 className={`ck-nav-title${titleClass}`} data-testid={testId}>
-          {title}
-        </h2>
-      )}
-      <button type="button" className="ck-arrow" aria-label={`Next ${unit}`} title={`Next ${unit}`} disabled={nextDisabled} onClick={onNext}>
-        ›
-      </button>
-      {/* The date block is always ‹ date › · calendar · Today */}
-      {pick && <DatePickButton open={pick.open} onClick={pick.onToggle} />}
+        {onTitleClick ? (
+          <button type="button" className="ck-nav-title ck-title-button" data-testid={testId} aria-haspopup="dialog" aria-expanded={titleExpanded} onClick={onTitleClick}>
+            {title}
+            <span className="ck-caret" aria-hidden="true">
+              ▾
+            </span>
+          </button>
+        ) : (
+          <h2 className={`ck-nav-title${titleClass}`} data-testid={testId}>
+            {title}
+          </h2>
+        )}
+        <button type="button" className="ck-arrow" aria-label={`Next ${unit}`} title={`Next ${unit}`} disabled={nextDisabled} onClick={onNext}>
+          ›
+        </button>
+        {/* The date block is always ‹ date › · calendar · Today */}
+        {pick && <DatePickButton open={pick.open} onClick={pick.onToggle} />}
+      </span>
       {onToday && <TodayButton onClick={onToday} disabled={!!todayDisabled} />}
     </div>
   );

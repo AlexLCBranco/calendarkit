@@ -20,7 +20,7 @@ const tabs = (name: string) => within(screen.getByRole('tablist', { name }));
 const selected = (list: string, name: string) => tabs(list).getByRole('tab', { name }).getAttribute('aria-selected') === 'true';
 const block = () => screen.getByTestId('date-block');
 /** The date block's controls, in any order: ‹, title, ›, calendar, Today. */
-const blockParts = () => [...block().querySelector('.ck-period')!.children].map((e) => (e.classList.contains('ck-nav-title') ? 'title' : e.getAttribute('data-testid') ?? e.getAttribute('aria-label')?.split(' ')[0])).sort();
+const blockParts = () => [...block().querySelectorAll('.ck-period > :not(.ck-date-box), .ck-period > .ck-date-box > *')].map((e) => (e.classList.contains('ck-nav-title') ? 'title' : e.getAttribute('data-testid') ?? e.getAttribute('aria-label')?.split(' ')[0])).sort();
 /** The shell's controls every destination has: the destinations, ⓘ, Quick standings, Copy. */
 const globals = () => [screen.queryAllByTestId('where-tabs').length, ...['go-anywhere', 'bar-info', 'standings-button', 'copy-view'].map((id) => screen.queryAllByTestId(id).length)];
 const ALL = [1, 1, 1, 1, 1];

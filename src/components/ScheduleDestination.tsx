@@ -462,15 +462,6 @@ export function ScheduleDestination(p: ScheduleProps) {
           {nextBig.label} {countdown(today, nextBig.date)}
         </button>
       )}
-      {team && !list && !compact && (
-        <Segmented
-          label="Span"
-          className=" ck-tabs-small"
-          value={String(state.teamSpan) as '1' | '2' | 'month'}
-          options={barShort ? [['1', '1w', '1 week'], ['2', '2w', '2 weeks'], ['month', 'Mo', 'Month']] : [['1', '1 week'], ['2', '2 weeks'], ['month', 'Month']]}
-          onChange={(v) => setTeamSpan(v === 'month' ? 'month' : v === '2' ? 2 : 1)}
-        />
-      )}
     <div className="ck-period-wrap ck-date-block" data-testid="date-block">
       {team && list && !compact ? (
         <TeamListNav short={barShort} store={teamTop} games={teamPickGames} atNext={teamAtNext} pick={{ open: datePick, onToggle: () => setDatePick((o) => !o) }} onDate={(d) => teamList.current?.toDate(d)} onToday={() => (jump(), teamList.current?.toNext())} />
@@ -513,19 +504,6 @@ export function ScheduleDestination(p: ScheduleProps) {
         />
       )}
     </div>
-      {/* Team List: the team's place in its conference (its rows have no room for it) and the months loaded, plain text */}
-      {team && list && !compact && (
-        <span className="ck-head-info">
-          {position && (
-            <span className="ck-team-pos" data-testid="team-pos" title="Current conference standings">
-              {`${position.ordinal} in the ${position.conference}`}
-            </span>
-          )}
-          <span className="ck-team-period" data-testid="team-month">
-            {teamListPeriod}
-          </span>
-        </span>
-      )}
     </>
   );
 
@@ -535,16 +513,41 @@ export function ScheduleDestination(p: ScheduleProps) {
   const pickScope = (id: number | undefined) => (id === undefined ? toAllTeams() : team ? pickTeam(id) : openTeam(id, state.layout === 'calendar' && !slate ? 'calendar' : 'list'));
   const layouts: [CalendarLayout, string][] = [['list', 'List'], ['calendar', 'Calendar']];
   const layoutOn: CalendarLayout = list ? 'list' : 'calendar';
+  // CK-64: All teams and the team box are one control; then the team's Injuries link and its place in its conference
+  // (the Team List's rows have no room for it), plain text
   const what = (
     <PageRow label="What" className=" ck-prow-what">
-      {!slate && <AllTeamsButton on={!team} onClick={() => pickScope(undefined)} />}
-      <TeamPicker teamId={team ? state.teamId : undefined} onChange={pickScope} compact={compact} handle={teamPicker} />
+      <span className="ck-scope-join" data-testid="scope-join">
+        {!slate && <AllTeamsButton on={!team} onClick={() => pickScope(undefined)} />}
+        <TeamPicker teamId={team ? state.teamId : undefined} onChange={pickScope} compact={compact} handle={teamPicker} />
+      </span>
       {team && <InjuriesLink teamId={state.teamId} />}
+      {position && (
+        <span className="ck-team-pos" data-testid="team-pos" title="Current conference standings">
+          {`${position.ordinal} in the ${position.conference}`}
+        </span>
+      )}
+      {/* the months loaded: for screen readers only (the date box already shows where the list is) */}
+      {team && list && !compact && (
+        <span className="ck-team-period ck-sr" data-testid="team-month">
+          {teamListPeriod}
+        </span>
+      )}
     </PageRow>
   );
+  // the views and the Team Calendar's span: the row's right end (none on the Slate)
   const sub = slate ? null : (
     <PageRow label="How">
       <Segmented label="Layout" value={layoutOn} options={layouts} onChange={setLayout} />
+      {team && !list && !compact && (
+        <Segmented
+          label="Span"
+          className=" ck-tabs-small"
+          value={String(state.teamSpan) as '1' | '2' | 'month'}
+          options={barShort ? [['1', '1w', '1 week'], ['2', '2w', '2 weeks'], ['month', 'Mo', 'Month']] : [['1', '1 week'], ['2', '2 weeks'], ['month', 'Month']]}
+          onChange={(v) => setTeamSpan(v === 'month' ? 'month' : v === '2' ? 2 : 1)}
+        />
+      )}
     </PageRow>
   );
   const options = (

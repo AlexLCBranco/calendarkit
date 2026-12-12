@@ -56,7 +56,7 @@ describe('Team List rows', () => {
   it('the header’s controls row shows the team’s position once, with the months loaded; the Team Calendar’s doesn’t', () => {
     const c = render(<CalendarView data={data} size={SIZE} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId: ID.BOS, date: '2026-11-08' }} />).container;
     expect(c.querySelectorAll('[data-testid="team-pos"]')).toHaveLength(1);
-    const pos = c.querySelector('[data-testid="what-row"] ~ [data-testid="bar-local"] [data-testid="team-pos"]')!;
+    const pos = c.querySelector('[data-testid="what-row"] [data-testid="team-pos"]')!;
     expect(pos.textContent).toBe('2nd in the East');
     expect(pos.nextElementSibling!.getAttribute('data-testid')).toBe('team-month');
     expect(c.querySelector('[data-testid="team-picker"]')!.textContent).toContain('Boston Celtics');

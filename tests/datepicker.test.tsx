@@ -30,7 +30,8 @@ describe('League List', () => {
     // ‹ title › · calendar · Today
     expect(screen.getByTestId('day-title').nextElementSibling!.getAttribute('aria-label')).toBe('Next day');
     expect(screen.getByTestId('day-title').nextElementSibling!.nextElementSibling).toBe(icon);
-    expect(icon.nextElementSibling).toBe(screen.getByTestId('today'));
+    expect(icon.nextElementSibling).toBeNull();
+    expect(screen.getByTestId('date-box').nextElementSibling).toBe(screen.getByTestId('today'));
     open();
     expect(icon.getAttribute('aria-expanded')).toBe('true');
     expect(within(popup()).getByText('November 2026')).toBeTruthy();

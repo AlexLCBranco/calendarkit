@@ -9,6 +9,10 @@ Rules:
 - Any shipped version can be rebuilt from git (check out the version's commit, `npm ci`, `npx vite`) to take a new screenshot. Mocks exist only as the pictures here.
 - Owner's standing rules (2026-11-21): nothing crosses the header line; the header line never moves down (92px is the most it can be); no always-on-screen team chips.
 
+## 2026-12-12 — v1.118.0 (CK-64): second row in three zones — shipped
+![](shots/2026-12-12-v1.118.0-row-three-zones.png)
+Header 92px, unchanged. 1920×1080, 2026-12-11. Team list, team calendar (Houston), league list, Slate, then Cup and Standings (their rows left as they were). The date box's middle is measured under the main tabs' middle (1920: within 1px, the same on all four pages); Today hangs to its right. If the zones beside it would touch it (narrow windows), the date block falls back into the row after the team controls. The date box itself is still the old ‹ date › · calendar until CK-65.
+
 ## 2026-12-11 — Mock C: second row in three zones (team left, date centre, view right) — chosen (CK-64, CK-65)
 ![](shots/2026-12-11-mock-C-row-three-zones.png)
 Header 92px, unchanged. Team list, team calendar, league list, Slate, top to bottom. The owner's problem with the row: the dead space between "Today" and the standing. In the mock the date sits about 100px right of the main tabs' centre; the spec asks for it under them.

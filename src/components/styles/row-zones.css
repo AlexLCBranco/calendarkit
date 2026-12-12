@@ -1,0 +1,142 @@
+/* CK-64: the Schedule's and the Slate's second row in three zones, laid out like the row above it: All teams and the team
+   box as one control, Injuries and the team's place at the left; the date box (‹ date › calendar) and Today in the
+   middle, the box's middle under the main sections' middle (CalendarView measures it into --ck-tabs-mid); List | Calendar
+   and the span at the right edge. One look for every control: 32 px tall, 8 px corners, the border colour. Cup and
+   Standings keep their own rows. */
+
+/* outside the row the date box is no box: its parts stay the period nav's own */
+.ck-date-box {
+  display: contents;
+}
+
+.ck-toolbar.ck-zones {
+  position: relative;
+  column-gap: 12px;
+}
+.ck-zones .ck-bar-what {
+  order: 0;
+}
+.ck-zones .ck-bar-date {
+  order: 1;
+  flex: none;
+}
+.ck-zones .ck-bar-sub {
+  order: 2;
+  margin-left: auto;
+  gap: 8px;
+}
+.ck-zones .ck-bar-sub .ck-prow {
+  gap: 8px;
+}
+.ck-zones .ck-prow-what {
+  gap: 10px;
+}
+
+/* the middle: the box's middle at --ck-tabs-mid; Today hangs to its right, a spacer of Today's width on its left keeps
+   the box itself centred */
+.ck-zones .ck-date-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ck-zones .ck-today {
+  width: 64px;
+  padding: 0;
+}
+.ck-zones[data-centre='on'] .ck-date-block {
+  position: absolute;
+  top: 0;
+  left: var(--ck-tabs-mid, 50%);
+  width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ck-zones[data-centre='on'] .ck-date-block > .ck-nav:has(> .ck-today)::before {
+  content: '';
+  flex: none;
+  width: 64px;
+}
+
+/* the left: All teams and the team box joined, one outline */
+.ck-scope-join {
+  display: inline-flex;
+  flex: none;
+}
+.ck-zones .ck-scope-join {
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  background: var(--ck-surface);
+}
+.ck-zones .ck-scope-join .ck-all-teams {
+  height: 100%;
+  border: 0;
+  border-right: 1px solid var(--ck-border);
+  border-radius: 7px 0 0 7px;
+  background: none;
+  color: #fff; /* the team box's text colour */
+  font-weight: 600;
+  padding: 0 12px;
+}
+.ck-zones .ck-scope-join .ck-all-teams:hover {
+  background: rgb(255 255 255 / 0.04);
+}
+/* lit while the league is open: the row's selected look */
+.ck-zones .ck-scope-join .ck-all-teams-on,
+.ck-zones .ck-scope-join .ck-all-teams-on:hover {
+  background: rgb(78 161 255 / 0.16);
+  color: var(--ck-accent);
+}
+.ck-zones .ck-scope-join .ck-picker-scope .ck-picker-button {
+  height: 100%;
+  border: 0;
+  border-radius: 0 7px 7px 0;
+}
+.ck-zones .ck-scope-join > .ck-picker-scope:only-child .ck-picker-button {
+  border-radius: 7px;
+}
+/* a picked team: the box keeps its tint, with a blue ring inside the shared outline */
+.ck-zones .ck-scope-join .ck-picker-button[data-team-id] {
+  box-shadow: inset 0 0 0 1px var(--ck-accent);
+}
+.ck-zones .ck-scope-join .ck-picker-button:has(.ck-picker-none) {
+  background: none;
+}
+.ck-zones .ck-scope-join .ck-picker-button:has(.ck-picker-none):hover,
+.ck-zones .ck-scope-join .ck-picker-button:has(.ck-picker-none)[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 1px var(--ck-accent);
+}
+
+/* Injuries: a box in the row's style; the team's place: quiet text */
+.ck-zones .ck-team-injuries {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  background: var(--ck-surface);
+  color: var(--ck-text);
+  font-size: 13px;
+}
+.ck-zones .ck-team-injuries:hover,
+.ck-zones .ck-team-injuries:focus-visible {
+  border-color: var(--ck-accent);
+  color: var(--ck-text);
+}
+.ck-zones .ck-team-pos {
+  flex: none;
+  font-size: 13px;
+  color: var(--ck-muted);
+  white-space: nowrap;
+}
+
+/* the switches: the selected tab a blue tint with blue text */
+.ck-zones .ck-tab-selected {
+  background: rgb(78 161 255 / 0.16);
+  color: var(--ck-accent);
+}

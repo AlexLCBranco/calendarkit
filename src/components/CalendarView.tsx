@@ -114,6 +114,9 @@ const DEFAULT_TEAM = TEAMS[0]!.id;
  * header, which wrap.
  */
 export const HEAD_ROW_MIN_WIDTH = 1200;
+/** CK-64: the least room between the row's centred date box and the zones beside it, and between the box and "Today" (row-zones.css) */
+const ZONE_GAP = 16;
+const DATE_GAP = 8;
 /** The Team mode a team link opens (names, logos, tricodes anywhere: game cards, standings, the Cup, popups). */
 export const TEAM_LINK_LAYOUT: TeamLayout = 'calendar';
 /** The condensed standings popup, in the Standings destination's chunk, loaded on first use. */
@@ -484,6 +487,37 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     ro.observe(bar.current);
     return () => ro.disconnect();
   }, [headRow]);
+  // CK-64: the Schedule's and the Slate's second row in three zones (team left, date centre, views right); the date box's
+  // middle sits under the main sections' middle, measured, while it clears the zones beside it
+  const zones = headRow && destination === 'schedule';
+  const placeDate = useRef<() => void>(undefined);
+  placeDate.current = () => {
+    const row = bar.current;
+    const tabs = root.current?.querySelector('.ck-sections');
+    if (!row || !tabs || !zones) return;
+    const b = row.getBoundingClientRect();
+    const t = tabs.getBoundingClientRect();
+    const mid = Math.round(t.left + t.width / 2 - b.left);
+    row.style.setProperty('--ck-tabs-mid', `${mid}px`);
+    const box = row.querySelector('.ck-date-block .ck-date-box')?.getBoundingClientRect();
+    const today = row.querySelector('.ck-date-block .ck-today')?.getBoundingClientRect();
+    const what = row.querySelector('.ck-bar-what')?.getBoundingClientRect();
+    const end = row.querySelector('.ck-bar-sub')?.getBoundingClientRect();
+    const half = (box?.width ?? 0) / 2;
+    const left = (what?.right ?? b.left) - b.left;
+    const right = end && end.width ? end.left - b.left : b.width;
+    const fits = left + ZONE_GAP <= mid - half && mid + half + (today ? DATE_GAP + today.width : 0) + ZONE_GAP <= right;
+    row.dataset.centre = fits ? 'on' : 'off';
+  };
+  useLayoutEffect(() => placeDate.current!());
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined' || !zones) return;
+    const ro = new ResizeObserver(() => placeDate.current!());
+    const tabs = root.current?.querySelector('.ck-sections');
+    if (tabs) ro.observe(tabs);
+    if (bar.current) ro.observe(bar.current);
+    return () => ro.disconnect();
+  }, [zones]);
   const stretch = destination === 'schedule' && !fill && !compact && !headRow ? scrollAway : 0;
   const scheduleSize = useMemo(() => (stretch ? { width: size.width, height: size.height + stretch } : size), [size, stretch]);
   const onScrollCapture = (e: { target: EventTarget }) => {
@@ -497,7 +531,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // The page's own controls (What, How, dates), filled by the active destination: in the header's second row, or (a
   // narrow window) in page rows under it
   const controls = (
-    <div className={`ck-toolbar ck-bar1 ${headRow ? 'ck-hrow' : 'ck-prows'}`} data-testid={headRow ? 'head-controls' : 'page-rows'} ref={bar}>
+    <div className={`ck-toolbar ck-bar1 ${headRow ? 'ck-hrow' : 'ck-prows'}${zones ? ' ck-zones' : ''}`} data-testid={headRow ? 'head-controls' : 'page-rows'} ref={bar}>
       <div className="ck-bar-what" data-testid="what-row" />
       <div className="ck-bar-local" data-testid="bar-local" data-destination={destination}>
         <div className="ck-bar-sub" />

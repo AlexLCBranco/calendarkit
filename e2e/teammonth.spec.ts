@@ -77,7 +77,9 @@ test('opens on the month of the next game, that game at the top; the top bar sta
   await expect.poll(() => topRow(page)).toBe(next.date);
   expect((await rowDates(page)).every((d) => d.startsWith(next.date.slice(0, 7)))).toBe(true);
   if (info.project.name === 'desktop-xl') expect((await page.getByTestId('top-bar').boundingBox())!.height).toBe(92); // the pinned header: one fixed height (NAV_PATTERN.md)
-  // the title is plain text, inside the window, not cut off
+  // the title is plain text, inside the window, not cut off (on a phone; a desktop's header shows no month since CK-64,
+  // only screen readers get it)
+  if (!compact) return;
   const t = await monthTitle(page, compact).evaluate((e) => ({ w: e.scrollWidth, cw: e.clientWidth, right: e.getBoundingClientRect().right, vw: innerWidth, tag: e.tagName }));
   expect(t.w).toBeLessThanOrEqual(t.cw + 1);
   expect(t.right).toBeLessThanOrEqual(t.vw);
