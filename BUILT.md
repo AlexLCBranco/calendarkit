@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-11
+- CK-63 — Matchup view: the two teams' lists side by side (v1.117.0)
+  The matchup page has a List | Calendar switch: List puts the away team's list on the left and the home team's on the right with the dates once in the middle, so a day is one line across both; rows keep the time, both teams' tiredness chips, the matchup and score, the record and streak (game number, series, ↗ and TV moved into the row's hover).
 - CK-62 — Matchup view: both teams' schedules at once (v1.116.0)
   A click on the "@" (or "vs") of any game opens both teams' schedules, the away team on top, over the same 14 days (7 before the game, 6 after) with the game's column lit and other meetings of the two lighter; the arrows move 7 days and the page has its own address.
 - League calendar opens faster (v1.115.1)

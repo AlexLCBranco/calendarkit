@@ -275,9 +275,12 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   /** A game's "@" (CK-62): both teams' schedules around its day, as a new page. */
   const openMatchup = (gameId: string) => {
     setStPop(false);
-    update({ mode: 'matchup', layout: 'calendar' });
+    update({ mode: 'matchup', layout: lastMatchupView.current });
     matchupApi.current!.open(gameId);
   };
+  // the matchup page's view (CK-63: List or Calendar), as last left: the next "@" opens it
+  const lastMatchupView = useRef<'list' | 'calendar'>(state.mode === 'matchup' && state.layout === 'list' ? 'list' : 'calendar');
+  if (state.mode === 'matchup') lastMatchupView.current = state.layout === 'list' ? 'list' : 'calendar';
   const openMatchupRef = useRef(openMatchup);
   openMatchupRef.current = openMatchup;
   const openCupRef = useRef(openCup);
@@ -364,7 +367,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       const inMatchup = s.mode === 'matchup' && fits;
       const other = inCup || inMatchup || (s.mode === 'standings' && fits);
       return {
-        page: JSON.stringify([s.mode, other ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.teamSpan, s.showRest, inCup ? c.pageKey() : '', other && !inCup && !inMatchup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0] : '', inMatchup ? matchupApi.current!.keys()[0] : '']),
+        page: JSON.stringify([s.mode, other && !inMatchup ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.teamSpan, s.showRest, inCup ? c.pageKey() : '', other && !inCup && !inMatchup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0] : '', inMatchup ? matchupApi.current!.keys()[0] : '']),
         date: JSON.stringify([s.date, ...scheduleApi.current!.dateKey(), inCup ? c.night : '', inMatchup ? matchupApi.current!.keys()[1] : '']),
       };
     },

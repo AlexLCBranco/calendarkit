@@ -5,7 +5,10 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { finalScore, markers, nationalTv, overtime, perspective, teamGames, teamLabel, tipoff, type CalendarData } from '../data/model';
+import { finalScore, markers, nationalTv, opponentSecondNight, overtime, perspective, teamGames, teamLabel, teamSeason, tipoff, type CalendarData } from '../data/model';
+import { leagueFatigue } from '../data/fatigue';
+import { seriesLine } from '../slate/series';
+import { rowRunMarks } from './TeamListView';
 import { currentLine, opponentSituation } from '../data/opponent';
 import { teamThreeInFour } from '../data/scheduleTags';
 import { runTip, runTipDays, teamRuns, type RunKind } from '../data/runs';
@@ -17,7 +20,7 @@ import { TeamLink } from '../slate/teamLink';
 import { CupLabel } from '../slate/cupLink';
 import { StreakChip } from '../slate/streakPopup';
 import { ScoreLink, TeamLogo, TipTime } from '../slate/parts';
-import { B2BLabel, OpponentLine, RunLabel, TifChip, type B2BNight, type GameLink } from './GameCard';
+import { B2BLabel, GameCard, OpponentLine, RunLabel, TifChip, type B2BNight, type GameLink } from './GameCard';
 import { fmtDate, useTeamB2B, type WidgetSize } from './widget';
 
 /** The lanes' text: the largest scale (CSS zoom, 0.05 steps) at which every cell on show fits, up to this. */
@@ -213,6 +216,102 @@ export function MatchupLanes({ data, game, days, size, now, today, timeZone, gam
         <Lane data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={2} />
         <Lane data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={3} />
       </div>
+    </section>
+  );
+}
+
+/** The hover text of a cut list row (CK-63): what the row no longer shows. */
+export function cutText(data: CalendarData, g: ScheduleGame, game?: number): string {
+  const tv = nationalTv(g);
+  return [game ? `Game ${game}` : '', seriesLine(data, g) ?? '', ...markers(g).map((m) => m.long), tv.length ? `TV: ${tv.join(', ')}` : ''].filter(Boolean).join('\n');
+}
+
+/** One team's side of the lists (CK-63): its list rows, cut, one per day; "Rest" on a day without a game. */
+function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, side }: { data: CalendarData; teamId: number; days: string[]; focus: string; meet: ReadonlyMap<string, ScheduleGame>; now: number; timeZone?: string; gameLink?: GameLink; side: 'away' | 'home' }) {
+  const byDate = useMemo(() => new Map(teamGames(data, teamId).map((g) => [g.dateEt, g])), [data, teamId]);
+  const rows = useMemo(() => days.map((d) => byDate.get(d) ?? d), [days, byDate]);
+  const b2b = useTeamB2B(data, teamId);
+  const season = useMemo(() => teamSeason(data, teamId), [data, teamId]);
+  const runs = useMemo(() => rowRunMarks(rows, teamRuns(data, teamId).runs), [rows, data, teamId]);
+  const fatigue = leagueFatigue(data);
+  const rec = currentLine(data, teamId)?.record;
+  const t = TEAM_BY_ID.get(teamId);
+  const inDays = new Set(days);
+  return (
+    <div className={`ck-mlist-side ck-mlist-${side}`} data-testid="list-side" data-team-id={teamId} data-side={side}>
+      <div className="ck-mlist-head" data-testid="list-head">
+        {t && <TeamLogo team={{ teamId, teamTricode: t.tricode } as ScheduleGame['homeTeam']} />}
+        <TeamLink teamId={teamId} className="ck-lane-name" title={t ? `${t.city} ${t.name} schedule` : undefined} data-testid="lane-name">
+          {t?.name ?? teamId}
+        </TeamLink>
+        {rec && (
+          <TeamLink teamId={teamId} view="list" className="ck-lane-rec" data-testid="lane-rec" title="Record now">
+            {rec.wins}-{rec.losses}
+          </TeamLink>
+        )}
+      </div>
+      <div className="ck-daylist ck-team-rows ck-mlist-rows">
+        {rows.map((r) => {
+          const d = typeof r === 'string' ? r : r.dateEt;
+          const mark = `${d === focus ? ' ck-mlist-focus' : meet.has(d) ? ' ck-mlist-meet' : ''}`;
+          const run = runs.get(typeof r === 'string' ? r : r.gameId);
+          if (typeof r === 'string')
+            return (
+              <div key={d} className={`ck-rest-row${mark}`} data-rest={d} data-row-date={d} data-run={run?.kind} data-run-pos={run?.pos} data-testid="list-row" aria-label={`${d}, rest day`}>
+                <span className="ck-rest">Rest</span>
+              </div>
+            );
+          const line = season.get(r.gameId);
+          return (
+            <div key={d} className={`ck-mlist-game${mark}`} data-row-date={d} data-testid="list-row" data-focus={d === focus || undefined} data-meet={(d !== focus && meet.has(d)) || undefined}>
+              <GameCard
+                game={r}
+                teamId={teamId}
+                teamFirst
+                b2b={b2b.byGame.get(r.gameId)}
+                bracketNights={b2b.byGame
+                  .get(r.gameId)
+                  ?.filter((n) => inDays.has((n.night === 1 ? n.pair.second : n.pair.first).dateEt))
+                  .map((n) => n.night)}
+                opponentB2B={opponentSecondNight(data, r, teamId)}
+                teamFatigue={fatigue.get(r.gameId)}
+                fatigueColumns
+                now={now}
+                timeZone={timeZone}
+                gameLink={gameLink}
+                linkIcon
+                logos
+                season={line}
+                rowDate={d}
+                run={run}
+                cut={cutText(data, r, line?.game) || ' '}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** CK-63: the two teams' lists side by side, the dates once in the middle, one row per day across both. */
+export function MatchupLists({ data, game, days, now, today, timeZone, gameLink }: MatchupViewProps) {
+  const [away, home] = [game.awayTeam.teamId, game.homeTeam.teamId];
+  const meet = useMemo(() => meetings(data, away, home, days), [data, away, home, days]);
+  return (
+    <section className="ck-matchup-view ck-mlists" aria-label={`${teamLabel(game.awayTeam)} and ${teamLabel(game.homeTeam)} lists`} data-testid="matchup-lists">
+      <ListSide data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="away" />
+      <div className="ck-mlist-dates">
+        <div className="ck-mlist-head" />
+        <div className="ck-mlist-rows">
+          {days.map((d) => (
+            <div key={d} className={`ck-mlist-date${d === game.dateEt ? ' ck-mlist-focus' : meet.has(d) ? ' ck-mlist-meet' : ''}${d === today ? ' ck-lane-today' : ''}`} data-date={d} data-testid="list-date">
+              <span className="ck-lane-wd">{fmtDate(d, { weekday: 'short' })}</span> {fmtDate(d, { month: 'short', day: 'numeric' })}
+            </div>
+          ))}
+        </div>
+      </div>
+      <ListSide data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="home" />
     </section>
   );
 }

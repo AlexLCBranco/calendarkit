@@ -8,7 +8,8 @@ import { MATCHUP_DAYS, MATCHUP_STEP, matchupDays, matchupFrom } from '../data/ma
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
 import { DestinationFrame, type DestinationApi, type DestinationProps } from './destination';
 import { PageRow } from './Header';
-import { MatchupLanes } from './MatchupView';
+import { MatchupLanes, MatchupLists } from './MatchupView';
+import { Segmented } from './Segmented';
 import { PeriodNav } from './PeriodNav';
 import { fmtDate, fmtRange } from './widget';
 
@@ -33,7 +34,9 @@ export interface MatchupApi extends DestinationApi {
 export const matchupName = (away: string, home: string) => `${away} @ ${home}`;
 
 export function MatchupDestination(p: DestinationProps & { initial?: { game: string; from?: string }; api: RefObject<MatchupApi | undefined> }) {
-  const { active, data, size, now, today, timeZone, root, slots, gameLink, rendered } = p;
+  const { active, data, size, now, today, timeZone, root, slots, gameLink, rendered, state, update } = p;
+  // CK-63: List (the two lists side by side) or Calendar (the two lanes); in the address, kept for the next "@"
+  const view = state.layout === 'list' ? 'list' : 'calendar';
   const byId = useMemo(() => new Map(data.games.map((g) => [g.gameId, g])), [data]);
   const [page, setPage] = useState<MatchupPage | undefined>(() => {
     const g = p.initial && byId.get(p.initial.game);
@@ -55,7 +58,7 @@ export function MatchupDestination(p: DestinationProps & { initial?: { game: str
     lookingAt: () => game?.dateEt ?? today,
     label: () => `${name} · ${days.length ? fmtRange(days[0]!, days.at(-1)!) : ''}`,
     copy: (button) => {
-      const node = root.current?.querySelector<HTMLElement>('[data-testid="matchup-lanes"]');
+      const node = root.current?.querySelector<HTMLElement>('[data-testid="matchup-lanes"], [data-testid="matchup-lists"]');
       if (!node) return Promise.reject(new Error('the matchup is not on screen yet'));
       button.dataset.captured = `${node.scrollWidth}x${node.scrollHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
       return copyElement(node, 1);
@@ -76,7 +79,11 @@ export function MatchupDestination(p: DestinationProps & { initial?: { game: str
           </span>
         </PageRow>
       }
-      sub={null}
+      sub={
+        <PageRow label="How">
+          <Segmented label="Matchup view" value={view} options={[['list', 'List'], ['calendar', 'Calendar']]} onChange={(v) => update({ layout: v })} />
+        </PageRow>
+      }
       date={
         page && (
           <div className="ck-period-wrap ck-date-block" data-testid="date-block">
@@ -85,7 +92,9 @@ export function MatchupDestination(p: DestinationProps & { initial?: { game: str
         )
       }
     >
-      {game ? <MatchupLanes data={data} game={game} days={days} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} /> : <p className="ck-empty">This game isn’t in the schedule.</p>}
+      {game && view === 'list' ? (
+        <MatchupLists data={data} game={game} days={days} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} />
+      ) : game ? <MatchupLanes data={data} game={game} days={days} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} /> : <p className="ck-empty">This game isn’t in the schedule.</p>}
     </DestinationFrame>
   );
 }

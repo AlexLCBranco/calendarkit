@@ -141,6 +141,11 @@ export interface GameCardProps {
    * chips). `fatigue` off leaves the two team lines out; `streak`: the calendar team's (its current one on a game to come).
    */
   month?: MonthCell;
+  /**
+   * The matchup page's lists (CK-63): the row cut to the time, the fatigue columns, the matchup with its score, the
+   * record and the streak; what is cut (the game number, the season series, the "↗", TV and Cup tags) is this hover text.
+   */
+  cut?: string;
 }
 
 export interface MonthCell {
@@ -292,7 +297,7 @@ function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame[
   );
 }
 
-export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month }: GameCardProps) {
+export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut }: GameCardProps) {
   // live scores (CK-21): the game final once ESPN has it finished; `live` while it is being played
   const { game, live } = useLive(snapshotGame, now);
   const iconUrl = linkIcon ? gameLinkProp?.(game) : undefined;
@@ -527,6 +532,8 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
       data-tip={seriesTip}
       data-run={run?.kind}
       data-run-pos={run?.pos}
+      data-cut={cut ? '' : undefined}
+      title={cut || undefined}
       aria-label={dateLabel ? `${dateLabel}, ${label}` : label}
     >
       {/* first, so the season block stays the last part; positioned in the corner */}
@@ -546,13 +553,13 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
         </span>
       )}
       <span className="ck-tags">
-        {iconUrl && <GameLinkIcon url={iconUrl} />}
+        {iconUrl && !cut && <GameLinkIcon url={iconUrl} />}
         {side && lines && !season && lines.get(side.team.teamId)?.streak && <StreakChip base="ck-streak ck-cstreak" teamId={side.team.teamId} gameId={game.gameId} streak={lines.get(side.team.teamId)?.streak} testId="cell-streak" />}
         <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={side ? teamId : undefined} />
         {!cols && b2bLabels}
         {!cols && tifChip}
-        {gameChips}
-        {tv.length > 0 && !(tvPill || oneLine) && (
+        {!cut && gameChips}
+        {tv.length > 0 && !(tvPill || oneLine) && !cut && (
           <span
             className="ck-tag ck-tv"
             title={tv.length > TV_NAMES_MAX ? undefined : 'US national TV'}
@@ -576,7 +583,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
       {side && opp && <OpponentLine o={opp} gameId={game.gameId} final={!!result} short={oppShort} />}
       {season?.game && (
         <span className="ck-season" data-tip={seasonText} data-testid="season">
-          <span className="ck-gnum">G{season.game}</span>
+          {!cut && <span className="ck-gnum">G{season.game}</span>}
           <span className="ck-record">{season.record ? `${season.record.wins}-${season.record.losses}` : ''}</span>
           <StreakChip teamId={teamId ?? 0} gameId={game.gameId} streak={teamId ? streak : undefined} />
         </span>

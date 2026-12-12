@@ -184,3 +184,115 @@
   flex: 1 1 0;
   min-height: 0;
 }
+
+/* CK-63: the two teams' lists side by side, the dates once in the middle; every column has the same 14 equal rows,
+   so a date is on one line across the page */
+.ck-mlists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr);
+  column-gap: 10px;
+  padding-bottom: 4px;
+}
+.ck-mlist-side,
+.ck-mlist-dates {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.ck-mlist-head {
+  --ck-logo: 26px;
+  flex: none;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ck-mlist-home .ck-mlist-head {
+  justify-content: flex-end;
+}
+.ck-mlist-head .ck-lane-name {
+  color: var(--ck-text);
+}
+.ck-mlist-rows {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(14, minmax(0, 1fr));
+  row-gap: 6px;
+  margin: 0;
+}
+.ck-mlist-side .ck-mlist-rows {
+  padding-left: 10px;
+}
+.ck-mlist-game {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.ck-mlist-game > .ck-card {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  margin: 0;
+}
+.ck-mlists .ck-rest-row {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  margin: 0;
+}
+.ck-mlist-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--ck-muted);
+  white-space: nowrap;
+}
+/* the game that opened the page: one lit row across both sides; other meetings of the two, lighter */
+.ck-mlist-date.ck-mlist-focus {
+  background: rgb(78 161 255 / 0.22);
+  color: var(--ck-text);
+  font-weight: 700;
+}
+.ck-mlist-date.ck-mlist-meet {
+  background: rgb(78 161 255 / 0.09);
+}
+.ck-mlist-focus > .ck-card {
+  border-color: var(--ck-accent);
+  box-shadow: inset 0 0 0 1px var(--ck-accent);
+  background-color: rgb(78 161 255 / 0.12);
+}
+.ck-mlist-meet > .ck-card {
+  border-color: rgb(78 161 255 / 0.55);
+}
+/* the home side's road trip / homestand band on its outer (right) edge */
+.ck-mlist-home .ck-team-rows .ck-card[data-run]::after,
+.ck-mlist-home .ck-team-rows .ck-rest-row[data-run]::after {
+  left: auto;
+  right: -1px;
+}
+.ck-mlist-home .ck-team-rows .ck-rest-row[data-run]::after {
+  right: 0;
+}
+.ck-mlist-home .ck-team-rows [data-run-pos]::after {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.ck-mlist-home .ck-team-rows [data-run-pos='first']::after,
+.ck-mlist-home .ck-team-rows [data-run-pos='only']::after {
+  border-top-right-radius: 8px;
+}
+.ck-mlist-home .ck-team-rows [data-run-pos='last']::after,
+.ck-mlist-home .ck-team-rows [data-run-pos='only']::after {
+  border-bottom-right-radius: 8px;
+}
+.ck-mlist-home .ck-team-rows .ck-card > .ck-run-label {
+  left: auto;
+  right: 14px;
+}
