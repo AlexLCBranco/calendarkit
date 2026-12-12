@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-11
+- League calendar opens faster (v1.115.1)
+  Opening Schedule → All teams → Calendar or switching to it is painted in about 50 ms instead of 100–150 ms (the season's busiest day is worked out once, not on every opening).
 - CK-61 — League calendar: big nights and holidays stand out (v1.115.0)
   National TV and Cup games get a coloured bar and a brighter line, a holiday's column is tinted with "MLK Day · in 4 days" in its header (a click opens its Slate), and the next one off screen within 14 days is a note in the header row that opens its week; your watch marks stay on the Slate for now (your call, IDEAS I-13).
 - CK-60 — League calendar: games you can read without squinting (v1.114.0)

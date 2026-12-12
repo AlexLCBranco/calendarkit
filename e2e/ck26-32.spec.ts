@@ -224,7 +224,7 @@ test.describe('CK-32: holidays and big dates', () => {
     await expect(page.locator('.ck-lday-head [data-testid="big-day"]')).toHaveText('Christmas');
     await expect(page.locator('[data-testid="league-list"] [data-testid="big-day-mark"]').first()).toBeVisible();
     await at(page, '2026-12-25', '?view=league&layout=calendar');
-    await expect(page.locator('[data-date="2026-12-25"] [data-testid="big-day"]')).toHaveText('Christmas');
+    await expect(page.locator('[data-date="2026-12-25"] [data-testid="big-day"]')).toHaveText('Christmas · today'); // CK-61: the count from today
     await at(page, '2026-11-17', '?view=league&layout=slate');
     await expect(page.locator('[data-testid="slate"] .ck-slate-card').first()).toBeVisible();
     await expect(page.getByTestId('big-day')).toHaveCount(0);

@@ -5,8 +5,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { CalendarView, LeagueWeekView, TeamMonthGrid, TEAM_SCALE_MAX } from '../src/components/CalendarView';
-import { SCORE3_EM, busiestDayHeight, columnHeight, MONTH_LINE, MONTH_LINE_WIDTH, monthCellInner, scaleLine, timeGroups, WEEK_HEAD_H, WEEK_SCALE_FILL, WEEK_SCALE_MAX, weekScale, lineWidth, FX_COMPACT_EM, ONE_LINE, ONE_LINE_MIN_FONT, oneLineScale, oneLineWidth, scaleOneLine } from '../src/components/dayflow';
+import { SCORE3_EM, busiestDayHeight, columnHeight, MONTH_LINE, MONTH_LINE_WIDTH, monthCellInner, scaleLine, timeGroups, WEEK_HEAD_H, WEEK_SCALE_FILL, WEEK_SCALE_MAX, weekScale, lineWidth, FX_COMPACT_EM, ONE_LINE, ONE_LINE_MIN_FONT, oneLineScale, oneLineWidth, scaleOneLine, seasonHeights } from '../src/components/dayflow';
 import { FATIGUE_LEGEND_H } from '../src/components/FatigueMark';
+import { hasFatigue, leagueFatigue } from '../src/data/fatigue';
 import { data } from './feed';
 import { hasNationalTv, nationalTv, teamGames } from '../src/data/model';
 
@@ -168,5 +169,17 @@ describe('score font per slot (fits with exact and with whole-pixel digit widths
       expect(fits(f, slot), `${slot}`).toBe(true);
       expect(fits(Math.round((f + 0.1) * 10) / 10, slot), `${slot}: largest`).toBe(false);
     }
+  });
+});
+
+describe('seasonHeights (opening the league calendar stays fast)', () => {
+  it('both busiest-day heights in one pass, the same as busiestDayHeight; kept per data set and zone', () => {
+    const fat = leagueFatigue(data);
+    const fx = (g: { gameId: string }) => [...(fat.get(g.gameId)?.values() ?? [])].some(hasFatigue);
+    const h = seasonHeights(data.byDate, 'America/Sao_Paulo', fx);
+    expect(h.two).toBe(busiestDayHeight(data.byDate, 'America/Sao_Paulo', fx));
+    expect(h.one).toBe(busiestDayHeight(data.byDate, 'America/Sao_Paulo', undefined, ONE_LINE));
+    expect(seasonHeights(data.byDate, 'America/Sao_Paulo', fx)).toBe(h); // a second opening reuses it
+    expect(seasonHeights(data.byDate, 'UTC', fx)).not.toBe(h);
   });
 });

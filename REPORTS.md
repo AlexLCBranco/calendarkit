@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-11 — Batch B: CK-60, CK-61
+
+**Built:** CK-60 — League calendar: one line per game (v1.114.0): logo, team, its chips, score, @, score, its chips, team, logo, TV / OT, as wide as the day. **Reached size at 1920 × 1080 with the bookmarks bar: 9.13 px letters and scores** (aim 14 px; 150 games this season have both teams' full chip sets, and the line must fit them). That is smaller than the old 11 px, as the Answered line said. Busiest day (15 games) and a 13-game day: no scroll bar. Loser's contrast 5.6 : 1. Days with no score drop the score slots; the legend grows with the lines.
+CK-61 — League calendar: big nights and holidays (v1.115.0): TV and Cup lines get a coloured bar and a brighter line (both colours when both); a big day on screen tints its column, with "MLK Day · in 4 days" / "· tomorrow" / "· today" in its header (past: the name only; a click opens its Slate); the next one off screen within 14 days is a note in the header row ("Christmas in 14 days") that opens its week. The header keeps its height.
+**Choices made without asking:** windows narrower than about 1670 px keep the two-row games (one line there would be under 8 px); the count also shows on NBA big dates (Cup final, trade deadline), not only holidays, since the spec's list is all of `holidays.ts`.
+**Cut, your call:** watch marks on the lines ("more of a gauntlet slate thing for now") → IDEAS I-13.
+**Speed (v1.115.1):** the full check caught opening the league calendar at 130–149 ms (limit 100; CK-60 worked out the busiest day twice per opening). Now cached once: 50 ms, and Calendar 32 ms (was ~100 before this batch).
+**Blocked:** none. **Test by hand:** whether 9.13 px reads well enough on your screen.
+**Batches waiting:** C (CK-62, CK-63), D (CK-64, CK-65).
+
 ## 2026-12-11 — Batch B: CK-58, CK-59
 
 **Built:** CK-58 — League calendar: no more "2 weeks" (v1.112.0): Schedule → All teams → Calendar is always one week; the switch is gone and its place in the header row is free; an old link or saved page with "2 weeks" opens as one week; a team's calendar keeps 1 week / 2 weeks / Month. The code only the 2 weeks used is removed.

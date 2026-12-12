@@ -9,7 +9,7 @@ import { isCupGame } from '../data/cupSchedule';
 import { finalScore, hasNationalTv, nationalTv, overtime, teamLabel, type CalendarData } from '../data/model';
 import { leagueWeek } from './calendarState';
 import { CopyButton } from './CopyButton';
-import { busiestDayHeight, FX_COMPACT_EM, lineWidth, monthCellInner, ONE_LINE, oneLineScale, oneLineWidth, ROOMY_WIDTH, scaleLine, scaleOneLine, scoreFontFor, timeGroups, weekScale } from './dayflow';
+import { FX_COMPACT_EM, lineWidth, monthCellInner, oneLineScale, oneLineWidth, ROOMY_WIDTH, scaleLine, scaleOneLine, scoreFontFor, seasonHeights, timeGroups, weekScale } from './dayflow';
 import { hasFatigue, leagueFatigue, type TeamFatigue } from '../data/fatigue';
 import { Fatigue } from './Fatigue';
 import { FATIGUE_LEGEND_H, FatigueLegend, FatigueMark } from './FatigueMark';
@@ -123,8 +123,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
     const fat = leagueFatigue(data);
     return (g: ScheduleGame) => [...(fat.get(g.gameId)?.values() ?? [])].some(hasFatigue);
   }, [data]);
-  const busiest = useMemo(() => busiestDayHeight(data.byDate, timeZone, fxGame), [data, timeZone, fxGame]);
-  const busiestOne = useMemo(() => busiestDayHeight(data.byDate, timeZone, undefined, ONE_LINE), [data, timeZone]);
+  const { two: busiest, one: busiestOne } = useMemo(() => seasonHeights(data.byDate, timeZone, fxGame), [data, timeZone, fxGame]);
   const grid = useRef<HTMLDivElement>(null);
   // Undefined until measured, and the days' games render only then. Before, the first render laid out every
   // line at scale 1, the measure (a forced layout) changed the scale and everything rendered and laid out again — on

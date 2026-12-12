@@ -146,3 +146,24 @@ export function weekScale(innerWidth: number, innerHeight: number, busiest: numb
   const byHeight = busiest > 0 ? ((innerHeight - WEEK_HEAD_H) * WEEK_SCALE_FILL) / busiest : Infinity;
   return Math.max(1, Math.min(WEEK_SCALE_MAX, Math.floor(Math.min(byWidth, byHeight) * 20 + 1e-9) / 20));
 }
+
+const heightsCache = new WeakMap<Map<string, ScheduleGame[]>, Map<string, { two: number; one: number }>>();
+/**
+ * The season's busiest day at scale 1 for both lines — `two`: the two-row line (fatigue rows from `fx`), `one`: ONE_LINE —
+ * in one pass over the days (timeGroups formats every tip-off), kept per data set and time zone so opening the view
+ * again costs nothing. `fx` must depend on the data set only (it does: leagueFatigue).
+ */
+export function seasonHeights(byDate: Map<string, ScheduleGame[]>, timeZone: string | undefined, fx: FxRows): { two: number; one: number } {
+  let byZone = heightsCache.get(byDate);
+  if (!byZone) heightsCache.set(byDate, (byZone = new Map()));
+  const hit = byZone.get(timeZone ?? '');
+  if (hit) return hit;
+  const out = { two: 0, one: 0 };
+  for (const games of byDate.values()) {
+    const groups = timeGroups(games, timeZone);
+    out.two = Math.max(out.two, columnHeight(groups, MONTH_LINE, fx));
+    out.one = Math.max(out.one, columnHeight(groups, ONE_LINE));
+  }
+  byZone.set(timeZone ?? '', out);
+  return out;
+}
