@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-12
+- CK-66 — Slate popups can be drawn smaller or bigger, for the whiteboard (v1.120.0)
+  Nothing changes on the Calendar site; on the whiteboard, a Slate drawn small or big can open its tips, streak, series and game-links popups at the same size.
 - League calendar: team codes no longer run past their space on some screens (v1.119.1)
   In the league's week, each game line's team-code slot has a little more room, so codes like MEM and GSW stay inside it on every system; the line's text is 9.0 px instead of 9.1 px at 1920 × 1080.
 - CK-65 — The date control is one box (v1.119.0)

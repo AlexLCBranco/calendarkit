@@ -34,6 +34,8 @@ export {
 export { NOTE_COLORS, segsFor, type NoteFmt, type Seg, type SegStyle } from './richNote';
 export { slateColumns, slateCopyCardWidth, slateCopyColumns, slateImageSize, slateInfoColumns, slateNoteWidth, slatePixelRatio, SLATE_CARD_WIDTH, SLATE_COPY_GAP, SLATE_COPY_MARGIN, SLATE_INFO_WIDTH, SLATE_NOTE_MIN } from './layout';
 export { useTooltip, type StripGame, type StripGames } from './tooltip';
+// The CSS custom property a host sets to draw the popups smaller or bigger (CK-66; footykit FK-116 uses the same name)
+export { POP_SCALE_VAR } from './popScale';
 // The day strips' matchups for useTooltip (opponent, vs / @, its page), as CalendarView gives them
 export { stripGamesOf } from './stripGames';
 // Team links: a host provides TeamLinkContext (calendarkit's CalendarView; the gauntlet's widget with teamCalendarUrl)

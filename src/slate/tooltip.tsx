@@ -5,6 +5,7 @@ import { teamLogo } from '../data/teams';
 import { claimPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useLive } from './live';
+import { drawScaled, popScale } from './popScale';
 
 /** A left edge for a box `w` px wide near `x`, kept 8 px inside the viewport. */
 export const clampX = (x: number, w: number) => Math.max(8, Math.min(x, document.documentElement.clientWidth - w - 8));
@@ -97,7 +98,7 @@ function DayStrip({ days, games }: { days: string; games?: ReadonlyMap<string, S
  * fires the next mouseover before React re-renders. One popup at a time across every hook (popupGate).
  */
 export function useTooltip(games?: StripGames) {
-  const [tip, setTip] = useState<{ text: string; days?: string; ids?: string; x: number; top: number; bottom: number }>();
+  const [tip, setTip] = useState<{ text: string; days?: string; ids?: string; x: number; top: number; bottom: number; /** --slate-pop-scale (CK-66) */ s: number }>();
   const ref = useRef<HTMLDivElement>(null);
   const closer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const shown = useRef<'plain' | 'days'>(undefined);
@@ -131,13 +132,16 @@ export function useTooltip(games?: StripGames) {
     const days = el.getAttribute('data-tip-days') ?? undefined;
     const ids = el.getAttribute('data-tip-games') ?? undefined;
     shown.current = days ? 'days' : 'plain';
-    setTip((t) => (t && t.text === text && t.days === days && t.x === r.left + r.width / 2 && t.top === r.top ? t : { text, days, ids, x: r.left + r.width / 2, top: r.top, bottom: r.bottom }));
+    const s = popScale(el);
+    setTip((t) => (t && t.text === text && t.days === days && t.x === r.left + r.width / 2 && t.top === r.top && t.s === s ? t : { text, days, ids, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, s }));
   };
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !tip) return;
-    el.style.left = `${clampX(tip.x - el.offsetWidth / 2, el.offsetWidth)}px`;
-    const above = tip.top - el.offsetHeight - 6;
+    // placed by its drawn size (CK-66: --slate-pop-scale)
+    const { w, h } = drawScaled(el, tip.s);
+    el.style.left = `${clampX(tip.x - w / 2, w)}px`;
+    const above = tip.top - h - 6;
     // A tip with a strip takes the pointer on its squares, so it never covers the top bar (it opens below its element
     // instead): a tip that opened under a resting pointer must not sit on the controls the next click goes to
     const floor = tip.days ? (document.querySelector('[data-testid="top-bar"]')?.getBoundingClientRect().bottom ?? 0) + 4 : 4;

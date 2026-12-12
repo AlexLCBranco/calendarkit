@@ -9,6 +9,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { claimPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
 import { clampX } from './tooltip';
+import { drawScaled, popScale } from './popScale';
 
 export const POPUP_CLOSE_MS = POPUP_GRACE_MS;
 
@@ -17,7 +18,7 @@ export const POPUP_CLOSE_MS = POPUP_GRACE_MS;
  * or another click on the element (the Standings cells' game lists, CK-18).
  */
 export function useHoverPopup(attr: string, render: (value: string, close: () => void) => ReactNode, box: { className: string; label: string; testId: string; pin?: boolean; /** a click inside the popup pins it (its element's own click does something else) */ pinInside?: boolean }) {
-  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number }>();
+  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number; /** --slate-pop-scale (CK-66) */ s: number }>();
   const ref = useRef<HTMLDivElement>(null);
   const closer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isOpen = useRef(false);
@@ -53,14 +54,17 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     isOpen.current = true;
     const r = el.getBoundingClientRect();
     const value = el.getAttribute(attr)!;
-    setOpen((o) => (o && o.value === value && o.top === r.top && o.x === r.left + r.width / 2 ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom }));
+    const s = popScale(el);
+    setOpen((o) => (o && o.value === value && o.top === r.top && o.x === r.left + r.width / 2 && o.s === s ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, s }));
   };
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !open) return;
-    el.style.left = `${clampX(open.x - el.offsetWidth / 2, el.offsetWidth)}px`;
+    // placed by its drawn size (CK-66: --slate-pop-scale)
+    const { w, h } = drawScaled(el, open.s);
+    el.style.left = `${clampX(open.x - w / 2, w)}px`;
     const below = open.bottom + 6;
-    el.style.top = `${below + el.offsetHeight <= window.innerHeight - 4 ? below : Math.max(4, open.top - el.offsetHeight - 6)}px`;
+    el.style.top = `${below + h <= window.innerHeight - 4 ? below : Math.max(4, open.top - h - 6)}px`;
   });
   useEffect(() => {
     if (!open) return;
