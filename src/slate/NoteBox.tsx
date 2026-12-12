@@ -37,7 +37,7 @@ export function wheelPastNote(e: WheelEvent) {
 }
 
 /** The space label and its switch — the card's top-right corner (`slot` only: the copy's label, no switch). */
-function NoteHead({ slot, onSwitch, keepFocus = false, stack = false, marks }: { /** The copy layout: the game's set marks under the label (and ⇄) */ marks?: readonly string[]; slot: GameNote['shown']; onSwitch?: () => void; /** A press on ⇄ leaves the focus in the note (NoteLive: it stays open) */ keepFocus?: boolean; /** ⇄ under the label, not beside it: the copy layout, whose corner (SLATE_COPY_HEAD) is the label's width only (CK-11) */ stack?: boolean }) {
+function NoteHead({ slot, onSwitch, keepFocus = false, stack = false, marks, live }: { /** The copy layout: the game's set marks under the label (and ⇄) */ marks?: readonly string[]; /** NoteLive: the clickable marks spot there instead (CK-67) */ live?: { store: SlateNotes; gameId: string; note: GameNote; label: string }; slot: GameNote['shown']; onSwitch?: () => void; /** A press on ⇄ leaves the focus in the note (NoteLive: it stays open) */ keepFocus?: boolean; /** ⇄ under the label, not beside it: the copy layout, whose corner (SLATE_COPY_HEAD) is the label's width only (CK-11) */ stack?: boolean }) {
   const next = nextSlot(slot);
   return (
     <span className={`ck-gnote-head${stack ? ' ck-gnote-head-stack' : ''}`} data-testid="note-head">
@@ -49,7 +49,7 @@ function NoteHead({ slot, onSwitch, keepFocus = false, stack = false, marks }: {
           ⇄
         </button>
       )}
-      {stack && <MarksStatic marks={marks} />}
+      {stack && (live ? <MarksSpot {...live} stacked /> : <MarksStatic marks={marks} />)}
     </span>
   );
 }
@@ -88,6 +88,14 @@ export function NoteCopy({ note, onEdit, onSwitch }: { note: GameNote; onEdit?: 
   return (
     <>
       <NoteHead slot={note.shown} onSwitch={onSwitch} stack marks={note.marks} />
+      <NoteCopyBox note={note} onEdit={onEdit} />
+    </>
+  );
+}
+
+function NoteCopyBox({ note, onEdit }: { note: GameNote; onEdit?: () => void }) {
+  return (
+    <>
       <div className="ck-gnote ck-gnote-copy" data-testid="note" data-slot={note.shown} data-editable={onEdit ? 'true' : undefined} onClick={onEdit}>
         <span className="ck-gnote-grow">
           <span className="ck-gnote-text ck-gnote-static" data-testid="note-text">
@@ -127,10 +135,18 @@ export function NoteLive({ store, gameId, label }: { store: SlateNotes; gameId: 
   const slot = note.shown;
   const onChange = useCallback((text: string, fmt: NoteFmt | undefined) => store.set(gameId, { [slot]: text, fmt } as Partial<GameNote>), [store, gameId, slot]);
   const onSwitch = () => store.set(gameId, { shown: nextSlot(slot) }, true);
-  if (!editing) return <NoteCopy note={note} onEdit={() => setEditing(true)} onSwitch={onSwitch} />;
+  // one head in both states, so an open marks menu stays open when the field closes (CK-67)
+  const head = <NoteHead slot={slot} onSwitch={onSwitch} keepFocus={editing} stack live={{ store, gameId, note, label }} />;
+  if (!editing)
+    return (
+      <>
+        {head}
+        <NoteCopyBox note={note} onEdit={() => setEditing(true)} />
+      </>
+    );
   return (
     <>
-      <NoteHead slot={slot} onSwitch={onSwitch} keepFocus stack marks={note.marks} />
+      {head}
       <div className="ck-gnote ck-gnote-copy" data-testid="note" data-slot={slot} data-editable="true" data-editing="true">
         <span className="ck-gnote-grow ck-gnote-live" data-text={`${note[slot]} `}>
           <RichField

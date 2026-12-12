@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-12
+- CK-67 — Slate marks can be set on the whiteboard (v1.121.0)
+  Nothing changes on the Calendar site; on the whiteboard's NBA Slate each card has the faint eyes (or its marks) under the label and ⇄, and a click opens the same marks menu as the Slate page.
 - CK-66 — Slate popups can be drawn smaller or bigger, for the whiteboard (v1.120.0)
   Nothing changes on the Calendar site; on the whiteboard, a Slate drawn small or big can open its tips, streak, series and game-links popups at the same size.
 - League calendar: team codes no longer run past their space on some screens (v1.119.1)

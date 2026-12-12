@@ -2,6 +2,12 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-12 — CK-67
+
+**Built:** CK-67 — Slate marks on the whiteboard (v1.121.0): the kit's live copy (`SlateCopy editNotes` / `NoteLive`) now has the Slate page's marks spot under the label and ⇄: faint eyes with no mark, the set marks' icons otherwise; a click opens the same menu, saved the same way (the note's `marks`). No card grows (tested: every card's box identical before and after four marks). Pressing the spot or the menu never opens the note; a mark can also be set while the note is open, and the menu stays open. The menu is placed in window coordinates and converted to the scaled host's box, so inside `transform: scale(0.5)` with `--slate-pop-scale: 0.5` it is half size (within 1%), right under the spot and fully inside the window. Copied images still show set marks only; the site's Slate and the kit's API version are unchanged.
+**Choices made without asking:** with the property unset in a scaled host, the menu is drawn at its full size (the host's scale undone), the same rule as the hover popups; while open, the card's corner is lifted above the cards below so their labels never draw over the menu (found in a screenshot, now tested).
+**Blocked:** none. **Ideas added:** none. **Test by hand:** nothing here; the whiteboard side is gauntlet GT-41 (pin ≥ v1.121.0).
+
 ## 2026-12-12 — CK-66
 
 **Built:** CK-66 — Slate popups follow `--slate-pop-scale` (v1.120.0): the tip with its day strip, the streak popup, the season-series popup and the game-links window (also the Cup popup, which shares the same code) read the property from the hovered element or any parent when they open (none, or not a positive number = 1) and are drawn at that scale from their top-left corner; where they go is worked out from the drawn size, so they still sit 6px from what was hovered, flip above / below as before and stay inside the window. The kit exports the name as `POP_SCALE_VAR`; its API version is unchanged. Tested on the kit's own page and the site's Slate at 0.5 and 1.5: half as wide within 1%, next to the element, fully visible at the window's right edge; without the property, no transform at all.

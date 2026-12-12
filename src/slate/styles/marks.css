@@ -39,6 +39,22 @@
   border: 0;
   cursor: default;
 }
+/* the live copy's spot (NoteLive, CK-67): the copy's place and size, clickable; the hover ring takes no room */
+.ck-marks-live {
+  min-height: 18px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ck-marks-live:hover,
+.ck-marks-live:focus-visible,
+.ck-marks-live[aria-expanded='true'] {
+  outline: 1px solid var(--ck-border);
+  outline-offset: 1px;
+}
+/* its menu sits inside the corner (z-index 1, its own layer): raised while open, over the next cards' corners */
+.ck-gnote-head:has(.ck-marks-menu) {
+  z-index: 61;
+}
 /* the icons' colours are the SVGs' own attributes (MarksSpot.tsx: the image copier ignores CSS on SVG shapes) */
 .ck-marks svg {
   display: block;

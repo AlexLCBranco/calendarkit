@@ -2,7 +2,10 @@
 // already has (absolutely placed: the card never grows). Unset: one faint pair of cartoon eyes. Set: the marks' icons,
 // bright, at most MARKS_SHOWN. A click opens a small menu floating over the card (fixed, so it takes no room and isn't
 // cut by the grid's scroller) where marks are set and cleared; Escape, a click outside or a scroll closes it.
-// Copies (images, a host's live copy) draw the set marks only (MarksStatic). The icons' colours are the SVG's own
+// Copied images draw the set marks only (MarksStatic); a host's live copy (NoteLive) has the clickable spot too, under
+// the label and ⇄ (`stacked`, CK-67). The menu works inside a host that draws the Slate scaled (a transform on a parent
+// makes `position: fixed` relative to that box): it is placed in window coordinates, converted to that box's, and
+// drawn at `--slate-pop-scale` (CK-66; none = 1). The icons' colours are the SVG's own
 // attributes, not CSS: the image copier draws an SVG's shapes without their stylesheet rules.
 
 const INK = '#e6e8ec'; // --ck-text
@@ -11,7 +14,8 @@ const RED = '#ff5a5a';
 const GREEN = '#3ecf8e';
 const GOLD = '#f4b740';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { popScale } from './popScale';
 import { MARKS, markIcons, markWords, partAllowed, shownIcons, toggleMark, WHOLE_GAME, wholeGame, type MarkDef, type MarkIcon } from './marks';
 import type { GameNote, SlateNotes } from './notes';
 
@@ -88,9 +92,8 @@ function MenuIcon({ m }: { m: MarkDef }) {
 const MENU_W = 236;
 
 /** The card's spot and its menu. */
-export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; gameId: string; note: GameNote; label: string }) {
+export function MarksSpot({ store, gameId, note, label, stacked = false }: { store: SlateNotes; gameId: string; note: GameNote; label: string; /** NoteLive: in the copy's stacked corner, under the label and ⇄ (CK-67) */ stacked?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<CSSProperties>();
   const spot = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const marks = note.marks ?? [];
@@ -98,13 +101,27 @@ export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; g
   const set = (next: string[]) => store.set(gameId, { marks: next.length ? next : undefined }, true);
   // under the spot, its right edge on the spot's, kept inside the window
   useLayoutEffect(() => {
-    if (!open || !spot.current) return;
+    const m = menu.current;
+    if (!open || !spot.current || !m) return;
     const r = spot.current.getBoundingClientRect();
-    const h = menu.current?.offsetHeight ?? 0;
-    const left = Math.max(4, Math.min(r.right - MENU_W, window.innerWidth - MENU_W - 4));
+    m.style.transform = '';
+    m.style.left = '0px';
+    m.style.top = '0px';
+    // where (0, 0) lands and how big the box draws it: a scaled host makes fixed relative to its own box
+    const o = m.getBoundingClientRect();
+    const k = m.offsetWidth ? o.width / m.offsetWidth : 1;
+    const s = popScale(spot.current);
+    const w = m.offsetWidth * s;
+    const h = m.offsetHeight * s;
+    const left = Math.max(4, Math.min(r.right - w, window.innerWidth - w - 4));
     const below = r.bottom + 4;
-    const top = h && below + h > window.innerHeight - 4 ? Math.max(4, r.top - 4 - h) : below;
-    setPos({ left, top, width: MENU_W });
+    const top = below + h > window.innerHeight - 4 ? Math.max(4, r.top - 4 - h) : below;
+    m.style.left = `${(left - o.left) / k}px`;
+    m.style.top = `${(top - o.top) / k}px`;
+    const t = s / k;
+    m.style.transform = Math.abs(t - 1) < 1e-6 ? '' : `scale(${t})`;
+    m.style.transformOrigin = Math.abs(t - 1) < 1e-6 ? '' : '0 0';
+    m.style.visibility = '';
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -140,7 +157,7 @@ export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; g
       <button
         ref={spot}
         type="button"
-        className="ck-marks"
+        className={`ck-marks${stacked ? ' ck-marks-static ck-marks-live' : ''}`}
         data-testid="marks-spot"
         data-capture-exclude={marks.length ? undefined : 'true'}
         data-marks={marks.join(' ') || undefined}
@@ -154,7 +171,7 @@ export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; g
         {marks.length ? <MarkIcons marks={marks} /> : <Eyes faint />}
       </button>
       {open && (
-        <div ref={menu} className="ck-marks-menu" role="dialog" aria-label={`Marks for ${label}`} data-testid="marks-menu" data-capture-exclude="true" style={pos ?? { visibility: 'hidden', left: 0, top: 0, width: MENU_W }}>
+        <div ref={menu} className="ck-marks-menu" role="dialog" aria-label={`Marks for ${label}`} data-testid="marks-menu" data-capture-exclude="true" style={{ visibility: 'hidden', left: 0, top: 0, width: MENU_W }}>
           <div className="ck-marks-sec">Watch</div>
           <div className="ck-marks-watch">{group('watch').map(btn)}</div>
           <div className="ck-marks-part" role="group" aria-label="Which part" data-disabled={!canPart || undefined}>

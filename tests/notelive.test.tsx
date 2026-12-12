@@ -25,7 +25,7 @@ describe('SlateCopy editNotes (NoteLive)', () => {
     store.set(games[0]!.gameId, { pre: 'Watch the starters' }, true);
     const live = render(<SlateCopy data={data} games={games} cols={2} cardWidth={944} timeZone="UTC" notes={store} editNotes />).container;
     const still = render(<SlateCopy data={data} games={games} cols={2} cardWidth={944} timeZone="UTC" notes={store} />).container;
-    const strip = (c: HTMLElement) => c.innerHTML.replace(/ data-editable="true"/g, '').replace(/<button[^>]*data-testid="note-switch"[^>]*>⇄<\/button>/g, '').replace(/<(a|span)[^>]*data-testid="slate-countdown"[^>]*>[^<]*<\/\1>/, '');
+    const strip = (c: HTMLElement) => c.innerHTML.replace(/ data-editable="true"/g, '').replace(/<button[^>]*data-testid="note-switch"[^>]*>⇄<\/button>/g, '').replace(/<button[^>]*data-testid="marks-spot"[^>]*>.*?<\/button>/g, '').replace(/<(a|span)[^>]*data-testid="slate-countdown"[^>]*>[^<]*<\/\1>/, '');
     // the live copy's header also has the countdown link (CK-22); never in images
     expect(live.querySelectorAll('[data-testid="slate-countdown"]')).toHaveLength(1);
     expect(still.querySelectorAll('[data-testid="slate-countdown"]')).toHaveLength(0);
@@ -36,6 +36,9 @@ describe('SlateCopy editNotes (NoteLive)', () => {
     expect(live.querySelectorAll('.ck-gnote-head-stack [data-testid="note-switch"]')).toHaveLength(games.length);
     expect(still.querySelectorAll('[data-testid="note-switch"]')).toHaveLength(0);
     expect(still.querySelectorAll('[data-editable]')).toHaveLength(0);
+    // CK-67: the clickable marks spot (faint eyes, no mark set) under the label and ⇄ on every live card; never in images
+    expect(live.querySelectorAll('.ck-gnote-head-stack button[data-testid="marks-spot"] .ck-mark-faint')).toHaveLength(games.length);
+    expect(still.querySelectorAll('[data-testid="marks-spot"]')).toHaveLength(0);
   });
 
   it('a click opens the field (focused, the text in it, ⇄ under the label); typing saves to the game; Enter adds a line', () => {
