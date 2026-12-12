@@ -5,7 +5,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { CalendarView, LeagueWeekView, TeamMonthGrid, TEAM_SCALE_MAX } from '../src/components/CalendarView';
-import { SCORE3_EM, busiestDayHeight, columnHeight, MONTH_LINE, MONTH_LINE_WIDTH, monthCellInner, scaleLine, timeGroups, WEEK_HEAD_H, WEEK_SCALE_FILL, WEEK_SCALE_MAX, weekScale, lineWidth } from '../src/components/dayflow';
+import { SCORE3_EM, busiestDayHeight, columnHeight, MONTH_LINE, MONTH_LINE_WIDTH, monthCellInner, scaleLine, timeGroups, WEEK_HEAD_H, WEEK_SCALE_FILL, WEEK_SCALE_MAX, weekScale, lineWidth, FX_COMPACT_EM, ONE_LINE, ONE_LINE_MIN_FONT, oneLineScale, oneLineWidth, scaleOneLine } from '../src/components/dayflow';
+import { FATIGUE_LEGEND_H } from '../src/components/FatigueMark';
 import { data } from './feed';
 import { hasNationalTv, nationalTv, teamGames } from '../src/data/model';
 
@@ -50,14 +51,55 @@ describe('weekScale (1-week League Calendar)', () => {
   });
 });
 
+describe('oneLineScale (CK-60: one line per game)', () => {
+  const busiest = busiestDayHeight(data.byDate, 'America/Sao_Paulo', undefined, ONE_LINE);
+  // 1920 × 1080 with the bookmarks bar: a 1920 × 913 viewport; the week's cells measured 249 px inside, ~700 px tall
+  const w = monthCellInner(1840);
+  const h = 700;
+
+  it('the widest line (both teams’ full chip sets, scores, TV) fills the cell: it fits, one more step does not', () => {
+    const s = oneLineScale(w, h, busiest)!;
+    expect(oneLineWidth(scaleOneLine(s))).toBeLessThanOrEqual(w - 1);
+    expect(oneLineWidth(scaleOneLine(s + 0.01))).toBeGreaterThan(w - 1);
+    // the reached size at 1920 (aim was 14 px; written here so a change shows): 0.83 × 11 px = 9.13 px
+    expect(s).toBe(0.83);
+  });
+
+  it('the season’s busiest day fits the column below the day header (every day checked)', () => {
+    const s = oneLineScale(w, h, busiest)!;
+    for (const games of data.byDate.values()) expect(columnHeight(timeGroups(games, 'America/Sao_Paulo'), scaleOneLine(s)) + WEEK_HEAD_H).toBeLessThanOrEqual(h);
+    // a short cell: height decides
+    const short = oneLineScale(w, 24 + busiest * 0.8, busiest)!;
+    expect(short).toBe(0.8);
+  });
+
+  it('a day without scores drops the score slots; the empty chip slots stay (the "@" at one x)', () => {
+    const L = scaleOneLine(1);
+    expect(oneLineWidth(L) - oneLineWidth(L, false)).toBe(2 * ONE_LINE.score);
+    expect(oneLineWidth(L)).toBeCloseTo(2 * (14 + 1 + 28 + 2 + FX_COMPACT_EM * 7.9 + 2 + 22) + 12 + 2 + 15, 6);
+  });
+
+  it('too small to read (under ONE_LINE_MIN_FONT): undefined, the two-row line stays (1280 px window)', () => {
+    expect(oneLineScale(monthCellInner(1248), 2000, busiest)).toBeUndefined();
+    const v = render(<LeagueWeekView data={data} start="2026-11-15" tvOnly={false} size={{ width: 1248, height: 800 }} onSelectDate={() => {}} />).container.querySelector('.ck-week-view')!;
+    expect(v.getAttribute('data-line')).toBe('two');
+    expect(v.getAttribute('data-scale')).toBe('1');
+    expect(oneLineScale(5000, 5000, busiest)).toBe(WEEK_SCALE_MAX);
+    expect(ONE_LINE_MIN_FONT).toBe(8);
+  });
+});
+
 describe('week view sizes', () => {
-  it('1920 px: lines scaled 1.25× (logos, tricodes, labels, TV pill, B2B dot, score, line width all scaled)', () => {
+  it('1920 px: one line per game (CK-60), every length of ONE_LINE scaled, the line as wide as the cell', () => {
     const v = render(<LeagueWeekView data={data} start="2026-12-27" tvOnly={false} size={XL} onSelectDate={() => {}} />).container.querySelector('.ck-week-view')!;
+    expect(v.getAttribute('data-line')).toBe('one');
     const s = Number(v.getAttribute('data-scale'));
-    expect(s).toBe(1.25);
-    for (const [name, base] of [['--ck-logo', 16], ['--ck-font', 11], ['--ck-label-font', 10], ['--ck-pill', 15], ['--ck-dot', 5], ['--ck-at-font', 9], ['--ck-score', 16], ['--ck-line', 155]] as const) {
+    expect(s).toBe(oneLineScale(monthCellInner(XL.width), XL.height - 10 - FATIGUE_LEGEND_H * Math.max(1, s), busiestDayHeight(data.byDate, undefined, undefined, ONE_LINE)));
+    for (const [name, base] of [['--ck-logo', 14], ['--ck-font', 11], ['--ck-label-font', 10], ['--ck-pill', 15], ['--ck-at-font', 9], ['--ck-score', 22], ['--ck-fx-side', 2]] as const) {
       expect(vars(v).getPropertyValue(name), name).toBe(`${base * s}px`);
     }
+    expect(parseFloat(vars(v).getPropertyValue('--ck-line'))).toBeCloseTo(oneLineWidth(scaleOneLine(s)), 6);
+    expect(parseFloat(vars(v).getPropertyValue('--ck-score-font'))).toBeCloseTo(11 * s, 6); // scores at the tricodes' size
   });
 
   it('a narrow widget keeps the full-size 155 px line (scale 1)', () => {

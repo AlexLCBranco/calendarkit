@@ -284,8 +284,8 @@ test('league week view fits without page scroll (1920×1080 and 1280×900): ever
     let maxScroll = 0;
     const size = await page.evaluate(() => ({ scale: Number(document.querySelector<HTMLElement>('.ck-week-view')!.dataset.scale), line: document.querySelector('.ck-month-game')!.getBoundingClientRect().width, logo: document.querySelector('.ck-month-game .ck-logo-backing')?.getBoundingClientRect().width ?? 0 /* 0: every game of the week is final */, font: getComputedStyle(document.querySelector('.ck-mtri')!).fontSize }));
     console.log(`[${P}] scale ${size.scale}, line ${size.line} px, logo ${size.logo} px, tricode ${size.font}`);
-    // the aligned 155 px line: about 1.25× at 1920 (1.5× with the 119 px line), 1× at 1280
-    expect(size.scale).toBeGreaterThanOrEqual(P === 'desktop-xl' ? 1.25 : 1);
+    // 1280: the aligned 155 px two-row line at 1×; 1920: one line per game (CK-60), width-bound at 0.83× of ONE_LINE
+    expect(size.scale).toBeGreaterThanOrEqual(P === 'desktop-xl' ? 0.83 : 1);
     for (let guard = 0; guard < 40; guard++) {
       const r = await page.evaluate(() => {
         const cells = [...document.querySelectorAll<HTMLElement>('.ck-week-view [role="gridcell"]')];

@@ -226,16 +226,69 @@
   text-align: center;
   letter-spacing: -0.03em;
 }
-/* 2-week mode: tighter cell padding and day header, so the two rows fit a 1280 × 900 window (see
-   TWO_WEEK_SPACING in dayflow.ts; game lines keep their size) */
-.ck-week-view[data-weeks='2'] .ck-month-cell {
-  padding: 2px;
-  gap: 1px;
+
+/* One line per game (data-line="one", ONE_LINE in dayflow.ts): logo · AWAY · its chips · score · "@" · score · its
+   chips · HOME · logo · TV/OT, as wide as the day column. The link's subgrid keeps its parts on the line's columns
+   (1–15); the two Fatigue components sit on the same row in columns 5 and 11 (beside their team), the TV slot in 17.
+   Every slot is reserved, so the "@" is at one x down a day. */
+.ck-week-view[data-line='one'] .ck-month-game,
+.ck-week-view[data-line='one'] .ck-month-game.ck-month-fx {
+  grid-template-columns:
+    var(--ck-logo) var(--ck-gap) var(--ck-tri) var(--ck-fx-side) var(--ck-fx-w) var(--ck-sgap) var(--ck-score)
+    var(--ck-sep) var(--ck-score) var(--ck-sgap) var(--ck-fx-w) var(--ck-fx-side) var(--ck-tri) var(--ck-gap)
+    var(--ck-logo) var(--ck-pill-gap) var(--ck-pill);
+  grid-template-rows: var(--ck-logo);
+  row-gap: 0;
+  height: var(--ck-logo);
 }
-.ck-week-view[data-weeks='2'] .ck-wday {
-  padding-top: 1px;
-  padding-bottom: 1px;
+.ck-week-view[data-line='one'] .ck-mline {
+  grid-column: 1 / 16;
 }
-.ck-week-view[data-weeks='2'] .ck-month-day {
-  margin-top: 1px;
+.ck-week-view[data-line='one'] .ck-mline > :nth-child(1) { grid-column: 1; }
+.ck-week-view[data-line='one'] .ck-mline > :nth-child(2) { grid-column: 3; }
+.ck-week-view[data-line='one'] .ck-mline > :nth-child(3) { grid-column: 7; }
+.ck-week-view[data-line='one'] .ck-mline > :nth-child(4) { grid-column: 8; }
+.ck-week-view[data-line='one'] .ck-mline > :nth-child(5) { grid-column: 9; }
+.ck-week-view[data-line='one'] .ck-mline > :nth-child(6) { grid-column: 13; }
+.ck-week-view[data-line='one'] .ck-mline > :nth-child(7) { grid-column: 15; }
+.ck-week-view[data-line='one'] .ck-month-game > .ck-tv-slot { grid-column: 17; }
+/* the chips: on the line's row, after the link (so they take the pointer over its empty columns) */
+.ck-week-view[data-line='one'] .ck-month-game > .ck-mfx {
+  display: contents;
+}
+.ck-week-view[data-line='one'] .ck-mfx > .ck-fx {
+  grid-row: 1;
+  height: 1.4em;
+}
+.ck-week-view[data-line='one'] .ck-mfx > .ck-fx:first-child { grid-column: 5; }
+.ck-week-view[data-line='one'] .ck-mfx > .ck-fx:last-child { grid-column: 11; }
+/* a day without a score yet: no score slots, the teams close around the "@" */
+.ck-week-view[data-line='one'] .ck-noscore {
+  --ck-score: 0px;
+}
+/* the legend under the grid: at the lines' size, on one line (its keys in em) */
+.ck-week-view[data-line='one'] > .ck-fm-legend {
+  font-size: var(--ck-font);
+  height: calc(var(--ck-font) * 16 / 11);
+  line-height: calc(var(--ck-font) * 16 / 11);
+  margin-top: calc(var(--ck-font) * 6 / 11);
+}
+.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.1em;
+}
+.ck-week-view[data-line='one'] > .ck-fx-legend .ck-fx-b2b {
+  height: 1.18em;
+  padding: 0 0.27em;
+  font-size: 0.91em;
+  vertical-align: -0.18em;
+}
+.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-chip,
+.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-rest {
+  font-size: 0.82em;
+}
+.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-rest {
+  padding: 0 0.44em;
+  line-height: 1.44em;
 }

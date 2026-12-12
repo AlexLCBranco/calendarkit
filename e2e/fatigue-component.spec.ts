@@ -103,9 +103,20 @@ for (const size of SIZES) {
           const logos = [...l.querySelectorAll('.ck-mline > .ck-logo-backing, .ck-mline > .ck-logo-empty')].map((e) => e.getBoundingClientRect());
           const [a, h] = fx.map((e) => e.getBoundingClientRect());
           fx.forEach((e) => widths.add(e.getBoundingClientRect().width.toFixed(2)));
-          // the away component starts under the away logo, the home one ends under the home logo; they don't touch
-          if (Math.abs(a!.left - logos[0]!.left) > 0.5) bad.push(`${l.dataset.gameId} away not under its logo`);
-          if (Math.abs(h!.right - logos[1]!.right) > 0.5) bad.push(`${l.dataset.gameId} home not under its logo`);
+          if (l.closest('.ck-week-view')!.getAttribute('data-line') === 'one') {
+            // one line (CK-60, 1920): each team's components beside its tricode, on the line's row, the "@" between them
+            const [ta, th] = [...l.querySelectorAll('.ck-mtri-text')].map((e) => e.getBoundingClientRect());
+            const at = l.querySelector('.ck-at')!.getBoundingClientRect();
+            const row = l.getBoundingClientRect();
+            if (!(ta!.right <= a!.left + 0.5 && a!.right <= at.left + 0.5)) bad.push(`${l.dataset.gameId} away not beside its team`);
+            if (!(at.right <= h!.left + 0.5 && h!.right <= th!.left + 0.5)) bad.push(`${l.dataset.gameId} home not beside its team`);
+            if (a!.top < row.top - 0.5 || h!.bottom > row.bottom + 0.5) bad.push(`${l.dataset.gameId} not on the line`);
+          } else {
+            // two rows (1280): the away component starts under the away logo, the home one ends under the home logo
+            if (Math.abs(a!.left - logos[0]!.left) > 0.5) bad.push(`${l.dataset.gameId} away not under its logo`);
+            if (Math.abs(h!.right - logos[1]!.right) > 0.5) bad.push(`${l.dataset.gameId} home not under its logo`);
+          }
+          // they don't touch
           if (a!.right > h!.left - 4) bad.push(`${l.dataset.gameId} components too close`);
           const cell = l.closest('.ck-month-cell')!.getBoundingClientRect();
           if (h!.bottom > cell.bottom + 0.5 || h!.right > cell.right + 0.5) bad.push(`${l.dataset.gameId} outside its cell`);
@@ -261,7 +272,7 @@ for (const size of SIZES) {
       for (const l of document.querySelectorAll<HTMLElement>('.ck-month-game')) {
         const fx = [...l.querySelectorAll('.ck-mfx .ck-fx')].map((e) => e.getBoundingClientRect());
         if (fx.length !== 2) continue;
-        const line = l.querySelector('.ck-mline')!.getBoundingClientRect();
+        const line = l.getBoundingClientRect();
         if (fx[0]!.right > fx[1]!.left - 4) bad.push(`${l.dataset.gameId} too close`);
         if (fx[0]!.left < line.left - 0.5 || fx[1]!.right > line.right + 0.5) bad.push(`${l.dataset.gameId} outside the line`);
       }
@@ -272,8 +283,10 @@ for (const size of SIZES) {
     // less height); 1 — games with only a break now get the fatigue row too,
     // so the busiest day is taller; then 1.1 at 1920 × 911 again — the one-row bar gives the week 34 px back; 1.05 since
     // every game shows its rest (2-day marks too), so nearly every line has a fatigue row
-    // 1 at both sizes since CK-25: the pinned header leaves the week view 36 px less than the old one-row bar did
-    expect(row.scale).toBe('1');
-    expect(row.tri).toBe('11px');
+    // 1 at both sizes since CK-25: the pinned header leaves the week view 36 px less than the old one-row bar did;
+    // 1920 since CK-60: one line per game, the chips beside the teams (0.83, 9.13 px: width-bound)
+    const one = size.width >= 1920;
+    expect(row.scale).toBe(one ? '0.83' : '1');
+    expect(row.tri).toBe(one ? '9.13px' : '11px');
   });
 }

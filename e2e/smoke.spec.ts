@@ -141,10 +141,12 @@ test('league week view: every game listed with local logos, no broken images, no
     const line = /^[A-Z]{3}(?:@[A-Z]{3}|\d{1,3}@\d{1,3}[A-Z]{3}(?:\d?OT\d?)?)(?:TV|LIVE)*$/;
     expect(r.lineTexts.every((t) => line.test(t)), r.lineTexts.find((t) => !line.test(t))).toBe(true);
     if (project === 'desktop' || project === 'desktop-xl') {
-      // the one-week lines are scaled to the day cell: at least the 11 px / 16 px line at 1280 and 1920
-      expect(r.scale).toBeGreaterThanOrEqual(1);
-      expect(parseFloat(r.font)).toBeGreaterThanOrEqual(11);
-      expect(r.logo).toBeGreaterThanOrEqual(16);
+      // the one-week lines are scaled to the day cell: at least the 11 px / 16 px two-row line at 1280; at 1920 one
+      // line per game (CK-60), 9.13 px letters and 11.6 px logos, the widest line as wide as the cell
+      const one = project === 'desktop-xl';
+      expect(r.scale).toBeGreaterThanOrEqual(one ? 0.83 : 1);
+      expect(parseFloat(r.font)).toBeGreaterThanOrEqual(one ? 9.13 : 11);
+      expect(r.logo).toBeGreaterThanOrEqual(one ? 11.6 : 16);
     }
     // the aligned 155 px line: one column of games per day at 1280 and 1920
     expect(r.cols).toBe(1);

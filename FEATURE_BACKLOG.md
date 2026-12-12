@@ -6,31 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-60 — League calendar: games you can read without squinting
-**In short:** In the league's week, every game is one wide line with much bigger text, and nothing has to be squinted at.
-**Batch:** B
-**Answered (2026-12-11):** measured at 1920 × 913 (cell ~249 px inside, chips ~66 px each at today's 11 px), every chip on the line allows only about 9.4 px, smaller than today; which trade-off? → build it as written, the largest size that fits, and report the reached size.
-From the owner, 2026-12-11, with a screenshot of the league's week of Dec 6 – 12 (v1.109.1): "lets fix this section of
-the website that ive never used really cause its trash", and "first thing is not having to squint my eyes to look at
-these fucking games".
-Today (from the screenshot and the code): each game takes two lines (the teams and score, then the rest chips under each
-team), uses about half of its column's width, and the text is tiny. The size comes from `weekScale` in `dayflow.ts`,
-which fits the season's busiest day in the column's height, so two lines per game halve the size.
-- One line per game, as wide as the column: logo, team, its chips, score, "@", score, its chips, team, logo, then the
-  TV / OT mark. The chips sit beside their team, on the same line, not under it. No chip is dropped or moved to hover.
-- With one line per game, the size is worked out again so the rows fill the column's width and the busiest day of the
-  season still fits its column with no scroll bar, in the column or on the page (full-size window at 1920 × 1080 with
-  the bookmarks bar on).
-- Aim: team letters and scores at 14px or more on that window. If that can't be reached with the rules above, don't
-  drop anything to get there: build the largest size that fits, and give the reached size in the report.
-- The loser's letters and score stay dimmed but clearly readable (a contrast of at least 4.5 to 1 on the background).
-- Days with no score keep the teams close around the "@" (no empty score gaps), as today.
-- The legend under the grid grows with the same size, on one line.
-- Clicks, hovers, live scores, "TV only" and copy as image keep working as today. No slowdown.
-**Tests:** unit for the new size rule (busiest day fits, the width fills); e2e at 1920 × 1080: each game is one line, the
-letters' and scores' measured size is 14px or more (or the reached size, written in the test), no scroll bar on a 13-game
-and on the busiest day, the loser's contrast, the existing week-view and speed tests pass.
-
 ### CK-61 — League calendar: big nights and holidays stand out
 **In short:** In the league's week, national TV games, Cup games, holidays and your own watch marks jump out, and a holiday says how many days away it is.
 **Batch:** B

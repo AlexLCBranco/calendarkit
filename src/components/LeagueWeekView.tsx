@@ -7,7 +7,7 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { finalScore, hasNationalTv, nationalTv, overtime, teamLabel, type CalendarData } from '../data/model';
 import { leagueWeek } from './calendarState';
 import { CopyButton } from './CopyButton';
-import { busiestDayHeight, scoreFontFor, lineWidth, monthCellInner, ROOMY_WIDTH, scaleLine, timeGroups, weekScale } from './dayflow';
+import { busiestDayHeight, FX_COMPACT_EM, lineWidth, monthCellInner, ONE_LINE, oneLineScale, oneLineWidth, ROOMY_WIDTH, scaleLine, scaleOneLine, scoreFontFor, timeGroups, weekScale } from './dayflow';
 import { hasFatigue, leagueFatigue, type TeamFatigue } from '../data/fatigue';
 import { Fatigue } from './Fatigue';
 import { FATIGUE_LEGEND_H, FatigueLegend, FatigueMark } from './FatigueMark';
@@ -103,6 +103,11 @@ export function MonthGameLine({ data, game: snapshotGame, gameLink }: { data: Ca
   );
 }
 
+/** The legend line's height (px) at line scale `s`: FATIGUE_LEGEND_H at 11 px, growing with the lines (never smaller). */
+const legendHeight = (s: number) => FATIGUE_LEGEND_H * Math.max(1, s);
+/** A day whose lines keep the score slots: a game is final, or the day has come (live scores can arrive). */
+const scoreDay = (games: ScheduleGame[], date: string, today?: string) => games.some((g) => g.status === 'final') || (today !== undefined && date <= today);
+
 /**
  * League → Calendar: 7 equal day columns, one week, every game of each day at full line size
  * (logos + tricodes, "AWAY @ HOME"; TV pill; fatigue marks on the tricodes), grouped by local tip-off time, one column
@@ -116,6 +121,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
     return (g: ScheduleGame) => [...(fat.get(g.gameId)?.values() ?? [])].some(hasFatigue);
   }, [data]);
   const busiest = useMemo(() => busiestDayHeight(data.byDate, timeZone, fxGame), [data, timeZone, fxGame]);
+  const busiestOne = useMemo(() => busiestDayHeight(data.byDate, timeZone, undefined, ONE_LINE), [data, timeZone]);
   const grid = useRef<HTMLDivElement>(null);
   // Undefined until measured, and the days' games render only then. Before, the first render laid out every
   // line at scale 1, the measure (a forced layout) changed the scale and everything rendered and laid out again — on
@@ -129,8 +135,14 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
   }, [size.width, size.height]);
   const measured = gridTop !== undefined;
   const pad = size.width < ROOMY_WIDTH ? 2 : 4;
-  const scale = weekScale(monthCellInner(size.width), size.height - (gridTop ?? 0) - FATIGUE_LEGEND_H - 2 * pad - 2, busiest);
-  const L = scaleLine(scale);
+  const cellW = monthCellInner(size.width);
+  const cellH = size.height - (gridTop ?? 0) - 2 * pad - 2;
+  // one line per game where its tricodes stay readable (ONE_LINE_MIN_FONT), else the two-row line; the legend grows
+  // with the lines, so its height is taken out at the scale it will have
+  const one = oneLineScale(cellW, cellH - FATIGUE_LEGEND_H, busiestOne);
+  const oneScale = one === undefined ? undefined : oneLineScale(cellW, cellH - legendHeight(one), busiestOne);
+  const scale = oneScale ?? weekScale(cellW, cellH - FATIGUE_LEGEND_H, busiest);
+  const L = oneScale !== undefined ? scaleOneLine(scale) : scaleLine(scale);
   const vars = {
     '--ck-logo': `${L.logo}px`,
     '--ck-gap': `${L.gap}px`,
@@ -148,8 +160,11 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
     '--ck-group-gap': `${L.groupGap}px`,
     '--ck-label-line': String(L.labelLine),
     '--ck-dot': `${L.dot}px`,
-    '--ck-score-font': `${scoreFontFor(L.score)}px`, // not L.scoreFont: see scoreFontFor
-    '--ck-line': `${lineWidth(L)}px`,
+    // not L.scoreFont: see scoreFontFor; one line: the tricodes' size (its slot allows a hair more)
+    '--ck-score-font': `${oneScale !== undefined ? Math.min(L.font, scoreFontFor(L.score)) : scoreFontFor(L.score)}px`,
+    '--ck-line': `${oneScale !== undefined ? oneLineWidth(L) : lineWidth(L)}px`,
+    '--ck-fx-side': `${L.fxSide ?? 0}px`,
+    '--ck-fx-w': `${FX_COMPACT_EM * L.fxFont}px`,
     '--ck-fx-row': `${L.fxRow}px`,
     '--ck-fx-gap': `${L.fxGap}px`,
     '--ck-fx-font': `${L.fxFont}px`,
@@ -157,7 +172,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
   const dates = leagueWeek(start);
 
   return (
-    <section className={`ck-week-view${size.width < ROOMY_WIDTH ? ' ck-month-tight' : ''}`} aria-label="League week" data-scale={scale} style={vars}>
+    <section className={`ck-week-view${size.width < ROOMY_WIDTH ? ' ck-month-tight' : ''}`} aria-label="League week" data-scale={scale} data-line={oneScale !== undefined ? 'one' : 'two'} style={vars}>
       <div ref={grid} className="ck-grid ck-week-grid" role="grid">
         {dates.map((date) => {
           const all = data.byDate.get(date) ?? [];
@@ -189,7 +204,8 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
               </div>
               {games.length > 0 && <CopyButton hover label="Copy day as image" of=".ck-month-cell" testId="copy-day" />}
               {games.length > 0 && measured && (
-                <div className="ck-month-day" style={{ gridTemplateColumns: 'var(--ck-line)' }}>
+                // no score slots on a day without a score yet (no final game, and the day still to come)
+                <div className={`ck-month-day${scoreDay(games, date, today) ? '' : ' ck-noscore'}`} style={{ gridTemplateColumns: 'var(--ck-line)' }}>
                   <div className="ck-mcol">
                     {timeGroups(games, timeZone).map((grp) => (
                       <div key={grp.label} className="ck-tgroup">
