@@ -10,6 +10,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - CK-64 — The menu's second row in three zones: team left, date centre, view right (v1.118.0)
   On the Schedule pages and the Slate the row under the main tabs has All teams joined to the team box, then Injuries and the team's place on the left, the date under the middle of the main tabs, and List | Calendar (plus 1 week | 2 weeks | Month) at the right edge, with the selected switch a blue tint; the "December 2026" at the row's end is gone.
 
+### Internal
+- Tests read the short day ("Fri, Dec 11") and the new row; Batch D report
+
 ## 2026-12-11
 - CK-63 — Matchup view: the two teams' lists side by side (v1.117.0)
   The matchup page has a List | Calendar switch: List puts the away team's list on the left and the home team's on the right with the dates once in the middle, so a day is one line across both; rows keep the time, both teams' tiredness chips, the matchup and score, the record and streak (game number, series, ↗ and TV moved into the row's hover).

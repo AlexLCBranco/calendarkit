@@ -212,7 +212,7 @@ const BUSY_NIGHT = '2026-11-02';
 const SHORT = { width: 1920, height: 700 };
 async function openBusyNight(page: Page, base = CURRENT) {
   await page.goto(`${base}/?view=league&layout=list&date=${BUSY_NIGHT}`);
-  await expect(page.getByTestId('day-title')).toContainText('November 2');
+  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 2\b/); // the old build (compared against) has the long day
   await page.waitForFunction(() => [...document.images].every((i) => i.complete));
   await page.getByTestId('league-list').evaluate((el) => (el.scrollTop = 0));
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -239,7 +239,7 @@ test('wheel-scrolling the League List within a busy night: frame times, main-thr
   await openBusyNight(page);
   expect(await page.getByTestId('league-list').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(100);
   await wheel(page, 'league-list', -1500);
-  await expect(page.getByTestId('day-title')).toContainText('November 2');
+  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 2\b/); // the old build (compared against) has the long day
 });
 
 test('League List day by day: 20 × "Next day", frame times and main-thread time', async ({ page, browser }) => {

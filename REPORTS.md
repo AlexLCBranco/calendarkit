@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-12 — Batch D: CK-64, CK-65
+
+**Built:** CK-64 — the second row in three zones (v1.118.0): All teams and the team box joined in one outline, Injuries as a box, the team's place as quiet text on the left; the date box under the middle of the main tabs (measured: within 1px at 1920 × 1080, the same on the team list, team calendar, league list and Slate); List | Calendar (and 1 week | 2 weeks | Month) against the right edge; the selected tab a blue tint with blue text; the "December 2026" at the row's end gone. Header still 92px, one line.
+CK-65 — the date control is one box (v1.119.0): ‹ date › and the calendar button in one outline with thin lines either side of the date; "Fri, Dec 11" (no year), months still "December 2026"; Today its own box after it. Also on the matchup page's date control.
+**Choices made without asking:** the date box itself is what sits under the tabs' middle (Today hangs to its right), as the spec's test reads; in a narrow window, if the left or right controls would touch it, the date drops back into the row after the team controls instead of overlapping; "All teams" lit = the same blue tint as the switches (not the old solid blue); a picked team keeps its tint with a thin blue ring inside the shared outline; the months loaded ("October – November 2026") are kept for screen readers only. The Standings' small date navigator is its own control and was not changed.
+**Cup and Standings beside it:** Cup's row is its underlined sub-tabs (Groups, Bracket, …) at the left with nothing else, so it reads as a different, quieter row; Standings' row is the season chips plus the column-set switch, which still uses the old solid blue fill for the selected tab — the two styles now differ from the Schedule row. Screenshot: docs/design/shots/2026-12-12-v1.118.0-row-three-zones.png (bottom two rows).
+**Blocked:** none. **Ideas added:** none. **Test by hand:** whether the new row reads well on your screen (look and feel can't be automated).
+
 ## 2026-12-11 — Batch C: CK-62, CK-63
 
 **Built:** CK-62 — Matchup view (v1.116.0): a click on the "@" / "vs" of any game (league list and calendar, team list and calendar, Slate cards, Cup schedule) opens both teams' lanes, away on top, over 14 days (7 before, 6 after); the game's column is lit in both lanes, other meetings lighter; arrows ±7 days; own address, reload, shared link, back / forward; tab title "SAS @ BOS — schedules". Lane text is sized to the largest that fits every cell on show: at 1920 × 913 it was at least the team's 2-weeks calendar (scale 1.85) in all 30 games sampled across the season (1.85–2.05).
