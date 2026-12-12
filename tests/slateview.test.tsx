@@ -36,20 +36,20 @@ describe('Slate view', () => {
     open();
     const title = () => screen.getByTestId('day-title').textContent;
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(title()).toBe('Mon, Nov 16, 2026');
+    expect(title()).toBe('Mon, Nov 16');
     expect(cards().sort()).toEqual(dayGames('2026-11-16'));
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
-    expect(title()).toBe('Sat, Nov 14, 2026');
+    expect(title()).toBe('Sat, Nov 14');
     fireEvent.click(screen.getByLabelText('Next day'));
-    expect(title()).toBe('Sun, Nov 15, 2026');
+    expect(title()).toBe('Sun, Nov 15');
     // modifiers and fields keep their own arrow keys
     fireEvent.keyDown(window, { key: 'ArrowRight', shiftKey: true });
     fireEvent.keyDown(screen.getByLabelText('TV games only'), { key: 'ArrowRight' });
-    expect(title()).toBe('Sun, Nov 15, 2026');
+    expect(title()).toBe('Sun, Nov 15');
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     fireEvent.click(screen.getByRole('button', { name: 'Today' }));
-    expect(title()).toBe('Sun, Nov 15, 2026');
+    expect(title()).toBe('Sun, Nov 15');
   });
 
   it('no week toggle, no "All teams"; the team box opens the team’s List in Schedule (CK-48) and the Slate section comes back', () => {

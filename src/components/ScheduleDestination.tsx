@@ -18,7 +18,7 @@ import { DatePicker } from './DatePicker';
 import { WEEK_MIN_WIDTH } from './dayflow';
 import { DestinationFrame, leagueListWidth, SelectionCopyStage, useSelectionCopy, type DestinationApi, type DestinationProps } from './destination';
 import { FatigueLegend } from './FatigueMark';
-import { FATIGUE_SLOTS_MIN_WIDTH, leagueListStyle, LeagueListView, ListDaySection, listDays, listTitle, nearestDay } from './LeagueListView';
+import { FATIGUE_SLOTS_MIN_WIDTH, dayTitle, leagueListStyle, LeagueListView, ListDaySection, listDays, listTitle, nearestDay } from './LeagueListView';
 import { LeagueWeekView } from './LeagueWeekView';
 import { hoverHandlers, useClearHover, useHoverRow, usePinRow } from './MapHover';
 import { MonthNavigator } from './MonthNavigator';
@@ -220,7 +220,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     const cur = nearestDay(days, state.date);
     const i = days.findIndex((d) => d.date === cur);
     nav = {
-      title: listTitle(cur, compact || barShort),
+      title: dayTitle(cur),
       unit: 'day',
       testId: 'day-title',
       onPrev: () => days[i - 1] && update({ date: days[i - 1]!.date }),
@@ -464,7 +464,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       )}
     <div className="ck-period-wrap ck-date-block" data-testid="date-block">
       {team && list && !compact ? (
-        <TeamListNav short={barShort} store={teamTop} games={teamPickGames} atNext={teamAtNext} pick={{ open: datePick, onToggle: () => setDatePick((o) => !o) }} onDate={(d) => teamList.current?.toDate(d)} onToday={() => (jump(), teamList.current?.toNext())} />
+        <TeamListNav store={teamTop} games={teamPickGames} atNext={teamAtNext} pick={{ open: datePick, onToggle: () => setDatePick((o) => !o) }} onDate={(d) => teamList.current?.toDate(d)} onToday={() => (jump(), teamList.current?.toNext())} />
       ) : (
         nav && <PeriodNav {...nav} />
       )}
@@ -733,17 +733,17 @@ function teamListMonths(games: readonly ScheduleGame[]): string[] {
 
 /**
  * Team List's date block (the same ‹ date › · calendar · Today as every view): the date of the row at
- * the top ("Sunday, November 15, 2026") from the store, so scrolling re-renders only this; ‹ › go to the previous / next
+ * the top ("Sun, Nov 15") from the store, so scrolling re-renders only this; ‹ › go to the previous / next
  * game; Today (the next game) disabled while the list is there.
  */
-function TeamListNav({ short = false, store, games, atNext, pick, onDate, onToday }: { short?: boolean; store: ValueStore<string>; games: readonly ScheduleGame[]; atNext: ValueStore<boolean>; pick: PeriodNavProps['pick']; onDate: (date: string) => void; onToday: () => void }) {
+function TeamListNav({ store, games, atNext, pick, onDate, onToday }: { store: ValueStore<string>; games: readonly ScheduleGame[]; atNext: ValueStore<boolean>; pick: PeriodNavProps['pick']; onDate: (date: string) => void; onToday: () => void }) {
   const top = useValue(store);
   const at = useValue(atNext);
   const prev = top ? games.findLast((g) => g.dateEt < top) : undefined;
   const next = top ? games.find((g) => g.dateEt > top) : undefined;
   return (
     <PeriodNav
-      title={top ? listTitle(top, short) : ''}
+      title={top ? dayTitle(top) : ''}
       unit="game"
       testId="team-day-title"
       titleClass=" ck-team-day-title"

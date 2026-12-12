@@ -31,15 +31,15 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
       await page.clock.setFixedTime(local(zone, '2026-11-15T10:00:00'));
       await page.goto('/calendar/?view=league&layout=list&date=2026-10-22'); // Alex's bookmark, as saved
       await ready(page);
-      await expect(title(page)).toHaveText('Sunday, November 15, 2026');
+      await expect(title(page)).toHaveText('Sun, Nov 15');
       await expect(page.getByTestId('today')).toBeDisabled();
       // move to another day: the URL names it; a reload keeps it
       await page.getByLabel('Next day').click();
-      await expect(title(page)).toHaveText('Monday, November 16, 2026');
+      await expect(title(page)).toHaveText('Mon, Nov 16');
       expect(new URL(page.url()).searchParams.get('date')).toBe('2026-11-16');
       await page.reload();
       await ready(page);
-      await expect(title(page)).toHaveText('Monday, November 16, 2026');
+      await expect(title(page)).toHaveText('Mon, Nov 16');
       // the week view: the seven days from today, whatever the URL says
       await page.goto('/calendar/?view=league&layout=calendar&date=2026-10-22');
       await ready(page);
@@ -53,10 +53,10 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
       await page.clock.install({ time: local(zone, '2026-11-21T23:58:00') }); // Saturday
       await page.goto('/calendar/?view=league&layout=list');
       await ready(page);
-      await expect(title(page)).toHaveText('Saturday, November 21, 2026');
+      await expect(title(page)).toHaveText('Sat, Nov 21');
       await expect(page.locator('.ck-strip-selected.ck-strip-today')).toHaveCount(1);
       await page.clock.runFor('03:00'); // the midnight timer fires at 00:00
-      await expect(title(page)).toHaveText('Sunday, November 22, 2026');
+      await expect(title(page)).toHaveText('Sun, Nov 22');
       await expect(page.locator('.ck-strip-selected.ck-strip-today')).toHaveCount(1); // the strip's today followed
       await expect(page.getByTestId('today')).toBeDisabled();
 
@@ -74,12 +74,12 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
       await page.goto('/calendar/?view=league&layout=list');
       await ready(page);
       await page.getByLabel('Previous day').click();
-      await expect(title(page)).toHaveText('Friday, November 20, 2026');
+      await expect(title(page)).toHaveText('Fri, Nov 20');
       await page.clock.runFor('03:00');
       await expect(page.locator('.ck-strip-today')).toHaveCount(0); // Sat Nov 21 is no longer today (Nov 22 is next week)
-      await expect(title(page)).toHaveText('Friday, November 20, 2026');
+      await expect(title(page)).toHaveText('Fri, Nov 20');
       await page.getByTestId('today').click(); // and Today knows the new day
-      await expect(title(page)).toHaveText('Sunday, November 22, 2026');
+      await expect(title(page)).toHaveText('Sun, Nov 22');
 
       // the week view moved to another week stays there too
       await page.clock.setSystemTime(local(zone, '2026-11-21T23:58:00'));
@@ -97,12 +97,12 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
       await page.clock.install({ time: local(zone, '2026-11-21T23:58:00') });
       await page.goto('/calendar/?view=league&layout=list');
       await ready(page);
-      await expect(title(page)).toHaveText('Saturday, November 21, 2026');
+      await expect(title(page)).toHaveText('Sat, Nov 21');
       await page.clock.pauseAt(local(zone, '2026-11-21T23:58:30')); // time stops; no timer is due yet
       await page.clock.setSystemTime(local(zone, '2026-11-22T08:00:00')); // the machine wakes next morning: no timer fires
-      await expect(title(page)).toHaveText('Saturday, November 21, 2026');
+      await expect(title(page)).toHaveText('Sat, Nov 21');
       await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // the tab is shown again
-      await expect(title(page)).toHaveText('Sunday, November 22, 2026');
+      await expect(title(page)).toHaveText('Sun, Nov 22');
     });
   });
 }

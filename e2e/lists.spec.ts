@@ -141,7 +141,7 @@ test('old ?view= links open the matching view', async ({ page }) => {
   await expect(selected(page, 'Calendar')).toHaveAttribute('aria-selected', 'true');
   await open(page, '?view=league&date=2026-11-02');
   await expect(page.getByRole('region', { name: 'League schedule' })).toBeVisible();
-  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 2, 2026/);
+  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 2$/);
   expect(errors).toEqual([]);
 });
 
@@ -176,7 +176,7 @@ test('league list: one day at a time, never changed by scrolling, every navigati
   const desktop = project === 'desktop' || project === 'desktop-xl';
   await open(page, '');
   const list = page.getByTestId('league-list');
-  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 15, 2026/);
+  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 15$/);
   const expectDay = async (date: string) => {
     const want = await feedDay(page, date);
     await expect.poll(() => shownList(page).then((x) => [x.days, x.ids])).toEqual([[date], want]);
@@ -190,7 +190,7 @@ test('league list: one day at a time, never changed by scrolling, every navigati
   await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
   await settle(page);
   await expect.poll(() => shownList(page).then((x) => [x.days, x.ids])).toEqual([[DEFAULT_DAY], await feedDay(page, DEFAULT_DAY)]);
-  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 15, 2026/);
+  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 15$/);
   expect(new URL(page.url()).searchParams.get('date')).toBe(DEFAULT_DAY); // The address names the day on show
 
   // every way to change the day; a new day starts at its top

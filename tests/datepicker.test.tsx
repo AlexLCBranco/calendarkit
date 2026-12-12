@@ -46,7 +46,7 @@ describe('League List', () => {
     expect(within(popup()).getByText('December 2026')).toBeTruthy();
     fireEvent.click(popup().querySelector('[data-date="2026-12-16"]')!);
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByTestId('day-title').textContent).toBe('Wednesday, December 16, 2026');
+    expect(screen.getByTestId('day-title').textContent).toBe('Wed, Dec 16');
     cleanup();
     render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ date: '2026-11-17', tvOnly: true }} />);
     open();

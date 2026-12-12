@@ -9,6 +9,10 @@ Rules:
 - Any shipped version can be rebuilt from git (check out the version's commit, `npm ci`, `npx vite`) to take a new screenshot. Mocks exist only as the pictures here.
 - Owner's standing rules (2026-11-21): nothing crosses the header line; the header line never moves down (92px is the most it can be); no always-on-screen team chips.
 
+## 2026-12-12 — v1.119.0 (CK-65): the date control is one box — shipped
+![](shots/2026-12-12-v1.119.0-date-box.png)
+Header 92px, unchanged. 1920×1080, 2026-12-11: team list, team calendar, league list, Slate. ‹ date › and the calendar button in one 32px box (8px corners, the border colour), thin lines either side of the date; a day is "Fri, Dec 11" in a fixed 6.6em slot so the arrows never move, a month keeps its 8.6em slot. "Today" is its own 64px box. The Standings' own small date nav is a different control and was left as it was.
+
 ## 2026-12-12 — v1.118.0 (CK-64): second row in three zones — shipped
 ![](shots/2026-12-12-v1.118.0-row-three-zones.png)
 Header 92px, unchanged. 1920×1080, 2026-12-11. Team list, team calendar (Houston), league list, Slate, then Cup and Standings (their rows left as they were). The date box's middle is measured under the main tabs' middle (1920: within 1px, the same on all four pages); Today hangs to its right. If the zones beside it would touch it (narrow windows), the date block falls back into the row after the team controls. The date box itself is still the old ‹ date › · calendar until CK-65.

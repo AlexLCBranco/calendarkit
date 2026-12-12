@@ -54,7 +54,7 @@ describe('a reload keeps the page', () => {
     });
     expect(snap.state.date).toBe('2026-11-17');
     reload(snap);
-    expect(screen.getByTestId('day-title').textContent).toBe('Tuesday, November 17, 2026');
+    expect(screen.getByTestId('day-title').textContent).toBe('Tue, Nov 17');
   });
 
   it('League Calendar: the week', async () => {

@@ -59,6 +59,8 @@ export function listDays(data: CalendarData, tvOnly: boolean): ListDay[] {
 /** The list's day for a date: that day, else the next one with games, else the last. */
 export const nearestDay = (days: ListDay[], date: string) => (days.find((d) => d.date >= date) ?? days.at(-1))?.date ?? date;
 
+/** The date box's day (CK-65): short, without the year — "Sun, Dec 13" */
+export const dayTitle = (date: string) => fmtDate(date, { weekday: 'short', month: 'short', day: 'numeric' });
 export const listTitle = (date: string, compact: boolean) => fmtDate(date, { weekday: compact ? 'short' : 'long', month: compact ? 'short' : 'long', day: 'numeric', year: 'numeric' });
 
 /**
@@ -116,7 +118,7 @@ export function LeagueListView({ data, date, onSelectDate, tvOnly, size, now, to
     <section className={`ck-league-list${style ? ' ck-league-side' : ''}`} aria-label="League schedule" style={style ? { ...style, maxHeight: size.height / (style.zoom as number) } : { maxHeight: size.height }}>
       {nav && (
         <PeriodNav
-          title={listTitle(shown, compact)}
+          title={dayTitle(shown)}
           unit="day"
           testId="day-title"
           onPrev={() => go(ti - 1)}

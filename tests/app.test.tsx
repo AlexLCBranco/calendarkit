@@ -99,17 +99,17 @@ describe('App: URL state for the List | Calendar switch', () => {
   it('old ?view=league links open League → List, on today: the date in the URL is ignored (round 6)', async () => {
     await open('?view=league&date=2026-11-14');
     expect(scopeTeam() === undefined && selected('List')).toBe(true);
-    expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri(day)?, Oct(ober)? 23, 2026$/); // NOW; jsdom has no width: compact title
+    expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri, Oct 23$/); // NOW
   });
 
   it('a bookmark with an old date opens on today, in the List and in the week view; the rest of the URL still counts', async () => {
     await open('?view=league&layout=list&date=2026-10-22');
-    expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri(day)?, Oct(ober)? 23, 2026$/);
+    expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri, Oct 23$/);
     cleanup();
     await open('?view=league&layout=calendar&date=2026-12-01');
     fireEvent.click(screen.getByRole('tab', { name: 'List' }));
     expect(window.location.search).toMatch(/view=league&layout=list/); // the rest of the URL counted
-    expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri(day)?, Oct(ober)? 23, 2026$/); // today, not the URL's Dec 1
+    expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri, Oct 23$/); // today, not the URL's Dec 1
     // The address names the day on show (today), though a load never reads it
     expect(new URLSearchParams(window.location.search).get('date')).toBe('2026-10-23');
   });

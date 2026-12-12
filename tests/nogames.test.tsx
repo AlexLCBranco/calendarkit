@@ -35,24 +35,24 @@ describe('League List and Slate', () => {
   it('→ from Nov 2 lands on Nov 3 ("No games on Tuesday, November 3"), → again on Nov 4; ← back', () => {
     view('list', '2026-11-02');
     fireEvent.click(arrow('Next'));
-    expect(title()).toBe('Tuesday, November 3, 2026');
+    expect(title()).toBe('Tue, Nov 3');
     expect(screen.getByTestId('no-games').textContent).toBe('No games on Tuesday, November 3');
     expect(screen.getByTestId('league-list').querySelectorAll('article')).toHaveLength(0);
     fireEvent.click(arrow('Next'));
-    expect(title()).toBe('Wednesday, November 4, 2026');
+    expect(title()).toBe('Wed, Nov 4');
     fireEvent.click(arrow('Previous'));
     fireEvent.click(arrow('Previous'));
-    expect(title()).toBe('Monday, November 2, 2026');
+    expect(title()).toBe('Mon, Nov 2');
   });
 
   it('the arrow keys step through Nov 3 too, in the List and the Slate', () => {
     for (const layout of ['list', 'slate'] as const) {
       view(layout, '2026-11-02');
       fireEvent.keyDown(window, { key: 'ArrowRight' });
-      expect(title()).toBe('Tuesday, November 3, 2026');
+      expect(title()).toBe('Tue, Nov 3');
       expect(screen.getByTestId('no-games').textContent).toBe('No games on Tuesday, November 3');
       fireEvent.keyDown(window, { key: 'ArrowRight' });
-      expect(title()).toBe('Wednesday, November 4, 2026');
+      expect(title()).toBe('Wed, Nov 4');
       cleanup();
     }
   });
@@ -73,7 +73,7 @@ describe('League List and Slate', () => {
     expect(day.disabled).toBe(false);
     expect(day.textContent).toContain('–');
     fireEvent.click(day);
-    expect(title()).toBe('Tuesday, November 3, 2026');
+    expect(title()).toBe('Tue, Nov 3');
     cleanup();
     view('list', '2026-11-02');
     fireEvent.click(screen.getByTestId('date-pick'));
@@ -81,13 +81,13 @@ describe('League List and Slate', () => {
     const cell = within(pop).getAllByRole('button').find((b) => b.dataset.date === NOV3)! as HTMLButtonElement;
     expect(cell.disabled).toBe(false);
     fireEvent.click(cell);
-    expect(title()).toBe('Tuesday, November 3, 2026');
+    expect(title()).toBe('Tue, Nov 3');
   });
 
   it('the season\'s edges: ← disabled on opening night, → on the last day; the picker\'s days outside the season disabled', () => {
     view('list', first);
     expect(arrow('Previous').disabled).toBe(true);
-    expect(title()).toContain(new Date(`${first}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }));
+    expect(title()).toContain(new Date(`${first}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }));
     fireEvent.click(screen.getByTestId('date-pick'));
     const before = new Date(Date.parse(`${first}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
     const cell = screen.getByTestId('date-picker').querySelector<HTMLButtonElement>(`[data-date="${before}"]`);

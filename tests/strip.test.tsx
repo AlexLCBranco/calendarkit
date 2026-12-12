@@ -48,14 +48,14 @@ describe('League List strip', () => {
     render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ date: '2026-11-17' }} />);
     const week = days().map((d) => d.dataset.date);
     fireEvent.click(days().find((d) => d.dataset.date === '2026-11-20')!);
-    expect(screen.getByTestId('day-title').textContent).toBe('Friday, November 20, 2026');
+    expect(screen.getByTestId('day-title').textContent).toBe('Fri, Nov 20');
     expect(days().map((d) => d.dataset.date)).toEqual(week);
     fireEvent.click(screen.getByLabelText('Next week'));
     expect(days().map((d) => d.dataset.date)).toEqual(weekOf('2026-11-22'));
-    expect(screen.getByTestId('day-title').textContent).toBe('Sunday, November 22, 2026');
+    expect(screen.getByTestId('day-title').textContent).toBe('Sun, Nov 22');
     fireEvent.click(screen.getByLabelText('Previous week'));
     expect(days().map((d) => d.dataset.date)).toEqual(week);
-    expect(screen.getByTestId('day-title').textContent).toBe('Sunday, November 15, 2026'); // the week's first game day
+    expect(screen.getByTestId('day-title').textContent).toBe('Sun, Nov 15'); // the week's first game day
   });
 });
 
@@ -85,9 +85,9 @@ describe('Team List title (no strip)', () => {
     // opens at the next game not over (Nov 15 15:00 UTC), in its month (the list holds that month's rows)
     const next = all.find((g) => Date.parse(g.startTimeUtc!) + 3 * 3_600_000 > NOW)!;
     const games = all.filter((g) => monthOf(g.dateEt) === monthOf(next.dateEt));
-    expect(screen.getByTestId('team-day-title').textContent).toMatch(new RegExp(`${Number(next.dateEt.slice(8))}, 2026$`));
+    expect(screen.getByTestId('team-day-title').textContent).toMatch(new RegExp(` ${Number(next.dateEt.slice(8))}$`));
     await scrollTo(10 * 40);
-    expect(screen.getByTestId('team-day-title').textContent).toContain(` ${Number(games[10]!.dateEt.slice(8))}, `);
+    expect(screen.getByTestId('team-day-title').textContent).toMatch(new RegExp(` ${Number(games[10]!.dateEt.slice(8))}$`));
     expect(screen.queryByTestId('week-strip')).toBeNull();
     // and with "Show rest days"
     cleanup();

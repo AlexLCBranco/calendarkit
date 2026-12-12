@@ -19,13 +19,13 @@ const BOS = 1610612738;
 describe('Today button', () => {
   it('League List: disabled on the default day; elsewhere it jumps back to the default day', () => {
     render(<CalendarView data={data} size={DESKTOP} now={NOW} timeZone="UTC" />);
-    expect(screen.getByTestId('day-title').textContent).toBe('Sunday, November 15, 2026');
+    expect(screen.getByTestId('day-title').textContent).toBe('Sun, Nov 15');
     expect(today().disabled).toBe(true);
     for (let i = 0; i < 3; i++) fireEvent.click(screen.getByLabelText('Next day'));
-    expect(screen.getByTestId('day-title').textContent).not.toBe('Sunday, November 15, 2026');
+    expect(screen.getByTestId('day-title').textContent).not.toBe('Sun, Nov 15');
     expect(today().disabled).toBe(false);
     fireEvent.click(today());
-    expect(screen.getByTestId('day-title').textContent).toBe('Sunday, November 15, 2026');
+    expect(screen.getByTestId('day-title').textContent).toBe('Sun, Nov 15');
     expect(today().disabled).toBe(true);
   });
 
@@ -36,16 +36,16 @@ describe('Today button', () => {
     render(<CalendarView data={data} size={DESKTOP} now={at} timeZone="UTC" initial={{ date: '2027-01-10' }} />);
     expect(today().disabled).toBe(false);
     fireEvent.click(today());
-    expect(screen.getByTestId('day-title').textContent).toBe('Monday, November 16, 2026');
+    expect(screen.getByTestId('day-title').textContent).toBe('Mon, Nov 16');
     expect(document.querySelector('.ck-strip-selected.ck-strip-today')).not.toBeNull(); // the strip's today is the day shown
     expect(today().disabled).toBe(true);
   });
   it('opens on today without a date, and on a later date than the season → its last day', () => {
     render(<CalendarView data={data} size={DESKTOP} now={Date.parse('2026-11-16T05:00:00Z')} timeZone="UTC" />);
-    expect(screen.getByTestId('day-title').textContent).toBe('Monday, November 16, 2026');
+    expect(screen.getByTestId('day-title').textContent).toBe('Mon, Nov 16');
     cleanup();
     render(<CalendarView data={data} size={DESKTOP} now={Date.parse('2027-08-01T15:00:00Z')} timeZone="UTC" />);
-    expect(screen.getByTestId('day-title').textContent).toContain(String(new Date(`${data.dates.at(-1)}T12:00:00Z`).getUTCFullYear()));
+    expect(screen.getByTestId('day-title').textContent).toBe(new Date(`${data.dates.at(-1)}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }));
     expect(document.querySelector(`[data-day="${data.dates.at(-1)}"]`)).toBeTruthy();
   });
 

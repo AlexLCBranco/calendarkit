@@ -19,21 +19,21 @@ test('League List: a reload keeps the day; a new tab, a typed address or a bookm
   await page.clock.setFixedTime(NOW);
   await page.goto('/calendar/?view=league&layout=list');
   await ready(page);
-  await expect(title(page)).toHaveText(/Nov(ember)? 15, 2026/);
+  await expect(title(page)).toHaveText(/Nov(ember)? 15$/);
   await page.getByLabel('Next day').click();
   await page.getByLabel('Next day').click();
-  await expect(title(page)).toHaveText(/Nov(ember)? 17, 2026/);
+  await expect(title(page)).toHaveText(/Nov(ember)? 17$/);
   await page.reload();
   await ready(page);
-  await expect(title(page)).toHaveText(/Nov(ember)? 17, 2026/);
+  await expect(title(page)).toHaveText(/Nov(ember)? 17$/);
   // still the same page after a second reload, and Today still goes to today
   await page.reload();
   await ready(page);
-  await expect(title(page)).toHaveText(/Nov(ember)? 17, 2026/);
+  await expect(title(page)).toHaveText(/Nov(ember)? 17$/);
   await page.getByTestId('today').click();
-  await expect(title(page)).toHaveText(/Nov(ember)? 15, 2026/);
+  await expect(title(page)).toHaveText(/Nov(ember)? 15$/);
   await page.getByLabel('Next day').click();
-  await expect(title(page)).toHaveText(/Nov(ember)? 16, 2026/);
+  await expect(title(page)).toHaveText(/Nov(ember)? 16$/);
   const address = page.url(); // names Nov 16 in its date=
   expect(new URL(address).searchParams.get('date')).toBe('2026-11-16');
 
@@ -42,14 +42,14 @@ test('League List: a reload keeps the day; a new tab, a typed address or a bookm
   await fresh.clock.setFixedTime(NOW);
   await fresh.goto(address);
   await ready(fresh);
-  await expect(title(fresh)).toHaveText(/Nov(ember)? 15, 2026/);
+  await expect(title(fresh)).toHaveText(/Nov(ember)? 15$/);
   await fresh.close();
 
   // the same tab, an address typed in: today (another address than the one on show — the browser may treat the same
   // address typed again as a reload)
   await page.goto('/calendar/?view=league&date=2026-11-16&layout=list');
   await ready(page);
-  await expect(title(page)).toHaveText(/Nov(ember)? 15, 2026/);
+  await expect(title(page)).toHaveText(/Nov(ember)? 15$/);
 });
 
 test('League Calendar, Team Calendar and Team List: a reload keeps the week, the month and the row at the top', async ({ page }) => {

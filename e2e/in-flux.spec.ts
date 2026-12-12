@@ -37,7 +37,7 @@ test('smoke: the header — every place opens from it, the day controls show the
     await page.clock.setFixedTime(NOW);
     await page.goto(`${APP}?view=league&layout=list&date=${DAY}`);
     await expect(page.getByTestId('top-bar')).toBeVisible();
-    await expect(page.getByTestId('day-title')).toContainText('2, 2026');
+    await expect(page.getByTestId('day-title')).toHaveText(/ 2$/);
     expect(await shownIds(page)).toEqual(await feedDay(page, DAY));
     // the day controls: next day, then back
     await page.getByLabel('Next day').click();

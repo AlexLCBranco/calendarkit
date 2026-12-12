@@ -137,7 +137,7 @@ describe('Alt+← / Alt+→ stay the browser’s', () => {
       expect(e.defaultPrevented, key).toBe(false);
     }
     expect(calls).toHaveLength(1);
-    expect(screen.getByTestId('day-title').textContent).toBe('Sunday, November 15, 2026');
+    expect(screen.getByTestId('day-title').textContent).toBe('Sun, Nov 15');
   });
 });
 

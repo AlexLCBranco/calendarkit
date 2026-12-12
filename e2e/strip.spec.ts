@@ -41,10 +41,10 @@ test('League List: compact strip, fixed week on a click, ‹ › weeks', async (
   const week = await dates();
   await strip.locator('[data-date="2026-11-20"]').click();
   await settle(page);
-  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 20, 2026/);
+  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 20$/);
   expect(await dates()).toEqual(week);
   await page.getByTestId('week-strip').getByLabel('Next week').click();
-  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 22, 2026/);
+  await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 22$/);
   expect(await dates()).not.toEqual(week);
 });
 
@@ -61,9 +61,8 @@ test('Team List: no day strip; the title follows the wheel, rows untouched; pick
       const rows = [...el.querySelectorAll<HTMLElement>('[data-row-date]')];
       return (rows.filter((r) => r.getBoundingClientRect().top <= top + 1).at(-1)?.dataset.rowDate ?? rows[0]!.dataset.rowDate)!;
     });
-  // The bar's short date under 1560 px
-  const w = page.viewportSize()!.width < 1560 ? 'short' : 'long';
-  const long = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: w, month: w, day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  // the date box's short day (CK-65)
+  const long = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   await expect(title).toHaveText(long(await topRow()));
   // watch the rows: a scroll must not replace or change any of them
   await list.evaluate((el) => {

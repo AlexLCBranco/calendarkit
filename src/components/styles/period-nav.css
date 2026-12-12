@@ -185,3 +185,59 @@
   opacity: 0.2;
   cursor: default;
 }
+
+/* CK-65: the date control is one box: ‹, the date, ›, the calendar button; thin lines either side of the date, no box
+   around each part; "Today" is its own box after it. The arrows' height (36 px, 32 in the header's rows). */
+.ck-date-box {
+  display: inline-flex;
+  align-items: stretch;
+  flex: none;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  background: var(--ck-surface);
+}
+.ck-bar1 .ck-date-box,
+.ck-compact .ck-date-box {
+  height: 32px;
+}
+.ck-date-box > .ck-arrow,
+.ck-date-box > .ck-date-pick,
+.ck-bar1 .ck-date-box > .ck-arrow,
+.ck-bar1 .ck-date-box > .ck-date-pick {
+  height: 100%;
+  width: 30px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.ck-date-box > :first-child {
+  border-radius: 7px 0 0 7px;
+}
+.ck-date-box > :last-child {
+  border-radius: 0 7px 7px 0;
+}
+.ck-date-box > .ck-arrow:hover:not(:disabled),
+.ck-date-box > .ck-date-pick:hover,
+.ck-date-box > .ck-date-pick[aria-expanded='true'] {
+  background: rgb(255 255 255 / 0.06);
+}
+.ck-date-box > .ck-date-pick[aria-expanded='true'] {
+  color: var(--ck-accent);
+}
+.ck-date-box > .ck-nav-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid var(--ck-border);
+  border-right: 1px solid var(--ck-border);
+  border-radius: 0;
+}
+/* a day's title, short: the widest ("Wed, Sep 30") fits, so the arrows never jump */
+.ck-toolbar .ck-date-box > .ck-nav-title {
+  width: 6.6em;
+}

@@ -263,7 +263,7 @@ test('league week view: 7 equal columns, counts match the data, prev/next, month
   // day header → League List at that day
   await page.locator('[data-date="2026-12-23"] [data-testid="day-header"]').click();
   await expect(page.getByRole('region', { name: 'League schedule' })).toBeVisible();
-  await expect(page.getByTestId('day-title')).toHaveText(/(December|Dec) 23, 2026/);
+  await expect(page.getByTestId('day-title')).toHaveText(/(December|Dec) 23$/);
   expect(errors).toEqual([]);
 });
 

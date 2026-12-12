@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-12
+- CK-65 — The date control is one box (v1.119.0)
+  The arrows, the date and the calendar button are one box with thin lines either side of a shorter date ("Fri, Dec 11", no year; months stay "December 2026"), with "Today" as its own box beside it, on every page that has the date control.
 - CK-64 — The menu's second row in three zones: team left, date centre, view right (v1.118.0)
   On the Schedule pages and the Slate the row under the main tabs has All teams joined to the team box, then Injuries and the team's place on the left, the date under the middle of the main tabs, and List | Calendar (plus 1 week | 2 weeks | Month) at the right edge, with the selected switch a blue tint; the "December 2026" at the row's end is gone.
 
