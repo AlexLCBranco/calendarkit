@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-12
+- CK-68 — Slate notes: the style bar opens next to the selected words on the whiteboard (v1.122.0)
+  Nothing changes on the Calendar site; on the whiteboard, selecting words in an NBA card's note opens the style bar right above them, at the Slate's size, inside the window.
 - CK-67 — Slate marks can be set on the whiteboard (v1.121.0)
   Nothing changes on the Calendar site; on the whiteboard's NBA Slate each card has the faint eyes (or its marks) under the label and ⇄, and a click opens the same marks menu as the Slate page.
 - CK-66 — Slate popups can be drawn smaller or bigger, for the whiteboard (v1.120.0)

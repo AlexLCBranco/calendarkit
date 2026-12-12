@@ -2,6 +2,12 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-12 — CK-68
+
+**Built:** CK-68 — the note style bar on the whiteboard (v1.122.0): the bar over selected words (`RichField` StyleBar) is now placed the way CK-67 places the marks menu: window coordinates converted to a scaled host's box, drawn at `--slate-pop-scale`, kept inside the window. Tested in the kit's live copy inside `transform: scale(0.5)` with `--slate-pop-scale: 0.5` on the first two and last two cards: half size (within 1%), 6 px above the selected words (within 1.5 px), its left edge on theirs, fully inside the window, nothing drawn over it; with the property unset, full size and still above the words. The new test fails on v1.121.0 (25 px off). On the Slate page the bar is where it was (same formula, tested; CK-56 tests pass).
+**Choices made without asking:** when there is no room above the words and the bar goes under them, it is now also kept above the window's bottom edge (before it could run off it).
+**Blocked:** none. **Ideas added:** none. **Test by hand:** nothing here; the whiteboard side is gauntlet GT-41 (pin ≥ v1.122.0).
+
 ## 2026-12-12 — CK-67
 
 **Built:** CK-67 — Slate marks on the whiteboard (v1.121.0): the kit's live copy (`SlateCopy editNotes` / `NoteLive`) now has the Slate page's marks spot under the label and ⇄: faint eyes with no mark, the set marks' icons otherwise; a click opens the same menu, saved the same way (the note's `marks`). No card grows (tested: every card's box identical before and after four marks). Pressing the spot or the menu never opens the note; a mark can also be set while the note is open, and the menu stays open. The menu is placed in window coordinates and converted to the scaled host's box, so inside `transform: scale(0.5)` with `--slate-pop-scale: 0.5` it is half size (within 1%), right under the spot and fully inside the window. Copied images still show set marks only; the site's Slate and the kit's API version are unchanged.

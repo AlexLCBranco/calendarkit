@@ -4,6 +4,7 @@
 // only the selected words change. Enter adds a line; a paste comes in as plain text.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react';
+import { popScale } from './popScale';
 import { fromSegs, HIGHLIGHT_CSS, NOTE_COLORS, readDom, renderSegs, segsFor, segText, styleCss, type NoteFmt, type Seg } from './richNote';
 import type { GameNote, Slot } from './notes';
 
@@ -15,18 +16,23 @@ function format(cmd: string, value?: string) {
 
 const BAR_H = 34;
 
-/** The bar over a selection inside `field` (fixed, so it takes no room); hidden without one. */
+/**
+ * The bar over a selection inside `field` (fixed, so it takes no room); hidden without one. Inside a host that draws
+ * the Slate scaled (the whiteboard: a transform on a parent makes `position: fixed` relative to that box) it is placed
+ * in window coordinates converted to that box's and drawn at `--slate-pop-scale` (CK-68, as MarksSpot does for CK-67).
+ */
 function StyleBar({ field, onApply }: { field: React.RefObject<HTMLDivElement | null>; onApply: () => void }) {
-  const [at, setAt] = useState<{ left: number; top: number }>();
+  /** the selection's rect, in window coordinates */
+  const [at, setAt] = useState<{ left: number; top: number; bottom: number }>();
   const [, redraw] = useState(0);
+  const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const update = () => {
       const f = field.current;
       const sel = document.getSelection();
       if (!f || !sel || sel.isCollapsed || !sel.rangeCount || document.activeElement !== f || !f.contains(sel.anchorNode) || !f.contains(sel.focusNode)) return setAt(undefined);
       const r = sel.getRangeAt(0).getBoundingClientRect();
-      const top = r.top - BAR_H - 6 >= 4 ? r.top - BAR_H - 6 : r.bottom + 6;
-      setAt({ left: Math.max(4, Math.min(r.left, window.innerWidth - 330)), top });
+      setAt({ left: r.left, top: r.top, bottom: r.bottom });
       redraw((n) => n + 1);
     };
     document.addEventListener('selectionchange', update);
@@ -39,6 +45,29 @@ function StyleBar({ field, onApply }: { field: React.RefObject<HTMLDivElement | 
       window.removeEventListener('scroll', update, true);
     };
   }, [field]);
+  // above the selection (under it when there is no room), kept inside the window; at scale 1 with no scaled host this
+  // is where the bar always went
+  useLayoutEffect(() => {
+    const b = bar.current;
+    if (!at || !b) return;
+    b.style.transform = '';
+    b.style.left = '0px';
+    b.style.top = '0px';
+    const o = b.getBoundingClientRect();
+    const k = b.offsetWidth ? o.width / b.offsetWidth : 1;
+    const s = field.current ? popScale(field.current) : 1;
+    const w = b.offsetWidth * s;
+    const h = (b.offsetHeight || BAR_H) * s;
+    const left = Math.max(4, Math.min(at.left, window.innerWidth - Math.max(330, w + 4)));
+    const top = at.top - h - 6 >= 4 ? at.top - h - 6 : Math.max(4, Math.min(at.bottom + 6, window.innerHeight - h - 4));
+    b.style.left = `${(left - o.left) / k}px`;
+    b.style.top = `${(top - o.top) / k}px`;
+    const t = s / k;
+    const one = Math.abs(t - 1) < 1e-6;
+    b.style.transform = one ? '' : `scale(${t})`;
+    b.style.transformOrigin = one ? '' : '0 0';
+    b.style.visibility = '';
+  });
   if (!at) return null;
   const apply = (cmd: string, value?: string) => {
     format(cmd, value);
@@ -67,7 +96,7 @@ function StyleBar({ field, onApply }: { field: React.RefObject<HTMLDivElement | 
     </button>
   );
   return (
-    <div className="ck-style-bar" role="toolbar" aria-label="Style the selected words" data-testid="style-bar" data-capture-exclude="true" style={{ left: at.left, top: at.top }}>
+    <div className="ck-style-bar" role="toolbar" aria-label="Style the selected words" data-testid="style-bar" data-capture-exclude="true" ref={bar} style={{ visibility: 'hidden', left: 0, top: 0 }}>
       {NOTE_COLORS.map((c) => (
         <button key={c.id} type="button" className="ck-style-swatch" data-testid={`style-color-${c.id}`} title={c.label} aria-label={`${c.label} text`} onMouseDown={keep} onClick={() => apply('foreColor', c.css)} style={{ background: c.css }} />
       ))}
