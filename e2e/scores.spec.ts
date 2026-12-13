@@ -8,7 +8,7 @@ import { showMonth } from './teamMonths';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
 type Side = { teamId: number; teamTricode: string; score: number };
-type Final = { gameId: string; date: string; home: Side; away: Side; ot?: string };
+type Final = { gameId: string; date: string; home: Side; away: Side; ot?: string; /** a neutral court: "N" in the "@" / "vs" place (CK-69) */ neutral: boolean };
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
@@ -23,11 +23,11 @@ async function open(page: Page, search: string) {
 const finals = (page: Page): Promise<Final[]> =>
   page.evaluate(async () => {
     const raw = await (await fetch('/calendar/data/schedule.json')).json();
-    type G = { gameId: string; gameStatus: number; gameStatusText: string; gameDateEst: string; homeTeam: Side; awayTeam: Side };
+    type G = { gameId: string; gameStatus: number; gameStatusText: string; gameDateEst: string; isNeutral?: boolean; homeTeam: Side; awayTeam: Side };
     return (raw.leagueSchedule.gameDates as { games: G[] }[])
       .flatMap((d) => d.games)
       .filter((g) => /^00[2456]/.test(g.gameId) && g.gameStatus === 3)
-      .map((g) => ({ gameId: g.gameId, date: g.gameDateEst.slice(0, 10), home: g.homeTeam, away: g.awayTeam, ot: ((m) => m && `${m[1] || m[2] || ''}OT`)(/^Final\/(?:(\d*)OT|OT(\d+))$/.exec(g.gameStatusText.trim())) ?? undefined }));
+      .map((g) => ({ gameId: g.gameId, date: g.gameDateEst.slice(0, 10), home: g.homeTeam, away: g.awayTeam, neutral: !!g.isNeutral, ot: ((m) => m && `${m[1] || m[2] || ''}OT`)(/^Final\/(?:(\d*)OT|OT(\d+))$/.exec(g.gameStatusText.trim())) ?? undefined }));
   });
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 
@@ -40,7 +40,7 @@ test('League List: every final game shows "AWAY a @ h HOME", winner bold', async
     for (const g of all.filter((x) => x.date === date)) {
       const card = page.locator(`.ck-card[data-game-id="${g.gameId}"]`);
       // the names and scores only: league cards also carry a "B2B" badge per team on a back-to-back
-      expect(norm(await card.locator('.ck-matchup').evaluate((m) => [...m.querySelectorAll('.ck-team, .ck-score, .ck-vsat')].map((e) => e.textContent).join(' ')))).toBe(`${g.away.teamTricode} ${g.away.score} @ ${g.home.score} ${g.home.teamTricode}`);
+      expect(norm(await card.locator('.ck-matchup').evaluate((m) => [...m.querySelectorAll('.ck-team, .ck-score, .ck-vsat')].map((e) => e.textContent).join(' ')))).toBe(`${g.away.teamTricode} ${g.away.score} ${g.neutral ? 'N' : '@'} ${g.home.score} ${g.home.teamTricode}`);
       const win = await card.locator('.ck-score').evaluateAll((els) => els.map((e) => getComputedStyle(e).fontWeight));
       expect(win).toEqual([g.away.score > g.home.score ? '700' : '500', g.home.score > g.away.score ? '700' : '500']);
     }
@@ -107,7 +107,7 @@ test('Team Calendar: every team with a final game, every final cell; scale print
       const home = g.home.teamTricode === tri;
       const [me, opp] = home ? [g.home, g.away] : [g.away, g.home];
       const cell = page.locator(`.ck-day-cell[data-date="${g.date}"]`);
-      expect(norm(await cell.locator('.ck-matchup').textContent())).toBe(`${tri} ${me.score} ${home ? 'vs' : '@'} ${opp.score} ${opp.teamTricode}`);
+      expect(norm(await cell.locator('.ck-matchup').textContent())).toBe(`${tri} ${me.score} ${g.neutral ? 'N' : home ? 'vs' : '@'} ${opp.score} ${opp.teamTricode}`);
       // the overtime mark is on the time line in a month cell (CK-39: the matchup stays one line)
       if (g.ot) expect(norm(await cell.locator('.ck-mc-top .ck-ot').textContent())).toBe(g.ot);
       else await expect(cell.locator('.ck-ot')).toHaveCount(0);
@@ -135,7 +135,7 @@ test('overtime marker: League List, Team List (worst case in its slot), week vie
   for (const g of ots) {
     await open(page, `?view=league&layout=list&date=${g.date}`);
     const card = page.locator(`.ck-card[data-game-id="${g.gameId}"]`);
-    expect(norm(await card.locator('.ck-matchup').evaluate((m) => [...m.querySelectorAll('.ck-team, .ck-score, .ck-vsat, .ck-ot')].map((e) => e.textContent).join(' ')))).toBe(`${g.away.teamTricode} ${g.away.score} @ ${g.home.score} ${g.home.teamTricode} ${g.ot}`);
+    expect(norm(await card.locator('.ck-matchup').evaluate((m) => [...m.querySelectorAll('.ck-team, .ck-score, .ck-vsat, .ck-ot')].map((e) => e.textContent).join(' ')))).toBe(`${g.away.teamTricode} ${g.away.score} ${g.neutral ? 'N' : '@'} ${g.home.score} ${g.home.teamTricode} ${g.ot}`);
     expect(await card.getAttribute('aria-label')).toContain(`(${g.ot})`);
     for (const tri of [g.away.teamTricode, g.home.teamTricode]) {
       await open(page, `?view=team&layout=list&team=${tri}`);

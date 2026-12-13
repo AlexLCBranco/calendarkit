@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-13 — Batch E: CK-69, CK-72, CK-73
+
+**Built:** CK-69 — neutral courts (v1.123.0): every "@" / "vs" of a neutral-court game is an "N" with the tooltip "Neutral court: nobody is at home" (one rule, `atMark` in the kit): Slate cards, League List and week lines, team calendars and lists, the matchup page, Cup schedule / tonight / simulator / live bracket, Standings games, Playoff race, streak popups, day-strip tooltips, the pop-out scores, the map panel and the date picker's labels; the "Neutral · arena" chip stays. Applies to the Cup Championship and the games abroad (Mexico City, Paris, London, Las Vegas preseason).
+CK-72 — the eyes (v1.124.0): 24px tall (were 18), their bottom 3px above the note box's right end, on the Slate page, the kit's live copy (whiteboard) and copied images; every card keeps its exact height (tested against the cards with the marks removed).
+CK-73 — Underdog in the Slate (v1.125.0): "Underdog ↗" moved from the page's toolbar into the Slate's own header line after "⏱ Countdown" (same pill), so the kit's widget has it; once per Slate, never in an image. The kit exports `UnderdogLink` for the gauntlet's combined Slate (its NBA part); `SLATEKIT_API` stays 1.
+**Answered (2026-12-13):** CK-72 — the spec's "top edge a few px above the note box" would have put the eyes over the note's corner, covering text → the eyes sit just above the note box (owner's pick, from screenshots).
+**Choices made without asking:** in the copy layouts (whiteboard, image) the corner is 56px wide, so next to the 24px eyes the other marks (stay away, the one bet) are drawn at 14px, a second one in a line above the eyes; on the Slate page they stay 18px beside the eyes. Past-season games (NBA history) have no neutral-court data, so they keep "@".
+**Blocked:** none. **Ideas added:** none. **Test by hand:** how the bigger eyes and the "N" look on your screen. **Gauntlet:** GT side needed only for the combined Slate's Underdog link (`<UnderdogLink />`); the widget gets the rest through the kit.
+**Note:** e2e notes.spec "two tabs" failed once in the full run under load (caret), passed 9/9 and 8/8 on reruns (same flake as 2026-12-09).
+
 ## 2026-12-12 — CK-68
 
 **Built:** CK-68 — the note style bar on the whiteboard (v1.122.0): the bar over selected words (`RichField` StyleBar) is now placed the way CK-67 places the marks menu: window coordinates converted to a scaled host's box, drawn at `--slate-pop-scale`, kept inside the window. Tested in the kit's live copy inside `transform: scale(0.5)` with `--slate-pop-scale: 0.5` on the first two and last two cards: half size (within 1%), 6 px above the selected words (within 1.5 px), its left edge on theirs, fully inside the window, nothing drawn over it; with the property unset, full size and still above the words. The new test fails on v1.121.0 (25 px off). On the Slate page the bar is where it was (same formula, tested; CK-56 tests pass).

@@ -11,7 +11,7 @@ import { APP } from './app';
 import { serveRef } from './refbuild';
 import { copySlate } from './slatecopy';
 
-const REF = { commit: '77322d12a61718aae9f68e9146eb18e922679cc9', version: '1.110.0' }; // moved on purpose: CK-55 adds the marks spot (faint eyes) under each card's ⇄ (was bb3792a, v1.107.0)
+const REF = { commit: 'a55c667334d5dea4c83964326e6ac402a3c985cc', version: '1.125.0' }; // moved on purpose: CK-69 "N" on neutral courts, CK-72 24px eyes above the note box, CK-73 Underdog link in the header line (was 77322d1, v1.110.0)
 const NOW = new Date('2026-11-15T15:00:00Z');
 const SIZES = [1, 5, 12, 15];
 

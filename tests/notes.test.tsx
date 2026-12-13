@@ -243,8 +243,9 @@ describe('note layout and wheel', () => {
     open();
     const c = cards()[0]!;
     const kids = [...c.children].map((k) => k.className);
-    // info first, then the corner head, the marks spot (CK-55), then the box: the box is not beside the info any more
-    expect(kids).toEqual(['ck-slate-info', 'ck-gnote-head', 'ck-marks', 'ck-gnote']);
+    // info first, then the corner head, the marks spot's anchor (CK-55, CK-72: just above the box), then the box: the box
+    // is not beside the info any more
+    expect(kids).toEqual(['ck-slate-info', 'ck-gnote-head', 'ck-marks-anchor', 'ck-gnote']);
     const head = c.querySelector('.ck-gnote-head')!;
     expect(head.querySelector('[data-testid="note-slot"]')).not.toBeNull();
     expect(head.querySelector('[data-testid="note-switch"]')).not.toBeNull();

@@ -13,7 +13,7 @@ import { pickScope, teamBox } from './nav';
 const desktop = (name: string) => ['desktop', 'desktop-xl'].includes(name);
 
 type RawTeam = { teamId: number; teamTricode: string | null; teamName: string | null; teamCity: string | null; teamSlug: string | null; score: number };
-type RawGame = { gameId: string; gameDateEst: string; gameDateTimeUTC: string; gameStatus: number; gameStatusText: string; gameSubtype: string; gameSubLabel: string; awayTeam: RawTeam; homeTeam: RawTeam };
+type RawGame = { gameId: string; gameDateEst: string; gameDateTimeUTC: string; gameStatus: number; gameStatusText: string; gameSubtype: string; gameSubLabel: string; isNeutral?: boolean; awayTeam: RawTeam; homeTeam: RawTeam };
 const shown = (g: RawGame) => /^00[2456]/.test(g.gameId);
 
 const BOS = { teamId: 1610612738, teamTricode: 'BOS', teamName: 'Celtics', teamCity: 'Boston', teamSlug: 'celtics' };
@@ -83,6 +83,8 @@ const snapshot = (page: Page) =>
     const dates: Record<string, string[]> = {};
     const date: Record<string, string> = {};
     const tri: Record<string, [string, string]> = {};
+    // the mark between the teams: "N" on a neutral court (CK-69: the Championship), else "@"
+    const at: Record<string, string> = {};
     const result: Record<string, string> = {};
     const pill: Record<string, string> = {};
     const local = (iso: string) => new Date(iso).toLocaleDateString('en-CA'); // YYYY-MM-DD in the page's zone
@@ -92,6 +94,7 @@ const snapshot = (page: Page) =>
       if (!/^in-season/.test(g.gameSubtype)) continue;
       date[g.gameId] = d;
       tri[g.gameId] = [g.awayTeam.teamTricode ?? 'TBD', g.homeTeam.teamTricode ?? 'TBD'];
+      at[g.gameId] = g.isNeutral ? 'N' : '@';
       (nights[d] ??= []).push(g.gameId);
       if (g.gameSubtype === 'in-season') {
         (groups[g.gameSubLabel] ??= []).push(g.gameId);
@@ -106,7 +109,7 @@ const snapshot = (page: Page) =>
         result[g.gameId] = off ? `${time} (${off > 0 ? '+' : ''}${off})` : time;
       }
     }
-    return { groups, nights, knockout, dates, date, tri, result, pill, nightKeys: Object.keys(nights).sort() };
+    return { groups, nights, knockout, dates, date, tri, at, result, pill, nightKeys: Object.keys(nights).sort() };
   }, APP);
 
 async function openSchedule(page: Page, list: 'league' | 'team' | 'date' = 'league') {
@@ -197,7 +200,7 @@ test.describe('Cup schedule', () => {
         expect(ds).toEqual([...ds].sort());
         for (const r of rows) {
           expect(r.date).toBe(fmtShort(s.date[r.id]!));
-          expect(r.match).toBe(`${s.tri[r.id]![0]} @ ${s.tri[r.id]![1]}`);
+          expect(r.match).toBe(`${s.tri[r.id]![0]} ${s.at[r.id]} ${s.tri[r.id]![1]}`);
           expect(r.result, `${r.id} ${r.match}`).toBe(s.result[r.id]);
         }
         seen.push(...rows.map((r) => r.id));
@@ -207,7 +210,7 @@ test.describe('Cup schedule', () => {
       for (const [t, k] of [['cup-qf', 'Quarterfinal'], ['cup-sf', 'Semifinal'], ['cup-final', 'Championship']] as const) {
         const rows = await rowsOf(page.getByTestId(t));
         expect(rows.map((r) => r.id)).toEqual(s.knockout[k]);
-        for (const r of rows) expect([r.match, r.result]).toEqual([`${s.tri[r.id]![0]} @ ${s.tri[r.id]![1]}`, s.result[r.id]]);
+        for (const r of rows) expect([r.match, r.result]).toEqual([`${s.tri[r.id]![0]} ${s.at[r.id]} ${s.tri[r.id]![1]}`, s.result[r.id]]);
         // the host: "H" on a real quarterfinal (the feed's teams and arena); none while undecided, none at the neutral Final
         for (const r of rows) if (k === 'Championship' || s.tri[r.id]!.includes('TBD')) expect(r.host, r.id).toBe('');
         if (data === 'real' && k === 'Quarterfinal' && rows.every((r) => !s.tri[r.id]!.includes('TBD'))) for (const r of rows) expect(r.host, r.id).toBe('H');
@@ -238,7 +241,7 @@ test.describe('Cup schedule', () => {
       expect(order, `${d}: grouped by group`).toEqual([...order].sort((a, b) => a - b));
       for (const r of rows) {
         expect(r.pill).toBe(s.pill[r.id]);
-        expect([r.match, r.result]).toEqual([`${s.tri[r.id]![0]} @ ${s.tri[r.id]![1]}`, s.result[r.id]]);
+        expect([r.match, r.result]).toEqual([`${s.tri[r.id]![0]} ${s.at[r.id]} ${s.tri[r.id]![1]}`, s.result[r.id]]);
       }
       // within a group, tip-off order
       for (const g of new Set(rows.map((r) => r.pill))) {
@@ -357,10 +360,10 @@ test.describe('Cup schedule', () => {
     const remaining = page.getByTestId('cup-remaining');
     await expect(played.locator('.ck-card')).toHaveCount(5);
     await expect(remaining.locator('.ck-card')).toHaveCount(2);
-    for (const t of await played.locator('.ck-teams').allTextContents()) expect(t.replace(/\s+/g, ' ').trim()).toMatch(/^BOS \d+ (vs|@) \d+ [A-Z]{3}$/);
+    for (const t of await played.locator('.ck-teams').allTextContents()) expect(t.replace(/\s+/g, ' ').trim()).toMatch(/^BOS \d+ (vs|@|N) \d+ [A-Z]{3}$/);
     expect(await played.locator('.ck-tag.ck-cup').allTextContents()).toEqual(['Group round 1 · East C', 'Group round 2 · East C', 'Group round 3 · East C', 'Group round 4 · East C', 'Quarterfinal']);
     expect(await remaining.locator('.ck-tag.ck-cup, .ck-tag.ck-cup-final').allTextContents()).toEqual(['Semifinal', 'Final']);
-    expect((await remaining.locator('.ck-teams').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim())).toEqual(['BOS vs OKC', 'BOS vs SAS']);
+    expect((await remaining.locator('.ck-teams').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim())).toEqual(['BOS vs OKC', 'BOS N SAS']); // the Championship: a neutral court (CK-69)
     const dates = await page.locator('[data-testid="cup-team"] .ck-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-row-date')));
     expect(dates).toEqual([...dates].sort());
     // a team out of the Cup with every group game final: nothing left
