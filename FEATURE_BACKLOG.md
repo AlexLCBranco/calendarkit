@@ -6,14 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-72 — Slate card: bigger eyes, starting a little above the note
-**In short:** The eyes mark on a Slate card is a little bigger and sits a little higher, starting just above the note box.
-**Batch:** E
-From the owner, 2026-12-13 (picture: the eyes mark under the "PRE" chip and the swap button): "eyes gotta bea little bigger and start from a little over the description".
-- The eyes mark (`MarksSpot`, 18px today): about 24px. Its top edge starts a few pixels above the top of the note box, not level with it. The card's height and the other marks' places do not change.
-- Same in the gauntlet widget and in the copied image. footykit has its own copy: footykit FK-127.
-**Tests:** e2e: the eyes mark is at least 22px wide and its top is above the note box's top; card height unchanged against a card without the mark.
-
 ### CK-73 — Underdog NBA link inside the Slate itself
 **In short:** The Underdog NBA link is part of the Slate, so it also shows on the Slate widget on the whiteboard.
 **Batch:** E

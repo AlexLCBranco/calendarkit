@@ -2,8 +2,9 @@
    card's full width — a dark rounded box with a light outline (Alex's hand-made boards), text inside; the space label
    and its switch in the card's top-right corner, beside the odds. */
 .ck-slate-card.ck-with-note {
+  --ck-note-gap: 6px;
   position: relative;
-  row-gap: 6px;
+  row-gap: var(--ck-note-gap);
 }
 /* the info keeps its own width (the room right of it holds the space label) */
 .ck-with-note .ck-slate-info {

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-13
+- CK-72 — Slate card: bigger eyes, starting a little above the note (v1.124.0)
+  The eyes on a Slate card are 24px tall (were 18) and sit just above the right end of the note box, on the Slate page, the whiteboard widget and the copied image; the cards keep their size.
 - CK-69 — Neutral-court games: "N" where the "@" is (v1.123.0)
   On a game played on a neutral court (the Cup Championship, the games abroad), the "@" or "vs" between the two teams is an "N", with the tooltip "Neutral court: nobody is at home"; the "Neutral · <arena>" chip stays.
 

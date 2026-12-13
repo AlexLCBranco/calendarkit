@@ -1,14 +1,29 @@
-/* A game's marks (MarksSpot.tsx): the spot under the note's ⇄ in the card's top-right corner, in room the card already
-   has (absolutely placed: the card, the note and the Slate keep their sizes); its menu floats over the card. */
-.ck-marks {
+/* A game's marks (MarksSpot.tsx): just above the note box's right end (CK-72), in room the card already has: a
+   zero-height anchor right before the box, the spot absolutely placed on it (the card, the note and the Slate keep their
+   sizes); its menu floats over the card. The eyes' bottom is 3px above the box in every layout. */
+.ck-marks-anchor {
+  display: block; /* no line box: an inline anchor would add a line's height in the copy layouts */
+  position: relative;
+  align-self: stretch;
+  height: 0;
+  /* the card's row gap counts it as a row: this takes that gap back, so its bottom is the note box's top */
+  margin-bottom: calc(-1 * var(--ck-note-gap, 0px));
+  z-index: 1;
+}
+.ck-marks-anchor > .ck-marks {
   position: absolute;
-  top: calc(var(--ck-slate-pad) + 23px);
-  right: var(--ck-slate-pad);
+  right: 0;
+  bottom: 1px; /* + the spot's 1px padding and 1px border: 3px */
+}
+.ck-marks-anchor > .ck-marks-static {
+  bottom: 3px;
+}
+.ck-marks {
   z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  height: 22px;
+  height: 28px;
   padding: 1px 2px;
   margin: 0;
   font: inherit;
@@ -28,11 +43,12 @@
 .ck-marks:focus-visible .ck-mark-faint {
   opacity: 0.75;
 }
-/* the copy layout: under the label (and ⇄) in the stacked corner, wrapping inside its width (SLATE_COPY_HEAD) */
+/* the copy layout: inside the corner's width (SLATE_COPY_HEAD: the odds end where it starts), more marks wrapping
+   upward from the eyes' line; no ring, no padding (the image draws the set marks only) */
 .ck-marks-static {
-  position: static;
-  flex-wrap: wrap;
+  flex-wrap: wrap-reverse;
   justify-content: flex-end;
+  gap: 2px;
   height: auto;
   max-width: 56px;
   padding: 0;
@@ -41,7 +57,7 @@
 }
 /* the live copy's spot (NoteLive, CK-67): the copy's place and size, clickable; the hover ring takes no room */
 .ck-marks-live {
-  min-height: 18px;
+  min-height: 24px;
   border-radius: 4px;
   cursor: pointer;
 }
@@ -51,8 +67,8 @@
   outline: 1px solid var(--ck-border);
   outline-offset: 1px;
 }
-/* its menu sits inside the corner (z-index 1, its own layer): raised while open, over the next cards' corners */
-.ck-gnote-head:has(.ck-marks-menu) {
+/* its menu sits in the anchor (z-index 1, its own layer): raised while open, over the next cards' corners */
+.ck-marks-anchor:has(.ck-marks-menu) {
   z-index: 61;
 }
 /* the icons' colours are the SVGs' own attributes (MarksSpot.tsx: the image copier ignores CSS on SVG shapes) */

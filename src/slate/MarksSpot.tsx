@@ -1,5 +1,5 @@
-// A game's marks on its Slate card (marks.ts): one small spot in the card's corner, under the note's ⇄, in room the card
-// already has (absolutely placed: the card never grows). Unset: one faint pair of cartoon eyes. Set: the marks' icons,
+// A game's marks on its Slate card (marks.ts): one small spot just above the note box's right end (NoteBox's anchor,
+// CK-72), in room the card already has (absolutely placed: the card never grows). Unset: one faint pair of cartoon eyes. Set: the marks' icons,
 // bright, at most MARKS_SHOWN. A click opens a small menu floating over the card (fixed, so it takes no room and isn't
 // cut by the grid's scroller) where marks are set and cleared; Escape, a click outside or a scroll closes it.
 // Copied images draw the set marks only (MarksStatic); a host's live copy (NoteLive) has the clickable spot too, under
@@ -21,9 +21,9 @@ import type { GameNote, SlateNotes } from './notes';
 
 /** The cartoon eyes: open and outlined = planned, filled with a tick = watched, a small dot = recorded, the part's
     letters ("2H" / "4Q") under them. Our own drawing (no emoji: the same everywhere, in images too). */
-export function Eyes({ watched = false, recorded = false, letters, faint = false }: { watched?: boolean; recorded?: boolean; letters?: string; faint?: boolean }) {
+export function Eyes({ watched = false, recorded = false, letters, faint = false, big = false }: { watched?: boolean; recorded?: boolean; letters?: string; faint?: boolean; /** on the card: 24 px tall (CK-72); the menu's stay 18 */ big?: boolean }) {
   return (
-    <svg className={`ck-mark-eyes${faint ? ' ck-mark-faint' : ''}${watched ? ' ck-mark-watched' : ''}`} viewBox="0 0 30 18" width="30" height="18" aria-hidden="true" data-mark="eyes" data-watched={watched || undefined} data-recorded={recorded || undefined} data-letters={letters}>
+    <svg className={`ck-mark-eyes${faint ? ' ck-mark-faint' : ''}${watched ? ' ck-mark-watched' : ''}`} viewBox="0 0 30 18" width={big ? 40 : 30} height={big ? 24 : 18} aria-hidden="true" data-mark="eyes" data-watched={watched || undefined} data-recorded={recorded || undefined} data-letters={letters}>
       {/* two tall eyes leaning together, the pupils glancing up and to the side */}
       <ellipse cx="8.5" cy="8" rx="5.2" ry="6.6" fill={watched ? INK : 'none'} stroke={INK} strokeWidth="1.4" />
       <ellipse cx="19.5" cy="8" rx="5.2" ry="6.6" fill={watched ? INK : 'none'} stroke={INK} strokeWidth="1.4" />
@@ -43,26 +43,30 @@ export function Eyes({ watched = false, recorded = false, letters, faint = false
 }
 
 /** Stay away: a crossed circle, red. */
-export const AwayIcon = () => (
-  <svg className="ck-mark-away" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" data-mark="away">
+export const AwayIcon = ({ size = 18 }: { size?: number }) => (
+  <svg className="ck-mark-away" viewBox="0 0 18 18" width={size} height={size} aria-hidden="true" data-mark="away">
     <circle cx="9" cy="9" r="6.6" fill="none" stroke={RED} strokeWidth="2" />
     <path d="M4.4 13.6 L13.6 4.4" fill="none" stroke={RED} strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
 /** The one bet: a target. */
-export const BetIcon = () => (
-  <svg className="ck-mark-bet" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" data-mark="bet">
+export const BetIcon = ({ size = 18 }: { size?: number }) => (
+  <svg className="ck-mark-bet" viewBox="0 0 18 18" width={size} height={size} aria-hidden="true" data-mark="bet">
     <circle cx="9" cy="9" r="7" fill="none" stroke={GOLD} strokeWidth="1.6" />
     <circle cx="9" cy="9" r="4" fill="none" stroke={GOLD} strokeWidth="1.6" />
     <circle cx="9" cy="9" r="1.4" fill={GOLD} />
   </svg>
 );
 
-function Icon({ i }: { i: MarkIcon }) {
-  if (i.kind === 'eyes') return <Eyes watched={i.watched} recorded={i.recorded} letters={i.letters} />;
-  if (i.kind === 'away') return <AwayIcon />;
-  if (i.kind === 'bet') return <BetIcon />;
+/** The copy layouts' corner is SLATE_COPY_HEAD (56px) wide: there the other marks are 14px, so one fits beside the
+    eyes and the rest in one line above them, under the ⇄ (CK-72). */
+const SMALL = 14;
+
+function Icon({ i, small }: { i: MarkIcon; small: boolean }) {
+  if (i.kind === 'eyes') return <Eyes watched={i.watched} recorded={i.recorded} letters={i.letters} big />;
+  if (i.kind === 'away') return <AwayIcon size={small ? SMALL : undefined} />;
+  if (i.kind === 'bet') return <BetIcon size={small ? SMALL : undefined} />;
   return (
     <span className="ck-mark-more" data-mark="more">
       +{i.n}
@@ -71,11 +75,11 @@ function Icon({ i }: { i: MarkIcon }) {
 }
 
 /** The set marks' icons (nothing for none); the copy draws these. */
-export function MarkIcons({ marks }: { marks?: readonly string[] }) {
+export function MarkIcons({ marks, small = false }: { marks?: readonly string[]; /** the copy layouts' corner */ small?: boolean }) {
   return (
     <>
       {shownIcons(markIcons(marks)).map((i, k) => (
-        <Icon key={k} i={i} />
+        <Icon key={k} i={i} small={small} />
       ))}
     </>
   );
@@ -92,7 +96,7 @@ function MenuIcon({ m }: { m: MarkDef }) {
 const MENU_W = 236;
 
 /** The card's spot and its menu. */
-export function MarksSpot({ store, gameId, note, label, stacked = false }: { store: SlateNotes; gameId: string; note: GameNote; label: string; /** NoteLive: in the copy's stacked corner, under the label and ⇄ (CK-67) */ stacked?: boolean }) {
+export function MarksSpot({ store, gameId, note, label, stacked = false }: { store: SlateNotes; gameId: string; note: GameNote; label: string; /** NoteLive: the copy's look (CK-67) */ stacked?: boolean }) {
   const [open, setOpen] = useState(false);
   const spot = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -168,7 +172,7 @@ export function MarksSpot({ store, gameId, note, label, stacked = false }: { sto
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        {marks.length ? <MarkIcons marks={marks} /> : <Eyes faint />}
+        {marks.length ? <MarkIcons marks={marks} small={stacked} /> : <Eyes faint big />}
       </button>
       {open && (
         <div ref={menu} className="ck-marks-menu" role="dialog" aria-label={`Marks for ${label}`} data-testid="marks-menu" data-capture-exclude="true" style={{ visibility: 'hidden', left: 0, top: 0, width: MENU_W }}>
@@ -199,7 +203,7 @@ export function MarksStatic({ marks }: { marks?: readonly string[] }) {
   if (!marks?.length) return null;
   return (
     <span className="ck-marks ck-marks-static" data-testid="marks-spot" data-marks={marks.join(' ')} data-away={marks.includes('stay-away') || undefined} title={markWords(marks)}>
-      <MarkIcons marks={marks} />
+      <MarkIcons marks={marks} small />
     </span>
   );
 }
