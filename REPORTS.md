@@ -2,14 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
-## 2026-12-13 — Batch F: CK-71, CK-74, CK-75 (CK-70 not built yet)
+## 2026-12-13 — Batch F: CK-71, CK-74, CK-75 (CK-70 blocked)
 
 **Built:** CK-71 — the name "CalendarKit" (v1.126.0) is a link to the start page (every team's List, today) from every page, as a new page (← comes back); no underline, pointer cursor; ctrl / middle click opens a new tab.
 CK-74 — team calendar today vs TV (v1.127.0): TV cells lost the teal fill and thick border, they keep the "TV" chip plus a 2px teal line on the left edge (now also in the 1-week and 2-week views); today has a 2px outline in a new, brighter blue (`--ck-today`, #7cc0ff) and its day number in a filled chip, game or not; a finished game today dims the cell's content but never the outline or the chip.
 CK-75 — "today" turns at 06:00 (v1.128.0): one function, `nbaToday` (model.ts), for today's cell, the day a fresh visit opens on, the Today buttons, the Slate's day and the clock's timer (it now fires at 06:00, right on DST days). The kit exports `nbaToday` for the gauntlet's new Slate widget; `SLATEKIT_API` stays 1.
-**Not built:** CK-70 — past-season squares need NBA.com game ids, which the past-season data doesn't have (it has ESPN's); fetching them from NBA.com was held for the owner's OK, so nothing was changed and the item stays in Ready.
+**Blocked:** CK-70 — NBA.com's game page needs the NBA game id, which the past-season data lacks. 2024-25: all 1,230 regular-season and 90 play-in / playoff games matched (NBA's old schedule file). 2025-26: that file stops in December (39 regular-season games and all 91 play-in / playoff games missing); NBA's stats and CDN feeds refuse requests that don't present themselves as nba.com. The Blocked line asks whether Claude Code may send those (about 150 requests, once) or should use ESPN's game pages instead.
 **Choices made without asking:** CK-74's today blue is lighter than the site's accent so it is the brightest mark in the grid. Older tests that pinned midnight or the old TV look were moved to the new rules.
-**Blocked:** none. **Ideas added:** none. **Test by hand:** how today and the TV cells look on your screen (CK-74, "he judges it live"). **Gauntlet:** a new widget's default day should use the kit's `nbaToday(Date.now())` (gauntlet side, pin ≥ v1.128.0).
+**Ideas added:** none. **Test by hand:** how today and the TV cells look on your screen (CK-74, "he judges it live"). **Gauntlet:** a new widget's default day should use the kit's `nbaToday(Date.now())` (gauntlet side, pin ≥ v1.128.0).
 
 ## 2026-12-13 — Batch E: CK-69, CK-72, CK-73
 
