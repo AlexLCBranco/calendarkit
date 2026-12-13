@@ -352,6 +352,13 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     jump.current = true;
     update({ mode: 'league', layout: 'slate', date });
   };
+  /** The name in the header: the page a fresh visit opens on (the league List, today), as a new page. */
+  const goHomeRef = useRef<() => void>(() => {});
+  goHomeRef.current = () => {
+    setStPop(false);
+    jump.current = true;
+    update({ mode: 'league', layout: 'list', date: today });
+  };
   const restoring = useRef(false);
   // a reloaded page's scroll position comes back like a restored one's (the Team List uses its row at the top instead)
   const pendingScroll = useRef<{ id: string; top: number } | undefined>(initial?.snap?.scroll && initial.snap.scroll.id !== 'team-list' ? initial.snap.scroll : undefined);
@@ -573,9 +580,20 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
           {title && <h1 className="ck-title ck-sr">{title}</h1>}
           <div className="ck-head-row">
             {pageHistory && <PageArrows h={pageHistory} />}
-            <span className="ck-app-name" data-testid="app-name">
+            {/* the start page: the league List on today, as a new page (← returns); a ctrl / middle click is the browser's */}
+            <a
+              className="ck-app-name"
+              data-testid="app-name"
+              href={window.location.pathname}
+              title="Start page: every team's schedule, today"
+              onClick={(e) => {
+                if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                goHomeRef.current();
+              }}
+            >
               {SITE_NAME}
-            </span>
+            </a>
             <Sections value={section} sections={sections} onChange={goSection} />
             <span className="ck-head-end">
               <GoAnywhere entries={searchEntries} />

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-13
+- CK-71 — The name "CalendarKit" is a link to the start page (v1.126.0)
+  Clicking "CalendarKit" at the top of any page opens every team's schedule on today, as a new page (← comes back).
 - CK-73 — Underdog NBA link inside the Slate itself (v1.125.0)
   The "Underdog ↗" link moved into the Slate's own header line, beside "⏱ Countdown", so the Slate widget on the whiteboard has it too; still once per Slate and never in the copied image.
 - CK-72 — Slate card: bigger eyes, starting a little above the note (v1.124.0)

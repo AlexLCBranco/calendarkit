@@ -14,13 +14,6 @@ From the owner, 2026-12-13 (picture: ATL – POR, 2025-26, two meetings): "the p
 - If no address for a single game can be built for some season, stop and report; do not keep the day page silently.
 **Tests:** unit: the address rule on the 5 checked games; e2e: a past-season square's link is a single-game address.
 
-### CK-71 — The name "CalendarKit" is a link to the start page
-**In short:** Clicking the name "CalendarKit" at the top takes you to the page the app opens on.
-**Batch:** F
-From the owner, 2026-12-13 (picture: the "← →" arrows and the name): "this name should be clickable and direct me to the default calendarkit page".
-- The name in the header is a link to the default page (the league schedule, today), from every page. No underline on hover; the pointer changes. It counts as a step for the ← / → arrows.
-**Tests:** e2e: from Standings and from a team calendar, clicking the name lands on the default page; ← goes back.
-
 ### CK-74 — Team calendar: today stands out more than a TV game
 **In short:** In a team's calendar, today's box is the one you see first; TV games are still marked, but quieter.
 **Batch:** F
