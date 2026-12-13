@@ -8,8 +8,8 @@ export const PAST_SEASONS_URL = `${CALENDARKIT_BASE}data/past-seasons.json`;
 /** How many seasons back the popup goes (older ones matter little: rosters change). */
 export const PAST_SEASONS_BACK = 2;
 
-/** [ET date, away tricode, home tricode, away score, home score, overtime ("OT", "2OT")?] */
-export type PastGame = [string, string, string, number, number, string?];
+/** [ET date, away tricode, home tricode, away score, home score, overtime ("OT", "2OT"; "" for none), ESPN event id] */
+export type PastGame = [string, string, string, number, number, string, string];
 export interface PastSeasons {
   seasons: Record<string, PastGame[]>;
 }

@@ -11,7 +11,7 @@ import { leagueRematches, leagueSeries, rematchesShown, seriesChip, seriesStatus
 import { TEAM_BY_ID, TEAMS, teamLogo } from '../data/teams';
 import { useEffect, useState } from 'react';
 import { loadPastSeasons, pastMeetings, pastStatus, PAST_SEASONS_BACK, seasonBefore, type PastGame, type PastSeasons } from '../data/pastSeries';
-import { loadSeason, pastGameUrl, pastPlayoffs, playInLabel, playoffLine, seriesKey, type HistGame, type HistSeason, type PastPlayoffs } from '../data/nbaHistory';
+import { espnGameUrl, loadSeason, pastPlayoffs, playInLabel, playoffLine, seriesKey, type HistGame, type HistSeason, type PastPlayoffs } from '../data/nbaHistory';
 import { playoffRound } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { GameLink } from './links';
@@ -106,18 +106,18 @@ function Square({ g: snapshotGame, current, gameLink }: { g: ScheduleGame; curre
 }
 
 /**
- * An earlier season's meeting: "BOS @ DEN", the winner, the score, the date. ESPN's past-season data has no NBA game id,
- * so there is no hoopsjunkie page to point to: the whole square opens NBA.com's games of that date (a new tab).
+ * An earlier season's meeting: "BOS @ DEN", the winner, the score, the date. The past-season data has ESPN's ids, not
+ * NBA's, so there is no hoopsjunkie page to point to: the whole square opens ESPN's page of that game (a new tab).
  */
 function PastSquare({ g, tag, playoff = false }: { g: PastGame; /** "G1" (a series game), "Play-in" */ tag?: string; playoff?: boolean }) {
-  const [date, away, home, as, hs, ot] = g;
+  const [date, away, home, as, hs, ot, id] = g;
   const homeId = TEAMS.find((t) => t.tricode === home)?.id;
   const logo = homeId ? teamLogo(homeId) : undefined;
   const day = fmtDate(date, { month: 'short', day: 'numeric', year: 'numeric' });
   return (
     <div className={`ck-series-sq ck-series-played ck-series-past${playoff ? ' ck-series-po-sq' : ''}`} data-testid={playoff ? 'series-po-square' : 'series-square'} data-date={date}>
       {tag && <span className="ck-series-po-tag">{tag}</span>}
-      <a className="ck-series-pick" href={pastGameUrl({ date })} target="_blank" rel="noopener noreferrer" title="Open on NBA.com" aria-label={`${day}, ${away} @ ${home}: ${as > hs ? away : home} won ${Math.max(as, hs)}–${Math.min(as, hs)}${ot ? ` (${ot})` : ''}. Open on NBA.com`} data-testid="series-past-link">
+      <a className="ck-series-pick" href={espnGameUrl(id)} target="_blank" rel="noopener noreferrer" title="Open the game on ESPN" aria-label={`${day}, ${away} @ ${home}: ${as > hs ? away : home} won ${Math.max(as, hs)}–${Math.min(as, hs)}${ot ? ` (${ot})` : ''}. Open the game on ESPN`} data-testid="series-past-link">
         <span className="ck-series-match" data-testid="series-match">
           {logo && (
             <span className="ck-sq-logo">
@@ -138,7 +138,7 @@ function PastSquare({ g, tag, playoff = false }: { g: PastGame; /** "G1" (a seri
 }
 
 /** A history game as the popup's square data. */
-const asPast = (g: HistGame): PastGame => [g.date, g.away, g.home, g.as, g.hs, g.ot];
+const asPast = (g: HistGame): PastGame => [g.date, g.away, g.home, g.as, g.hs, g.ot ?? '', g.id];
 
 /** Where "View series" goes: the season's bracket on that series (the host's page, or a URL for a new tab). */
 export interface ViewSeries {

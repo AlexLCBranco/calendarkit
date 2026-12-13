@@ -20,10 +20,10 @@ type Event = { id: string; date: string; competitions: { competitors: Competitor
 const etDate = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(iso));
 const tri = (a: string) => TRI[a] ?? a;
 
-const out: Record<string, [string, string, string, number, number, string?][]> = {};
+const out: Record<string, [string, string, string, number, number, string, string][]> = {};
 for (const season of SEASONS) {
   const label = `${season - 1}-${String(season).slice(2)}`;
-  const games = new Map<string, [string, string, string, number, number, string?]>();
+  const games = new Map<string, [string, string, string, number, number, string, string]>();
   for (const team of TEAMS) {
     const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/${team}/schedule?season=${season}&seasontype=2`);
     if (!r.ok) throw new Error(`${team} ${season}: HTTP ${r.status}`);
@@ -37,7 +37,8 @@ for (const season of SEASONS) {
       const home = c.competitors.find((x) => x.homeAway === 'home')!;
       if (away.score?.value == null || home.score?.value == null) continue;
       const ot = /OT/.exec(c.status.type.detail) ? c.status.type.detail.replace(/^Final\/?/, '') : undefined;
-      games.set(e.id, [etDate(e.date), tri(away.team.abbreviation), tri(home.team.abbreviation), away.score.value, home.score.value, ...(ot ? [ot] : [])] as [string, string, string, number, number, string?]);
+      // ESPN's event id last: the square's link is ESPN's page of the game (CK-70)
+      games.set(e.id, [etDate(e.date), tri(away.team.abbreviation), tri(home.team.abbreviation), away.score.value, home.score.value, ot ?? '', e.id]);
     }
   }
   out[label] = [...games.values()].sort((a, b) => a[0].localeCompare(b[0]) || a[2].localeCompare(b[2]));

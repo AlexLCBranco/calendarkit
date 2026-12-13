@@ -48,6 +48,13 @@ export function playInLabel(games: HistGame[], g: HistGame): string {
 }
 
 /** A past game's page: NBA.com's scores of that day (hoopsjunkie's coverage of past seasons couldn't be checked). */
+/**
+ * A past game's own page (CK-70): ESPN's game page by ESPN's event id, which both the past-seasons file and the
+ * history files carry (NBA.com's game page needs NBA game ids, which those files don't have). Checked by hand on
+ * 2026-12-13 against six games of 2024-25 and 2025-26 (ATL @ POR Jan 15 2026, POR @ ATL Mar 1 2026, CLE @ PHI Jan 14
+ * 2026, PHX @ LAC Oct 23 2024, OKC @ SAS Mar 2 2025, the 2025 Finals' game 1): each opened that game's final score.
+ */
+export const espnGameUrl = (id: string) => `https://www.espn.com/nba/game/_/gameId/${id}`;
 export const pastGameUrl = (g: Pick<HistGame, 'date'>) => `https://www.nba.com/games?date=${g.date}`;
 
 /** A series' key in a season: its round and its two teams (the bracket's boxes carry it). */

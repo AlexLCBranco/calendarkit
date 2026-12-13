@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-13
+- CK-70 — Past seasons in the season-series popup open the game's own page (v1.129.0)
+  Clicking a game from an earlier season in the season-series popup opens that game's page on ESPN (your pick, 2026-12-13), not NBA.com's list of that day's games.
 - CK-75 — "Today" changes at 6 in the morning, not at midnight (v1.128.0)
   Until 06:00 your time the app still treats last night as today: today's box, the day it opens on, the Today button and the Slate's day.
 - CK-74 — Team calendar: today stands out more than a TV game (v1.127.0)
