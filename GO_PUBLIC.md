@@ -13,7 +13,7 @@ One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and th
 - [ ] Claude Code: the Hoops Junkie links come out (not specced yet)
 - [ ] Claude Code: a phone version (not specced yet)
 - [ ] Claude Code: nothing personal by default (not specced yet)
-- [ ] Claude Code: no betting things in the public version: the moneyline odds, the FanDuel link and the "one bet" mark on the Slate are in calendarkit's own code today, not only in gauntlet (owner, 2026-12-13: "no betting stuff"; not specced yet)
+- [ ] Claude Code: betting things are hidden on purpose in the public version (hidden, not removed; the owner keeps them for himself), and so is anything else that could get the owner in trouble: the moneyline odds, the FanDuel link and the "one bet" mark on the Slate are in calendarkit's own code today, not only in gauntlet (owner, 2026-12-13; not specced yet)
 
 ## What the NBA terms say
 
