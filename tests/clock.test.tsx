@@ -30,18 +30,20 @@ describe('nextMidnight', () => {
 });
 
 describe('the clock has no minute tick', () => {
-  it('one pending timer (to midnight); an hour passes with no render of the view; at midnight today moves', async () => {
+  it('one pending timer (to 06:00); an hour passes with no render of the view; at 06:00 today moves', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     vi.setSystemTime(new Date('2026-11-15T22:00:00Z')); // 22:00 in the widget zone (UTC)
     render(<CalendarView data={data} size={{ width: 1280, height: 900 }} timeZone="UTC" initial={{ mode: 'league', layout: 'list' }} />);
-    expect(vi.getTimerCount(), 'timers').toBeLessThanOrEqual(2); // the midnight timeout (+ the stale stamp's, if any)
+    expect(vi.getTimerCount(), 'timers').toBeLessThanOrEqual(2); // the day's-turn timeout (+ the stale stamp's, if any)
     const title = () => screen.getByTestId('day-title').textContent;
     expect(title()).toBe('Sun, Nov 15');
     // the old clock ticked every minute: count clock reads over an hour
     const spy = vi.spyOn(Date, 'now');
     await act(async () => vi.advanceTimersByTime(60 * 60_000));
     expect(spy.mock.calls.length, 'Date.now() calls during an hour before midnight').toBe(0);
-    await act(async () => vi.advanceTimersByTime(2 * 60 * 60_000)); // past midnight UTC
+    await act(async () => vi.advanceTimersByTime(2 * 60 * 60_000)); // 01:00 UTC: still Sunday night (CK-75)
+    expect(title()).toBe('Sun, Nov 15');
+    await act(async () => vi.advanceTimersByTime(5 * 60 * 60_000 + 60_000)); // 06:01
     expect(title()).toBe('Mon, Nov 16');
   });
 

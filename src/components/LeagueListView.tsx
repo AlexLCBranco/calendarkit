@@ -5,7 +5,7 @@ import { leagueRematches, leagueSeries } from '../data/series';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue } from '../data/fatigue';
-import { addDays, finalScore, hasNationalTv, leagueRecords, leagueSeasonLines, localDate, weekOf, type CalendarData, type SeasonLine, type TeamRecord } from '../data/model';
+import { addDays, finalScore, hasNationalTv, leagueRecords, leagueSeasonLines, nbaToday, weekOf, type CalendarData, type SeasonLine, type TeamRecord } from '../data/model';
 import { CopyButton } from './CopyButton';
 import { GameCard, type GameLink } from './GameCard';
 import { PeriodNav } from './PeriodNav';
@@ -82,7 +82,7 @@ export function LeagueListView({ data, date, onSelectDate, tvOnly, size, now, to
   const compact = isCompact(size);
   const days = useMemo(() => listDays(data, tvOnly), [data, tvOnly]);
   const counts = useMemo(() => new Map(days.map((d) => [d.date, d.games.length])), [days]);
-  const today = todayProp ?? localDate(now, timeZone);
+  const today = todayProp ?? nbaToday(now, timeZone);
   const shown = nearestDay(days, date);
   const day = days.find((d) => d.date === shown);
   const ti = day ? days.indexOf(day) : -1;

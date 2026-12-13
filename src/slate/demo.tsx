@@ -10,12 +10,12 @@
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { hoopsjunkieLink, loadCalendarData, localNotesStore, SlateCopy, SlateDay, SlateGame, slateCopyCardWidth, slateGames, slateNight, useGameLinksPopup, useTooltip, type CalendarData } from './index';
+import { hoopsjunkieLink, loadCalendarData, nbaToday, localNotesStore, SlateCopy, SlateDay, SlateGame, slateCopyCardWidth, slateGames, slateNight, useGameLinksPopup, useTooltip, type CalendarData } from './index';
 import { SLATE_GRID_GAP, slateCopyCup } from './kit';
 import './slate.css';
 
 const q = new URLSearchParams(location.search);
-const date = q.get('date') ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+const date = q.get('date') ?? nbaToday(Date.now());
 const width = Number(q.get('width') ?? innerWidth - 32);
 const timeZone = q.get('tz') ?? undefined;
 const notes = q.get('notes') === '0' ? undefined : localNotesStore();

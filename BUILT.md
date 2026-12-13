@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-13
+- CK-75 — "Today" changes at 6 in the morning, not at midnight (v1.128.0)
+  Until 06:00 your time the app still treats last night as today: today's box, the day it opens on, the Today button and the Slate's day.
 - CK-74 — Team calendar: today stands out more than a TV game (v1.127.0)
   In a team's calendar (month, 1 week, 2 weeks) today has a bright 2px outline and its day number in a filled chip, game or not; TV games keep the "TV" chip and only a thin teal line on the left.
 - CK-71 — The name "CalendarKit" is a link to the start page (v1.126.0)

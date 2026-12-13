@@ -5,7 +5,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CalendarView } from '../src/components/CalendarView';
-import { defaultDay } from '../src/data/model';
 import { data } from './feed';
 
 afterEach(cleanup);
@@ -30,9 +29,8 @@ describe('Today button', () => {
   });
 
   it('League List opened on another date: Today goes to today — the day strip\'s date, the rule the page opens with (round 6)', () => {
-    // 05:00 UTC Nov 16: Nov 15's late games are still on (the old "default day" rule kept Nov 15); today is Nov 16
-    const at = Date.parse('2026-11-16T05:00:00Z');
-    expect(defaultDay(data, at)).toBe('2026-11-15');
+    // 06:00 UTC Nov 16: today is Nov 16
+    const at = Date.parse('2026-11-16T06:00:00Z');
     render(<CalendarView data={data} size={DESKTOP} now={at} timeZone="UTC" initial={{ date: '2027-01-10' }} />);
     expect(today().disabled).toBe(false);
     fireEvent.click(today());
@@ -40,8 +38,11 @@ describe('Today button', () => {
     expect(document.querySelector('.ck-strip-selected.ck-strip-today')).not.toBeNull(); // the strip's today is the day shown
     expect(today().disabled).toBe(true);
   });
-  it('opens on today without a date, and on a later date than the season → its last day', () => {
-    render(<CalendarView data={data} size={DESKTOP} now={Date.parse('2026-11-16T05:00:00Z')} timeZone="UTC" />);
+  it('opens on today without a date (CK-75: still last night before 06:00), and on a later date than the season → its last day', () => {
+    render(<CalendarView data={data} size={DESKTOP} now={Date.parse('2026-11-16T05:59:00Z')} timeZone="UTC" />);
+    expect(screen.getByTestId('day-title').textContent).toBe('Sun, Nov 15');
+    cleanup();
+    render(<CalendarView data={data} size={DESKTOP} now={Date.parse('2026-11-16T06:00:00Z')} timeZone="UTC" />);
     expect(screen.getByTestId('day-title').textContent).toBe('Mon, Nov 16');
     cleanup();
     render(<CalendarView data={data} size={DESKTOP} now={Date.parse('2027-08-01T15:00:00Z')} timeZone="UTC" />);

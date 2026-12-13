@@ -2,7 +2,7 @@
 // the team box.
 
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { addDays, addMonths, hasNationalTv, isOver, localDate, monthOf, seasonMonths, sideLabel, teamGames, weekOf, type CalendarData } from '../data/model';
+import { addDays, addMonths, hasNationalTv, isOver, monthOf, nbaToday, seasonMonths, sideLabel, teamGames, weekOf, type CalendarData } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { slateCopyCardWidth, slateCopyColumns, slateCopyZoom, slateImageSize, slatePixelRatio } from '../slate/layout';
@@ -720,7 +720,7 @@ function teamWeekOf(data: CalendarData, today: string): string {
 /** Team List: the month of the next game not over (TV filter applied), else of the last game. */
 function teamListMonthOf(data: CalendarData, teamId: number, tvOnly: boolean, now: number): string {
   const games = teamGames(data, teamId).filter((g) => !tvOnly || hasNationalTv(g));
-  return monthOf((games.find((g) => !isOver(g, now)) ?? games.at(-1))?.dateEt ?? data.dates[0] ?? localDate(now));
+  return monthOf((games.find((g) => !isOver(g, now)) ?? games.at(-1))?.dateEt ?? data.dates[0] ?? nbaToday(now));
 }
 
 /** The months from a team's first to its last game. */

@@ -8,7 +8,7 @@
 
 import { SITE_NAME } from '../pageTitle';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
-import { localDate, type CalendarData } from '../data/model';
+import { nbaToday, type CalendarData } from '../data/model';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';
 import type { SlateOdds } from '../slate/odds';
 import { LiveScores } from '../slate/live';
@@ -123,9 +123,9 @@ export const TEAM_LINK_LAYOUT: TeamLayout = 'calendar';
 const StandingsPopup = lazy(() => import('./Standings').then((m) => ({ default: m.StandingsPopup })));
 
 export function CalendarView({ data, odds, cold, size: outerSize, initial, now: fixedNow, timeZone, onOpenGame, gameLink, onStateChange, title, note, updatedAt, teamHref, cupHref, dayHref, seasonHref, onNavigate, handle, pageHistory }: CalendarViewProps) {
-  // The clock (moves at local midnight and on waking, no minute tick); today's date and the stale stamp read it.
+  // The clock (moves when "today" turns over, at 06:00 local, and on waking, no minute tick); today's date and the stale stamp read it.
   // `now` (the default day, the next game, games over) is the time the widget opened.
-  const clock = useClock(fixedNow, timeZone, localDate);
+  const clock = useClock(fixedNow, timeZone, nbaToday);
   const [openedAt] = useState(() => clock.get());
   const now = fixedNow ?? openedAt;
   const size = outerSize;
@@ -134,7 +134,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     mode: initial?.mode ?? 'league',
     layout: initial?.layout ?? 'list',
     teamId: initial?.teamId && TEAM_BY_ID.has(initial.teamId) ? initial.teamId : DEFAULT_TEAM,
-    date: initial?.date && /^\d{4}-\d{2}-\d{2}$/.test(initial.date) ? initial.date : seasonDay(data, localDate(now, timeZone)),
+    date: initial?.date && /^\d{4}-\d{2}-\d{2}$/.test(initial.date) ? initial.date : seasonDay(data, nbaToday(now, timeZone)),
     tvOnly: initial?.tvOnly ?? false,
     showRest: initial?.showRest ?? true,
     teamSpan: initial?.teamSpan === 1 || initial?.teamSpan === 2 ? initial.teamSpan : 'month',
@@ -187,8 +187,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // the condensed standings popup over any view (desktop)
   const [stPop, setStPop] = useState(false);
   const closeStPop = useCallback(() => setStPop(false), []);
-  // today's date from the clock: the view re-renders when the date changes (midnight), not every minute
-  const today = useSyncExternalStore(clock.subscribe, () => localDate(clock.get(), timeZone));
+  // today's date from the clock (nbaToday: still yesterday before 06:00): the view re-renders when it changes, not every minute
+  const today = useSyncExternalStore(clock.subscribe, () => nbaToday(clock.get(), timeZone));
   // Below BAR_SHORT_BELOW px the one-row bar takes the short date ("Fri, Nov 6, 2026") and "TV only"
   const barShort = !compact && size.width < BAR_SHORT_BELOW;
   const headRow = !compact && size.width >= HEAD_ROW_MIN_WIDTH;

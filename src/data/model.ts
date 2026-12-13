@@ -121,6 +121,20 @@ export function localDate(ms: number, timeZone?: string): string {
   return dateFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
 }
 
+/** The hour (local) at which "today" turns over: NBA nights end long after midnight, so until then it is still last night. */
+export const DAY_TURNS_AT = 6;
+
+/**
+ * "Today" everywhere in the app (today's cell, the day a fresh visit opens on, the Today buttons, the Slate's day, the
+ * gauntlet's new Slate widget): the local date, except that before DAY_TURNS_AT (06:00) it is still yesterday.
+ */
+export function nbaToday(ms: number, timeZone?: string): string {
+  const parts = dateFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(ms);
+  const part = (t: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === t)!.value;
+  const date = `${part('year')}-${part('month')}-${part('day')}`;
+  return Number(part('hour')) < DAY_TURNS_AT ? addDays(date, -1) : date;
+}
+
 export interface Tipoff {
   tbd: boolean;
   /** "19:30", or "TBD". */

@@ -14,10 +14,3 @@ From the owner, 2026-12-13 (picture: ATL – POR, 2025-26, two meetings): "the p
 - If no address for a single game can be built for some season, stop and report; do not keep the day page silently.
 **Tests:** unit: the address rule on the 5 checked games; e2e: a past-season square's link is a single-game address.
 
-### CK-75 — "Today" changes at 6 in the morning, not at midnight
-**In short:** The app keeps treating last night as "today" until 6:00 in the morning, so the day does not jump while NBA games are still being played.
-**Batch:** F
-From the owner, 2026-12-13 (picture: 00:20 on 13 Dec, box 13 already marked as today while CLE – GSW of the 12th was live): "calendar should only switch the date if the nba day is over so lets say like 6 am my time".
-- One function for "today" used by the whole app: before 06:00 local time it is yesterday's date. Today's outline, the day the app opens on, the "Today" button and the Slate's default day all use it.
-- The gauntlet Slate widget's "today" too (through the package).
-**Tests:** unit: 05:59 gives yesterday, 06:00 gives today, across a month end; e2e with the clock set to 00:20: yesterday's cell is today.

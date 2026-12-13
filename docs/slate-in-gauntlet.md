@@ -86,8 +86,8 @@ not change `width`, so the columns stay put. Copies (calendarkit) are the same t
 around them, transparent (`slateImageSize`); their columns follow the largest-cards rule (`slateCopyColumns`). No virtualization: a day is
 at most 15 games.
 
-**Pinned date (decided):** a widget stores its own date. Inserting one defaults to today (the viewer's local date, as
-calendarkit's "today"); after that it stays on that date until Alex changes it with ← / → — it never follows "today" by
+**Pinned date (decided):** a widget stores its own date. Inserting one defaults to today: `nbaToday(Date.now())` from the kit,
+calendarkit's own "today" (the viewer's local date, still yesterday before 06:00, CK-75); after that it stays on that date until Alex changes it with ← / → — it never follows "today" by
 itself (sketches around the games must stay with that night). In calendarkit ← / → go to the previous / next day with
 games (`nearestDay` / `listDays` in LeagueListView.tsx); phase 3 decides what the widget's arrows do and how they share
 the keys with the whiteboard's nudge.

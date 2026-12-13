@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Today in the Team Calendar: the cell of today (the clock's local date — the day strip's and the Today
-// buttons' today) carries the week view's today highlight in Month, 1 week and 2 weeks; it moves at midnight.
+// buttons' today) carries the today highlight in Month, 1 week and 2 weeks; it moves at 06:00 (CK-75).
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarView } from '../src/components/CalendarView';
@@ -43,10 +43,14 @@ describe('Team Calendar: today highlighted', () => {
     expect(todays()).toEqual([]);
   });
 
-  it('moves at midnight (the clock\'s midnight timer), in the month and in 1 week', async () => {
+  it('moves at 06:00, not at midnight (the clock\'s one timer), in the month and in 1 week', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
-    vi.setSystemTime(new Date('2026-11-14T23:58:00Z')); // a Saturday: midnight also starts a new week
+    vi.setSystemTime(new Date('2026-11-14T23:58:00Z')); // a Saturday: the turn also starts a new week
     render(<CalendarView data={data} size={DESKTOP} timeZone="UTC" initial={{ mode: 'team', layout: 'calendar', teamId: LAL }} />);
+    expect(todays()).toEqual(['2026-11-14']);
+    await act(async () => vi.advanceTimersByTime(3 * 60_000)); // 00:01: still Saturday night
+    expect(todays()).toEqual(['2026-11-14']);
+    await act(async () => vi.advanceTimersByTime(5 * 3_600_000 + 57 * 60_000)); // 05:58
     expect(todays()).toEqual(['2026-11-14']);
     await act(async () => vi.advanceTimersByTime(3 * 60_000));
     expect(todays()).toEqual(['2026-11-15']);

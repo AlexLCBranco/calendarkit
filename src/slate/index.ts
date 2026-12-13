@@ -9,6 +9,8 @@ export { SCHEDULE_DATA_URL } from '../data/address';
 export { SlateCard, SlateCopy, SlateDay, SlateGame, slateGames, type SlateDayProps, type SlateGameProps } from './SlateCard';
 // A night as a list (id, start instant, game) for a host that lays the cards out itself; SlateGame draws one of them
 export { slateNight, type SlateNightGame } from './night';
+// "Today" as calendarkit has it (still yesterday before 06:00 local): the day a new Slate widget starts on
+export { DAY_TURNS_AT, nbaToday } from '../data/model';
 // The header's "⏱ Countdown" link (halftime-timer), for a host with a header of its own
 export { CountdownLink } from './CountdownLink';
 export { UnderdogLink, UNDERDOG_TIP } from './UnderdogLink';

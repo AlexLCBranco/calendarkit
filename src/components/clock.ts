@@ -1,7 +1,7 @@
 // The widget's clock: a ValueStore with the time, read by what depends on today's date (the day strip's today, the
 // Today buttons, the views that follow midnight) and the stale-data stamp, so a change re-renders those only.
-// No minute tick any more — the countdowns it fed are gone. It moves at the next local midnight (one
-// timeout, worked out in the widget's zone, so DST days are right), when the page comes back from sleep, a background
+// No minute tick any more — the countdowns it fed are gone. It moves when "today" next turns over (nbaToday: 06:00
+// local; one timeout, worked out in the widget's zone, so DST days are right), when the page comes back from sleep, a background
 // tab or the back/forward cache, and when a test asks (CLOCK_TICK_EVENT). Nothing runs between those moments.
 
 import { createContext, createElement, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -11,8 +11,8 @@ import { createValueStore, type ValueStore } from './valueStore';
 export const CLOCK_TICK_EVENT = 'ck-clock-tick';
 
 /**
- * The first moment after `now` whose local date (`localDate`, in `timeZone`) differs from now's: the next midnight,
- * found by bisection (to the millisecond) so it is right on 23- and 25-hour days.
+ * The first moment after `now` whose date (`localDate`, in `timeZone`: the app passes nbaToday) differs from now's:
+ * the next turn of the day, found by bisection (to the millisecond) so it is right on 23- and 25-hour days.
  */
 export function nextMidnight(now: number, timeZone: string | undefined, localDate: (ms: number, tz?: string) => string): number {
   const today = localDate(now, timeZone);
@@ -26,7 +26,7 @@ export function nextMidnight(now: number, timeZone: string | undefined, localDat
   return hi;
 }
 
-/** The clock: `fixed` (tests, replays) never moves; otherwise Date.now() at load, at each local midnight and on waking. */
+/** The clock: `fixed` (tests, replays) never moves; otherwise Date.now() at load, at each turn of the day and on waking. */
 export function useClock(fixed: number | undefined, timeZone: string | undefined, localDate: (ms: number, tz?: string) => string): ValueStore<number> {
   const [store] = useState(() => createValueStore(fixed ?? Date.now()));
   useEffect(() => {
@@ -39,7 +39,7 @@ export function useClock(fixed: number | undefined, timeZone: string | undefined
       const now = Date.now();
       store.set(now);
       clearTimeout(timer);
-      // one timeout to the next midnight (+50 ms, so the date has changed when it fires)
+      // one timeout to the next turn of the day (+50 ms, so the date has changed when it fires)
       timer = setTimeout(read, nextMidnight(now, timeZone, localDate) - now + 50);
     };
     // back from sleep, a background tab or the back/forward cache: timers may have been held back
