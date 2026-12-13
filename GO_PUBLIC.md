@@ -13,6 +13,7 @@ One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and th
 - [ ] Claude Code: the Hoops Junkie links come out (not specced yet)
 - [ ] Claude Code: a phone version (not specced yet)
 - [ ] Claude Code: nothing personal by default (not specced yet)
+- [ ] Claude Code: no betting things in the public version: the moneyline odds, the FanDuel link and the "one bet" mark on the Slate are in calendarkit's own code today, not only in gauntlet (owner, 2026-12-13: "no betting stuff"; not specced yet)
 
 ## What the NBA terms say
 
@@ -29,7 +30,7 @@ What this site takes from the NBA today (checked in the repo): a daily copy of t
 - Links (section 6): plain word links to NBA.com are allowed for some sites, but not to inside pages (only a league or team home page), and not with a logo as the link. This site links past-season games to NBA.com game pages.
 - Asking: no address for permission requests is named. Closest: FanRelations@NBA.com, or NBA Account Relations, 645 Fifth Avenue, New York, NY 10022, Attn: Legal Department.
 
-What this touches on the site, for the owner to decide (nothing decided yet):
+What this touches on the site, for the owner to decide:
 - Team logos are the clearest breach. Tricodes and plain team colours carry less risk than the artwork.
-- The moneyline odds and the FanDuel link sit next to NBA data; section 9 names gambling. Ads or sponsorship would make the use commercial.
+- The moneyline odds and the FanDuel link sit next to NBA data; section 9 names gambling. Decided 2026-12-13: no betting things in the public version (step above). Ads or sponsorship would make the use commercial.
 - No line on the site credits NBA.com today (not checked on the live site, only that the terms ask for one).
