@@ -39,6 +39,7 @@ import { isCold } from '../data/cold';
 import { ColdMark, GameMenuButton } from './gameLinks';
 import type { NightCold, SlateCold } from './weather';
 import { CountdownLink } from './CountdownLink';
+import { UnderdogLink } from './UnderdogLink';
 
 /** The day's games (TV games only when filtered), in tip-off order; [] on a day without games. */
 export const slateGames = (data: CalendarData, date: string, tvOnly = false) => {
@@ -188,13 +189,16 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
   );
 }
 
-/** The header line across the top of the grid ("SLATE · 18-11 · NBA"), on screen, in copies and in host widgets. */
+/** The header line across the top of the grid ("SLATE · 18-11 · NBA"), on screen, in copies and in host widgets; its
+    controls (countdown, Underdog) only where it is shown live. */
 function SlateHeader({ date, data, countdown, timeZone }: { date: string; data: CalendarData; /** The night's games for the "⏱ Countdown" button; none: no button (images) */ countdown?: readonly ScheduleGame[]; timeZone?: string }) {
   return (
     <div className="ck-slate-header" data-testid="slate-header">
       <span data-testid="slate-header-label">{slateHeaderLabel(date)}</span>
       <BigDayLabel data={data} date={date} className=" ck-bigday-slate" plain />
       {countdown && <CountdownLink games={countdown} timeZone={timeZone} />}
+      {/* Underdog NBA on X (CK-73): wherever the header has its controls, never in an image */}
+      {countdown && <UnderdogLink />}
     </div>
   );
 }

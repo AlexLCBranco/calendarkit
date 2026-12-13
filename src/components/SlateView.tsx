@@ -9,7 +9,7 @@ import { TEAM_BY_ID } from '../data/teams';
 import { dateFormat } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { CalendarData } from '../data/model';
-import { UNDERDOG_URL, type GameLink } from '../slate/links';
+import type { GameLink } from '../slate/links';
 import { exportFile, parseExport, SLOT_LABEL, SLOTS, type NotesStore, type Slot } from '../slate/notes';
 import { SlateDay, slateGames } from '../slate/SlateCard';
 import { markCounts, MARK_FILTERS, passes, type MarkFilter } from '../slate/marks';
@@ -85,7 +85,6 @@ export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840
         </span>
       )}
       <LivePopoutButton data={data} date={date} tvOnly={tvOnly} />
-      <UnderdogLink />
     </>
   );
   return (
@@ -100,15 +99,6 @@ export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840
         <SlateDay data={data} date={date} tvOnly={tvOnly} timeZone={timeZone} gameLink={gameLink} width={width} notes={hideNotes ? undefined : notes} odds={odds} cold={cold} gameMenu only={only} />
       </div>
     </section>
-  );
-}
-
-/** CK-54: Underdog NBA's page on X (lineups, injury news), once for the whole Slate; on the top line, never in a copy. */
-function UnderdogLink() {
-  return (
-    <a className="ck-slate-underdog" href={UNDERDOG_URL} target="_blank" rel="noopener noreferrer" title="Underdog NBA on X: who is in, who is out, starting fives" data-testid="underdog-link">
-      Underdog ↗
-    </a>
   );
 }
 

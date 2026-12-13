@@ -11,6 +11,7 @@ export { SlateCard, SlateCopy, SlateDay, SlateGame, slateGames, type SlateDayPro
 export { slateNight, type SlateNightGame } from './night';
 // The header's "⏱ Countdown" link (halftime-timer), for a host with a header of its own
 export { CountdownLink } from './CountdownLink';
+export { UnderdogLink, UNDERDOG_TIP } from './UnderdogLink';
 export { countdownName, countdownTarget, countdownUrl, HALFTIME_TIMER_URL, type CountdownTarget } from './countdown';
 export { gameLinkUrl, hoopsjunkieLink, UNDERDOG_URL, type GameLink } from './links';
 // "SLATE · 18-11 · NBA" — the header line's text; a combined Slate passes every sport ("NBA + Football")

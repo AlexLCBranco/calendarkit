@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-13
+- CK-73 — Underdog NBA link inside the Slate itself (v1.125.0)
+  The "Underdog ↗" link moved into the Slate's own header line, beside "⏱ Countdown", so the Slate widget on the whiteboard has it too; still once per Slate and never in the copied image.
 - CK-72 — Slate card: bigger eyes, starting a little above the note (v1.124.0)
   The eyes on a Slate card are 24px tall (were 18) and sit just above the right end of the note box, on the Slate page, the whiteboard widget and the copied image; the cards keep their size.
 - CK-69 — Neutral-court games: "N" where the "@" is (v1.123.0)

@@ -155,6 +155,17 @@ disabled ("No more games today"). Nothing ticks: the time is read when the link 
 keyboard reaches it. A host with its own header: `<CountdownLink games timeZone />`, or `countdownTarget` /
 `countdownUrl` (src/slate/countdown.ts).
 
+## Underdog NBA link (v1.125.0, CK-73)
+
+The same header line (wherever it has the countdown: `SlateDay`, a live `SlateCopy`; never an image) ends with
+"Underdog ↗", Underdog NBA on X in a new tab, once per Slate. A host with its own header (the combined NBA + football
+Slate built from `SlateGame` cards) places `<UnderdogLink />` on its NBA part. `SLATEKIT_API` stays 1 (a name added).
+
+## Neutral courts and the eyes (v1.123.0–1.124.0, CK-69, CK-72)
+
+A neutral-court game's "@" is an "N" (tooltip "Neutral court: nobody is at home") on every card, live or copied. A
+card's eyes are 24px and sit just above the note box's right end. Nothing for the host to do.
+
 ## Cup labels, record links and big days (v1.92.0)
 
 The Slate cards now carry three more things; each works only when the host asks for it:

@@ -6,14 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-73 — Underdog NBA link inside the Slate itself
-**In short:** The Underdog NBA link is part of the Slate, so it also shows on the Slate widget on the whiteboard.
-**Batch:** E
-From the owner, 2026-12-13: "underdog twitter link on the slate directly so it appears on the gauntlet".
-- Today the link (`UNDERDOG_URL`, CK-54) is drawn by the site's page (`SlateView`), so the gauntlet widget does not have it. Move it into the Slate kit's own header so every place that shows a Slate has it, in the same spot. One link per Slate, not one per card.
-- Not in the copied image. Opens in a new tab. The combined NBA + football Slate in gauntlet shows it on the NBA part.
-**Tests:** e2e: the kit's demo page (the widget build) shows the link with the right address; the site still shows it once, not twice.
-
 ### CK-70 — Past seasons in the season-series popup open the game's own page
 **In short:** Clicking a game from a past season in the season-series popup opens that game's page, not the page of every game played that day.
 **Batch:** F
