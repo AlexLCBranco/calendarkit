@@ -57,14 +57,32 @@
   font-weight: 700;
 }
 
-/* A national TV game's cell: the Slate's TV card look (.ck-slate-card.ck-slate-tv). Today's cell keeps its blue
-   outline and only takes the tint. */
-.ck-team-grid .ck-cell-tv {
-  box-shadow: inset 0 0 0 2px var(--ck-tv);
-  background: linear-gradient(var(--ck-tv-tint), var(--ck-tv-tint)), var(--ck-surface-2);
+/* Today (every range of the Team Calendar) is what the eye finds first, so nothing on the page is brighter: a 2px
+   outline and the day number in a filled chip, with or without a game. A finished game dims the cell's content, never
+   the outline or the chip. */
+.ck-team-grid .ck-cell-today {
+  border-color: transparent;
+  box-shadow: none;
+  outline: 2px solid var(--ck-today);
+  outline-offset: -2px;
 }
-.ck-team-grid .ck-cell-tv.ck-cell-today {
-  box-shadow: inset 0 0 0 1px var(--ck-accent);
+.ck-team-grid .ck-cell-today > .ck-daynum {
+  align-self: flex-start;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ck-today);
+  color: #0b1424;
+  font-weight: 800;
+}
+.ck-team-grid .ck-cell-today.ck-cell-past {
+  opacity: 1;
+}
+.ck-team-grid .ck-cell-today.ck-cell-past > :not(.ck-daynum) {
+  opacity: 0.6;
+}
+/* A national TV game's cell: only a thin teal line on its left edge; the "TV" chip says the rest. */
+.ck-team-grid .ck-cell-tv {
+  box-shadow: inset 2px 0 0 var(--ck-tv);
 }
 
 /* The cell: time + the game's chips; the matchup; the calendar team's line; the opponent's line. Nothing wraps. */

@@ -1,27 +1,27 @@
-// Today in the Team Calendar, desktop widths: in Month, 1 week and 2 weeks today's cell has the league
-// week view's highlight (accent border + accent day number) and no other cell has it; it moves at local midnight with
+// Today in the Team Calendar, desktop widths: in Month, 1 week and 2 weeks today's cell has the
+// today look (CK-74: 2px outline + filled day number) and no other cell has it; it moves at local midnight with
 // the page open (the clock's midnight timer) and after the tab comes back. The league week view had it already.
 
 import { expect, test, type Page } from './fixtures';
 
-const ACCENT = 'rgb(78, 161, 255)'; // --ck-accent
+const TODAY = 'rgb(124, 192, 255)'; // --ck-today
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths'));
 
 const highlighted = (page: Page) =>
   page.locator('.ck-team-grid .ck-day-cell').evaluateAll((cells) =>
     cells
-      .filter((c) => getComputedStyle(c).borderTopColor === 'rgb(78, 161, 255)' && getComputedStyle(c.querySelector('.ck-daynum')!).color === 'rgb(78, 161, 255)')
+      .filter((c) => getComputedStyle(c).outlineColor === 'rgb(124, 192, 255)' && getComputedStyle(c).outlineStyle === 'solid' && getComputedStyle(c.querySelector('.ck-daynum')!).backgroundColor === 'rgb(124, 192, 255)')
       .map((c) => (c as HTMLElement).dataset.date),
   );
 
-test('Month, 1 week, 2 weeks: only today\'s cell, in the accent', async ({ page }) => {
+test('Month, 1 week, 2 weeks: only today\'s cell, outlined', async ({ page }) => {
   // 15:00 UTC = 12:00 in São Paulo (the projects' zone)
   await page.clock.setFixedTime(new Date('2026-11-15T15:00:00Z'));
   await page.goto('/calendar/?view=team&layout=calendar&team=LAL');
   await expect(page.locator('.ck-team-grid[data-scale]')).toBeVisible();
   expect(await highlighted(page)).toEqual(['2026-11-15']);
-  expect(await page.locator('.ck-cell-today').evaluate((c) => getComputedStyle(c).boxShadow)).toContain(ACCENT);
+  expect(await page.locator('.ck-cell-today').evaluate((c) => getComputedStyle(c).outlineColor)).toBe(TODAY);
   for (const span of ['1 week', '2 weeks']) {
     await page.getByRole('tab', { name: span }).click();
     await expect(page.locator('.ck-team-grid')).toHaveAttribute('data-weeks', span === '1 week' ? '1' : '2');

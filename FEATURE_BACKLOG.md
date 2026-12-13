@@ -14,16 +14,6 @@ From the owner, 2026-12-13 (picture: ATL – POR, 2025-26, two meetings): "the p
 - If no address for a single game can be built for some season, stop and report; do not keep the day page silently.
 **Tests:** unit: the address rule on the 5 checked games; e2e: a past-season square's link is a single-game address.
 
-### CK-74 — Team calendar: today stands out more than a TV game
-**In short:** In a team's calendar, today's box is the one you see first; TV games are still marked, but quieter.
-**Batch:** F
-From the owner, 2026-12-13 (picture: Cavaliers, December 2026): "at first glance the tv game cells are more highlighted then the today cells i dont know if the solution is highlighting the today cells more or highlighting the today cells less".
-Claude's pick, he judges it live: both.
-- TV games: drop the filled teal background and the thick teal border. Keep the "TV" chip and add only a thin teal line on the cell's left edge.
-- Today: a 2px bright outline plus the day number in a filled chip, also when today has no game. Nothing else on the page may be brighter than today's outline.
-- Same rule in the 1-week and 2-week views.
-**Tests:** e2e: today's cell has the outline and the filled day number with and without a game; a TV cell has no filled background.
-
 ### CK-75 — "Today" changes at 6 in the morning, not at midnight
 **In short:** The app keeps treating last night as "today" until 6:00 in the morning, so the day does not jump while NBA games are still being played.
 **Batch:** F

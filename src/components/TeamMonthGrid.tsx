@@ -215,7 +215,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
           if (!date) return <div key={`x${i}`} className="ck-cell ck-cell-empty" style={place(i)} />;
           const g = byDate.get(date);
           const nights = g && b2b.byGame.get(g.gameId);
-          const cls = `ck-cell ck-day-cell${g ? ' ck-cell-game' : ''}${g && isOver(g, now) ? ' ck-cell-past' : ''}${selected === date ? ' ck-cell-selected' : ''}${today === date ? ' ck-cell-today' : ''}${monthCell && g && hasNationalTv(g) ? ' ck-cell-tv' : ''}`;
+          const cls = `ck-cell ck-day-cell${g ? ' ck-cell-game' : ''}${g && isOver(g, now) ? ' ck-cell-past' : ''}${selected === date ? ' ck-cell-selected' : ''}${today === date ? ' ck-cell-today' : ''}${!compact && g && hasNationalTv(g) ? ' ck-cell-tv' : ''}`;
           return (
             <div key={date} className={cls} role="gridcell" data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} style={place(i)} onClick={() => g && setSelected(date)}>
               {/* week views can cross a month: the 1st says which */}

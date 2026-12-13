@@ -168,38 +168,6 @@ test('the line above the grid: sizes, the month centred over the grid, each piec
   await expect(page.getByTestId('standings')).toBeVisible();
 });
 
-test('TV cells look like the Slate\'s TV cards; today\'s TV cell keeps its blue outline and takes the tint', async ({ page }) => {
-  await open(page);
-  const tv = page.locator('.ck-team-grid .ck-cell-tv');
-  expect(await tv.count()).toBeGreaterThan(0);
-  const look = (el: Element) => {
-    const s = getComputedStyle(el);
-    return { shadow: s.boxShadow, image: s.backgroundImage, color: s.backgroundColor };
-  };
-  const cell = await tv.first().evaluate(look);
-  // every TV cell has the TV chip, every cell with the chip is a TV cell; finished games too
-  expect(await page.locator('.ck-team-grid .ck-day-cell:not(.ck-cell-tv) [data-testid="tv-badge"]').count()).toBe(0);
-  expect(await page.locator('.ck-team-grid .ck-cell-tv [data-testid="tv-badge"]').count()).toBe(await tv.count());
-  expect(await page.locator('.ck-team-grid .ck-cell-tv.ck-cell-past').count()).toBeGreaterThan(0);
-  // the Slate's own TV card, on the same page build
-  await open(page, '?view=league&layout=slate', '2026-11-27');
-  const card = await page.locator('.ck-slate-card.ck-slate-tv').first().evaluate(look);
-  expect(cell).toEqual(card);
-  expect(cell.shadow).toContain('inset');
-  expect(cell.image).toContain('linear-gradient');
-  // Nov 27 (LAL @ SAS, national TV) as today: the blue outline, with the tint
-  await page.clock.setFixedTime(new Date('2026-11-27T15:00:00Z'));
-  await open(page, LAKERS, '2026-11-27');
-  const today = page.locator('.ck-team-grid .ck-cell-today');
-  await expect(today).toHaveClass(/ck-cell-tv/);
-  const t = await today.evaluate(look);
-  const plain = await page.locator('.ck-team-grid .ck-day-cell:not(.ck-cell-tv):not(.ck-cell-today)').first().evaluate(look);
-  expect(t.image).toBe(cell.image);
-  expect(t.shadow).not.toBe(cell.shadow);
-  expect(t.shadow).toContain('1px');
-  expect(plain.image).toBe('none');
-});
-
 test('the opponent\'s record shows on hover of the matchup and of its tricode, not in the cell', async ({ page }) => {
   await open(page);
   const card = page.locator('.ck-team-grid .ck-mcell.ck-card-final').first();
@@ -232,10 +200,10 @@ test('"Fatigue info" in Options: off hides the team lines and the text grows; a 
   await expect(page.locator('.ck-team-grid [data-testid="team-line"]').first()).toBeVisible();
 });
 
-test('the week ranges keep their cells: no month line, no four-line cells, no TV tint', async ({ page }) => {
+test('the week ranges keep their cells: no month line, no four-line cells', async ({ page }) => {
   await open(page, `${LAKERS}&span=2w`);
   await expect(page.locator('.ck-team-grid [data-game-id]').first()).toBeVisible();
-  await expect(page.locator('.ck-mcell, .ck-cell-tv, [data-testid="team-month-head"]')).toHaveCount(0);
+  await expect(page.locator('.ck-mcell, [data-testid="team-month-head"]')).toHaveCount(0);
   await expect(page.locator('.ck-team-grid .ck-oppline').first()).toBeVisible();
 });
 

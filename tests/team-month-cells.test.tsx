@@ -171,7 +171,7 @@ describe('the game cell (CK-39)', () => {
   it('the week ranges keep the classic cell', () => {
     const c = open({ teamSpan: 2 });
     expect(c.querySelectorAll('.ck-team-grid [data-game-id]').length).toBeGreaterThan(0);
-    expect(c.querySelector('.ck-mcell, .ck-mc-line, .ck-cell-tv')).toBeNull();
+    expect(c.querySelector('.ck-mcell, .ck-mc-line')).toBeNull();
     expect(c.querySelector('.ck-team-grid .ck-oppline .ck-oppline-team')).not.toBeNull();
     expect(c.querySelector('.ck-team-grid [data-testid="opp-rec"]')).not.toBeNull();
   });
