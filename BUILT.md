@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-13
+- CK-69 — Neutral-court games: "N" where the "@" is (v1.123.0)
+  On a game played on a neutral court (the Cup Championship, the games abroad), the "@" or "vs" between the two teams is an "N", with the tooltip "Neutral court: nobody is at home"; the "Neutral · <arena>" chip stays.
+
 ## 2026-12-12
 - CK-68 — Slate notes: the style bar opens next to the selected words on the whiteboard (v1.122.0)
   Nothing changes on the Calendar site; on the whiteboard, selecting words in an NBA card's note opens the style bar right above them, at the Slate's size, inside the window.

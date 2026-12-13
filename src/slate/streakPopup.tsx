@@ -4,6 +4,7 @@
 // open while the pointer is in it, never in a copy, and needs no request — the games come from the schedule loaded.
 // A streak element carries data-streak="<teamId>|<gameId of the line (through it once final), or empty for the current streak>".
 
+import { atMark, neutralProps } from './matchupLink';
 import { dateFormat, type CalendarData } from '../data/model';
 import { streakGames } from '../data/streak';
 import { TEAM_BY_ID } from '../data/teams';
@@ -61,7 +62,7 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
           );
           return (
             <div key={s.game.gameId} className="ck-streak-row" data-game-id={s.game.gameId} data-testid="streak-row">
-              <span className="ck-streak-at">{s.home ? 'vs' : '@'}</span>
+              <span className="ck-streak-at" {...neutralProps(s.game.isNeutral)}>{atMark(s.game, s.home)}</span>
               <TeamLogo team={{ teamId: s.opponentId, teamTricode: s.opponent } as Parameters<typeof TeamLogo>[0]['team']} />
               <TeamLink teamId={s.opponentId} className="ck-streak-opp">
                 {s.opponent}

@@ -3,6 +3,7 @@
 // it still plays against the others in its race; the teams within RACE_GAP games of a line are lit. Under the tables,
 // the tie-breakers in plain words with a real tie from the table. The numbers are src/data/playoffRace.ts.
 
+import { atMark, neutralProps } from '../slate/matchupLink';
 import type { ReactNode } from 'react';
 import { dateFormat, finalScore, overtime, tipoff } from '../data/model';
 import { gapText, LINE_SEED, LINE_TEXT, playoffRace, RACE_GAP, RACE_LAST, RACE_LINES, RACE_NEXT, tieExample, TIE_DRAW, TIE_MANY, TIE_STEPS, type RaceLine, type RaceTeam } from '../data/playoffRace';
@@ -178,7 +179,7 @@ function Result({ g, teamId, gameLink }: { g: ScheduleGame; teamId: number; game
   const home = g.homeTeam.teamId === teamId;
   const opp = TEAM_BY_ID.get(home ? g.awayTeam.teamId : g.homeTeam.teamId)?.tricode ?? '';
   const ot = overtime(g);
-  const title = `${day(g.dateEt)} · ${r.win ? 'W' : 'L'} ${r.score}–${r.oppScore}${ot ? ` ${ot}` : ''} ${home || g.isNeutral ? 'vs' : '@'} ${opp}`;
+  const title = `${day(g.dateEt)} · ${r.win ? 'W' : 'L'} ${r.score}–${r.oppScore}${ot ? ` ${ot}` : ''} ${atMark(g, home)} ${opp}`;
   const cls = `ck-race-res ${r.win ? 'ck-race-w' : 'ck-race-l'}`;
   const url = gameLink?.(g);
   return url ? (
@@ -196,12 +197,12 @@ function Next({ g, teamId, race, gameLink, timeZone }: { g: ScheduleGame; teamId
   const home = g.homeTeam.teamId === teamId;
   const oppId = home ? g.awayTeam.teamId : g.homeTeam.teamId;
   const opp = TEAM_BY_ID.get(oppId)?.tricode ?? '';
-  const at = home || g.isNeutral ? 'vs' : '@';
+  const at = atMark(g, home);
   const logo = teamLogo(oppId);
   const title = `${day(g.dateEt)} · ${at} ${opp} · ${tipoff(g, timeZone).label}${race ? ' · a race game: counts double' : ''}`;
   const body = (
     <>
-      <span className="ck-race-at">{at}</span>
+      <span className="ck-race-at" {...neutralProps(g.isNeutral)}>{at}</span>
       {logo && <img src={logo} alt="" width={14} height={14} />}
       {opp}
     </>

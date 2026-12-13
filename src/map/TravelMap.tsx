@@ -5,6 +5,7 @@
 // Zoom: a CSS transform on the stage (one composited move; `--k`, the zoom, transitions with it so dots, labels and line
 // widths keep their screen size). Labels are placed once per focused game and width (view.ts), never overlapping.
 
+import { atMark, neutralProps } from '../slate/matchupLink';
 import { memo, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { rowDate } from '../components/TeamListView';
 import { parseHover } from '../components/MapHover';
@@ -384,7 +385,7 @@ function Opp({ g, teamId }: { g: ScheduleGame; teamId: number }) {
   const o = away ? g.homeTeam : g.awayTeam;
   return (
     <>
-      {away ? '@' : 'vs'} <TeamLink teamId={o.teamId}>{teamLabel(o)}</TeamLink>
+      <span {...neutralProps(g.isNeutral)}>{atMark(g, !away)}</span> <TeamLink teamId={o.teamId}>{teamLabel(o)}</TeamLink>
     </>
   );
 }

@@ -11,12 +11,22 @@ export const MatchupLinkContext = createContext(false);
 export const MATCHUP_TIP = 'Both schedules';
 export const MATCHUP_ATTR = 'data-matchup';
 
-/** The "@" / "vs" of a game: a press opens both teams' schedules under a host; plain text elsewhere. */
-export function MatchupAt({ gameId, className, children }: { gameId: string; className: string; children: ReactNode }) {
+/** A neutral-court game's mark (CK-69): it stands where the "@" / "vs" would, since neither team is at home. */
+export const NEUTRAL_MARK = 'N';
+export const NEUTRAL_TIP = 'Neutral court: nobody is at home';
+
+/** The mark between a game's two teams: "N" on a neutral court, else "vs" (from the home team's side) or "@". */
+export const atMark = (g: { isNeutral?: boolean } | undefined, home = false): 'N' | 'vs' | '@' => (g?.isNeutral ? NEUTRAL_MARK : home ? 'vs' : '@');
+
+/** The neutral mark's own attributes (its tooltip and class), or none on a game with a home team. */
+export const neutralProps = (neutral: boolean | undefined) => (neutral ? { title: NEUTRAL_TIP, 'data-neutral': '' } : {});
+
+/** The "@" / "vs" / "N" of a game: a press opens both teams' schedules under a host; plain text elsewhere. */
+export function MatchupAt({ gameId, className, neutral, children }: { gameId: string; className: string; /** a neutral court: the "N" and its tooltip */ neutral?: boolean; children: ReactNode }) {
   const on = useContext(MatchupLinkContext);
-  if (!on || !gameId) return <span className={className}>{children}</span>;
+  if (!on || !gameId) return <span className={className} {...neutralProps(neutral)}>{children}</span>;
   return (
-    <span className={`${className} ck-at-link`} data-matchup={gameId} title={MATCHUP_TIP} aria-label={`${MATCHUP_TIP} (${String(children).trim()})`} data-testid="matchup-at">
+    <span className={`${className} ck-at-link`} data-matchup={gameId} title={MATCHUP_TIP} aria-label={`${MATCHUP_TIP} (${String(children).trim()})`} data-testid="matchup-at" {...neutralProps(neutral)}>
       {children}
     </span>
   );

@@ -1,5 +1,6 @@
 // One floating tooltip per widget for every [data-tip] element (hover + keyboard focus).
 
+import { atMark, neutralProps } from './matchupLink';
 import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { teamLogo } from '../data/teams';
 import { claimPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
@@ -64,8 +65,8 @@ function DayStrip({ days, games }: { days: string; games?: ReadonlyMap<string, S
                 <img src={logo} alt="" width={16} height={16} />
               </span>
             )}
-            <span className="ck-tip-match">
-              {g.at === '@' ? '@' : 'vs'} {g.opponent}
+            <span className="ck-tip-match" {...neutralProps(g.game?.isNeutral)}>
+              {atMark(g.game, g.at === 'vs')} {g.opponent}
             </span>
             {g.game && <StripLive game={g.game} at={g.at} />}
           </>

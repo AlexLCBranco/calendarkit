@@ -279,10 +279,10 @@ export function perspective(g: ScheduleGame, teamId: number): { home: boolean; t
   return undefined;
 }
 
-/** "vs BKN" / "@ LAL" from the team's side. */
+/** "vs BKN" / "@ LAL" from the team's side; "N LAL" on a neutral court (CK-69: the same rule as the slate's atMark). */
 export const sideLabel = (g: ScheduleGame, teamId: number) => {
   const p = perspective(g, teamId)!;
-  return `${p.home ? 'vs' : '@'} ${teamLabel(p.opponent)}`;
+  return `${g.isNeutral ? 'N' : p.home ? 'vs' : '@'} ${teamLabel(p.opponent)}`;
 };
 
 // ---------------------------------------------------------------- back-to-back pairs (team views)

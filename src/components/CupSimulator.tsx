@@ -6,6 +6,7 @@
 // live in the page (they survive leaving the Cup and coming back, not a reload) and never touch real data; a set of
 // picks can be saved under a name (ScenarioBar), and that is kept.
 
+import { atMark, neutralProps } from '../slate/matchupLink';
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { CUP_GROUP_END, cupGroupsOf, isCountedCupGame, LAST_SEASON_WINS, realResults } from '../data/cup';
 import { computeCup, type GroupResult, type RankedLine, type Tiebreak } from '../data/cupEngine';
@@ -270,7 +271,7 @@ function SimGame({ g, real, pick, mode, needsMargin, url, onPick }: { g: Schedul
         <span className={winner === a.teamId ? 'ck-sim-won' : 'ck-sim-lost'}>
           {a.teamTricode} {a.score}
         </span>
-        <span className="ck-sim-at">@</span>
+        <span className="ck-sim-at" {...neutralProps(g.isNeutral)}>{atMark(g)}</span>
         <span className={winner === h.teamId ? 'ck-sim-won' : 'ck-sim-lost'}>
           {h.teamTricode} {h.score}
         </span>
@@ -292,7 +293,7 @@ function SimGame({ g, real, pick, mode, needsMargin, url, onPick }: { g: Schedul
   return (
     <div className={`ck-sim-game${needsMargin ? ' ck-sim-needs' : ''}`} data-game-id={g.gameId} data-testid="sim-game" data-picked={pick ? tri(pick.winner) : undefined}>
       {side(a)}
-      <span className="ck-sim-at">@</span>
+      <span className="ck-sim-at" {...neutralProps(g.isNeutral)}>{atMark(g)}</span>
       {side(h)}
       {mode === 'detailed' && (
         <input

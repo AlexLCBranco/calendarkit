@@ -11,7 +11,7 @@ import type { GameLink } from '../slate/links';
 import { GameLinkIcon } from '../slate/parts';
 import { TeamLink } from '../slate/teamLink';
 import type { StakeChip } from '../data/cupStakes';
-import { MatchupAt } from '../slate/matchupLink';
+import { atMark, MatchupAt } from '../slate/matchupLink';
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
@@ -53,7 +53,7 @@ export function CupTonight({ data, today, gameLink, lead, inline = false }: { da
         return (
           <span key={g.gameId} className="ck-tonight-game" data-game-id={g.gameId} data-testid="tonight-game">
             {side(g.awayTeam)}
-            <MatchupAt gameId={g.gameId} className="ck-vsat">@</MatchupAt>
+            <MatchupAt gameId={g.gameId} className="ck-vsat" neutral={g.isNeutral}>{atMark(g)}</MatchupAt>
             {side(g.homeTeam)}
             {url && <GameLinkIcon url={url} />}
           </span>

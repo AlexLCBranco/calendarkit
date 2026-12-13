@@ -7,6 +7,7 @@
 // The window outlives the Slate (it belongs to the page, not the view): the button opens it through `livePopout` (a
 // small store) and the shell's <LivePopoutHost> renders into it, so going to another day, view or place keeps it.
 
+import { atMark, neutralProps } from '../slate/matchupLink';
 import { SITE_NAME } from '../pageTitle';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
@@ -35,6 +36,8 @@ export interface PopRow {
   id: string;
   away: string;
   home: string;
+  /** a neutral court: "N" where the "@" is */
+  neutral?: boolean;
   awayScore?: number;
   homeScore?: number;
   /** upcoming: its tip-off; live: "Q3 4:12"; final: "Final", "Final/OT". */
@@ -44,7 +47,7 @@ export interface PopRow {
 
 /** A game's line now: `game` as useLive gives it (final once ESPN has it), `live` while it is being played. */
 export function popRow(game: ScheduleGame, live: GameLive | undefined, timeZone?: string): PopRow {
-  const base = { id: game.gameId, away: game.awayTeam.teamTricode, home: game.homeTeam.teamTricode };
+  const base = { id: game.gameId, away: game.awayTeam.teamTricode, home: game.homeTeam.teamTricode, ...(game.isNeutral ? { neutral: true } : {}) };
   if (live) return { ...base, awayScore: live.away, homeScore: live.home, state: 'live', status: '' };
   if (game.status === 'final') {
     const ot = overtimeOf(game.statusText);
@@ -195,7 +198,7 @@ function PopLine({ g, timeZone }: { g: ScheduleGame; timeZone?: string }) {
       <span className="ck-popwin-match">
         <span className={winner === 'away' ? 'ck-popwin-win' : undefined}>{r.away}</span>
         {scored && <span className="ck-popwin-score">{r.awayScore}</span>}
-        <span className="ck-popwin-at">@</span>
+        <span className="ck-popwin-at" {...neutralProps(r.neutral)}>{atMark({ isNeutral: r.neutral })}</span>
         {scored && <span className="ck-popwin-score">{r.homeScore}</span>}
         <span className={winner === 'home' ? 'ck-popwin-win' : undefined}>{r.home}</span>
       </span>

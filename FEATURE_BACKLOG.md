@@ -6,15 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-69 — Neutral-court games: "N" where the "@" is
-**In short:** On a game played on a neutral court, the "@" between the two teams becomes an "N", because it is nobody's home court.
-**Batch:** E
-From the owner, 2026-12-13 (picture: Slate card Spurs @ Celtics, chip "Neutral · Hinkle Fieldhouse"): "the n for neutral should go where the @ is cause its nobodys home court".
-- Everywhere the app writes "@" or "vs" for a game that is on a neutral court (Slate card first, then lists, calendars, popups, the copied image), write "N" in that same spot, same size and place, so nothing moves.
-- The "Neutral · <arena>" chip stays. The tooltip on the "N" says "Neutral court: nobody is at home".
-- The Slate widget in gauntlet gets it through the package.
-**Tests:** unit: a neutral game gives "N", a normal one "@" / "vs"; e2e: a neutral Cup game's Slate card shows "N" and no "@".
-
 ### CK-72 — Slate card: bigger eyes, starting a little above the note
 **In short:** The eyes mark on a Slate card is a little bigger and sits a little higher, starting just above the note box.
 **Batch:** E

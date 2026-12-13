@@ -1,6 +1,7 @@
 // The games behind a Standings cell (CK-18), in its hover pop-up: one row per game — date, "vs OPP" / "@ OPP",
 // the result and score (or the tip-off time to come) — each the game's page in a new tab, like the streak pop-up's rows.
 
+import { atMark, neutralProps } from '../slate/matchupLink';
 import { dateFormat, finalScore, overtime, tipoff, type CalendarData } from '../data/model';
 import type { CellGamesKey } from '../data/standings';
 import { TEAM_BY_ID } from '../data/teams';
@@ -40,8 +41,8 @@ export function CellGamesList({ teamId, cell, title, games, gameLink, timeZone }
           const body = (
             <>
               <span className="ck-st-g-date">{day(g.dateEt)}</span>
-              <span className="ck-st-g-opp">
-                {g.isNeutral ? 'vs' : home ? 'vs' : '@'} {TEAM_BY_ID.get(opp.teamId)?.tricode ?? opp.teamTricode}
+              <span className="ck-st-g-opp" {...neutralProps(g.isNeutral)}>
+                {atMark(g, home)} {TEAM_BY_ID.get(opp.teamId)?.tricode ?? opp.teamTricode}
               </span>
               <span className={`ck-st-g-res${r ? (r.win ? ' ck-st-good' : ' ck-st-bad') : ''}`}>{r ? `${r.win ? 'W' : 'L'} ${r.score}–${r.oppScore}${ot ? ` ${ot}` : ''}` : tipoff(g, timeZone).label}</span>
             </>

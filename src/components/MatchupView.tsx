@@ -15,7 +15,7 @@ import { runTip, runTipDays, teamRuns, type RunKind } from '../data/runs';
 import { meetings } from '../data/matchup';
 import { TEAM_BY_ID } from '../data/teams';
 import { LiveLabel, liveFrom, useLive } from '../slate/live';
-import { MatchupAt } from '../slate/matchupLink';
+import { atMark, MatchupAt } from '../slate/matchupLink';
 import { TeamLink } from '../slate/teamLink';
 import { CupLabel } from '../slate/cupLink';
 import { StreakChip } from '../slate/streakPopup';
@@ -115,8 +115,8 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
         )}
       </span>
       <span className="ck-lane-match">
-        <MatchupAt gameId={game.gameId} className="ck-vsat">
-          {side.home ? 'vs' : '@'}
+        <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>
+          {atMark(game, side.home)}
         </MatchupAt>
         <TeamLogo team={side.opponent} />
         <TeamLink teamId={side.opponent.teamId} className="ck-team ck-opp" data-testid="lane-opp">

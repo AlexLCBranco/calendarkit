@@ -4,6 +4,7 @@
 // lights up in its team colour and so does its line to the next round. Nothing picked: the bracket is
 // src/data/cupLive.ts (the feed's matchups and results; before the feed has them, today's seeds, marked projected).
 
+import { atMark, NEUTRAL_MARK, neutralProps } from '../slate/matchupLink';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { countdown, liveBracket, roundDates, type LiveMatch, type LiveSide } from '../data/cupLive';
 import type { BracketKey } from '../data/cupBracket';
@@ -90,7 +91,7 @@ export default function CupLiveBracket({ data, gameLink, timeZone }: CupLiveBrac
             <>
               Next up:{' '}
               <b>
-                {tri(next.game!.awayTeam.teamId)} {next.round === 'F' ? 'vs' : '@'} {tri(next.game!.homeTeam.teamId)}
+                {tri(next.game!.awayTeam.teamId)} <span {...neutralProps(next.round === 'F' || next.game!.isNeutral)}>{next.round === 'F' ? NEUTRAL_MARK : atMark(next.game)}</span> {tri(next.game!.homeTeam.teamId)}
               </b>{' '}
               in{' '}
               <b className="ck-lb-countdown" data-testid="lb-next-countdown">
