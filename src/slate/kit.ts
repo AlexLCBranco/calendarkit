@@ -13,5 +13,7 @@ export * from './index';
 export { SLATE_GRID_GAP, slateCardWidth } from './layout';
 export { claimPopup, releasePopup } from './popupGate';
 export { slateCopyCup } from './SlateCard';
+// CK-76: the day a copied Cup table carries on the clipboard (gauntlet GT-56), its format's name and reader
+export { GAUNTLET_DAY_TYPE, gauntletDayText, parseGauntletDay, readGauntletDay, type GauntletDay } from '../data/gauntletDay';
 
 export const SLATEKIT_API = 1;

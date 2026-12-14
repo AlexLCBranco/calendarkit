@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-14
+- CK-76 — A copied Cup table carries its day to the gauntlet (v1.130.0)
+  Copying the Cup group tables as a picture also tells the gauntlet whiteboard which day the table is from (its "Through" day); pasting the picture anywhere else is unchanged.
+
 ## 2026-12-13
 - CK-70 — Past seasons in the season-series popup open the game's own page (v1.129.0)
   Clicking a game from an earlier season in the season-series popup opens that game's page on ESPN (your pick, 2026-12-13), not NBA.com's list of that day's games.

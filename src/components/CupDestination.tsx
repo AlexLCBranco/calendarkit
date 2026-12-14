@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useState, type RefObject } from 'react';
 import { CUP_GROUP_END } from '../data/cup';
+import { GAUNTLET_DAY_TYPE, gauntletDayText } from '../data/gauntletDay';
 import { cupNights, cupStageLabel } from '../data/cupSchedule';
 import { TEAM_BY_ID } from '../data/teams';
 import { CUP_START, seasonDay, type CupState } from './calendarState';
@@ -93,7 +94,9 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
       const node = root.current?.querySelector<HTMLElement>(cupHist ? '[data-testid="cup-history"]' : cupBracket ? '[data-testid="cup-bracket"]' : cupSim ? '[data-testid="cup-sim"]' : cupSchedule ? (cupTeam ? '[data-testid="cup-team"]' : '[data-testid="cup-league"] [data-testid="cup-copy"]') : '[data-testid="cup-grid"]');
       if (!node) return Promise.reject(new Error('the Cup standings are not on screen yet'));
       button.dataset.captured = `${node.offsetWidth}x${node.offsetHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
-      return copyElement(node, cupSchedule ? undefined : 1);
+      // CK-76: the Groups tables carry their day for the gauntlet: the "Through" day, or the day shown before any group game
+      const extras = cupView.tab === 'standings' ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(node.dataset.through || seasonDay(data, today), 'cup') } : undefined;
+      return copyElement(node, cupSchedule ? undefined : 1, extras);
     },
     selKind,
   };

@@ -161,6 +161,15 @@ The same header line (wherever it has the countdown: `SlateDay`, a live `SlateCo
 "Underdog ↗", Underdog NBA on X in a new tab, once per Slate. A host with its own header (the combined NBA + football
 Slate built from `SlateGame` cards) places `<UnderdogLink />` on its NBA part. `SLATEKIT_API` stays 1 (a name added).
 
+## A copied Cup table's day (v1.130.0, CK-76)
+
+"Copy as image" of the Cup's group tables puts, in the same clipboard item as the PNG, a web custom format
+`GAUNTLET_DAY_TYPE` (`web application/x-gauntlet-day`) holding `{"gauntlet":"day","v":1,"day":"2026-11-25","what":"cup"}`:
+the table's "Through" day, or the day shown before any group game. Other apps see only the picture. The gauntlet reads
+it with `readGauntletDay(await navigator.clipboard.read())` (a paste event's DataTransfer doesn't carry web custom
+formats); `parseGauntletDay` / `gauntletDayText` are the same spelling in both directions. A browser that refuses
+the format still copies the picture alone. `SLATEKIT_API` stays 1 (names added).
+
 ## Neutral courts and the eyes (v1.123.0–1.124.0, CK-69, CK-72)
 
 A neutral-court game's "@" is an "N" (tooltip "Neutral court: nobody is at home") on every card, live or copied. A

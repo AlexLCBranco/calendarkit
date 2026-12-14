@@ -2,6 +2,12 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-14 — CK-76
+
+**Built:** CK-76 — a copied Cup table carries its day (v1.130.0): "Copy as image" on Cup › Groups puts, in the same clipboard item as the PNG, `web application/x-gauntlet-day` with `{"gauntlet":"day","v":1,"day":"<Through day>","what":"cup"}` (before any group game: the day shown). Nothing else is added, so Slack, documents and image editors get only the picture. If the browser refuses the extra format the picture is copied alone. The kit exports `GAUNTLET_DAY_TYPE`, `gauntletDayText`, `parseGauntletDay`, `readGauntletDay` (docs/slate-in-gauntlet.md); `SLATEKIT_API` stays 1.
+**Choices made without asking:** only the Groups tables carry a day (the spec's scope); the Cup Schedule, Bracket, Simulator and History copies are unchanged (tested for the Schedule). "The day shown" before any group game = the Cup page's own day (today, kept inside the season).
+**Blocked:** none. **Ideas added:** none. **Test by hand:** nothing here; the reading side is gauntlet GT-56 (pin ≥ v1.130.0, or the kit at run time). Batches still waiting: none.
+
 ## 2026-12-13 — Batch F: CK-71, CK-74, CK-75, CK-70
 
 **Built:** CK-71 — the name "CalendarKit" (v1.126.0) is a link to the start page (every team's List, today) from every page, as a new page (← comes back); no underline, pointer cursor; ctrl / middle click opens a new tab.

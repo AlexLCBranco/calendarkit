@@ -78,7 +78,7 @@ function CupStandingsView({ data, gameLink, tonight, focus }: { data: CalendarDa
   }, [focus]);
   return (
     <section className="ck-cupview" aria-label="NBA Cup standings" data-testid="cup">
-      <div className="ck-cup-capture" data-testid="cup-grid">
+      <div className="ck-cup-capture" data-testid="cup-grid" data-through={s.through ?? undefined}>
         <header className="ck-cup-head">
           <h2 className="ck-cup-title">NBA Cup · Group play</h2>
           <span className="ck-cup-through" data-testid="cup-through">
