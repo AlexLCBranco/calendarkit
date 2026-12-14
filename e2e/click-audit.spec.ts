@@ -62,7 +62,7 @@ async function open(page: Page, v: View) {
 const deadPointers = (page: Page) =>
   page.evaluate(() => {
     const ACTION =
-      'a[href], button:not(:disabled), input:not(:disabled), select, label, summary, [role="tab"], [role="option"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="button"], th[aria-sort], [data-streak], [data-series-game], [data-sort], [data-matchup]';
+      'a[href], button:not(:disabled), input:not(:disabled), select, label, summary, [role="tab"], [role="option"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="button"], th[aria-sort], [data-streak], [data-series-game], [data-sort], [data-matchup], [data-goto-month]';
     const out: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>('body *')) {
       if (getComputedStyle(el).cursor !== 'pointer') continue;

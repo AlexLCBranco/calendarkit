@@ -146,6 +146,8 @@
 .ck-team-grid .ck-cell-outside {
   background: transparent;
   border-style: dashed;
+}
+.ck-team-grid .ck-cell-outside[data-goto-month] {
   cursor: pointer;
 }
 .ck-team-grid .ck-cell-outside.ck-cell-past {

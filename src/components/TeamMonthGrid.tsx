@@ -225,7 +225,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
             if (g) setSelected(date);
           };
           return (
-            <div key={date} className={cls} role="gridcell" data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} style={place(i)} onClick={onClick}>
+            <div key={date} className={cls} role="gridcell" data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} data-goto-month={outside(date) && months.has(monthOf(date)) ? monthOf(date) : undefined} style={place(i)} onClick={onClick}>
               {/* week views can cross a month: the 1st says which; a month's dimmed boxes say theirs ("30 Nov") */}
               <span className="ck-daynum">{dayLabel(date)}</span>
               {g && <GameCard {...cardProps(g)} teamFirst={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={seriesLine(data, g)} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}

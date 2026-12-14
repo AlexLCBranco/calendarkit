@@ -118,8 +118,9 @@ test('team views: selected team first, vs/@ from its side, two loaded logos per 
 
   await page.getByRole('tab', { name: 'Calendar' }).click();
   await imagesLoaded(page);
+  // CK-77: November's own boxes, not the dimmed ones next door
   const cells = await page.locator('.ck-team-grid').evaluate((grid) =>
-    [...grid.querySelectorAll<HTMLElement>('.ck-cell-game')].map((c) => ({
+    [...grid.querySelectorAll<HTMLElement>('.ck-cell-game:not(.ck-cell-outside)')].map((c) => ({
       date: c.dataset.date!,
       // without the final scores (the snapshot has finals in November too; checked in scores.spec.ts)
       matchup: [...c.querySelector('.ck-matchup')!.querySelectorAll('.ck-self, .ck-vsat, .ck-opp')].map((e) => e.textContent!.trim()).join(' ') || c.querySelector('.ck-matchup')!.textContent!.replace(/\s+/g, ' ').trim(),

@@ -100,3 +100,18 @@ describe('team month grid (CK-77)', () => {
     }
   });
 });
+
+describe('dimmed boxes say where a click goes (CK-77)', () => {
+  it('data-goto-month only on dimmed boxes inside the season', () => {
+    const { cell, unmount } = grid('2026-12');
+    expect(cell('2026-11-29').dataset.gotoMonth).toBe('2026-11');
+    expect(cell('2027-01-02').dataset.gotoMonth).toBe('2027-01');
+    expect(cell('2026-12-02').dataset.gotoMonth).toBeUndefined();
+    unmount();
+    const last = seasonMonths(data).at(-1)!;
+    const { container } = grid(last);
+    const after = [...container.querySelectorAll<HTMLElement>('.ck-cell-outside')].filter((c) => c.dataset.date! > `${last}-31`);
+    expect(after.length).toBeGreaterThan(0);
+    expect(after.every((c) => c.dataset.gotoMonth === undefined)).toBe(true);
+  });
+});
