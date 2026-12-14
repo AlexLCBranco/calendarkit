@@ -200,8 +200,8 @@ describe('"Fatigue info" (CK-42)', () => {
     expect(c.querySelectorAll('.ck-mc-line').length).toBeGreaterThan(0);
     fireEvent.click(sw);
     expect(c.querySelector('.ck-mc-line, [data-testid="cell-streak"], [data-testid="opp-streak"], .ck-b2b-label')).toBeNull();
-    expect(c.querySelectorAll('.ck-mcell')).toHaveLength(7);
-    expect(c.querySelectorAll('.ck-mcell[data-fatigue="off"]')).toHaveLength(7);
+    expect(c.querySelectorAll('.ck-mcell')).toHaveLength(8); // 7 in November + Dec 2 in a dimmed box (CK-77)
+    expect(c.querySelectorAll('.ck-mcell[data-fatigue="off"]')).toHaveLength(8);
     expect([...card(c, 1).children].map((e) => e.className.split(' ')[0])).toEqual(['ck-mc-top', 'ck-matchup']);
     expect(texts(card(c, 1), '[data-testid="tv-badge"]')).toEqual(['TV']);
     expect(c.querySelectorAll('.ck-cell-tv')).toHaveLength(2);

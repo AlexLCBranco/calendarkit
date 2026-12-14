@@ -228,7 +228,7 @@ describe('Team Calendar: 3-in-4 chip next to the B2B label', () => {
           expect(chip.getAttribute('data-tip')).toMatch(new RegExp(`^${want}: \\d+ games in \\d+ days \\(.+\\), tonight the \\d+(st|nd|rd|th)$`));
           expect(chip.getAttribute('data-tip-days')).toMatch(/^(\d{4}-\d\d-\d\d:[grt] ?)+$/);
           expect(chip.getAttribute('aria-label')).toBe(chip.getAttribute('data-tip'));
-          seen++;
+          if (!cell.dataset.outside) seen++; // CK-77: a dimmed box next door is counted in its own month
           // on the team's own line: its logo, its streak, then the B2B label(s), then the chip
           const line = chip.parentElement!;
           expect(line.getAttribute('data-testid')).toBe('team-line');

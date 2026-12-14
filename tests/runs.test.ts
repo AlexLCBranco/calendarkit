@@ -40,7 +40,9 @@ describe('teamRuns', () => {
     // December's calendar: its first game is the trip's 3rd
     expect(runTip(run!, 2).split('\n')[0]).toBe('Road trip · game 3 of 5');
     render(createElement(TeamMonthGrid, { data: d, teamId: BOS, month: '2026-12', onMonthChange: () => {}, size: { width: 1600, height: 900 }, now: 0, timeZone: 'UTC', runs: true }));
-    expect([...document.querySelectorAll('.ck-run-tag')].map((t) => t.textContent)).toEqual(['Road trip · 3/5', 'Road trip · 4/5', 'Road trip · 5/5']);
+    // CK-77: the grid's Nov 30 box (dimmed) carries the trip's 2nd game, its label too
+    expect([...document.querySelectorAll('.ck-run-tag')].map((t) => t.textContent)).toEqual(['Road trip · 2/5', 'Road trip · 3/5', 'Road trip · 4/5', 'Road trip · 5/5']);
+    expect([...document.querySelectorAll('.ck-run-tag')].map((t) => t.classList.contains('ck-run-outside'))).toEqual([true, false, false, false]);
     cleanup();
   });
 
