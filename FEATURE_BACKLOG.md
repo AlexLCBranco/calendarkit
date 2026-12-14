@@ -26,13 +26,15 @@ From the owner, 2026-12-14 (picture: the row of squares "vs LAC · @ CLE · @ TO
 - Same in every place this pop-up opens (Slate, lists, calendars) and so in the gauntlet's Slate widgets after the next package update. rotationkit gets the same change as RK-19.
 **Tests:** unit: colour for win / loss / not played / rest; e2e: a stretch with a win, a loss and a game to come shows green, red and today's colour, and the two played squares carry `data-result`.
 
-## Held (needs the owner's "go"; never built from "build the backlog")
-
-### CK-79 — Drag a box over a team's games to study that stretch
-**In short:** In a team's schedule, drag a box over a run of games and open a panel that breaks that stretch down.
-From the owner, 2026-12-14: "i need a feature on calendarkit where i get to marquee select games of a team and i get to view that specific stretch in more detail this will be a complicated feature i think i dont know it should really work exactly yet".
-Held: he does not know yet how it should work. What follows is Claude's proposal, to be changed by him before any "go".
-- The marquee that exists today (drag a box, copy the games as one image) gets a second button on a team's list and calendar: "Look at this stretch".
-- It opens a panel for the chosen games, from first to last day: how many games in how many days; home / away count; back-to-backs and 3in4-style runs inside it; rest days between each pair of games; miles travelled and the route on the map; each opponent's record, streak and whether the opponent is on a back-to-back; national TV and Cup games; and, for games already played, the team's record and points for / against in the stretch.
-- The stretch has its own address, so it can be opened again, and "copy as image" works on the panel.
-**Open questions for the owner:** which of these numbers matter, and what is missing? Should two teams' stretches be compared side by side?
+### CK-79 — Zoom on any stretch of a team's schedule
+**In short:** In a team's calendar, drag a box over any run of days (up to 14) and the page shows only those days as big cells with more on each game.
+**Batch:** I
+From the owner, 2026-12-14: "i need a feature on calendarkit where i get to marquee select games of a team and i get to view that specific stretch in more detail", then: "bigger cells with more information where i can focus on a stretch specifically that isnt round for whatever reason it essetially gives the user the option of making any stretch round but therre would obviously be a cap". The calendar only offers 1 week, 2 weeks or a month (`teamSpan`); this adds a span the owner cuts himself. Cap of 14 days: "ok". What the cells add: "gimme a v1 on the website and ill see if i need more information", so the list below is a first version, expected to change.
+- **Picking:** in a team's calendar (any span), the marquee (`selection.ts`) over two or more day cells shows "Zoom on these days" next to "Copy as image". The stretch runs from the first to the last day touched, rest days included. More than 14 days: the button is greyed and says "14 days at most".
+- **The zoomed view:** only those days, in order, as one neat grid that fills the page with no scrolling and no empty cell where it can be avoided: up to 7 days one row; 8 to 14 days two rows (8 → 4 + 4, 9 → 5 + 4, 10 → 5 + 5, 11 → 6 + 5, 12 → 6 + 6, 13 → 7 + 6, 14 → 7 + 7). Each cell is headed by its weekday and date ("Thu 10 Dec"), since the columns are no longer weekdays. The header says the team and the range ("BOS · 10 to 22 Dec · 13 days · 7 games") with "Back to month".
+- **A game cell** shows everything a month cell shows today (time or score, matchup, chips, TV, Cup marks, homestand / road-trip label, today's outline), bigger, plus what today sits in hovers: the opponent's record and streak; the opponent's own back-to-back / busy-run chip; which game of the season series it is (G2/4); and the distance travelled since the team's previous game, if the app already has that number for its map (if it does not, leave it out and say so in the report: no new data source).
+- **A rest-day cell** stays in the grid: "Rest" with which day off it is ("day 2 of 3").
+- Hovers and clicks work as in the month view. Back-to-back bars and homestand / road-trip counters join across cells and rows.
+- The zoomed stretch has its own address (team, first day, last day), survives a reload, works with the back / forward arrows, and "Copy as image" copies it. ← / → move the same-length window one day earlier / later.
+- Speed: nothing new is fetched; the perf guard passes.
+**Tests:** unit: the row split for 2 to 14 days; a stretch crossing a month edge; the day count and game count in the header. e2e: drag over 10 days of BOS → 2 rows of 5, no page scroll, a cell at least twice as wide as a month cell; a game cell shows the opponent's record and the series game; 15 days → button greyed; reload keeps the stretch; "Back to month" returns to the same month; copy as image holds all 10 cells.
