@@ -99,6 +99,17 @@ export function monthCells(month: string): (string | null)[] {
   return cells;
 }
 
+/**
+ * Every box of a month grid filled (CK-77): the same weeks as monthCells, the boxes before the 1st and after the last
+ * day holding the days of the months next door.
+ */
+export function monthGridDays(month: string): string[] {
+  const cells = monthCells(month);
+  const first = `${month}-01`;
+  const lead = weekday(first);
+  return cells.map((_, i) => addDays(first, i - lead));
+}
+
 /** The 7 dates (Sunday–Saturday) of the week containing `date`. */
 export const weekOf = (date: string) => Array.from({ length: 7 }, (_, i) => addDays(date, i - weekday(date)));
 

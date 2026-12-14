@@ -140,3 +140,23 @@
 .ck-cell-past .ck-mcell [data-testid='opp-line'] {
   opacity: 0.85;
 }
+
+/* CK-77: the boxes before the 1st and after the last day show the months next door, dimmed so the shown month reads
+   first. The content dims, never today's outline or chip; an empty part of the box moves the calendar to its month. */
+.ck-team-grid .ck-cell-outside {
+  background: transparent;
+  border-style: dashed;
+  cursor: pointer;
+}
+.ck-team-grid .ck-cell-outside.ck-cell-past {
+  opacity: 1;
+}
+.ck-team-grid .ck-cell-outside > :not(.ck-copy-hover) {
+  opacity: 0.4;
+}
+.ck-team-grid .ck-cell-outside.ck-cell-today > .ck-daynum {
+  opacity: 1;
+}
+.ck-team-grid .ck-run-outside {
+  opacity: 0.4;
+}

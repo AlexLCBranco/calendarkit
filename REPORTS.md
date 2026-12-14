@@ -2,6 +2,12 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-14 — Batch G: CK-77
+
+**Built:** CK-77 — neighbouring-month days in the team month grid (v1.131.0): the boxes before the 1st and after the last day show the days of the months next door ("29 Nov", "1 Jan") with their games exactly as a normal box (time, score, chips, TV, Cup marks, road-trip / homestand label), dimmed to 40 %. Road-trip / homestand labels and back-to-back chips carry on across the month edge (e.g. BOS Dec 2026: "Road trip · 2/6" on 1 Jan). A click on a dimmed game works as usual; a click on the box's empty part (or its day number) moves to that month. Today in a dimmed box keeps its outline and chip; copies include the dimmed boxes. Same rows, same box size and text size as v1.130.0 (tested against that build at 1280 and 1920).
+**Choices made without asking:** dimmed boxes have a dashed border and no fill; outside the season (before October / after the last month) they are empty with their number, and a click there does nothing (no month to move to). Phones get the same filled grid.
+**Blocked:** none. **Ideas added:** none. **Test by hand:** how the dimming looks on your screen. Batches still waiting: H (CK-78), I (CK-79).
+
 ## 2026-12-14 — CK-76
 
 **Built:** CK-76 — a copied Cup table carries its day (v1.130.0): "Copy as image" on Cup › Groups puts, in the same clipboard item as the PNG, `web application/x-gauntlet-day` with `{"gauntlet":"day","v":1,"day":"<Through day>","what":"cup"}` (before any group game: the day shown). Nothing else is added, so Slack, documents and image editors get only the picture. If the browser refuses the extra format the picture is copied alone. The kit exports `GAUNTLET_DAY_TYPE`, `gauntletDayText`, `parseGauntletDay`, `readGauntletDay` (docs/slate-in-gauntlet.md); `SLATEKIT_API` stays 1.

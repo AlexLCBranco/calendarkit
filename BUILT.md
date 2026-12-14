@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-14
+- CK-77 — Team month calendar: the empty boxes show the days of the months next door (v1.131.0)
+  In a team's month calendar the boxes before the 1st and after the last day show the neighbouring months' days ("30 Nov", "1 Jan") and their games, dimmed; clicking an empty part of one moves to that month.
 - CK-76 — A copied Cup table carries its day to the gauntlet (v1.130.0)
   Copying the Cup group tables as a picture also tells the gauntlet whiteboard which day the table is from (its "Through" day); pasting the picture anywhere else is unchanged.
 

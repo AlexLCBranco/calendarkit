@@ -1,9 +1,9 @@
 // Team → Calendar: one team's month (or 1 or 2 weeks), a game per day cell; content scaled to the cell.
 
 import { seriesLine } from '../slate/series';
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { addDays, hasNationalTv, isOver, leagueSeasonLines, monthCells, nationalTv, opponentSecondNight, seasonMonths, teamGames, type B2BPair, type CalendarData } from '../data/model';
+import { addDays, hasNationalTv, isOver, leagueSeasonLines, monthGridDays, monthOf, nationalTv, opponentSecondNight, seasonMonths, teamGames, type B2BPair, type CalendarData } from '../data/model';
 import { teamThreeInFour, type ThreeInFour } from '../data/scheduleTags';
 import { opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
 import { useFatigueInfo } from './fatigueInfo';
@@ -110,8 +110,12 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
   // the Month range on a desktop window: the four-line cells; the week ranges and phones keep theirs
   const monthCell = !weekView && !compact;
   const fatigue = useFatigueInfo();
-  const cells = useMemo(() => (weekView ? Array.from({ length: 7 * weekRows }, (_, i) => addDays(start, i)) : monthCells(month)), [weekView, weekRows, start, month]);
+  const cells = useMemo(() => (weekView ? Array.from({ length: 7 * weekRows }, (_, i) => addDays(start, i)) : monthGridDays(month)), [weekView, weekRows, start, month]);
   const weeks = cells.length / 7;
+  // CK-77: a month grid's boxes before the 1st and after the last day show the months next door, dimmed
+  const outside = (date: string) => !weekView && monthOf(date) !== month;
+  const months = useMemo(() => new Set(seasonMonths(data)), [data]);
+  const dayLabel = (date: string) => (outside(date) ? `${Number(date.slice(8))} ${fmtDate(date, { month: 'short' })}` : weekView && date.endsWith('-01') ? fmtDate(date, { month: 'short', day: 'numeric' }) : Number(date.slice(8)));
 
   // No lines between cells (B2B nights, road trips / homestands): each game's own labels say it.
   // every shown game of a run carries its own label (its place in the run)
@@ -119,7 +123,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
     if (!runs) return [];
     const { byGame } = teamRuns(data, teamId);
     return cells.flatMap((d, i) => {
-      const g = d ? byDate.get(d) : undefined;
+      const g = byDate.get(d);
       const at = g && byGame.get(g.gameId);
       return at ? [{ i, ...at }] : [];
     });
@@ -212,14 +216,18 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
           </div>
         ))}
         {cells.map((date, i) => {
-          if (!date) return <div key={`x${i}`} className="ck-cell ck-cell-empty" style={place(i)} />;
           const g = byDate.get(date);
           const nights = g && b2b.byGame.get(g.gameId);
-          const cls = `ck-cell ck-day-cell${g ? ' ck-cell-game' : ''}${g && isOver(g, now) ? ' ck-cell-past' : ''}${selected === date ? ' ck-cell-selected' : ''}${today === date ? ' ck-cell-today' : ''}${!compact && g && hasNationalTv(g) ? ' ck-cell-tv' : ''}`;
+          const cls = `ck-cell ck-day-cell${g ? ' ck-cell-game' : ''}${g && isOver(g, now) ? ' ck-cell-past' : ''}${selected === date ? ' ck-cell-selected' : ''}${today === date ? ' ck-cell-today' : ''}${!compact && g && hasNationalTv(g) ? ' ck-cell-tv' : ''}${outside(date) ? ' ck-cell-outside' : ''}`;
+          // a dimmed box: its game clicks as usual; its empty part moves the calendar to its month (inside the season)
+          const onClick = (e: MouseEvent) => {
+            if (outside(date) && months.has(monthOf(date)) && !(e.target as HTMLElement).closest('.ck-card, button, a')) return onMonthChange(monthOf(date));
+            if (g) setSelected(date);
+          };
           return (
-            <div key={date} className={cls} role="gridcell" data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} style={place(i)} onClick={() => g && setSelected(date)}>
-              {/* week views can cross a month: the 1st says which */}
-              <span className="ck-daynum">{weekView && date.endsWith('-01') ? fmtDate(date, { month: 'short', day: 'numeric' }) : Number(date.slice(8))}</span>
+            <div key={date} className={cls} role="gridcell" data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} style={place(i)} onClick={onClick}>
+              {/* week views can cross a month: the 1st says which; a month's dimmed boxes say theirs ("30 Nov") */}
+              <span className="ck-daynum">{dayLabel(date)}</span>
               {g && <GameCard {...cardProps(g)} teamFirst={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={seriesLine(data, g)} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
               <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
               {g && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
@@ -227,7 +235,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
           );
         })}
         {runTags.map((t) => (
-          <div key={`tag${t.i}`} className={`ck-run-tag${weekView && cells[t.i]!.endsWith('-01') ? ' ck-run-wide-num' : ''}`} data-run={t.run.kind} style={place(t.i)}>
+          <div key={`tag${t.i}`} className={`ck-run-tag${(weekView && cells[t.i]!.endsWith('-01')) || outside(cells[t.i]!) ? ' ck-run-wide-num' : ''}${outside(cells[t.i]!) ? ' ck-run-outside' : ''}`} data-run={t.run.kind} style={place(t.i)}>
             <RunLabel kind={t.run.kind} text={runLabel(t.run, t.index)} tip={runTip(t.run, t.index)} days={runTipDays(t.run, t.index)} games={t.run.games.map((g) => g.gameId).join(' ')} />
           </div>
         ))}
