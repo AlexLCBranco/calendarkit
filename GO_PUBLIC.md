@@ -34,6 +34,7 @@ One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and th
 - [ ] Claude Code: notes stay free: kept in the visitor's browser, with export to / import from a file as the backup; sync between devices (accounts, a database) only once there is real traffic (owner ok 2026-12-15; not specced yet)
 - [ ] Claude Code: test the stale-data banner and the data-freshness job on the public build (both exist today; wording and timing not checked)
 - [ ] Owner: hosting starts on the free Vercel plan, whose request limit is shared with all his other sites; decide what happens when the public site eats into it
+- [ ] Owner: decide whether Hoops Calendar takes its schedule and scores from BALLDONTLIE instead of the NBA's own feed (findings below, checked 2026-12-15; nothing decided). CalendarKit keeps the NBA feed either way (not specced yet)
 
 ## What the NBA terms say
 
@@ -54,6 +55,20 @@ What this touches on the site, for the owner to decide:
 - Team logos are the clearest breach. Tricodes and plain team colours carry less risk than the artwork.
 - The moneyline odds and the FanDuel link sit next to NBA data; section 9 names gambling. Decided 2026-12-13: no betting things in the public version (step above). Ads or sponsorship would make the use commercial.
 - No line on the site credits NBA.com today (not checked on the live site, only that the terms ask for one).
+
+## Another place to get the schedule: BALLDONTLIE
+
+Checked 2026-12-15 from Claude chat, read through a summarising tool, not word by word. Not legal advice. Nothing here is decided.
+
+Why it was checked: the owner can live without the logos but not without the schedule (2026-12-15). A schedule is facts; the trouble with today's is the place it is copied from (the NBA's own feed, against NBA.com's terms). A data service with its own terms would replace that place.
+
+- Its terms (balldontlie.io/terms.html, last updated 2026-10-20), section 6: showing the data in a free or paid app is allowed, for "any lawful personal or commercial purpose"; no credit line is required; copying, caching and storing are allowed. Not allowed: building a data feed that stands in for theirs (section 6), and collecting the data any other way than through their API (section 7d).
+- What they do not promise (sections 1, 11): they are not affiliated with any league, they gather the data from other sources, and they do not claim to own or to have cleared team names, logos or league trademarks. So this takes the site off NBA.com's terms; it is not a licence from the NBA.
+- Prices (nba.balldontlie.io): Free = teams, players, games, 5 requests a minute. ALL-STAR, $9.99 a month = adds player injuries, 60 a minute. GOAT, $39.99 a month = adds box scores, standings, odds.
+- The free games list HAS: date and tip-off time, status, final score, every quarter's and overtime's score (2023 season on), a postseason flag, a postponed flag, and the Cup stage of a Cup game.
+- The free games list does NOT have, and the daily snapshot keeps these from the NBA feed today (`scripts/slim-schedule.ts`): the arena (name, city, state), the neutral-site flag, the national TV broadcasters, the game's sub-label, "if necessary".
+- What the public site would lose or need (Claude chat's reading, NOT checked in the code line by line): the national TV badge goes, there is no source for it; arenas come from a fixed list of the 30 home arenas, and neutral-site games are listed by hand each season (the map, the travel and the "N" depend on it); the Cup's regulation totals come from the quarter scores, so no box scores are needed.
+- Not checked: how many games one request returns, whether play-in games are marked, how soon final scores arrive, where the Injuries page gets its data today, and how the standings are worked out today.
 
 ## Private and public versions: notes to come back to
 
