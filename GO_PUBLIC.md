@@ -9,6 +9,7 @@ One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and th
 
 ## Steps
 
+- [ ] Owner: decide whether Hoops Calendar is launched at all: at the start it earns nothing and costs nothing; every other step waits on this one [notes: Money and the reason to launch]
 - [x] Claude chat: check the NBA's rules for using its schedule feed (cdn.nba.com) and team logos on a public fan site (2026-12-13; findings below)
 - [ ] Owner: check that a domain for "Hoops Calendar" is free and pick the address (not checked from chat)
 - [ ] Claude Code: one repo, two sites. CalendarKit stays at gauntlet-home.vercel.app/calendar exactly as it is, for the owner only; Hoops Calendar is the same code built with a "public" switch that hides everything in the two "hidden" steps below, at its own address outside gauntlet. No notes have to be moved (owner's idea 2026-12-15: "couldnt i keep the calendarkit one for myself and release this hoops calendar to people"; not specced yet)
@@ -21,7 +22,7 @@ One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and th
 - [ ] Claude Code: no Watch button in the public build: a link to a game's League Pass page is an inside-page link (I-9 stays an idea for the owner's own site) (owner ok 2026-12-15)
 - [ ] Claude Code: a "Data: NBA.com" credit line, a "not affiliated with the NBA" line and a feedback link on the public site (owner ok 2026-12-15; not specced yet)
 - [ ] Owner: make the feedback form (Tally, free plan) for the feedback link
-- [ ] Owner: no ads and no sponsorship at launch: they make the use commercial under the NBA terms, need the paid Vercel plan and earn nothing with no traffic (I-14 stays an idea) (owner ok 2026-12-15)
+- [ ] Owner: no ads and no sponsorship at launch: they make the use commercial under the NBA terms, need the paid Vercel plan and earn nothing with no traffic (I-14 stays an idea) (owner ok 2026-12-15) [notes: Money and the reason to launch]
 - [ ] Claude Code: a phone version, a reduced site and not a shrunk one: the Slate as one column of cards (main screen), a team's schedule as a list (no month grid), standings one conference at a time, no map, no marquee, no copy-as-image; the phone tests parked in v1.58.2 come back (owner 2026-12-15: "ok fine"; this replaces his 2026-11-16 desktop-only decision for the public site; not specced yet)
 - [ ] Claude Code: touch: everything that opens on hover also opens on tap (phones and tablets). A pen tablet is a gauntlet matter, not this site's (owner 2026-12-15; not specced yet)
 - [ ] Claude Code: the site works in smaller and narrower windows, not only full-size (owner ok 2026-12-15; not specced yet)
@@ -33,8 +34,8 @@ One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and th
 - [ ] Claude Code: a first-time visitor sees at once that everything can be hovered for detail and clicked (I-7 becomes this step; owner ok 2026-12-15; not specced yet)
 - [ ] Claude Code: notes stay free: kept in the visitor's browser, with export to / import from a file as the backup; sync between devices (accounts, a database) only once there is real traffic (owner ok 2026-12-15; not specced yet)
 - [ ] Claude Code: test the stale-data banner and the data-freshness job on the public build (both exist today; wording and timing not checked)
-- [ ] Owner: hosting starts on the free Vercel plan, whose request limit is shared with all his other sites; decide what happens when the public site eats into it
-- [ ] Owner: decide whether Hoops Calendar takes its schedule and scores from BALLDONTLIE instead of the NBA's own feed (findings below, checked 2026-12-15; nothing decided). CalendarKit keeps the NBA feed either way (not specced yet)
+- [ ] Owner: hosting starts on the free Vercel plan, whose request limit is shared with all his other sites; decide what happens when the public site eats into it [notes: Money and the reason to launch]
+- [ ] Owner: decide whether Hoops Calendar takes its schedule and scores from BALLDONTLIE instead of the NBA's own feed (findings below, checked 2026-12-15; nothing decided). CalendarKit keeps the NBA feed either way (not specced yet) [notes: Another place to get the schedule: BALLDONTLIE]
 
 ## What the NBA terms say
 
@@ -72,6 +73,23 @@ Why it was checked: the owner can live without the logos but not without the sch
 - Owner's answers (2026-12-15): losing the TV badge is fine ("if thats the biggest loss then thats a win"); play-in games get marked by hand like the neutral sites ("cant those be done like the neutral sites"); playoffs to be worked out without the paid tier; he accepts depending on a small company's free tier ("ill live with that risk"); overall "way less terrible than i thot". The step above stays open until he says to switch.
 - Owner (2026-12-15): at the start the public site lives without live scores and same-night finals; scores arrive with the daily update ("initially im gonna have to live with that").
 - Not checked: how many games one request returns, whether play-in games are marked, how soon final scores arrive, where the Injuries page gets its data today, and how the standings are worked out today.
+
+## Money and the reason to launch
+
+From Claude chat, 2026-12-15. Nothing here is a step. The owner's words are in quotes; the rest is Claude chat's.
+
+- The owner's rule: no site of his runs at a loss ("im not gonna live at a loss for those websites so 40 monthly coming out and 0 coming in means very expensive"). Anything above $0 a month with nothing coming in is too expensive.
+- What he expected: that making his sites public "would generate some sort of revenue for me which now seems like a mistake". His plan for this site was "get the traffic then put the ads" (ads are I-14 in `IDEAS.md`).
+- Launch cost with the plan as written: $0 (free Vercel plan, free data, no ads).
+- Vercel (checked 2026-12-15 on Vercel's own pages): the free Hobby plan is for non-commercial, personal use only and has 1M requests a month shared by all his sites. Pro is $20 a month for the account, covers every site on it, with one seat, $20 of usage credit, 10M requests and 1 TB a month included; more requests cost from $2 per million, so set a spending limit on the first day. Pro is needed once there are ads, or once the traffic nears the free limit. Owner: "i think thats the one thing that ill have to pay".
+- What turning ads on changes: (1) under the NBA terms the site becomes commercial; this weighs much less if the public site has no NBA.com data and no logos (BALLDONTLIE's terms allow commercial use, section "Another place to get the schedule: BALLDONTLIE"); (2) it needs Vercel Pro; (3) it pays little at small traffic: roughly a few dollars per thousand page views, from general knowledge, NOT looked up.
+- Reasons to launch with no income (Claude chat's list; the owner has not picked one): finding out whether strangers want it, which no one can know before a launch; feedback that improves the tool he uses himself; practice with a public and a private version; something to show.
+- The owner on why people would want it: following every game of a 9-game night most days needs something this convenient ("the speed and convenience is the ... trade off"). His worry: giving that away free to other bettors. Claude chat: a few hundred visitors do not move NBA lines, and everything on the site comes from the public schedule; what is given away is the months of design work, not a betting edge.
+- Thin competition: owner, "thin competition cause there aint no money to be made". Claude chat agrees for the most part: thin competition is not proof of hidden demand, and it also means nobody has a reason to copy the site.
+- Permission from the NBA: not asked for. There is no process for it, and a written "no" is worse than never asking. Claude chat's suggestion, NOT confirmed by the owner: if a letter ever comes, comply the same day (the one-click rollback and the public / private switch make that easy).
+- How the big score sites do it (general knowledge, NOT looked up): they mostly buy data from licensed data companies; the facts themselves (a date, a score) cannot be owned; what needs permission is logos, photos, video and copying a site's data against its terms.
+- Soccer: the owner asked whether a footykit version should be released inside Hoops Calendar under another name. Claude chat: not for the launch (it roughly doubles the work, and footykit runs on ESPN's feed and crests); later, as a sister site with the same look. NOT decided by the owner. The findings are footykit `IDEAS.md` I-18.
+- A public box score viewer needs live box scores, $39.99 a month at BALLDONTLIE; parked by the rule above (`IDEAS.md` I-16).
 
 ## Private and public versions: notes to come back to
 
