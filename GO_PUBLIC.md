@@ -1,19 +1,39 @@
 # Going public — calendarkit
 
-Public name: not picked yet
-Status: planning, one step at a time. Started 2026-12-13.
+Public name: Hoops Calendar (working name, owner 2026-12-15; a web search that day found no site with that name; the domain is NOT checked yet)
+Status: planning, one step at a time. Started 2026-12-13. Step list filled in from Claude chat on 2026-12-15.
 
 The steps left before this site is shown to strangers. backlogkit reads this file (backlogkit BL-47).
 One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and the step in plain words.
+"Not specced yet" = no backlog item exists for it; a step is built only after it gets a CK spec in `FEATURE_BACKLOG.md`.
 
 ## Steps
 
 - [x] Claude chat: check the NBA's rules for using its schedule feed (cdn.nba.com) and team logos on a public fan site (2026-12-13; findings below)
-- [ ] Claude Code: the site gets its own address, outside gauntlet (today it lives at gauntlet-home.vercel.app/calendar; not specced yet, address not picked)
-- [ ] Claude Code: the Hoops Junkie links come out (not specced yet)
-- [ ] Claude Code: a phone version (not specced yet)
-- [ ] Claude Code: nothing personal by default (not specced yet)
-- [ ] Claude Code: betting things are hidden on purpose in the public version (hidden, not removed; the owner keeps them for himself), and so is anything else that could get the owner in trouble: the moneyline odds, the FanDuel link and the "one bet" mark on the Slate are in calendarkit's own code today, not only in gauntlet (owner, 2026-12-13; not specced yet)
+- [ ] Owner: check that a domain for "Hoops Calendar" is free and pick the address (not checked from chat)
+- [ ] Claude Code: one repo, two sites. CalendarKit stays at gauntlet-home.vercel.app/calendar exactly as it is, for the owner only; Hoops Calendar is the same code built with a "public" switch that hides everything in the two "hidden" steps below, at its own address outside gauntlet. No notes have to be moved (owner's idea 2026-12-15: "couldnt i keep the calendarkit one for myself and release this hoops calendar to people"; not specced yet)
+- [ ] Claude Code: safety nets so the private version can never reach the public by mistake (owner 2026-12-15: "several safety nets"; the list is Claude chat's proposal; not specced yet): (1) public is the default: a build shows the private things only when a secret setting that exists on the gauntlet's Vercel project alone says so, so a forgotten setting gives the safe version; (2) private things are left out of the public build's files, not just hidden on screen; (3) the public build scans its own files for a blocklist (FanDuel, odds, ESPN feeds, Hoops Junkie, Underdog, inside NBA.com links, logo files) and fails, so nothing is deployed and the last good version stays up; (4) e2e tests on the public build: none of the private things on any page; (5) one live check after each deploy of the public site, inside the Vercel budget; (6) the private site wears a visible "PRIVATE" mark, the public one never does; (7) the public address is attached to the public Vercel project only; (8) private until proven public: a new feature is private only until the owner marks it public, so nothing depends on a blocklist being complete; (9) publishing is a deliberate act: a push updates the private site by itself, the public site changes only when the owner promotes a preview he has looked at (whether Vercel's free plan allows this is NOT checked); (10) private code lives in its own folder, a rule stops public code from importing it, and the build check confirms none of it is in the public files; (11) the odds function and every key exist on the gauntlet's Vercel project only, so a leaked private button would be dead; (12) screenshot tests of the public pages: a visual change must be approved before it ships; (13) one-click rollback of the public site to the previous version (owner 2026-12-15: "im fine with whatever u suggest")
+- [ ] Claude chat: every spec in `FEATURE_BACKLOG.md` gets a `**Sites:** both | private only | public only` line once the two sites exist; no word from the owner = private only (changed 2026-12-15, safety net 8) (owner 2026-12-15: one codebase with a switch, "ok")
+- [ ] Owner: decide whether the calendarkit repo stays public on GitHub: the private things' code (odds, FanDuel link) can be read there by anyone, whatever the public site hides; the gauntlet installs calendarkit from this repo, so making it private needs checking first
+- [ ] Claude Code: hidden in the public build, the "trouble" list (hidden, not removed; owner ok 2026-12-15): the moneyline odds; the FanDuel link in the Slate's "⋯" menu; the "one bet" mark; ESPN's unofficial data feeds (odds, fast final scores); the stats.nba.com calls; the team logos (tricodes on team colours instead); every link to an inside page of NBA.com or League Pass. The Cup prize money STAYS: it is a public fact, not gambling. Before speccing, check in the code what the public build loses without the ESPN and stats.nba.com calls (not specced yet)
+- [ ] Claude Code: hidden in the public build, the "personal" list (owner ok 2026-12-15: "nothing personal"): the Underdog link; the halftime-timer countdown; links to gauntlet; copy-as-image and marquee copy; the "stay away" mark. Kept for everyone: the notes and the eyes (will watch / watched) (not specced yet)
+- [ ] Claude Code: the Hoops Junkie links come out; in the public build a game's link opens a Google search for that game (teams + date), also for past-season games that link to NBA.com today (owner ok 2026-12-15; not specced yet)
+- [ ] Claude Code: no Watch button in the public build: a link to a game's League Pass page is an inside-page link (I-9 stays an idea for the owner's own site) (owner ok 2026-12-15)
+- [ ] Claude Code: a "Data: NBA.com" credit line, a "not affiliated with the NBA" line and a feedback link on the public site (owner ok 2026-12-15; not specced yet)
+- [ ] Owner: make the feedback form (Tally, free plan) for the feedback link
+- [ ] Owner: no ads and no sponsorship at launch: they make the use commercial under the NBA terms, need the paid Vercel plan and earn nothing with no traffic (I-14 stays an idea) (owner ok 2026-12-15)
+- [ ] Claude Code: a phone version, a reduced site and not a shrunk one: the Slate as one column of cards (main screen), a team's schedule as a list (no month grid), standings one conference at a time, no map, no marquee, no copy-as-image; the phone tests parked in v1.58.2 come back (owner 2026-12-15: "ok fine"; this replaces his 2026-11-16 desktop-only decision for the public site; not specced yet)
+- [ ] Claude Code: touch: everything that opens on hover also opens on tap (phones and tablets). A pen tablet is a gauntlet matter, not this site's (owner 2026-12-15; not specced yet)
+- [ ] Claude Code: the site works in smaller and narrower windows, not only full-size (owner ok 2026-12-15; not specced yet)
+- [ ] Claude Code: favourite teams: a star in the team picker, several allowed, kept in the browser, no account; starred teams are highlighted in the Slate, the league list and the standings; the site still opens on the league unless the visitor chooses "open on my team" in settings (owner ok 2026-12-15; not specced yet)
+- [ ] Claude Code: "Hide scores" for the whole site, with "Show" per game; it also hides records, streaks and standings, which give results away (owner ok 2026-12-15; not specced yet)
+- [ ] Claude Code: a settings page (⚙), kept in the browser: time zone, day grouping, favourite teams, start page, hide scores, rest-days default, notes export (owner ok 2026-12-15; not specced yet)
+- [ ] Claude Code: time zones as a setting the visitor can find and change: automatic from the device (as today) or picked by hand; games grouped by NBA date (US Eastern, the default, same as the owner's late-game rule) or by the visitor's local date; "today" flips at 4am Eastern for everyone (= the owner's 6am, CK-75). Owner 2026-12-15 wants the setting ("sofascore does this and i cant change"); the grouping and the 4am rule are Claude chat's proposal, NOT yet confirmed by the owner (not specced yet)
+- [ ] Claude Code: keyboard shortcuts: ← / → day or month, T today, L / C / S for List / Calendar / Slate, "/" team search, Esc closes popups, "?" shows the list (owner ok 2026-12-15; not specced yet)
+- [ ] Claude Code: a first-time visitor sees at once that everything can be hovered for detail and clicked (I-7 becomes this step; owner ok 2026-12-15; not specced yet)
+- [ ] Claude Code: notes stay free: kept in the visitor's browser, with export to / import from a file as the backup; sync between devices (accounts, a database) only once there is real traffic (owner ok 2026-12-15; not specced yet)
+- [ ] Claude Code: test the stale-data banner and the data-freshness job on the public build (both exist today; wording and timing not checked)
+- [ ] Owner: hosting starts on the free Vercel plan, whose request limit is shared with all his other sites; decide what happens when the public site eats into it
 
 ## What the NBA terms say
 
@@ -34,3 +54,19 @@ What this touches on the site, for the owner to decide:
 - Team logos are the clearest breach. Tricodes and plain team colours carry less risk than the artwork.
 - The moneyline odds and the FanDuel link sit next to NBA data; section 9 names gambling. Decided 2026-12-13: no betting things in the public version (step above). Ads or sponsorship would make the use commercial.
 - No line on the site credits NBA.com today (not checked on the live site, only that the terms ask for one).
+
+## Private and public versions: notes to come back to
+
+The owner wants to learn more about how people keep a private and a public version of a site (2026-12-15). Kept here so nothing has to be worked out twice. Nothing in this section is a step.
+
+The three usual ways:
+- One codebase with a switch (feature flags): the same code deployed twice, a setting says "private" or "public". The most common way; chosen here.
+- A shared core plus two thin apps: the common parts in one package, each site a small app on top. Where people go when the two versions differ a lot and switches get messy. The gauntlet already uses calendarkit this way.
+- A fork or two long-lived branches: the repo copied, changes carried back and forth. Widely seen as the mistake, because every shared fix is done twice and the copies drift. Moving from the first way to the second is far easier than untangling a fork.
+
+Left out on purpose as overkill for a one-person site (revisit if the site grows):
+- A scheduled scan of the live public site every day for private things (also costs Vercel requests).
+- Gradual rollouts: a new version shown to a share of the visitors first.
+- A second person approving every change before it ships.
+
+Open: the repo is public on GitHub, so the private things' code can be read there whatever the site hides (step above).
