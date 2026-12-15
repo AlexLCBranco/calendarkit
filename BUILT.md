@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-14
+- CK-78 — Stretch pop-up: green squares for wins, red for losses (v1.132.0)
+  In the pop-up of a busy stretch or a road trip, games already played are green when the team won and red when it lost; games to come keep their purple, rest days and tonight's yellow outline are unchanged.
 - CK-77 — Team month calendar: the empty boxes show the days of the months next door (v1.131.0)
   In a team's month calendar the boxes before the 1st and after the last day show the neighbouring months' days ("30 Nov", "1 Jan") and their games, dimmed; clicking an empty part of one moves to that month.
 - CK-76 — A copied Cup table carries its day to the gauntlet (v1.130.0)

@@ -2,6 +2,12 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-14 — Batch H: CK-78
+
+**Built:** CK-78 — stretch pop-up result colours (v1.132.0): in the day strip of a busy-stretch / road-trip / homestand pop-up, a finished game's square is green (#4cc38a, the standings' win green) when the team won and red (#e5736d, the standings' loss red) when it lost, with a darker shade on hover. Games not played yet (live ones too) keep the purple, rest days the dashed empty square, tonight's yellow outline stays. Each coloured square carries `data-result="win"` / `"loss"` and the colour comes only from that attribute, so the gauntlet can drop it while scores are hidden (GT-59), e.g. `.ck-tip-sq[data-result] { background: …; border-color: … }`. The pop-up is shared, so Slate, lists and calendars all get it; the gauntlet after its next package update.
+**Choices made without asking:** "the app's own win / loss colours" = the standings' green / red; "played" = the schedule says Final (a game that just ended stays purple until the schedule refreshes).
+**Blocked:** none. **Ideas added:** none. **Test by hand:** whether the green / red read well on your screen. rotationkit RK-19 is that repo's own item. Batches still waiting: I (CK-79).
+
 ## 2026-12-14 — Batch G: CK-77
 
 **Built:** CK-77 — neighbouring-month days in the team month grid (v1.131.0): the boxes before the 1st and after the last day show the days of the months next door ("29 Nov", "1 Jan") with their games exactly as a normal box (time, score, chips, TV, Cup marks, road-trip / homestand label), dimmed to 40 %. Road-trip / homestand labels and back-to-back chips carry on across the month edge (e.g. BOS Dec 2026: "Road trip · 2/6" on 1 Jan). A click on a dimmed game works as usual; a click on the box's empty part (or its day number) moves to that month. Today in a dimmed box keeps its outline and chip; copies include the dimmed boxes. Same rows, same box size and text size as v1.130.0 (tested against that build at 1280 and 1920).

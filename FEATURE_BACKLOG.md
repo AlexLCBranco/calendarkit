@@ -6,15 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-78 — Stretch pop-up: green squares for wins, red for losses
-**In short:** In the little window that shows a team's busy stretch (3in4, 4in6 ...), games already played are green if the team won and red if it lost.
-**Batch:** H
-From the owner, 2026-12-14 (picture: the row of squares "vs LAC · @ CLE · @ TOR · vs CHI · @ NOP · vs MIL · @ BKN", all one colour, one with the yellow outline): "put green for wins and red for losses on the games with results keep the others blue".
-- A square of a finished game: green when that team won, red when it lost (the app's own win / loss colours). Games not played yet keep today's colour; rest days keep the dashed empty square; tonight's yellow outline stays.
-- calendarkit has no hide-scores switch of its own, but the gauntlet's Slate widgets do: give each coloured square a `data-result="win"` / `"loss"` attribute and take the colour from it, so the gauntlet can switch the colours off while scores are hidden (gauntlet GT-59).
-- Same in every place this pop-up opens (Slate, lists, calendars) and so in the gauntlet's Slate widgets after the next package update. rotationkit gets the same change as RK-19.
-**Tests:** unit: colour for win / loss / not played / rest; e2e: a stretch with a win, a loss and a game to come shows green, red and today's colour, and the two played squares carry `data-result`.
-
 ### CK-79 — Zoom on any stretch of a team's schedule
 **In short:** In a team's calendar, drag a box over any run of days (up to 14) and the page shows only those days as big cells with more on each game.
 **Batch:** I

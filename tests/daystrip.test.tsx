@@ -7,7 +7,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CalendarView } from '../src/components/CalendarView';
-import { STRIP_CLOSE_MS } from '../src/slate/tooltip';
+import { STRIP_CLOSE_MS, stripResult } from '../src/slate/tooltip';
 import { stripGamesOf } from '../src/slate/stripGames';
 import { dataOf, game as mk, TEAM } from './synthetic';
 
@@ -94,5 +94,34 @@ describe('season-series popup squares', () => {
     const sq = [...screen.getByTestId('series-popup').querySelectorAll<HTMLElement>('[data-testid="series-match"]')];
     expect(sq.map((s) => s.textContent)).toEqual(['NYK @ BOS', 'BOS @ NYK']);
     expect(sq.every((s) => s.querySelector('img'))).toBe(true);
+  });
+});
+
+describe('CK-78: a strip square’s result from the team’s side', () => {
+  const at = (g: ReturnType<typeof game>, side: 'vs' | '@') => ({ at: side, opponentId: 0, opponent: 'X', game: g });
+  // BOS 110 at home vs NYK 100: BOS won; BOS 100 at LAL 120: BOS lost
+  const won = game({ date: '2026-11-01', home: TEAM.BOS, away: TEAM.NYK, final: [100, 110] });
+  const lost = game({ date: '2026-11-02', home: TEAM.LAL, away: TEAM.BOS, final: [100, 120] });
+  const coming = game({ date: '2026-11-04', home: TEAM.BOS, away: TEAM.DEN });
+  it('win / loss once final, nothing before, nothing on a rest day', () => {
+    expect(stripResult(at(won, 'vs'))).toBe('win');
+    expect(stripResult(at(won, '@'))).toBe('loss'); // the same game from NYK's side
+    expect(stripResult(at(lost, '@'))).toBe('loss');
+    expect(stripResult(at(lost, 'vs'))).toBe('win');
+    expect(stripResult(at(coming, 'vs'))).toBeUndefined();
+    expect(stripResult(undefined)).toBeUndefined(); // rest day
+    expect(stripResult({ at: 'vs', opponentId: 0, opponent: 'X' })).toBeUndefined(); // no game behind it
+  });
+  it('the squares carry data-result: win, loss, none for the game to come and the rest day', () => {
+    const G2 = [won, lost, coming];
+    render(<CalendarView data={dataOf(G2)} size={{ width: 1600, height: 1000 }} now={Date.parse('2026-11-03T15:00:00Z')} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId: TEAM.BOS }} gameLink={link} />);
+    fireEvent.mouseOver(document.querySelector<HTMLElement>(`[data-game-id="${lost.gameId}"] [data-tip-days][data-tip-games]`)!);
+    const days = [...screen.getByTestId('tooltip').querySelectorAll<HTMLElement>('[data-testid="tip-day"]')];
+    expect(days.map((d) => [d.dataset.date, d.querySelector('.ck-tip-sq')!.getAttribute('data-result')])).toEqual([
+      ['2026-11-01', 'win'],
+      ['2026-11-02', 'loss'],
+      ['2026-11-03', null],
+      ['2026-11-04', null],
+    ]);
   });
 });

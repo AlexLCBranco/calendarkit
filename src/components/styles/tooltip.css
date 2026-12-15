@@ -69,6 +69,22 @@ a.ck-tip-sq:hover {
   background: transparent;
   border: 1px dashed #4c3d75;
 }
+/* a finished game (CK-78): green for the team's win, red for its loss (the standings' colours); from data-result, so
+   a host hiding scores can drop it */
+.ck-tip-sq[data-result='win'] {
+  border-color: #4cc38a;
+  background: color-mix(in srgb, #4cc38a 45%, #05070a);
+}
+.ck-tip-sq[data-result='loss'] {
+  border-color: #e5736d;
+  background: color-mix(in srgb, #e5736d 45%, #05070a);
+}
+a.ck-tip-sq[data-result='win']:hover {
+  background: #2f9d68;
+}
+a.ck-tip-sq[data-result='loss']:hover {
+  background: #c4524c;
+}
 .ck-tip-tonight .ck-tip-sq {
   outline: 2px solid var(--ck-b2b);
   outline-offset: 1px;

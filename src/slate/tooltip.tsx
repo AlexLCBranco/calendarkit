@@ -7,6 +7,7 @@ import { claimPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useLive } from './live';
 import { drawScaled, popScale } from './popScale';
+import { finalScore } from '../data/model';
 
 /** A left edge for a box `w` px wide near `x`, kept 8 px inside the viewport. */
 export const clampX = (x: number, w: number) => Math.max(8, Math.min(x, document.documentElement.clientWidth - w - 8));
@@ -36,6 +37,18 @@ function StripLive({ game, at }: { game: ScheduleGame; at: 'vs' | '@' }) {
   );
 }
 /**
+ * A strip square's result from the team's side (CK-78): "win" / "loss" once the game is final, undefined before
+ * (not played, live) and on rest days. The square carries it as `data-result` and takes its colour from that, so a
+ * host that hides scores (the gauntlet) can switch the colours off with one CSS rule.
+ */
+export function stripResult(g: StripGame | undefined): 'win' | 'loss' | undefined {
+  if (!g?.game) return undefined;
+  const team = g.at === 'vs' ? g.game.homeTeam.teamId : g.game.awayTeam.teamId;
+  const r = finalScore(g.game, team);
+  return r ? (r.win ? 'win' : 'loss') : undefined;
+}
+
+/**
  * The host's lookup for a strip's games: the stretch's game ids (`data-tip-games`) → ET date → that game from the
  * team's side (the team is the one every game shares).
  */
@@ -58,6 +71,7 @@ function DayStrip({ days, games }: { days: string; games?: ReadonlyMap<string, S
         const day = Number(date.slice(8, 10));
         const g = kind !== 'rest' ? games?.get(date) : undefined;
         const logo = g && teamLogo(g.opponentId);
+        const result = stripResult(g);
         const body = g ? (
           <>
             {logo && (
@@ -74,11 +88,11 @@ function DayStrip({ days, games }: { days: string; games?: ReadonlyMap<string, S
         return (
           <span key={date} className={`ck-tip-day ck-tip-${kind}`} data-date={date} data-kind={kind} data-testid="tip-day">
             {g?.url ? (
-              <a className="ck-tip-sq" href={g.url} target="_blank" rel="noopener noreferrer" title="Open on hoopsjunkie" aria-label={`${g.at === '@' ? 'at' : 'vs'} ${g.opponent}. Open on hoopsjunkie`} data-testid="tip-game">
+              <a className="ck-tip-sq" href={g.url} target="_blank" rel="noopener noreferrer" data-result={result} title="Open on hoopsjunkie" aria-label={`${g.at === '@' ? 'at' : 'vs'} ${g.opponent}. Open on hoopsjunkie`} data-testid="tip-game">
                 {body}
               </a>
             ) : (
-              <i className="ck-tip-sq" aria-label={kind === 'rest' ? 'rest day' : g ? `${g.at === '@' ? 'at' : 'vs'} ${g.opponent}` : undefined}>
+              <i className="ck-tip-sq" data-result={result} aria-label={kind === 'rest' ? 'rest day' : g ? `${g.at === '@' ? 'at' : 'vs'} ${g.opponent}` : undefined}>
                 {body}
               </i>
             )}
