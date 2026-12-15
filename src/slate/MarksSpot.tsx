@@ -1,5 +1,5 @@
 // A game's marks on its Slate card (marks.ts): one small spot just above the note box's right end (NoteBox's anchor,
-// CK-72), in room the card already has (absolutely placed: the card never grows). Unset: one faint pair of cartoon eyes. Set: the marks' icons,
+// CK-72), in room the card already has (absolutely placed: the card never grows). Unset: one pair of cartoon eyes, very faint until the card is hovered (CK-80). Set: the marks' icons,
 // bright, at most MARKS_SHOWN. A click opens a small menu floating over the card (fixed, so it takes no room and isn't
 // cut by the grid's scroller) where marks are set and cleared; Escape, a click outside or a scroll closes it.
 // Copied images draw the set marks only (MarksStatic); a host's live copy (NoteLive) has the clickable spot too, under
@@ -19,20 +19,26 @@ import { popScale } from './popScale';
 import { MARKS, markIcons, markWords, partAllowed, shownIcons, toggleMark, WHOLE_GAME, wholeGame, type MarkDef, type MarkIcon } from './marks';
 import type { GameNote, SlateNotes } from './notes';
 
-/** The cartoon eyes: open and outlined = planned, filled with a tick = watched, a small dot = recorded, the part's
-    letters ("2H" / "4Q") under them. Our own drawing (no emoji: the same everywhere, in images too). */
+/** The cartoon eyes, one look per watch state (CK-80), each told apart at a glance at the card's size: the colour says
+    how (white = live, red = recorded, with a red-ringed REC dot), the shape says when (open outlines = planned, filled
+    with a green tick = watched); the part's letters ("2H" / "4Q") under them. Unset (`faint`): the planned-live look,
+    drawn very faint (CSS). Our own drawing (no emoji: the same everywhere, in images too). */
+export type EyesState = 'none' | 'will-live' | 'will-rec' | 'watched-live' | 'watched-rec';
+export const eyesState = (watched: boolean, recorded: boolean, faint = false): EyesState => (faint ? 'none' : `${watched ? 'watched' : 'will'}-${recorded ? 'rec' : 'live'}`);
 export function Eyes({ watched = false, recorded = false, letters, faint = false, big = false }: { watched?: boolean; recorded?: boolean; letters?: string; faint?: boolean; /** on the card: 24 px tall (CK-72); the menu's stay 18 */ big?: boolean }) {
+  const c = recorded ? RED : INK;
   return (
-    <svg className={`ck-mark-eyes${faint ? ' ck-mark-faint' : ''}${watched ? ' ck-mark-watched' : ''}`} viewBox="0 0 30 18" width={big ? 40 : 30} height={big ? 24 : 18} aria-hidden="true" data-mark="eyes" data-watched={watched || undefined} data-recorded={recorded || undefined} data-letters={letters}>
-      {/* two tall eyes leaning together, the pupils glancing up and to the side */}
-      <ellipse cx="8.5" cy="8" rx="5.2" ry="6.6" fill={watched ? INK : 'none'} stroke={INK} strokeWidth="1.4" />
-      <ellipse cx="19.5" cy="8" rx="5.2" ry="6.6" fill={watched ? INK : 'none'} stroke={INK} strokeWidth="1.4" />
-      <circle cx={watched ? 9 : 10.2} cy={watched ? 8.6 : 6.4} r="2.3" fill={watched ? DARK : INK} />
-      <circle cx={watched ? 20 : 21.2} cy={watched ? 8.6 : 6.4} r="2.3" fill={watched ? DARK : INK} />
+    <svg className={`ck-mark-eyes${faint ? ' ck-mark-faint' : ''}${watched ? ' ck-mark-watched' : ''}`} viewBox="0 0 30 18" width={big ? 40 : 30} height={big ? 24 : 18} aria-hidden="true" data-mark="eyes" data-state={eyesState(watched, recorded, faint)} data-watched={watched || undefined} data-recorded={recorded || undefined} data-letters={letters}>
+      {/* two tall eyes leaning together: planned = open outlines, the pupils glancing up and to the side; watched = filled, the pupils dark */}
+      <ellipse cx="8.5" cy="8" rx="5.2" ry="6.6" fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} />
+      <ellipse cx="19.5" cy="8" rx="5.2" ry="6.6" fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} />
+      <circle cx={watched ? 9 : 10.2} cy={watched ? 8.6 : 6.4} r="2.3" fill={watched ? DARK : c} />
+      <circle cx={watched ? 20 : 21.2} cy={watched ? 8.6 : 6.4} r="2.3" fill={watched ? DARK : c} />
       {!watched && <circle cx="10.9" cy="5.6" r="0.7" fill={DARK} />}
       {!watched && <circle cx="21.9" cy="5.6" r="0.7" fill={DARK} />}
-      {watched && <path d="M22.5 13.2 l2.6 2.6 l4.4 -5.4" fill="none" stroke={GREEN} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}
-      {recorded && <circle cx={watched ? 2.6 : 26.6} cy="14.6" r="2.4" fill={RED} />}
+      {watched && <path d="M22.3 13.4 l2.8 2.8 l4.6 -5.8" fill="none" stroke={DARK} strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />}
+      {watched && <path d="M22.3 13.4 l2.8 2.8 l4.6 -5.8" fill="none" stroke={GREEN} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />}
+      {recorded && <circle cx="2.4" cy="14.6" r="2.6" fill={RED} stroke={INK} strokeWidth="1.1" />}
       {letters && (
         <text x="14" y="17.4" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#ffd34d" stroke={DARK} strokeWidth="2.2" paintOrder="stroke">
           {letters}

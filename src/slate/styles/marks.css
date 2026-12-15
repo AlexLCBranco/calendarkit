@@ -39,6 +39,10 @@
   border-color: var(--ck-border);
   outline: none;
 }
+/* the unset spot: back to its old strength only while the card is hovered (CK-80), clearer on the spot itself */
+.ck-slate-card:hover .ck-mark-faint {
+  opacity: 0.32;
+}
 .ck-marks:hover .ck-mark-faint,
 .ck-marks:focus-visible .ck-mark-faint {
   opacity: 0.75;
@@ -77,8 +81,9 @@
   flex: none;
   overflow: visible;
 }
+/* unset: far fainter than any set mark (a quarter of CK-55's 0.32), so it never reads as a mark (CK-80) */
 .ck-mark-faint {
-  opacity: 0.32;
+  opacity: 0.08;
 }
 .ck-mark-more {
   font-size: 11px;

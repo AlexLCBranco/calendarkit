@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-15
+- CK-80 — Slate eyes: the empty spot fades back, the four watch marks cannot be mixed up (v1.134.0)
+  An unmarked card's eyes are now barely there (clearer while you hover the card); will watch live = white outlined eyes, will watch recorded = red outlined eyes with a REC dot, watched = the same eyes filled in with a green tick.
+
 ## 2026-12-14
 - CK-79 — Zoom on any stretch of a team's schedule (v1.133.0)
   In a team's calendar, drag a box over 2 to 14 days and press "Zoom on these days": only those days show, as big cells (one or two rows) with the opponent's record and streak, the season-series game and the miles since the last game; ← / → move it a day, "Back to month" returns.
