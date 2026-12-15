@@ -1,0 +1,121 @@
+/* CK-79: a zoomed stretch of a team's calendar (TeamZoomView). One or two rows of big cells that fill the page; the
+   content of every cell scaled by --ck-zoom-scale (measured: the largest size every cell fits). */
+.ck-zoom-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 18px;
+  padding: 4px 6px 6px;
+  white-space: nowrap;
+}
+.ck-zoom-title {
+  font-size: clamp(18px, 1.36vw, 26px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ck-zoom-back {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ck-text);
+  background: var(--ck-surface);
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.ck-zoom-back:hover,
+.ck-zoom-back:focus-visible {
+  border-color: var(--ck-accent);
+}
+.ck-root-grow > section > .ck-zoom-grid {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.ck-zoom-grid > .ck-zoom-cell {
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  padding: 6px 8px;
+}
+.ck-zoom-in {
+  zoom: var(--ck-zoom-scale, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+.ck-zoom-dayline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.ck-zoom-dayline .ck-zoom-day {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ck-text);
+}
+.ck-team-grid .ck-cell-today .ck-zoom-day {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ck-today);
+  color: #0b1424;
+  font-weight: 800;
+}
+.ck-zoom-dayline .ck-run-label {
+  flex: 0 1 auto;
+}
+.ck-zoom-more {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  line-height: 1.35;
+  border-top: 1px solid var(--ck-border);
+  padding-top: 3px;
+  min-width: 0;
+}
+.ck-zoom-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ck-zoom-key {
+  font-weight: 700;
+}
+.ck-zoom-muted {
+  color: var(--ck-muted);
+}
+.ck-zoom-rest {
+  font-size: 13px;
+  color: var(--ck-muted);
+  white-space: nowrap;
+}
+.ck-cell-past .ck-zoom-more {
+  opacity: 0.85;
+}
+.ck-selbar-zoom {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--ck-accent);
+  border-radius: 8px;
+  background: var(--ck-surface);
+  color: var(--ck-text);
+  font: inherit;
+  cursor: pointer;
+}
+.ck-selbar-zoom:hover:not(:disabled),
+.ck-selbar-zoom:focus-visible {
+  background: rgba(78, 161, 255, 0.18);
+}
+.ck-selbar-zoom:disabled {
+  border-color: var(--ck-border);
+  color: var(--ck-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}

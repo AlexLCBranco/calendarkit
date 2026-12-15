@@ -5,15 +5,24 @@
 
 import { useEffect, useRef } from 'react';
 import { CopyButton } from './CopyButton';
-import { useSelection, type SelectionStore } from './selection';
+import { useSelection, useSelectionDays, type SelectionStore } from './selection';
+import { spanLength, spanOf, ZOOM_MAX_DAYS, type ZoomSpan } from '../data/zoom';
 import { plural } from './widget';
 
-export function SelectionBar({ store, copy }: { store: SelectionStore; copy: (button: HTMLButtonElement) => Promise<unknown> }) {
+/**
+ * `zoom` (the Team Calendar, CK-79): "Zoom on these days" once the marquee touched two or more day cells — the stretch
+ * from the first to the last, rest days included; greyed past ZOOM_MAX_DAYS.
+ */
+export function SelectionBar({ store, copy, zoom }: { store: SelectionStore; copy: (button: HTMLButtonElement) => Promise<unknown>; zoom?: (span: ZoomSpan) => void }) {
   const n = useSelection(store).size;
-  return n ? <Bar n={n} store={store} copy={copy} /> : null;
+  const days = useSelectionDays(store);
+  const span = zoom ? spanOf(days) : undefined;
+  return n || span ? <Bar n={n} store={store} copy={copy} span={span} zoom={zoom} /> : null;
 }
 
-function Bar({ n, store, copy }: { n: number; store: SelectionStore; copy: (button: HTMLButtonElement) => Promise<unknown> }) {
+function Bar({ n, store, copy, span, zoom }: { n: number; store: SelectionStore; copy: (button: HTMLButtonElement) => Promise<unknown>; span?: ZoomSpan; zoom?: (span: ZoomSpan) => void }) {
+  const len = span ? spanLength(span) : 0;
+  const tooLong = len > ZOOM_MAX_DAYS;
   const ref = useRef<HTMLDivElement>(null);
   // Ctrl+C copies the selection (unless text is selected or a field has focus); Escape clears it
   useEffect(() => {
@@ -32,9 +41,25 @@ function Bar({ n, store, copy }: { n: number; store: SelectionStore; copy: (butt
   return (
     <div ref={ref} className="ck-selbar" role="toolbar" aria-label="Selection" data-capture-exclude="true" data-testid="selection-bar">
       <span className="ck-selbar-count" data-testid="selection-count">
-        {plural(n)} selected
+        {n ? `${plural(n)} selected` : `${len} days`}
       </span>
-      <CopyButton label="Copy selected games as image" copy={copy} testId="copy-selection" />
+      {n > 0 && <CopyButton label="Copy selected games as image" copy={copy} testId="copy-selection" />}
+      {span && zoom && (
+        <button
+          type="button"
+          className="ck-selbar-zoom"
+          data-testid="zoom-days"
+          data-days={len}
+          disabled={tooLong}
+          title={tooLong ? `${ZOOM_MAX_DAYS} days at most (${len} touched)` : `Show these ${len} days in big cells`}
+          onClick={() => {
+            store.clear();
+            zoom(span);
+          }}
+        >
+          {tooLong ? `${ZOOM_MAX_DAYS} days at most` : 'Zoom on these days'}
+        </button>
+      )}
       <button type="button" className="ck-selbar-clear" onClick={() => store.clear()} aria-label="Clear selection" title="Clear selection (Esc)">
         ✕
       </button>

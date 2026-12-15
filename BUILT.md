@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-14
+- CK-79 — Zoom on any stretch of a team's schedule (v1.133.0)
+  In a team's calendar, drag a box over 2 to 14 days and press "Zoom on these days": only those days show, as big cells (one or two rows) with the opponent's record and streak, the season-series game and the miles since the last game; ← / → move it a day, "Back to month" returns.
 - CK-78 — Stretch pop-up: green squares for wins, red for losses (v1.132.0)
   In the pop-up of a busy stretch or a road trip, games already played are green when the team won and red when it lost; games to come keep their purple, rest days and tonight's yellow outline are unchanged.
 - CK-77 — Team month calendar: the empty boxes show the days of the months next door (v1.131.0)

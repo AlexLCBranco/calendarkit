@@ -3,6 +3,7 @@
 
 import { addDays, dateFormat, hasNationalTv, isOver, teamGames, type CalendarData } from '../data/model';
 import type { StandingsSet } from './standingsSets';
+import type { ZoomSpan } from '../data/zoom';
 import type { ValueStore } from './valueStore';
 import { fmtMonth } from './widget';
 
@@ -50,6 +51,8 @@ export interface ViewSnapshot {
   top?: string;
   /** The view's scroller (by its data-testid) and how far it was scrolled. */
   scroll?: { id: string; top: number };
+  /** The Team Calendar's zoomed stretch (CK-79). */
+  zm?: ZoomSpan;
   /** The matchup page (CK-62): its game and first day on show. */
   mu?: { game: string; from: string };
   /** The date looked at (YYYY-MM-DD), for the address. */

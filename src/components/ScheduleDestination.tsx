@@ -33,6 +33,8 @@ import { TeamListView, type TeamListHandle, type TeamListOpen } from './TeamList
 import { TeamMonthGrid } from './TeamMonthGrid';
 import { AllTeamsButton, InjuriesLink, TeamPicker, type TeamPickerHandle } from './TeamPicker';
 import { TeamMonthHead } from './TeamMonthHead';
+import { TeamZoomView } from './TeamZoomView';
+import { addDaysToSpan, parseZoom, spanLength, zoomRange, type ZoomSpan } from '../data/zoom';
 import { setFatigueInfo, useFatigueInfo } from './fatigueInfo';
 import { OptionsIcon, PageRow } from './Header';
 import { createValueStore, useValue, type ValueStore } from './valueStore';
@@ -68,7 +70,9 @@ export function scheduleShape(state: CalendarState, size: WidgetSize) {
 export interface ScheduleApi extends DestinationApi {
   /** The date-only parts of the page (a change is a day step). */
   dateKey(): unknown[];
-  snap(): Pick<ViewSnapshot, 'leagueMonth' | 'teamMonth' | 'teamWeek' | 'teamListMonth' | 'teamListTo' | 'top'>;
+  snap(): Pick<ViewSnapshot, 'leagueMonth' | 'teamMonth' | 'teamWeek' | 'teamListMonth' | 'teamListTo' | 'top' | 'zm'>;
+  /** The parts of the page that make a new page (CK-79: a zoomed stretch and its length). */
+  pageKey(): unknown;
   restore(snap: ViewSnapshot): void;
   /** A team link: the Team view's month, week and List row for `date` (the shell sets the mode and team). */
   showTeam(teamId: number, layout: TeamLayout, date: string, s: CalendarState): void;
@@ -83,6 +87,8 @@ export interface ScheduleProps extends DestinationProps {
   teamDate?: string;
   /** A reloaded tab: its months, weeks and Team List row as they were (the shell sets the state). */
   initialSnap?: ViewSnapshot;
+  /** A shared link's zoomed stretch (CK-79), for the Team Calendar. */
+  initialZoom?: ZoomSpan;
   /** A team link's or the scope picker's team: that team's Team view (the shell's team-link rule). */
   openTeam: (teamId: number, view?: TeamLayout) => void;
   /** Page history: the Team List's row at the top changed while its page is the one on screen. */
@@ -113,8 +119,11 @@ export function ScheduleDestination(p: ScheduleProps) {
   useEffect(() => notes.listen(), [notes]);
   const [hideNotes, setHideNotes] = useState(true);
   const [slateFocus, setSlateFocus] = useState<{ teamId: number; date: string }>();
+  // CK-79: the Team Calendar's zoomed stretch (cut with the marquee); none: the month or week range
+  const [zoom, setZoom] = useState<ZoomSpan | undefined>(() => (snap0 ? parseZoom(snap0.zm) : state.mode === 'team' ? p.initialZoom : undefined));
 
   const pickTeam = (teamId: number) => {
+    setZoom(undefined);
     update({ teamId });
     const d = teamDefaultDate(data, teamId, now) ?? state.date;
     setTeamMonth(monthOf(d));
@@ -122,6 +131,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   };
   const setLayout = (layout: CalendarLayout) => {
     setPicking(false);
+    setZoom(undefined);
     // Slate is a league-wide day view, always offered. From a team: All teams on the date being looked
     // at, that team's game highlighted and scrolled into view (or a note when it doesn't play that day).
     if (layout === 'slate' && state.mode === 'team') {
@@ -156,9 +166,14 @@ export function ScheduleDestination(p: ScheduleProps) {
   const weekView = !team && !list && !slate && size.width >= WEEK_MIN_WIDTH;
   // Team → Calendar week views (desktop/tablet; phones keep the month)
   const teamWeeks = team && !list && !compact && state.teamSpan !== 'month' ? state.teamSpan : undefined;
+  // a zoomed stretch is on show only in the Team Calendar (desktop / tablet)
+  const zoomOn = team && !list && !compact ? zoom : undefined;
+  const zoomLast = data.dates.at(-1) ?? '';
+  const zoomFirst = data.dates[0] ?? '';
   // Month → week: the week of today if today is in the shown month, else the month's first week. Week → month: the
   // month of the first shown day. 1 ↔ 2 weeks keeps the first day.
   const setTeamSpan = (teamSpan: TeamSpan) => {
+    setZoom(undefined);
     if (teamSpan !== 'month' && state.teamSpan === 'month') setTeamWeek(weekOf(monthOf(today) === teamMonth ? today : `${teamMonth}-01`)[0]!);
     if (teamSpan === 'month' && state.teamSpan !== 'month') setTeamMonth(monthOf(teamWeek));
     update({ teamSpan });
@@ -204,7 +219,18 @@ export function ScheduleDestination(p: ScheduleProps) {
   // Top bar navigation for the view on show.
   const days = useMemo(() => listDays(data, state.tvOnly), [data, state.tvOnly]);
   let nav: PeriodNavProps | undefined;
-  if (teamWeeks) {
+  if (zoomOn) {
+    // ← / → move the same-length window one day
+    nav = {
+      title: fmtRange(zoomOn.from, zoomOn.to),
+      unit: 'day',
+      testId: 'zoom-range',
+      onPrev: () => setZoom(addDaysToSpan(zoomOn, -1)),
+      onNext: () => setZoom(addDaysToSpan(zoomOn, 1)),
+      prevDisabled: zoomOn.from <= zoomFirst,
+      nextDisabled: zoomOn.to >= zoomLast,
+    };
+  } else if (teamWeeks) {
     const span = 7 * teamWeeks;
     nav = {
       title: fmtRange(teamWeek, addDays(teamWeek, span - 1)),
@@ -243,14 +269,14 @@ export function ScheduleDestination(p: ScheduleProps) {
     };
   } else if (!team) nav = { ...monthNav(leagueMonth, seasonMonths(data), setLeagueMonth), pick: compact ? undefined : { open: datePick, onToggle: () => setDatePick((o) => !o) } };
   // The Team Calendar gets the calendar picker too (every view with a date has one)
-  if (team && !list && nav && !compact) nav = { ...nav, pick: { open: datePick, onToggle: () => setDatePick((o) => !o) } };
+  if (team && !list && nav && !compact && !zoomOn) nav = { ...nav, pick: { open: datePick, onToggle: () => setDatePick((o) => !o) } };
 
   // "Today" (desktop/tablet; phones have no room in the top bar): back to today's games in each view. League:
   // today (the day strip's today, kept inside the season — the rule the page opens with); Team Calendar: the
   // current month; Team List: the next game.
   const def = seasonDay(data, today);
   const asJump = (fn: () => void) => () => (jump(), fn());
-  if (nav && !compact) {
+  if (nav && !compact && !zoomOn) {
     if (teamWeeks) {
       const w = teamWeekOf(data, today);
       nav = { ...nav, onToday: asJump(() => setTeamWeek(w)), todayDisabled: teamWeek === w };
@@ -267,7 +293,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   // Slate and the League List: the day changes with ← / → — the top bar's arrows, or the arrow keys
   // anywhere but in a field, a tab row or an open picker (they keep their own arrow keys). Scrolling never changes the
   // day. One listener for whichever of the two is on show, so the keys never act twice.
-  const dayKeys = active && (slate || (!team && list));
+  const dayKeys = active && (slate || (!team && list) || !!zoomOn);
   const navRef = useRef(nav);
   navRef.current = nav;
   useEffect(() => {
@@ -351,7 +377,8 @@ export function ScheduleDestination(p: ScheduleProps) {
   // another period or day clears it (scrolling the League List doesn't); the shell clears it on the rest
   const shownWeek = weekView ? state.date : '';
   const slateDay = slate ? state.date : '';
-  useEffect(() => selection.clear(), [teamMonth, teamWeek, leagueMonth, shownWeek, slateDay, selection]);
+  const zoomFrom = zoomOn?.from ?? '';
+  useEffect(() => selection.clear(), [teamMonth, teamWeek, leagueMonth, shownWeek, slateDay, zoomFrom, selection]);
   const [selCapture, copyListSelection] = useSelectionCopy(root, selection);
   const copySelection = (button: HTMLButtonElement) => {
     if (!slate) return copyListSelection(button);
@@ -371,6 +398,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     const inRange = (from: string, to: string) => (today >= from && today <= to ? today : from);
     if (team) {
       if (list) return teamTop.get() || `${teamListMonth}-01`;
+      if (zoomOn) return inRange(zoomOn.from, zoomOn.to);
       if (teamWeeks) return inRange(teamWeek, addDays(teamWeek, 7 * teamWeeks - 1));
       return inRange(`${teamMonth}-01`, `${teamMonth}-31`);
     }
@@ -383,6 +411,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   /** The scope picker's "×" / "All teams": the league views on the date being looked at. */
   const toAllTeams = () => {
     const date = lookingAt();
+    setZoom(undefined);
     setLeagueMonth(monthOf(date));
     update({ mode: 'league', date, ...(state.layout === 'slate' ? { layout: 'list' as const } : {}) });
   };
@@ -398,8 +427,9 @@ export function ScheduleDestination(p: ScheduleProps) {
 
   p.api.current = {
     openSlate: () => (team ? setLayout('slate') : update({ layout: 'slate', date: lookingAt() })),
-    dateKey: () => [leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo],
-    snap: () => ({ leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, top: team && list ? teamTop.get() || undefined : undefined }),
+    dateKey: () => [leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, zoomOn?.from ?? ''],
+    pageKey: () => (zoomOn ? spanLength(zoomOn) : 0),
+    snap: () => ({ leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, top: team && list ? teamTop.get() || undefined : undefined, zm: zoomOn }),
     restore: (snap) => {
       const s = snap.state;
       const sTeam = s.mode === 'team';
@@ -411,6 +441,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       setTeamOpen(sTeam && sList && snap.top ? { date: snap.top } : undefined);
       setPicking(false);
       setDatePick(false);
+      setZoom(parseZoom(snap.zm));
     },
     showTeam: (teamId, layout, date, s) => {
       setTeamMonth(monthOf(date));
@@ -419,12 +450,13 @@ export function ScheduleDestination(p: ScheduleProps) {
       setTeamListAt({ key: `${teamId}|${s.tvOnly}|${layout === 'list'}`, month: monthOf(target) });
       setTeamOpen({ date: target });
       setPicking(false);
+      setZoom(undefined);
     },
     lookingAt,
     label: () => {
       if (team) {
         const t = TEAM_BY_ID.get(state.teamId);
-        const period = list ? (teamListTo !== teamListMonth ? `${fmtShortMonth(teamListMonth)} – ${fmtShortMonth(teamListTo)}` : fmtShortMonth(teamListMonth)) : teamWeeks ? fmtRange(teamWeek, addDays(teamWeek, 7 * teamWeeks - 1)) : fmtShortMonth(teamMonth);
+        const period = zoomOn ? zoomRange(zoomOn) : list ? (teamListTo !== teamListMonth ? `${fmtShortMonth(teamListMonth)} – ${fmtShortMonth(teamListTo)}` : fmtShortMonth(teamListMonth)) : teamWeeks ? fmtRange(teamWeek, addDays(teamWeek, 7 * teamWeeks - 1)) : fmtShortMonth(teamMonth);
         return `${t ? `${t.city} ${t.name}` : 'Team'}, ${period}`;
       }
       const view = slate ? 'Slate' : list ? 'List' : 'Calendar';
@@ -592,6 +624,8 @@ export function ScheduleDestination(p: ScheduleProps) {
       </div>
     ) : list ? (
       <TeamListView {...teamListProps} />
+    ) : zoomOn ? (
+      <TeamZoomView data={data} teamId={state.teamId} span={zoomOn} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} tvOnly={state.tvOnly} onBack={() => setZoom(undefined)} backLabel={state.teamSpan === 'month' ? 'Back to month' : `Back to ${state.teamSpan === 1 ? 'week' : '2 weeks'}`} />
     ) : (
       <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings() : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
     );
@@ -619,7 +653,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     <DestinationFrame slots={slots} what={what} sub={sub} date={date} options={options} info={leagueKey}>
       {body}
       {!list && !slate && !compact && nav && <SideArrows nav={nav} />}
-      {selKind && <SelectionBar store={selection} copy={copySelection} />}
+      {selKind && <SelectionBar store={selection} copy={copySelection} zoom={selKind === 'team-calendar' && !zoomOn ? setZoom : undefined} />}
       {slateCapture && (
         <CaptureStage key={slateCapture.cols} onReady={slateCapture.onReady} width={slateImageSize(slateCapture.games.length, slateCapture.cols, slateCapture.card).width} className=" ck-slate-capture">
           <SlateCopy data={data} games={slateCapture.games} cols={slateCapture.cols} cardWidth={slateCapture.card.width} timeZone={timeZone} notes={hideNotes ? undefined : notes} odds={odds?.get(slateCapture.games[0]!.dateEt)} cold={cold?.get(slateCapture.games[0]!.dateEt)} />
@@ -638,6 +672,8 @@ export function ScheduleDestination(p: ScheduleProps) {
           {team ? (
             list ? (
               <TeamListView data={data} teamId={state.teamId} tvOnly={state.tvOnly} showRest={state.showRest && !compact} size={fullHeight} now={now} timeZone={timeZone} month={teamListMonth} monthTo={teamListTo} runs={!compact} />
+            ) : zoomOn ? (
+              <TeamZoomView data={data} teamId={state.teamId} span={zoomOn} size={size} now={now} today={today} timeZone={timeZone} tvOnly={state.tvOnly} />
             ) : (
               <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} />
             )

@@ -28,6 +28,7 @@ export function pagePart(snap: ViewSnapshot): string {
   if (s.mode === 'team') {
     const tri = TEAM_BY_ID.get(s.teamId)?.tricode ?? 'Team';
     if (s.layout !== 'calendar') return `${tri} schedule · ${months(snap.teamListMonth, snap.teamListTo ?? snap.teamListMonth)}`;
+    if (snap.zm) return `${tri} schedule · ${range(snap.zm.from, snap.zm.to)}`;
     if (s.teamSpan === 'month') return `${tri} schedule · ${my(snap.teamMonth)}`;
     return `${tri} schedule · ${range(snap.teamWeek, addDays(snap.teamWeek, 7 * s.teamSpan - 1))}`;
   }

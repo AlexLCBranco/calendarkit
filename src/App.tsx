@@ -19,6 +19,7 @@ import { rotationkitUrl } from './rotationkit';
 import { pageTitle } from './pageTitle';
 import { cupPageUrl } from './slate/cupLink';
 import type { CupFocus } from './data/cupPopup';
+import { parseZoom, zoomParam, type ZoomSpan } from './data/zoom';
 
 /** Shell's handling of GameCard's "open game" action: the rotationkit deep link in a new tab. */
 export function openGameInRotationkit(gameId: string, open: (url: string) => void = (url) => window.open(url, '_blank', 'noopener')) {
@@ -34,7 +35,7 @@ export const appGameLink = isGameLinkConfigured() ? (g: Parameters<typeof gameLi
  * team month grid (→ Calendar), ?view=league the day list (→ List). "Show rest days" is not in it (on at
  * every load, unchecking lasts until a reload; an old link's `rest=` is ignored).
  */
-export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string; mu?: { game: string } } {
+export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string; mu?: { game: string }; zm?: ZoomSpan } {
   const p = new URLSearchParams(search);
   const cupTeam = TEAMS.find((t) => t.tricode === p.get('ct')?.toUpperCase());
   const team = TEAMS.find((t) => t.tricode === p.get('team')?.toUpperCase());
@@ -49,6 +50,8 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
     teamSpan: p.get('span') === '1w' ? 1 : p.get('span') === '2w' ? 2 : undefined,
     // the matchup page (CK-62): its game; the days on show start a week before it
     mu: view === 'matchup' && p.get('game') ? { game: p.get('game')! } : undefined,
+    // the Team Calendar's zoomed stretch (CK-79): zoom=<first day>..<last day>
+    zm: view === 'team' && p.get('zoom') ? parseZoom(p.get('zoom')) : undefined,
     teamDate: /^\d{4}-\d{2}-\d{2}$/.test(p.get('on') ?? '') ? p.get('on')! : undefined,
     // Standings: the column set
     st: view === 'standings' && isStandingsSet(p.get('set')) ? (p.get('set') as StandingsSet) : undefined,
@@ -118,6 +121,7 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
   if (schedule) p.set('date', snap.at);
   if (s.tvOnly) p.set('tv', '1');
   if (s.teamSpan !== 'month') p.set('span', `${s.teamSpan}w`);
+  if (s.mode === 'team' && s.layout === 'calendar' && snap.zm) p.set('zoom', zoomParam(snap.zm));
   if (s.mode === 'matchup' && snap.mu) {
     p.set('game', snap.mu.game);
     p.set('layout', s.layout === 'list' ? 'list' : 'calendar');
