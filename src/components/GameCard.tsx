@@ -43,6 +43,9 @@ export interface GameCardProps {
   teamId?: number;
   /** Team view: show the selected team first (with its logo) before vs/@; otherwise only "vs CHI". */
   teamFirst?: boolean;
+  /** Team calendar cells (CK-81): with teamFirst, the line reads away @ home ("LAC 103 @ 105 GSW"), never "vs"; the open
+      team keeps its ck-self look on whichever side it is. */
+  awayHome?: boolean;
   /** League view: each team's schedule fatigue in this game (marks on its tricode + tooltip; leagueFatigue). */
   fatigue?: ReadonlyMap<number, TeamFatigue>;
   /**
@@ -297,7 +300,7 @@ function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame[
   );
 }
 
-export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut }: GameCardProps) {
+export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = false, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut }: GameCardProps) {
   // live scores (CK-21): the game final once ESPN has it finished; `live` while it is being played
   const { game, live } = useLive(snapshotGame, now);
   const iconUrl = linkIcon ? gameLinkProp?.(game) : undefined;
@@ -361,7 +364,14 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
   };
   // "[logo] BOS 113 @ 121 DET [logo]": first team (away, or the selected team), its score, "@"/"vs", the other score,
   // the other team, logos on the outside. Each side wraps as one unit in narrow cells.
-  const [first, second] = side ? [side.team, side.opponent] : [game.awayTeam, game.homeTeam];
+  // the open team on the right when it is at home in the calendar's away @ home order (CK-81)
+  const swap = !!side && awayHome && side.home;
+  const [first, second] = side ? (swap ? [side.opponent, side.team] : [side.team, side.opponent]) : [game.awayTeam, game.homeTeam];
+  // the scores in the line's order (shown is from the open team's side) and who won each
+  const [firstScore, secondScore] = swap ? [shown?.oppScore, shown?.score] : [shown?.score, shown?.oppScore];
+  const firstWon = !!result && result.win !== swap;
+  const secondWon = !!result && !firstWon;
+  const teamCls = (open: boolean) => (side ? (open ? ' ck-self' : ' ck-opp') : '');
   const fx = !side && fatigueSlots && !!fatigue;
   // No dot on the opponent's tricode where its Fatigue component is shown (desktop Team List columns), as
   // no yellow tricode boxes beside the component; elsewhere it is the only mark of the opponent's 2nd night
@@ -397,17 +407,20 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, fatigue, fatig
         <MatchLink game={game} gameLink={gameLink} className="ck-teams" title={oppRec}>
           <span className="ck-side">
             {logos && <TeamLogo team={first} />}
-            <TeamLink teamId={first.teamId} className={`ck-team${side ? ' ck-self' : ''}${loss(true)}`}>{fatigue ? <FatigueMark f={fatigue.get(first.teamId)} component={fx}>{teamLabel(first)}</FatigueMark> : teamLabel(first)}</TeamLink>
+            <TeamLink teamId={first.teamId} className={`ck-team${teamCls(!swap)}${loss(!swap)}`} title={swap ? oppRec : undefined} data-opp-rec={swap && oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined}>
+              {fatigue ? <FatigueMark f={fatigue.get(first.teamId)} component={fx}>{teamLabel(first)}</FatigueMark> : teamLabel(first)}
+              {swap && oppDot && <B2BDot tip={oppDot} />}
+            </TeamLink>
             {(shown || scoreSlots) && ' '}
-            {score(shown?.score, !!result?.win)}
+            {score(firstScore, firstWon)}
           </span>{' '}
           <span className="ck-side">
-            <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game, !!side?.home)}</MatchupAt>{' '}
-            {score(shown?.oppScore, !!result && !result.win)}
+            <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game, !awayHome && !!side?.home)}</MatchupAt>{' '}
+            {score(secondScore, secondWon)}
             {(shown || scoreSlots) && ' '}
-            <TeamLink teamId={second.teamId} className={`ck-team${side ? ' ck-opp' : ''}${loss(false)}`} title={oppRec} data-opp-rec={oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined}>
+            <TeamLink teamId={second.teamId} className={`ck-team${teamCls(swap)}${loss(swap)}`} title={swap ? undefined : oppRec} data-opp-rec={!swap && oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined}>
               {fatigue ? <FatigueMark f={fatigue.get(second.teamId)} component={fx}>{teamLabel(second)}</FatigueMark> : teamLabel(second)}
-              {side && oppDot && <B2BDot tip={oppDot} />}
+              {side && !swap && oppDot && <B2BDot tip={oppDot} />}
             </TeamLink>{' '}
             {logos && <TeamLogo team={second} />}
           </span>

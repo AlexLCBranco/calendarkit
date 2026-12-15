@@ -142,6 +142,7 @@ export function TeamZoomView({ data, teamId, span, size, now, today, timeZone, g
                     timeZone={timeZone}
                     gameLink={gameLink}
                     teamFirst
+                    awayHome
                     logos
                     scores
                     tvPill

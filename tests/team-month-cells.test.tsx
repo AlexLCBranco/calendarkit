@@ -109,7 +109,7 @@ describe('the game cell (CK-39)', () => {
     expect(top.querySelector('[data-testid="tipoff"]')!.textContent).toBe('23:00');
     expect(texts(top, '[data-testid="tv-badge"]')).toEqual(['TV']);
     expect([...tv.children].map((e) => e.className.split(' ')[0])).toEqual(['ck-mc-top', 'ck-matchup', 'ck-mc-line', 'ck-mc-line']);
-    expect(tv.querySelector('.ck-matchup')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('BOS 118 vs 104 DEN');
+    expect(tv.querySelector('.ck-matchup')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('DEN 104 @ 118 BOS'); // away @ home (CK-81)
     expect(card(c, 4).querySelector('.ck-matchup')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('BOS @ MIA');
     // no printed record, no repeated tricode on the opponent's line
     expect(c.querySelector('.ck-team-grid [data-testid="opp-rec"], .ck-team-grid .ck-oppline-team, .ck-team-grid .ck-oppline')).toBeNull();

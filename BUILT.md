@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- CK-81 — Team calendar: every game reads "away @ home" (v1.135.0)
+  In a team's month, 2-week and 1-week calendar (and its zoom), each game reads like "LAC 103 @ 105 GSW", never "vs"; the open team's tricode is bold and underlined on whichever side it is.
 - CK-80 — Slate eyes: the empty spot fades back, the four watch marks cannot be mixed up (v1.134.0)
   An unmarked card's eyes are now barely there (clearer while you hover the card); will watch live = white outlined eyes, will watch recorded = red outlined eyes with a REC dot, watched = the same eyes filled in with a green tick.
 

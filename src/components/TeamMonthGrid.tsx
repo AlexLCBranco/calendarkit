@@ -65,9 +65,9 @@ export function probeCard(data: CalendarData, weekView = false, month?: { teamId
     // widest matchup), every chip of both team lines
     const own = data.games.flatMap((x) => [x.homeTeam, x.awayTeam]).find((t) => t.teamId === month.teamId) ?? widest;
     const mGame: ScheduleGame = { ...game, homeTeam: { ...own, score: 188 }, awayTeam: { ...widest, score: 186 } };
-    return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', teamFirst: true, logos: true, scores: true, tvPill: true, size: 'compact', month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 } } };
+    return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact', month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 } } };
   }
-  return { game, teamId: widest.teamId, b2b: [{ pair, night: 1 }], tif, lines, opp, oppShort: !weekView, now: 0, timeZone: 'UTC', teamFirst: true, logos: true, scores: true, tvPill: true, size: 'compact' };
+  return { game, teamId: widest.teamId, b2b: [{ pair, night: 1 }], tif, lines, opp, oppShort: !weekView, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact' };
 }
 
 export interface TeamMonthGridProps {
@@ -228,7 +228,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
             <div key={date} className={cls} role="gridcell" data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} data-goto-month={outside(date) && months.has(monthOf(date)) ? monthOf(date) : undefined} style={place(i)} onClick={onClick}>
               {/* week views can cross a month: the 1st says which; a month's dimmed boxes say theirs ("30 Nov") */}
               <span className="ck-daynum">{dayLabel(date)}</span>
-              {g && <GameCard {...cardProps(g)} teamFirst={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={seriesLine(data, g)} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
+              {g && <GameCard {...cardProps(g)} teamFirst={!compact} awayHome={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={seriesLine(data, g)} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
               <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
               {g && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
             </div>

@@ -58,7 +58,7 @@ describe('League List', () => {
 });
 
 describe('Team Calendar', () => {
-  it('every team, every final game: "TEAM s vs/@ OPP o" in its cell, winner highlighted', () => {
+  it('every team, every final game: "AWAY a @ h HOME" in its cell (CK-81), winner highlighted', () => {
     let n = 0;
     for (const t of TEAMS) {
       const games = teamGames(data, t.id).filter((g) => g.status === 'final');
@@ -66,10 +66,11 @@ describe('Team Calendar', () => {
       const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'calendar', teamId: t.id }} />).container;
       for (const g of games) {
         const home = g.homeTeam.teamId === t.id;
-        const [me, opp] = home ? [g.homeTeam, g.awayTeam] : [g.awayTeam, g.homeTeam];
+        const me = home ? g.homeTeam : g.awayTeam;
         const cell = el.querySelector(`[data-date="${g.dateEt}"]`)!;
-        expect(text(cell.querySelector('.ck-matchup')!), `${t.tricode} ${g.dateEt}`).toBe(`${me.teamTricode} ${me.score} ${home ? 'vs' : '@'} ${opp.score} ${opp.teamTricode}`);
-        expect([...cell.querySelectorAll('.ck-score')].map((s) => s.classList.contains('ck-score-win'))).toEqual([me.score > opp.score, opp.score > me.score]);
+        expect(text(cell.querySelector('.ck-matchup')!), `${t.tricode} ${g.dateEt}`).toBe(`${g.awayTeam.teamTricode} ${g.awayTeam.score} @ ${g.homeTeam.score} ${g.homeTeam.teamTricode}`);
+        expect(cell.querySelector('.ck-matchup .ck-self')!.textContent).toBe(me.teamTricode);
+        expect([...cell.querySelectorAll('.ck-score')].map((s) => s.classList.contains('ck-score-win'))).toEqual([g.awayTeam.score > g.homeTeam.score, g.homeTeam.score > g.awayTeam.score]);
         n++;
       }
       // games not final: no score
