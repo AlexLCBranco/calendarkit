@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-15 — Batch J: CK-80, CK-81
+Built: CK-80 Slate eyes (v1.134.0): the unmarked spot is now very faint (0.08) and comes back to its old strength only while the card is hovered; will watch live = white outlined eyes, will watch recorded = red outlined eyes with a REC dot, watched = the same eyes filled with a green tick. CK-81 team calendar away @ home (v1.135.0): month, 2-week and 1-week cells read "LAC 103 @ 105 GSW", never "vs"; the open team's tricode is bold and underlined, also when it lost.
+Choices made without asking: CK-81 also applies to the zoom view (CK-79) and to a copied selection of team-calendar days; phone calendar cells (opponent only, phones parked) are unchanged. Open team = weight 800 + underline (a lost game keeps the muted colour).
+Tests: unit ck80/ck81, e2e ck80 (opacity, pixel comparison of the four states, heights) and ck81 (GSW Dec 2026, 1w/2w, no overflow). Older tests updated to the new rules: team.test, scores.test, team-month-cells.test, features/scores/ck77 e2e; slate-same reference moved to v1.134.0 (only the eyes differed).
+Blocked: none. Ideas added: none. Backlog: empty.
+Check by hand: whether the four eyes read apart at a glance in the gauntlet whiteboard at 100% (judging looks can't be automated; picture: test-output/ck80/four-states.png).
+Flaky: map.spec "hover rows quickly: no long task" failed in the full run on both widths, passed alone on both.
+
 ## 2026-12-15 — Batch I: CK-79
 
 **Built:** CK-79 — zoom on any stretch (v1.133.0): in a team's calendar (any span) a marquee over two or more day boxes shows "Zoom on these days" in the selection bar (greyed "14 days at most" past 14). The stretch runs from the first to the last day touched, rest days included, as one row (≤ 7 days) or two (8 → 4 + 4 … 14 → 7 + 7) filling the page with no scroll. Each box is headed "Thu 10 Dec"; a game box is the month box (time / score, matchup, chips, TV, Cup, road trip / homestand label, today's outline) with both team lines always on, plus the opponent's record and streak, the season-series chip with its status ("G2/4 · BOS leads 1–0", the popup on hover), and the miles from the previous game's arena (the same arenas and distance the map uses; "Same arena" at home). A day off says "Rest · day 2 of 3". Header: "BOS · 10 to 19 Dec · 10 days · 5 games" with "← Back to month". Own address (`zoom=2026-12-10..2026-12-19`), reload, back / forward, ← / → (keys and side arrows) move the window a day; Copy as image copies it. Nothing new is fetched; perf guard passes.

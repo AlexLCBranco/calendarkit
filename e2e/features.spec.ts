@@ -91,7 +91,7 @@ test('the team box: logos, mouse and keyboard, team change; no title row, no chi
   expect(errors).toEqual([]);
 });
 
-test('team views: selected team first, vs/@ from its side, two loaded logos per game', async ({ page }, info) => {
+test('team views: list = selected team first, vs/@ from its side; calendar = away @ home (CK-81); two loaded logos per game', async ({ page }, info) => {
   const p = info.project.name;
   const games = (await (async () => {
     await open(page, '?view=team&layout=list&team=ORL');
@@ -134,7 +134,7 @@ test('team views: selected team first, vs/@ from its side, two loaded logos per 
     expect(cells.map((c) => c.matchup)).toEqual(nov.map((g) => want(g).slice(4)));
     expect(cells.every((c) => c.logos === 0)).toBe(true);
   } else {
-    expect(cells.map((c) => c.matchup)).toEqual(nov.map(want));
+    expect(cells.map((c) => c.matchup)).toEqual(nov.map((g) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`));
     expect(cells.every((c) => c.logos === 2)).toBe(true);
   }
 });

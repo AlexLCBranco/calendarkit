@@ -61,7 +61,9 @@ test('the page and the month boxes keep their size (against the last build)', as
   const before = await measure();
   await month(page, '2026-12-01');
   const now = await measure();
-  expect(now).toEqual(before);
+  // the cells' text scale may move a step: CK-81 changed the tricodes' weights (away @ home); the boxes may not
+  expect({ ...now, scale: undefined }).toEqual({ ...before, scale: undefined });
+  expect(Math.abs(Number(now.scale) - Number(before.scale))).toBeLessThanOrEqual(0.02);
   expect(now.page).toBeLessThanOrEqual(now.inner); // no page scroll
 });
 

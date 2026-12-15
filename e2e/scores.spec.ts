@@ -104,10 +104,9 @@ test('Team Calendar: every team with a final game, every final cell; scale print
     for (const g of all.filter((x) => x.home.teamTricode === tri || x.away.teamTricode === tri).sort((a, b) => a.date.localeCompare(b.date))) {
       for (; month !== idx(g.date); month += month > idx(g.date) ? -1 : 1) await page.getByLabel(month > idx(g.date) ? 'Previous month' : 'Next month').click();
       await expect(page.getByTestId('period-title')).toHaveText(new Date(`${g.date}T12:00:00Z`).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }));
-      const home = g.home.teamTricode === tri;
-      const [me, opp] = home ? [g.home, g.away] : [g.away, g.home];
-      const cell = page.locator(`.ck-day-cell[data-date="${g.date}"]`);
-      expect(norm(await cell.locator('.ck-matchup').textContent())).toBe(`${tri} ${me.score} ${g.neutral ? 'N' : home ? 'vs' : '@'} ${opp.score} ${opp.teamTricode}`);
+            const cell = page.locator(`.ck-day-cell[data-date="${g.date}"]`);
+      expect(norm(await cell.locator('.ck-matchup').textContent())).toBe(`${g.away.teamTricode} ${g.away.score} ${g.neutral ? 'N' : '@'} ${g.home.score} ${g.home.teamTricode}`); // away @ home (CK-81)
+      expect(norm(await cell.locator('.ck-matchup .ck-self').textContent())).toBe(tri);
       // the overtime mark is on the time line in a month cell (CK-39: the matchup stays one line)
       if (g.ot) expect(norm(await cell.locator('.ck-mc-top .ck-ot').textContent())).toBe(g.ot);
       else await expect(cell.locator('.ck-ot')).toHaveCount(0);
