@@ -40,6 +40,21 @@ export interface TeamZoomViewProps {
 
 const tri = (id: number) => TEAM_BY_ID.get(id)?.tricode ?? '?';
 
+/** The big-day label, in its corner (CK-84), is whole, inside its cell and over no other element of the cell's content. */
+function cornerClear(inner: HTMLElement, label: HTMLElement): boolean {
+  if (label.scrollWidth > label.clientWidth + 0.5) return false;
+  const a = label.getBoundingClientRect();
+  const cell = inner.parentElement!.getBoundingClientRect();
+  if (a.left < cell.left - 0.5 || a.right > cell.right + 0.5 || a.top < cell.top - 0.5 || a.bottom > cell.bottom + 0.5) return false;
+  for (const el of inner.querySelectorAll<HTMLElement>('*')) {
+    if (el === label || el.contains(label) || label.contains(el)) continue;
+    const b = el.getBoundingClientRect();
+    if (b.width < 1 || b.height < 1) continue;
+    if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) return false;
+  }
+  return true;
+}
+
 export function TeamZoomView({ data, teamId, span, size, now, today, timeZone, gameLink, tvOnly = false, onBack, backLabel = 'Back to month' }: TeamZoomViewProps) {
   const days = useMemo(() => zoomDays(span), [span]);
   const all = useMemo(() => new Map(teamGames(data, teamId).map((g) => [g.dateEt, g])), [data, teamId]);
@@ -63,13 +78,25 @@ export function TeamZoomView({ data, teamId, span, size, now, today, timeZone, g
     const el = grid.current;
     if (!el || scale.key === key) return;
     const inners = [...el.querySelectorAll<HTMLElement>('.ck-zoom-in')];
+    const boxFits = (n: HTMLElement) => {
+      const cell = n.parentElement!.getBoundingClientRect();
+      const r = n.getBoundingClientRect();
+      const wide = [...n.querySelectorAll<HTMLElement>('.ck-card, .ck-zoom-more')].every((c) => c.scrollWidth <= c.clientWidth + 0.5);
+      return wide && n.scrollWidth <= n.clientWidth + 0.5 && r.bottom <= cell.bottom - 2 && r.right <= cell.right + 0.5;
+    };
+    // CK-84: a big-day label in the cell's corner where that is clear of every other line, else in the day line. Every
+    // cell is placed (no early stop), so the last call sets the places at the chosen size even when nothing fits.
     const fits = () =>
-      inners.every((n) => {
-        const cell = n.parentElement!.getBoundingClientRect();
-        const r = n.getBoundingClientRect();
-        const wide = [...n.querySelectorAll<HTMLElement>('.ck-card, .ck-zoom-more')].every((c) => c.scrollWidth <= c.clientWidth + 0.5);
-        return wide && n.scrollWidth <= n.clientWidth + 0.5 && r.bottom <= cell.bottom - 2 && r.right <= cell.right + 0.5;
-      });
+      inners
+        .map((n) => {
+          const label = n.querySelector<HTMLElement>('.ck-bigday-cell');
+          if (!label) return boxFits(n);
+          n.dataset.bigday = 'corner';
+          if (boxFits(n) && cornerClear(n, label)) return true;
+          n.dataset.bigday = 'line';
+          return boxFits(n);
+        })
+        .every(Boolean);
     // the largest step that fits (the fit only gets worse as the text grows): a binary search over the 0.05 steps
     const steps = Math.round((ZOOM_SCALE_MAX - ZOOM_SCALE_MIN) / 0.05);
     const at = (i: number) => Math.round((ZOOM_SCALE_MIN + i * 0.05) * 100) / 100;
@@ -82,6 +109,7 @@ export function TeamZoomView({ data, teamId, span, size, now, today, timeZone, g
       else hi = mid - 1;
     }
     el.style.setProperty('--ck-zoom-scale', String(at(lo)));
+    fits(); // the labels' places at the chosen size
     setScale({ key, s: at(lo) });
   });
 

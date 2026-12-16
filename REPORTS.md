@@ -2,6 +2,13 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-16 — Batch L: CK-84
+Built: CK-84 zoomed days, the big-day label no longer covers a line (v1.138.0). Reproduced first: from the List the 2- and 14-day zoom on 25 Dec (SAS) had "Christmas" over the opponent line and "Same arena since UTA"; Veterans Day, Cup quarterfinals and Cup semifinals overlapped the same way. The Calendar zoom only escaped it because its boxes are taller. Cause: in the zoom the label kept the month cell's rule (pinned to the box's bottom-right corner), and the text-size fit ignored it.
+Where the label sits (builder's choice): in the bottom-right corner as before when that corner is clear of every line; otherwise in the day line at the top, right end (its own line only if the day line has no room). The fit picks per box and counts the label, never cuts it short. Putting it always in the day line was tried first and made the 2-day Calendar zoom at 1280 a step smaller (4 → 3.9), so it was dropped.
+Tests: e2e ck84 (12): Christmas at 1280 and 1920, 2 and 14 days, Calendar and List, label vs every other element of the box, and the text size equal to the same zoom with no labels; the same over every big-day label of the season. Fails on v1.137.0.
+Blocked: none. Ideas added: none. Backlog: empty.
+Check by hand: nothing (all automated).
+
 ## 2026-12-16 — Batch K: CK-82, CK-83
 Built: CK-82 selection box from outside the games (v1.136.0): a drag may start in the window's margins beside the content and in the empty space under the last row / under "Load more games", in every view with the selection (team list and calendar, league list and week, Slate, Cup schedule). A press on a button, link, field, note or the header never starts one; a plain click in the margin still clears the selection. A drag started beside a scrolling list still scrolls it at its top / bottom edge. CK-83 zoom from the Team List (v1.137.0): selecting games in a team's List offers "Zoom on these days" (from the first to the last selected game's day, 2 to 14 days, greyed "14 days at most" beyond); it opens the CK-79 zoom with "← Back to list", which returns to the List at the row that was at the top. The zoom keeps its own address (layout=list&zoom=…), so a reload and back / forward work.
 Choices made without asking: in the List the stretch runs from the first to the last selected game's day (the List has no day boxes); while zoomed, the List tab stays lit and pressing it also returns to the List.
