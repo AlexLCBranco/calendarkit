@@ -268,6 +268,7 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
                 game={r}
                 teamId={teamId}
                 teamFirst
+                awayHome
                 b2b={b2b.byGame.get(r.gameId)}
                 bracketNights={b2b.byGame
                   .get(r.gameId)

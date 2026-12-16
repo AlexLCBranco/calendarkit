@@ -293,3 +293,39 @@
   left: auto;
   right: 14px;
 }
+/* CK-94: every row of a side has the same slots, so times, logos, codes, scores and the "@" line up down the side
+   (and the two sides are laid out alike). The matchup reads away @ home; its two halves share the matchup's fixed
+   width, so the "@" is at its centre on every row: the away half closes in on it from the left (its score right-
+   aligned), the home half starts with it (its score left-aligned). A row without a score has no hole: the codes close
+   in on the "@". */
+.ck-mlists .ck-mlist-game .ck-matchup > .ck-teams {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.ck-mlists .ck-mlist-game .ck-teams > .ck-side:first-child {
+  justify-content: flex-end;
+}
+.ck-mlists .ck-mlist-game .ck-teams > .ck-side:last-child {
+  justify-content: flex-start;
+}
+.ck-mlists .ck-mlist-game .ck-teams > .ck-side:first-child .ck-score {
+  text-align: right;
+}
+.ck-mlists .ck-mlist-game .ck-teams > .ck-side:last-child .ck-score {
+  text-align: left;
+}
+/* the side's own team: heaviest and underlined on whichever half it is (as in the team calendar, CK-81) */
+.ck-mlists .ck-matchup .ck-team.ck-self {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+/* a road trip / homestand label inside its row's top-left corner, never across the row's border (both sides) */
+.ck-mlists .ck-team-rows .ck-card > .ck-run-label,
+.ck-mlist-home .ck-team-rows .ck-card > .ck-run-label {
+  top: 3px;
+  left: 6px;
+  right: auto;
+}

@@ -30,15 +30,6 @@ From the owner, 2026-12-16 ("where are the eye buttons on the slate of calendark
 2. Calendars and lists: a game marked "watched" shows a small filled-eyes mark (the CK-80 watched look) in the team calendar cell (month, 2 weeks, 1 week, zoom), the Team list row and the League list row. "Will watch live / recorded" show the same small eyes in their own CK-80 look. Hover says which ("Watched", "Will watch recorded"). Stay away and one bet do not show there. Read-only there: marks are still set on the Slate. No row or cell grows.
 **Tests:** e2e: notes hidden → eyes on a card, menu opens, mark sticks after reload, card size unchanged against the reference; mark a game watched → its team calendar cell and both list rows show the mark; unmarked games show nothing.
 
-### CK-94 — Two teams' schedules side by side: everything lines up
-**In short:** In the view of two teams' schedules (e.g. Wizards | Heat), times, logos, team codes, scores and the "@" sit in fixed columns, row after row and mirrored on both sides.
-**Batch:** O
-From the owner, 2026-12-16 ("the content of these day cells doesnt look aligned").
-- Each side's row has fixed slots: time · rest chip · away logo + code · away score · @ · home score · home code + logo · the other team's chips · record · streak. The "@" is at the same x in every row of a side; scores are right- and left-aligned round it; a row without a score has no hole round the "@" (owner's rule of 2026-10-30): the codes close in on it, and the "@" stays on the same x.
-- Games read "away @ home" here too, never "vs" (as CK-81 did for the team calendar); the side's own team is bold and underlined.
-- Labels like "Road trip · 2/3" and "Homestand · 3/3" sit inside their row's top-left corner, not across the row's border. "Rest" rows are vertically centred like game rows.
-**Tests:** e2e: on a known pair, the "@" of every game row on a side has the same x (±1 px); no "vs" on the page; the road-trip label's box is inside its row's box.
-
 ### CK-95 — League list: never a left–right scrollbar
 **In short:** The league's game list always fits the width of its panel; only up and down scroll.
 **Batch:** P
