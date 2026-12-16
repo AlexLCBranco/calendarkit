@@ -6,36 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-85 — Slate header: the day of the week
-**In short:** The Slate's top line reads "SLATE · Wed 16-12 · NBA", with the weekday before the date.
-**Batch:** M
-From the owner, 2026-12-16 ("include the day of the week here").
-- The header line of every Slate (the site's Slate page, the widget, the copied image) gets the short weekday of that night, in English, before the date: `SLATE · Wed 16-12 · NBA`. The weekday is the night's own day (the same day the date shows).
-- Same change in the shared header function, so a combined Slate reads `SLATE · Wed 16-12 · NBA + Football`. Nothing else on the line moves or changes size.
-**Tests:** unit: the header label for 2026-12-16 is "SLATE · Wed 16-12 · NBA", and with two sports. e2e: the Slate page shows it.
-
-### CK-86 — Series pop-up: one line when both teams have the same back-to-back meeting
-**In short:** The season-series pop-up says "Both: back-to-back meeting, play again Fri, Dec 18" once, not one line per team.
-**Batch:** M
-From the owner, 2026-12-16 (LAL – MIN pop-up showed the same sentence twice).
-- When both teams' back-to-back-meeting lines say the same thing (same "also played" day and / or same "plays again" day), show one line: `Both: back-to-back meeting, play again Fri, Dec 18` (or `Both: back-to-back meeting, also played Tue, Nov 18`, or both parts joined as today).
-- When only one team has it, or the two lines differ, nothing changes.
-**Tests:** unit: two equal entries give one "Both:" line; one entry, and two different entries, keep today's text.
-
-### CK-87 — Rest chip and stretch chip line up by their centres
-**In short:** In the list rows and the Slate cards, the "2d" / "3d" rest box sits at the same height as the "3in4 · 3rd" pill next to it.
-**Batch:** M
-From the owner, 2026-12-16 (screenshot of the league list: the rest box sits lower / higher than the pills).
-- Everywhere a rest chip (2d, 3d…), a B2B chip, the home / plane icons and a stretch pill (3in4, 4in6, 6in9, 7in11) share a line, their vertical centres are on one line, and so is the W/L streak text beside them. No size changes.
-**Tests:** e2e: in a league-list row and on a Slate card, the centre of the rest chip and of the stretch pill differ by at most 1 px.
-
-### CK-88 — A click keeps any hover pop-up open
-**In short:** Click a chip or text that has a pop-up (3in4, the streak, G1/4, rest, B2B…) and the pop-up stays until you click somewhere else.
-**Batch:** M
-From the owner, 2026-12-16 ("if i click one of these texts the popup should stay on the screen until i click somewhere else … for all buttons, for all texts with a pop up like that").
-- Today only the Standings cells' game lists pin on a click. Make it the rule for every hover pop-up on the site and in the Slate widget (stretch, streak, season series, rest, B2B, Cup squares, holiday labels, TV, record…): a click on the thing pins its pop-up; it then closes only on a click outside it, on Escape, or on a second click on the same thing. Hovering still opens and closes it as today when not pinned. One pop-up at a time stays the rule: pinning another closes the first.
-- Where the thing is also a link (a team name goes to its schedule, a game square goes to the game), the link keeps winning: those are not pinned by the click. Rows inside a pinned pop-up stay clickable.
-**Tests:** e2e: click a 3in4 pill, move the pointer away, the pop-up is still there; click elsewhere, it closes; Escape closes; clicking a second chip moves the pin; a team-name click still navigates.
 
 ### CK-91 — Slate eyes with notes hidden, and watched games marked on the calendars
 **In short:** The eyes are on every Slate card even with notes hidden, and a game you marked as watched shows a small eyes mark on the team calendar and the lists.
