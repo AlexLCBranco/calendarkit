@@ -5,12 +5,16 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
-- CK-94 — Two teams' schedules side by side: everything lines up (v1.147.0)
+- CK-94 — Two teams' schedules side by side: everything lines up (v1.149.0)
   In the two-schedules list (e.g. Wizards | Heat) every game reads "away @ home" with the side's own team bold and underlined, the "@" sits in one column on each side whether or not there is a score, and the road-trip / homestand labels sit inside their row's top-left corner.
-- CK-93 — Team calendar, 1 week and 2 weeks: cells that use their height (v1.146.0)
+- CK-93 — Team calendar, 1 week and 2 weeks: cells that use their height (v1.148.0)
   The 1-week and 2-week team calendar now has the zoomed days' boxes: matchup at the top, both teams' lines in the middle, the opponent's record, the season series and the miles at the bottom; a day off says "Rest · day 1 of 2" and, when the team moves before its next game, "→ Indianapolis · 384 mi".
-- CK-92 — Team calendar cells: the season-series chip (G1/4) (v1.145.0)
+- CK-92 — Team calendar cells: the season-series chip (G1/4) (v1.147.0)
   Every game in a team's month, 2-week and 1-week calendar shows its "G2/4" chip on the tip-off line, with the same pop-up of squares as on the Slate; the matchup text keeps its size.
+- CK-90 — Options can hide the Cup tab (v1.146.0)
+  Options (the sliders button, now on every page) has "Hide the Cup tab": when on, the Cup leaves the main tabs (remembered); Cup links, Go anywhere and its address still open it, and its tab shows while you are there.
+- CK-89 — The Quick standings button is gone from the header (v1.145.0)
+  The small table button at the top right and its pop-up are removed; Standings is one click away in the main tabs, and the other header buttons close the gap.
 - CK-88 — A click keeps any hover pop-up open (v1.144.0)
   Clicking a chip or text with a pop-up (3in4, the streak, G1/4, rest, B2B, Cup squares, holiday labels…) keeps its pop-up on screen until you click somewhere else, press Escape or click it again; team names and game links still go where they always went.
 - CK-87 — Rest box and stretch pill line up by their centres (v1.143.0)
@@ -29,6 +33,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   After selecting games in a team's List, the bar offers "Zoom on these days" (2 to 14 days from the first to the last selected game, greyed beyond); "Back to list" returns to the List where it was.
 - CK-82 — The selection box can start outside the games (v1.136.0)
   Dragging a box to select games now also works when the drag starts in the empty space around the list (the window's margins, under the last row); a press on a button such as "Load more games" still never starts one.
+
+### Internal
+- CI's Slate comparison names its reference by the full commit id (GitHub refused the short one, so CI failed since v1.134.0); reference moved to v1.144.0 for CK-85/CK-87
 
 ## 2026-12-15
 - CK-81 — Team calendar: every game reads "away @ home" (v1.135.0)

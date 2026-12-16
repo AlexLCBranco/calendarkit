@@ -6,21 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-89 — Remove the Quick standings button from the header
-**In short:** The small table button at the top right (Quick standings) is gone; Standings stays one click away in the main tabs.
-**Batch:** N
-From the owner, 2026-12-16 ("this standings button on calendarkit can be deleted").
-- Remove the header's Quick standings icon button and its pop-up. If nothing else opens that pop-up, remove its code too; if something else does (say so in the report), leave that way working.
-- The other header buttons keep their order and close the gap.
-**Tests:** e2e: no Quick standings button on any page; the Standings tab still opens Standings.
-
-### CK-90 — Option to hide the Cup tab
-**In short:** Options (the sliders button) has "Hide the Cup tab"; when on, the Cup tab leaves the main tabs.
-**Batch:** N
-From the owner, 2026-12-16 ("once the nba cup ends that information isnt really useful daily").
-- Options gets a switch "Hide the Cup tab", off by default, remembered in the browser. The sliders button must be in the header on every page for this (today it is the Schedule's): on pages with no other option it shows this one.
-- When on: the Cup tab is not in the main tabs. The Cup pages still open from "Go anywhere", from links (Cup chips, Cup squares, history) and from their address; while one is open the Cup tab shows, lit, and leaves again when you go elsewhere.
-**Tests:** e2e: switch on → three tabs, kept after reload; a Cup link still opens the Cup; switch off → four tabs.
 
 ### CK-91 — Slate eyes with notes hidden, and watched games marked on the calendars
 **In short:** The eyes are on every Slate card even with notes hidden, and a game you marked as watched shows a small eyes mark on the team calendar and the lists.
@@ -28,6 +13,7 @@ From the owner, 2026-12-16 ("once the nba cup ends that information isnt really 
 From the owner, 2026-12-16 ("where are the eye buttons on the slate of calendarkit … also display on the calendar in general, like yo i have watched this game"). Why they are missing: the marks sit inside the note box, and the Slate opens with notes hidden (CK-55, CK-72). Part 2 takes the "watched" half of idea I-13.
 1. Slate, notes hidden: each card shows its marks spot (eyes, with stay away / one bet when set) and it opens the same marks menu. The card and the Slate keep their size exactly (owner's rule of 2026-12-10); put it in space that is already empty on the card. If no spot fits on every card (TV card, Cup card, live card) without growing it, stop and add a `Blocked:` note with a picture of the choices. With notes shown, nothing changes.
 2. Calendars and lists: a game marked "watched" shows a small filled-eyes mark (the CK-80 watched look) in the team calendar cell (month, 2 weeks, 1 week, zoom), the Team list row and the League list row. "Will watch live / recorded" show the same small eyes in their own CK-80 look. Hover says which ("Watched", "Will watch recorded"). Stay away and one bet do not show there. Read-only there: marks are still set on the Slate. No row or cell grows.
+Blocked: with notes hidden, the only spot that is empty on every card (TV, Cup group, Cup knockout, plain; at 1280 and 1920 wide) is the end of the time column's second line, after "↗ G2/4": about 21 × 13 px, room for one small eyes icon but not the eyes with stay away / one bet beside them. Which do you want: A) small eyes there, one icon (stay away / one bet only in its hover and the menu), the card unchanged — pictures `docs/backlog-img/CK-91-A-cup.png`, `docs/backlog-img/CK-91-A-plain.png` (eyes in each state: unset faint, will live, will recorded, watched live, watched recorded); B) full-size marks at the card's bottom right, the card one line taller (78 → 104 px, against the 2026-12-10 rule) — picture `docs/backlog-img/CK-91-B-plain.png`; or C) no eyes while notes are hidden: build part 2 only?
 **Tests:** e2e: notes hidden → eyes on a card, menu opens, mark sticks after reload, card size unchanged against the reference; mark a game watched → its team calendar cell and both list rows show the mark; unmarked games show nothing.
 
 ### CK-95 — League list: never a left–right scrollbar

@@ -11,7 +11,7 @@ import { APP } from './app';
 import { serveRef } from './refbuild';
 import { copySlate } from './slatecopy';
 
-const REF = { commit: 'b74d3e6', version: '1.134.0' }; // moved on purpose: CK-80 the eyes' four states and the fainter unset spot (was a55c667, v1.125.0: CK-69 "N" on neutral courts, CK-72 24px eyes above the note box, CK-73 Underdog link in the header line; before that 77322d1, v1.110.0)
+const REF = { commit: '7caa04d3b3c5dd3c0dbaa6bd7a5d4a91343de287', version: '1.144.0' }; // moved on purpose: CK-85 the weekday in the header line, CK-87 the B2B / rest badges as tall as the stretch pill (was b74d3e6, v1.134.0: CK-80 the eyes' four states and the fainter unset spot (was a55c667, v1.125.0: CK-69 "N" on neutral courts, CK-72 24px eyes above the note box, CK-73 Underdog link in the header line; before that 77322d1, v1.110.0)
 const NOW = new Date('2026-11-15T15:00:00Z');
 const SIZES = [1, 5, 12, 15];
 
