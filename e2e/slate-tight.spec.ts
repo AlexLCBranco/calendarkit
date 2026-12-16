@@ -87,7 +87,8 @@ for (const size of SIZES) {
       // the most columns of these cards that fit
       expect(cols * w + (cols - 1) * 12).toBeLessThanOrEqual(width + 0.5);
       expect((cols + 1) * w + cols * 12).toBeGreaterThan(width);
-      expect(cols).toBeGreaterThanOrEqual(3);
+      // 3 at 1920; at 1600 2 since CK-91's marks column (each card 52 px wider: 3 need 1681 px, the Slate has ~1520)
+      expect(cols).toBeGreaterThanOrEqual(size.width >= 1920 ? 3 : 2);
       // row-major: card i at column i % cols, row ⌊i / cols⌋ (DOM order = tip-off order, checked in slate.spec)
       const xs = [...new Set(cards.map((c) => Math.round(c.x)))].sort((a, b) => a - b);
       const ys = [...new Set(cards.map((c) => Math.round(c.y)))].sort((a, b) => a - b);

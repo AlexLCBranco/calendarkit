@@ -7,7 +7,7 @@
 // room right of the info keeps SLATE_NOTE_MIN. No timers, no requests: the
 // data comes in (loadCalendarData fetches it once per page), only the logos are images.
 
-import { memo, useEffect, useMemo, useSyncExternalStore, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useMemo, useSyncExternalStore, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue, type TeamFatigue } from '../data/fatigue';
 import { dateFormat, finalScore, hasNationalTv, leagueSeasonLines, markers, nationalTv, slateMarkerText, overtime, teamLabel, tipoff, type CalendarData, type SeasonLine } from '../data/model';
@@ -40,6 +40,7 @@ import { ColdMark, GameMenuButton } from './gameLinks';
 import type { NightCold, SlateCold } from './weather';
 import { CountdownLink } from './CountdownLink';
 import { UnderdogLink } from './UnderdogLink';
+import { MarksSpot, SideMarks } from './MarksSpot';
 
 /** The day's games (TV games only when filtered), in tip-off order; [] on a day without games. */
 export const slateGames = (data: CalendarData, date: string, tvOnly = false) => {
@@ -69,6 +70,9 @@ export interface SlateDayProps {
   cold?: SlateCold;
   /** Only these games' cards (the Slate page's marks filter); none: every game. */
   only?: (gameId: string) => boolean;
+  /** CK-91, only without `notes`: each card's marks column at its right end (the game button on top, the eyes under it),
+   *  read from and saved to this store. Off by default: the site's own Slate page turns it on, never a host's widget. */
+  marksColumn?: SlateNotes;
 }
 
 /**
@@ -107,12 +111,13 @@ function useNight(data: CalendarData, date: string, tvOnly: boolean, odds?: Slat
   return { nightCold, day, games, fates, chips, cup: cupKind(games, fates, chips) };
 }
 
-export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only }: SlateDayProps) {
+export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn }: SlateDayProps) {
   const night = useNight(data, date, tvOnly, odds, cold);
   const { nightCold, day, fates, chips, cup } = night;
   const games = only ? night.games.filter((g) => only(g.gameId)) : night.games;
-  const cols = notes ? slateColumns(width, cup) : slateInfoColumns(width, cup);
-  useEffect(() => notes?.listen?.(), [notes]);
+  const markCol = notes ? undefined : marksColumn;
+  const cols = notes ? slateColumns(width, cup) : slateInfoColumns(width, cup, !!markCol);
+  useEffect(() => (notes ?? markCol)?.listen?.(), [notes, markCol]);
   return (
     <>
       {/* A game-less day of the season is reachable and says so */}
@@ -121,10 +126,10 @@ export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = f
           {tvOnly ? 'No national TV games' : 'No games'} on {dateFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`))}
         </p>
       )}
-      <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}`} data-cols={cols} data-cup={cup || undefined} style={slateVars(cols, cup)}>
+      <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={slateVars(cols, cup, !!markCol)}>
         {night.games.length > 0 && <SlateHeader date={date} data={data} countdown={data.byDate.get(date) ?? NO_GAMES} timeZone={timeZone} />}
         {games.map((g) => (
-          <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(day, g)} live={gameLive(g, day)} cupNight={cup} fates={fates} chips={chips} gameMenu={gameMenu} cold={nightCold?.get(g.gameId)} />
+          <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(day, g)} live={gameLive(g, day)} cupNight={cup} fates={fates} chips={chips} gameMenu={gameMenu} cold={nightCold?.get(g.gameId)} markCol={markCol} />
         ))}
       </div>
     </>
@@ -163,7 +168,7 @@ const layoutVars = (cup: CupTrackKind) => ({
 });
 const VARS = [layoutVars(0), layoutVars(1), layoutVars(2), layoutVars(3)] as const;
 const varsOf = (cup: CupTrackKind) => VARS[cup === true ? 1 : cup === false ? 0 : cup];
-const slateVars = (cols: number, cup: CupTrackKind = false) => ({ ...varsOf(cup), '--ck-slate-cols': cols }) as CSSProperties;
+const slateVars = (cols: number, cup: CupTrackKind = false, markCol = false) => ({ ...varsOf(cup), ...(markCol ? { '--ck-slate-card-w': `${slateCardWidth(cup, true)}px` } : {}), '--ck-slate-cols': cols }) as CSSProperties;
 
 /**
  * The copied image (and a selection's): the cards in `cols` columns, touching (one shared 1 px line between them, CK-7),
@@ -236,7 +241,7 @@ export function SlateGame({ data, game, timeZone, notes, width, gameLink, odds, 
 }
 
 /** One game as a card. */
-export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLink, notes, odds, live, copy = false, editNotes = false, cupNight = false, fates, chips, gameMenu = false, cold }: { /** Feels-like °C at tip-off (CK-16), when known */ cold?: number; data: CalendarData; game: ScheduleGame; timeZone?: string; gameLink?: GameLink; notes?: SlateNotes; odds?: GameOdds; /** The game being played (CK-21): score so far, period, clock */ live?: GameLive; copy?: boolean; /** The game button (SlateDayProps.gameMenu; SlateCopy passes it only where a host shows the copy live) */ gameMenu?: boolean; /** In the copy layout, notes open for typing on a click (SlateCopy editNotes) */ editNotes?: boolean; /** The night's Cup track (cupKind; true = 1) */ cupNight?: CupTrackKind; /** IN / OUT */ fates?: Decided; /** Tonight's stakes chips */ chips?: Map<number, StakeChip[]> }) {
+export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLink, notes, odds, live, copy = false, editNotes = false, cupNight = false, fates, chips, gameMenu = false, cold, markCol }: { /** CK-91: the marks column (SlateDayProps.marksColumn); the game button moves into it */ markCol?: SlateNotes; /** Feels-like °C at tip-off (CK-16), when known */ cold?: number; data: CalendarData; game: ScheduleGame; timeZone?: string; gameLink?: GameLink; notes?: SlateNotes; odds?: GameOdds; /** The game being played (CK-21): score so far, period, clock */ live?: GameLive; copy?: boolean; /** The game button (SlateDayProps.gameMenu; SlateCopy passes it only where a host shows the copy live) */ gameMenu?: boolean; /** In the copy layout, notes open for typing on a click (SlateCopy editNotes) */ editNotes?: boolean; /** The night's Cup track (cupKind; true = 1) */ cupNight?: CupTrackKind; /** IN / OUT */ fates?: Decided; /** Tonight's stakes chips */ chips?: Map<number, StakeChip[]> }) {
   const fx = leagueFatigue(data).get(game.gameId);
   const lines = leagueSeasonLines(data).get(game.gameId);
   const result = finalScore(game, game.awayTeam.teamId);
@@ -250,7 +255,7 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
   const label = `${away} at ${home}, ${tip.label}${live ? `, live ${away} ${live.away}, ${home} ${live.home}` : ''}${result ? `, final ${away} ${result.score}, ${home} ${result.oppScore}${ot ? ` (${ot})` : ''}` : ''}`;
   return (
     // A national TV game's card is outlined and tinted in the TV badge's green (nothing else uses it)
-    <article className={`ck-slate-card${result ? ' ck-slate-final' : ''}${live ? ' ck-slate-live' : ''}${tv.length ? ' ck-slate-tv' : ''}${notes ? ' ck-with-note' : ''}`} data-game-id={game.gameId} aria-label={label}>
+    <article className={`ck-slate-card${result ? ' ck-slate-final' : ''}${live ? ' ck-slate-live' : ''}${tv.length ? ' ck-slate-tv' : ''}${notes ? ' ck-with-note' : ''}${markCol ? ' ck-with-markcol' : ''}`} data-game-id={game.gameId} aria-label={label}>
       <div className="ck-slate-info">
         {/* The strip — tip-off time (or "Final" + OT) on top, then the ↗ link, the TV pill and the
             Cup / play-off tags, wrapping inside the strip; beside the two team rows instead of a line of its own */}
@@ -297,14 +302,35 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
           <BigDayMark data={data} date={game.dateEt} />
         </div>
         <div className="ck-slate-teams">
-          <TeamRow menu={gameMenu ? `${away} at ${home}` : undefined} cold={cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
+          <TeamRow menu={gameMenu && !markCol ? `${away} at ${home}` : undefined} cold={markCol ? undefined : cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
           <TeamRow cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.homeTeam} gameId={game.gameId} f={fx?.get(game.homeTeam.teamId)} line={lines?.get(game.homeTeam.teamId)} url={url} score={result ? { n: result.oppScore, win: !result.win } : live && { n: live.home, win: false, live: true }} odds={odds?.home} provider={odds?.provider} home neutral={game.isNeutral} />
         </div>
       </div>
+      {markCol && <MarkColumn store={markCol} gameId={game.gameId} label={`${away} at ${home}`} menu={gameMenu} cold={cold} />}
       {notes && (copy ? editNotes ? <NoteLive store={notes} gameId={game.gameId} label={`${away} at ${home}`} /> : <NoteCopy note={notes.get(game.gameId)} /> : <NoteBox store={notes} gameId={game.gameId} label={`${away} at ${home}`} />)}
     </article>
   );
 });
+
+/**
+ * CK-91: the card's marks column (notes hidden, the site's Slate page): the game button on top with stay away / one bet
+ * beside it when set, the eyes under it opening the marks menu. Follows its own game's note only.
+ */
+function MarkColumn({ store, gameId, label, menu, cold }: { store: SlateNotes; gameId: string; label: string; menu: boolean; cold?: number }) {
+  const note = useSyncExternalStore(
+    useCallback((fn: () => void) => store.subscribe(gameId, fn), [store, gameId]),
+    () => store.get(gameId),
+  );
+  return (
+    <div className="ck-slate-markcol" data-testid="mark-col">
+      <span className="ck-markcol-top">
+        {menu ? <GameMenuButton gameId={gameId} label={label} cold={cold} /> : <ColdMark cold={cold} />}
+        <SideMarks marks={note.marks} />
+      </span>
+      <MarksSpot store={store} gameId={gameId} note={note} label={label} eyesOnly />
+    </div>
+  );
+}
 
 /**
  * "[@] [logo] Wizards 113 3-1 W2 [fatigue]": one team; the home team's row starts with the "@" (the away row keeps its

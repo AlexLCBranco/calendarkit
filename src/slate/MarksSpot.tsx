@@ -91,6 +91,26 @@ export function MarkIcons({ marks, small = false }: { marks?: readonly string[];
   );
 }
 
+/** The marks column's eyes (CK-91): the watch state at the card's size, the faint pair when no watch is set. */
+function ColumnEyes({ marks }: { marks: readonly string[] }) {
+  const eyes = markIcons(marks).find((i) => i.kind === 'eyes');
+  return eyes?.kind === 'eyes' ? <Eyes watched={eyes.watched} recorded={eyes.recorded} letters={eyes.letters} big /> : <Eyes faint big />;
+}
+
+/** The marks column's top line (CK-91): stay away and the one bet, small, when set. */
+export function SideMarks({ marks }: { marks?: readonly string[] }) {
+  const icons = markIcons(marks).filter((i) => i.kind === 'away' || i.kind === 'bet');
+  return (
+    <>
+      {icons.map((i) => (
+        <span key={i.kind} className="ck-markcol-icon" data-testid={`markcol-${i.kind}`} title={i.kind === 'away' ? 'Stay away' : 'The one bet'}>
+          {i.kind === 'away' ? <AwayIcon size={SMALL} /> : <BetIcon size={SMALL} />}
+        </span>
+      ))}
+    </>
+  );
+}
+
 /** A mark's icon in the menu. */
 function MenuIcon({ m }: { m: MarkDef }) {
   if (m.group === 'watch') return <Eyes watched={m.watched} recorded={m.recorded} />;
@@ -102,7 +122,7 @@ function MenuIcon({ m }: { m: MarkDef }) {
 const MENU_W = 236;
 
 /** The card's spot and its menu. */
-export function MarksSpot({ store, gameId, note, label, stacked = false }: { store: SlateNotes; gameId: string; note: GameNote; label: string; /** NoteLive: the copy's look (CK-67) */ stacked?: boolean }) {
+export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnly = false }: { store: SlateNotes; gameId: string; note: GameNote; label: string; /** NoteLive: the copy's look (CK-67) */ stacked?: boolean; /** The CK-91 marks column: the eyes only (the watch state, faint when none); stay away / one bet sit on the column's top line */ eyesOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const spot = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -167,7 +187,7 @@ export function MarksSpot({ store, gameId, note, label, stacked = false }: { sto
       <button
         ref={spot}
         type="button"
-        className={`ck-marks${stacked ? ' ck-marks-static ck-marks-live' : ''}`}
+        className={`ck-marks${stacked ? ' ck-marks-static ck-marks-live' : ''}${eyesOnly ? ' ck-marks-col' : ''}`}
         data-testid="marks-spot"
         data-capture-exclude={marks.length ? undefined : 'true'}
         data-marks={marks.join(' ') || undefined}
@@ -178,7 +198,7 @@ export function MarksSpot({ store, gameId, note, label, stacked = false }: { sto
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        {marks.length ? <MarkIcons marks={marks} small={stacked} /> : <Eyes faint big />}
+        {eyesOnly ? <ColumnEyes marks={marks} /> : marks.length ? <MarkIcons marks={marks} small={stacked} /> : <Eyes faint big />}
       </button>
       {open && (
         <div ref={menu} className="ck-marks-menu" role="dialog" aria-label={`Marks for ${label}`} data-testid="marks-menu" data-capture-exclude="true" style={{ visibility: 'hidden', left: 0, top: 0, width: MENU_W }}>

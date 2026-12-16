@@ -311,6 +311,7 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
             ) : (
               <GameCard
                 key={g.gameId}
+                watch
                 game={g}
                 teamId={teamId}
                 teamFirst

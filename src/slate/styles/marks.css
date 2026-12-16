@@ -186,3 +186,41 @@
   border-color: var(--ck-accent);
   color: var(--ck-text);
 }
+
+/* CK-91: the marks column at the card's right end (the site's Slate page, notes hidden): the game button on top with
+   stay away / one bet beside it, the eyes at the bottom. The card's height is the info's; the column only adds width
+   (SLATE_MARK_COL, after SLATE_STRIP_GAP). */
+.ck-slate-card.ck-with-markcol {
+  flex-direction: row;
+  gap: var(--ck-slate-strip-gap);
+}
+.ck-slate-markcol {
+  flex: none;
+  width: 46px; /* layout.ts SLATE_MARK_COL */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  align-self: stretch;
+}
+.ck-markcol-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 18px;
+  width: 100%;
+}
+.ck-markcol-top > .ck-game-menu,
+.ck-markcol-top > .ck-cold-mark {
+  margin-right: auto;
+}
+.ck-markcol-icon {
+  display: inline-flex;
+}
+.ck-markcol-icon svg {
+  display: block;
+}
+.ck-marks.ck-marks-col {
+  margin-bottom: -2px; /* the spot's padding and border: the eyes' bottom on the home row's text bottom */
+}

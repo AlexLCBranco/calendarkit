@@ -220,6 +220,7 @@ export function ZoomBody({ data, teamId, date, game: g, hidden, nights, tif, now
         {probe && <GameCard {...probe.card} series={undefined} />}
         {g && !probe && (
           <GameCard
+            watch
             game={g}
             teamId={teamId}
             b2b={nights}

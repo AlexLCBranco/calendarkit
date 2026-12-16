@@ -293,7 +293,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
               })()}
               {/* week views can cross a month: the 1st says which; a month's dimmed boxes say theirs ("30 Nov") */}
               {!weekZoom && <span className="ck-daynum">{dayLabel(date)}</span>}
-              {g && !weekZoom && <GameCard {...cardProps(g)} teamFirst={!compact} awayHome={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
+              {g && !weekZoom && <GameCard {...cardProps(g)} watch teamFirst={!compact} awayHome={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
               {!weekZoom && <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />}
               {g && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
             </div>

@@ -276,10 +276,13 @@ test('notes hidden: compact cards — exactly the info block, no room left where
       const side = parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
       const info = c.querySelector('.ck-slate-info')!.getBoundingClientRect();
       const cr = c.getBoundingClientRect();
-      return { h: cr.height - frame - info.height, w: cr.width - side - info.width };
+      // CK-91: the marks column after the info (its own width and the card's gap), nothing else
+      const col = c.querySelector('.ck-slate-markcol')?.getBoundingClientRect();
+      return { col: !!col, h: cr.height - frame - info.height, w: cr.width - side - info.width - (col ? col.width + parseFloat(s.columnGap) : 0) };
     }),
   );
   for (const c of r) {
+    expect(c.col).toBe(true);
     expect(Math.abs(c.h)).toBeLessThan(1);
     expect(Math.abs(c.w)).toBeLessThan(1);
   }

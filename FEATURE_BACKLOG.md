@@ -6,24 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-
-### CK-91 — Slate eyes with notes hidden, and watched games marked on the calendars
-**In short:** The eyes are on every Slate card even with notes hidden, and a game you marked as watched shows a small eyes mark on the team calendar and the lists.
-**Batch:** N
-From the owner, 2026-12-16 ("where are the eye buttons on the slate of calendarkit … also display on the calendar in general, like yo i have watched this game"). Why they are missing: the marks sit inside the note box, and the Slate opens with notes hidden (CK-55, CK-72). Part 2 takes the "watched" half of idea I-13.
-1. Slate, notes hidden: each card shows its marks spot (eyes, with stay away / one bet when set) and it opens the same marks menu. The card and the Slate keep their size exactly (owner's rule of 2026-12-10); put it in space that is already empty on the card. If no spot fits on every card (TV card, Cup card, live card) without growing it, stop and add a `Blocked:` note with a picture of the choices. With notes shown, nothing changes.
-2. Calendars and lists: a game marked "watched" shows a small filled-eyes mark (the CK-80 watched look) in the team calendar cell (month, 2 weeks, 1 week, zoom), the Team list row and the League list row. "Will watch live / recorded" show the same small eyes in their own CK-80 look. Hover says which ("Watched", "Will watch recorded"). Stay away and one bet do not show there. Read-only there: marks are still set on the Slate. No row or cell grows.
-**Answered (2026-12-16):** with notes hidden, the only spot that is empty on every card (TV, Cup group, Cup knockout, plain; at 1280 and 1920 wide) is the end of the time column's second line, after "↗ G2/4": about 21 × 13 px, room for one small eyes icon but not the eyes with stay away / one bet beside them. Which do you want: A) small eyes there, one icon (stay away / one bet only in its hover and the menu), the card unchanged — pictures `docs/backlog-img/CK-91-A-cup.png`, `docs/backlog-img/CK-91-A-plain.png` (eyes in each state: unset faint, will live, will recorded, watched live, watched recorded); B) full-size marks at the card's bottom right, the card one line taller (78 → 104 px, against the 2026-12-10 rule) — picture `docs/backlog-img/CK-91-B-plain.png`; or C) no eyes while notes are hidden: build part 2 only? → None of the three as drawn. The owner's design: make every card a little wider and put a narrow new column at the card's right end; the three-dots button moves to the top of that column and the eyes sit under it, at their normal size (not the small 21 × 13 px ones). Card height does not change.
-**Part 1 as now decided (replaces point 1 below where they differ; corrected by the owner 2026-12-16: "keep the version with the notes as is and the gauntlet one doesnt have to change"):**
-- Only the site's own Slate page, and only while notes are hidden: every card gets a narrow new column at its right end, after everything that is there now (the odds included). Top: the three-dots button, moved from its place left of the team names; the space it leaves closes up. Bottom: the marks spot with the eyes at the size they have in the note box today, opening the same marks menu.
-- Stay away and one bet, when set, show in that column too, small, beside the three dots on the top line; the column is as wide as that needs and no wider (aim: under 60 px).
-- Notes shown: the card is exactly as today (same width, three dots where they are, marks in the note box). The Slate widget on the gauntlet whiteboard and the copied image do not change at all, notes hidden or shown: this layout must be something the site's page turns on, off by default in the shared Slate code.
-- Height of the card and of the Slate: exactly as today. Width, notes hidden on the site: only the new column is added, the same on every card. The page must still fit its three columns at 1920 wide and its current number of columns at 1280 with no sideways scrollbar; if it cannot, stop and add a `Blocked:` note with the numbers.
-- The four eye states must read apart at a glance (CK-80).
-**Tests:** e2e: notes hidden → eyes on a card, menu opens, mark sticks after reload, card size unchanged against the reference; mark a game watched → its team calendar cell and both list rows show the mark; unmarked games show nothing.
-
-
-
 ### CK-101 — Slate page: use the empty space at the right
 **In short:** The empty band at the right of the Slate's three columns gets something useful instead of nothing.
 **Batch:** S

@@ -283,3 +283,67 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* CK-91: the game's watch mark from the Slate, small eyes (CK-80 look) taking no room. Calendar cells: the card's
+   bottom-right corner; where a long last line reaches it (narrow cells), just under the card (WatchMark measures) */
+.ck-watch-mark {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  z-index: 1;
+  display: block;
+  line-height: 0;
+  pointer-events: auto;
+}
+.ck-watch-mark[data-place='below'] {
+  bottom: auto;
+  top: calc(100% + 3px);
+}
+.ck-watch-mark[data-place='below-left'] {
+  bottom: auto;
+  top: calc(100% + 3px);
+  right: auto;
+  left: 3px;
+}
+.ck-watch-mark[data-place='none'] {
+  display: none;
+}
+.ck-watch-mark[data-place='top'] {
+  bottom: auto;
+  top: 2px;
+}
+.ck-watch-mark svg {
+  display: block;
+  width: 20px;
+  height: 12px;
+  overflow: visible;
+}
+/* list rows: centred at the row's right end; Team List rows: just left of the season block ("G27 18-8 W6") */
+.ck-card:not(.ck-mcell) > .ck-watch-mark:not([data-place]) {
+  top: 50%;
+  bottom: auto;
+  right: 6px;
+  transform: translateY(-50%);
+}
+.ck-season:has(> .ck-watch-mark) {
+  position: relative;
+}
+.ck-season > .ck-watch-mark {
+  top: 50%;
+  bottom: auto;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+/* phones' Team List rows have no free room: the eyes sit on the row's top border at its right end, like the run label on
+   the left (the page's colour behind them) */
+.ck-team-rows .ck-card-compact > .ck-season:has(> .ck-watch-mark) {
+  position: static;
+}
+.ck-team-rows .ck-card-compact > .ck-season > .ck-watch-mark {
+  top: -7px;
+  right: 14px;
+  transform: none;
+  padding: 0 3px;
+  background: var(--ck-bg);
+  border-radius: 999px;
+}

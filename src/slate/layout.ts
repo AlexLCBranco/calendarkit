@@ -77,7 +77,7 @@ export const SLATE_CARD_BORDER = 1;
 /** An info-only card's width (notes hidden): the info block and the card's padding and border, nothing stretched. */
 export const SLATE_CARD_WIDTH = SLATE_INFO_WIDTH + 2 * (SLATE_CARD_PAD + SLATE_CARD_BORDER);
 /** Notes hidden: as many info-only cards per row as fit `width`, SLATE_GRID_GAP apart (at least 1). */
-export const slateInfoColumns = (width: number, cup: CupTrackKind = false) => Math.max(1, Math.floor((width + SLATE_GRID_GAP) / (slateCardWidth(cup) + SLATE_GRID_GAP)));
+export const slateInfoColumns = (width: number, cup: CupTrackKind = false, markCol = false) => Math.max(1, Math.floor((width + SLATE_GRID_GAP) / (slateCardWidth(cup, markCol) + SLATE_GRID_GAP)));
 
 /**
  * Each card is the game's info at its old size (the info-only card's content width), the room right of
@@ -118,8 +118,16 @@ export const cupExtra = (cup: CupTrackKind) => (cup === 2 ? SLATE_CUP_TAG : cup 
 const cupWidth = (cup: CupTrackKind) => (!cup ? 0 : SLATE_CUP_TRACK + SLATE_ROW_GAP + cupExtra(cup));
 /** The info block's width on a Cup night or not. */
 export const slateInfoWidth = (cup: CupTrackKind = false) => SLATE_INFO_WIDTH + cupWidth(cup);
-/** An info-only card's width on a Cup night or not. */
-export const slateCardWidth = (cup: CupTrackKind = false) => slateInfoWidth(cup) + 2 * (SLATE_CARD_PAD + SLATE_CARD_BORDER);
+/**
+ * CK-91: on the site's own Slate page with notes hidden, every card gets a narrow column at its right end (after the
+ * odds): the game button on top (stay away / one bet beside it when set), the eyes under it. Off in the shared Slate
+ * code by default: the gauntlet widget and the copied image never have it. 46 px: the button (13) and two 14 px icons,
+ * 2 px apart, on the top line; the eyes' spot (40 + padding and border) under it. SLATE_STRIP_GAP before it.
+ */
+export const SLATE_MARK_COL = 46;
+export const slateMarkColExtra = (on: boolean) => (on ? SLATE_STRIP_GAP + SLATE_MARK_COL : 0);
+/** An info-only card's width on a Cup night or not, with the CK-91 marks column or not. */
+export const slateCardWidth = (cup: CupTrackKind = false, markCol = false) => slateInfoWidth(cup) + slateMarkColExtra(markCol) + 2 * (SLATE_CARD_PAD + SLATE_CARD_BORDER);
 
 /** The note box's width in a card `card` px wide. */
 export const slateNoteWidth = (card: number, cup: CupTrackKind = false) => card - 2 * (SLATE_CARD_PAD + SLATE_CARD_BORDER) - slateInfoWidth(cup) - SLATE_NOTE_GAP;

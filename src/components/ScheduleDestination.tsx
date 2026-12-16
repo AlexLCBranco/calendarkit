@@ -5,7 +5,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { addDays, addMonths, hasNationalTv, isOver, monthOf, nbaToday, seasonMonths, sideLabel, teamGames, weekOf, type CalendarData } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { slateCopyCardWidth, slateCopyColumns, slateCopyZoom, slateImageSize, slatePixelRatio } from '../slate/layout';
+import { slateCopyCardWidth, slateCopyColumns, slateCopyZoom, slateImageSize, slateMarkColExtra, slatePixelRatio } from '../slate/layout';
 import { localNotesStore } from '../slate/notes';
 import type { SlateOdds } from '../slate/odds';
 import type { SlateCold } from '../slate/weather';
@@ -335,7 +335,8 @@ export function ScheduleDestination(p: ScheduleProps) {
     // may wrap narrower than on screen); the real heights follow once drawn
     const cup = slateCopyCup(data, games);
     const onScreen = cards[0]!.getBoundingClientRect().width;
-    const width = hideNotes ? onScreen : slateCopyCardWidth(onScreen, cup);
+    // CK-91: the on-screen marks column is the page's only, never in the copy
+    const width = hideNotes ? onScreen - (cards[0]!.classList.contains('ck-with-markcol') ? slateMarkColExtra(true) : 0) : slateCopyCardWidth(onScreen, cup);
     const zoom = slateCopyZoom(width, cup, !hideNotes);
     const grown = (c: HTMLElement) => c.getBoundingClientRect().height + (c.querySelector('.ck-slate-info')?.getBoundingClientRect().height ?? 0) * (zoom - 1);
     const shown = { width, height: Math.max(...cards.map(grown)) };

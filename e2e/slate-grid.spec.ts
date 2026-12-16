@@ -31,15 +31,16 @@ async function open(page: Page, date: string, notes: boolean, base?: string) {
   await setNotes(page, notes);
 }
 
-/** Every element a card shows (the note box's inside left out: its width is the room left; the marks spot, CK-55, and its
-    anchor, CK-72, are new: their place inside the card is ck55.spec.ts's and ck72.spec.ts's), in order. */
+/** Every element a card shows (the note box's inside left out: its width is the room left; the marks spot, CK-55, its
+    anchor, CK-72, and the notes-hidden marks column, CK-91, are new: their place inside the card is ck55.spec.ts's,
+    ck72.spec.ts's and ck91.spec.ts's), in order. */
 const partsOf = (page: Page) =>
   page.locator('[data-testid="slate"]').evaluate((root) =>
     [...root.querySelectorAll<HTMLElement>('.ck-slate-card')].map((c) => {
       const box = c.getBoundingClientRect();
       const out: string[] = [];
       const parts = [...c.querySelectorAll<HTMLElement>('*')]
-        .filter((e) => (!e.closest('.ck-gnote') || e.classList.contains('ck-gnote')) && !e.closest('.ck-marks, .ck-marks-anchor'))
+        .filter((e) => (!e.closest('.ck-gnote') || e.classList.contains('ck-gnote')) && !e.closest('.ck-marks, .ck-marks-anchor, .ck-slate-markcol'))
         .map((e) => {
           const r = e.getBoundingClientRect();
           const cls = `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').trim().replace(/\s+/g, '.')}`;
