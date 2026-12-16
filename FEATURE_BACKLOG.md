@@ -6,14 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-86 — Series pop-up: one line when both teams have the same back-to-back meeting
-**In short:** The season-series pop-up says "Both: back-to-back meeting, play again Fri, Dec 18" once, not one line per team.
-**Batch:** M
-From the owner, 2026-12-16 (LAL – MIN pop-up showed the same sentence twice).
-- When both teams' back-to-back-meeting lines say the same thing (same "also played" day and / or same "plays again" day), show one line: `Both: back-to-back meeting, play again Fri, Dec 18` (or `Both: back-to-back meeting, also played Tue, Nov 18`, or both parts joined as today).
-- When only one team has it, or the two lines differ, nothing changes.
-**Tests:** unit: two equal entries give one "Both:" line; one entry, and two different entries, keep today's text.
-
 ### CK-87 — Rest chip and stretch chip line up by their centres
 **In short:** In the list rows and the Slate cards, the "2d" / "3d" rest box sits at the same height as the "3in4 · 3rd" pill next to it.
 **Batch:** M

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-86 — Series pop-up: one "Both:" line for the same back-to-back meeting (v1.140.0)
+  When both teams' back-to-back-meeting lines name the same games, the season-series pop-up shows one line, "Both: back-to-back meeting, play again Fri, Dec 18", instead of the same sentence twice.
 - CK-85 — Slate header: the day of the week (v1.139.0)
   The Slate's top line reads "SLATE · Wed 16-12 · NBA", with the night's weekday before the date, on the page, the widget and the copied picture.
 - CK-84 — Zoomed days: the holiday label no longer covers "Same arena since…" (v1.138.0)
