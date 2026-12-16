@@ -5,7 +5,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { leagueRematches, leagueSeries } from '../src/data/series';
-import { rematchLine, SeriesChip } from '../src/slate/series';
+import { rematchLine, rematchLines, SeriesChip } from '../src/slate/series';
 import { dataOf, game, TEAM } from './synthetic';
 
 afterEach(cleanup);
@@ -68,5 +68,33 @@ describe('the chip', () => {
   it('team views: marked in the marked team\'s view, not in the unmarked team\'s', () => {
     expect(chip(BOS).classList.contains('ck-series-rematch')).toBe(true);
     expect(chip(MIA).classList.contains('ck-series-rematch')).toBe(false);
+  });
+});
+
+describe('CK-86: one "Both:" line', () => {
+  it('two equal entries give one line', () => {
+    const a = g('2026-11-18', BOS, MIA);
+    const b = g('2026-11-21', MIA, BOS);
+    const data = dataOf([a, b]);
+    expect(rematchLines(leagueRematches(data).get(a.gameId))).toEqual(['Both: back-to-back meeting, play again Sat, Nov 21']);
+    expect(rematchLines(leagueRematches(data).get(b.gameId))).toEqual(['Both: back-to-back meeting, also played Wed, Nov 18']);
+  });
+  it('one entry keeps its team line', () => {
+    const a = g('2026-11-18', BOS, MIA);
+    const b = g('2026-11-21', MIA, BOS);
+    const data = dataOf([a, g('2026-11-19', MIA, NYK), b]);
+    expect(rematchLines(leagueRematches(data).get(a.gameId))).toEqual(['BOS: back-to-back meeting, plays again Sat, Nov 21']);
+  });
+  it('two different entries keep both lines', () => {
+    const a = g('2026-11-18', BOS, MIA);
+    const b = g('2026-11-21', MIA, BOS);
+    // MIA played BOS before a too (its prev), BOS played someone else in between: the two entries differ
+    const data = dataOf([g('2026-11-10', BOS, MIA), g('2026-11-12', BOS, NYK), a, b]);
+    const lines = rematchLines(leagueRematches(data).get(a.gameId));
+    expect(lines).toHaveLength(2);
+    expect(lines.every((l) => !l.startsWith('Both'))).toBe(true);
+  });
+  it('nothing: no lines', () => {
+    expect(rematchLines(undefined)).toEqual([]);
   });
 });

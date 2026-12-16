@@ -41,9 +41,16 @@
 .ck-fx-compact.ck-fx-mirror {
   grid-template-columns: 3em 1.15em 1.15em 2.6em;
 }
+/* CK-87: the badges (B2B, the rest box in the badge track) are built exactly like the stretch pill — a 1.2 em line
+   (the pill's 0.8 em × 1.5) inside a 1 px border — not 100 % of the track's 1.4 em: two boxes of one height on one
+   centre land on the same device pixels, so they read as one line (a 1 px taller badge snapped 1 px higher or lower
+   than the pill beside it). The border is the same width as the pill's, so it scales and snaps the same way under the
+   page's zoom; the B2B badge's is transparent (its fill shows through it). */
 .ck-fx-b2b {
   grid-area: b;
-  height: 100%;
+  box-sizing: border-box;
+  line-height: 1.2;
+  border: 1px solid transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -178,7 +185,7 @@
 }
 .ck-fx-rest.ck-fx-rest-b {
   grid-area: b;
-  height: 100%;
+  line-height: 1.2;
   display: flex;
   align-items: center;
   justify-content: center;

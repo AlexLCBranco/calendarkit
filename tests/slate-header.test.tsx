@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// CK-10: the Slate's header line "SLATE · 18-11 · NBA", on the grid and in the copy.
+// CK-10: the Slate's header line "SLATE · Wed 18-11 · NBA", on the grid and in the copy.
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { slateHeaderLabel } from '../src/slate/header';
@@ -10,11 +10,11 @@ afterEach(cleanup);
 
 describe('slateHeaderLabel', () => {
   it('day-month and the sport', () => {
-    expect(slateHeaderLabel('2026-11-18')).toBe('SLATE · 18-11 · NBA');
-    expect(slateHeaderLabel('2026-12-05')).toBe('SLATE · 05-12 · NBA');
+    expect(slateHeaderLabel('2026-11-18')).toBe('SLATE · Wed 18-11 · NBA');
+    expect(slateHeaderLabel('2026-12-05')).toBe('SLATE · Sat 05-12 · NBA');
   });
   it('a combined Slate joins the sports', () => {
-    expect(slateHeaderLabel('2026-11-18', ['NBA', 'Football'])).toBe('SLATE · 18-11 · NBA + Football');
+    expect(slateHeaderLabel('2026-11-18', ['NBA', 'Football'])).toBe('SLATE · Wed 18-11 · NBA + Football');
   });
 });
 

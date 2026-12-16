@@ -213,8 +213,13 @@ export function conferencePositions(data: CalendarData): ReadonlyMap<number, Con
   return out;
 }
 
-/** `games`: every game the app shows (regular season, Cup Championship, play-in, playoffs), any order. */
-export function computeStandings(games: readonly ScheduleGame[]): Standings {
+/**
+ * `games`: every game the app shows (regular season, Cup Championship, play-in, playoffs), any order.
+ * `picks` (the standings simulator, CK-99): regular-season games still to play → the team picked to win. A picked game
+ * counts in the records (W-L, splits, head-to-head, last 10, streak), never in the points, the margins or overtime (a pick
+ * has no score), nor in `through` and `games`; it is no longer a game left.
+ */
+export function computeStandings(games: readonly ScheduleGame[], picks?: ReadonlyMap<string, number>): Standings {
   const sorted = [...games].sort((a, b) => a.dateEt.localeCompare(b.dateEt) || (a.startTimeUtc ?? '').localeCompare(b.startTimeUtc ?? '') || a.gameId.localeCompare(b.gameId));
   const lines = new Map<number, TeamStanding>();
   for (const t of TEAMS)
@@ -227,12 +232,24 @@ export function computeStandings(games: readonly ScheduleGame[]): Standings {
   const results = new Map<number, boolean[]>(TEAMS.map((t) => [t.id, []]));
   // running records, for "vs .500+" (the opponent's record going into the game)
   const running = new Map<number, Rec>(TEAMS.map((t) => [t.id, rec()]));
-  const counted = sorted.filter(countsInStandings);
+  const pickOf = (g: ScheduleGame) => (picks && g.gameType === 'regular' && g.status !== 'final' && !g.teamsTbd ? picks.get(g.gameId) : undefined);
+  const isPicked = (g: ScheduleGame) => {
+    const p = pickOf(g);
+    return p !== undefined && (p === g.homeTeam.teamId || p === g.awayTeam.teamId);
+  };
+  const counted = sorted.filter((g) => countsInStandings(g) || isPicked(g));
   let through: string | undefined;
+  let real = 0;
+  // games with a score, per team (a pick has none): points per game
+  const scored = new Map<number, number>();
 
   for (const g of counted) {
-    through = g.dateEt;
-    const homeWon = g.homeTeam.score > g.awayTeam.score;
+    const pick = isPicked(g) ? pickOf(g) : undefined;
+    if (pick === undefined) {
+      through = g.dateEt;
+      real++;
+    }
+    const homeWon = pick !== undefined ? pick === g.homeTeam.teamId : g.homeTeam.score > g.awayTeam.score;
     const margin = Math.abs(g.homeTeam.score - g.awayTeam.score);
     const before = new Map([g.homeTeam.teamId, g.awayTeam.teamId].map((id) => [id, { ...(running.get(id) ?? rec()) }]));
     for (const [me, opp, home] of [[g.homeTeam, g.awayTeam, true], [g.awayTeam, g.homeTeam, false]] as const) {
@@ -246,12 +263,15 @@ export function computeStandings(games: readonly ScheduleGame[]): Standings {
       if (o.division === t.division) add(t.div, win);
       const ob = before.get(o.id)!;
       add(ob.w >= ob.l ? t.over500 : t.under500, win);
-      if (margin <= CLOSE_MARGIN) add(t.close, win);
-      if (margin <= 3) add(t.close3, win);
-      if (margin >= TEN_MARGIN) add(t.ten, win);
-      if (isOt(g)) add(t.ot, win);
-      t.pf += me.score;
-      t.pa += opp.score;
+      if (pick === undefined) {
+        if (margin <= CLOSE_MARGIN) add(t.close, win);
+        if (margin <= 3) add(t.close3, win);
+        if (margin >= TEN_MARGIN) add(t.ten, win);
+        if (isOt(g)) add(t.ot, win);
+        t.pf += me.score;
+        t.pa += opp.score;
+        scored.set(t.teamId, (scored.get(t.teamId) ?? 0) + 1);
+      }
       const m = vs.get(t.teamId)!;
       if (!m.has(o.id)) m.set(o.id, rec());
       add(m.get(o.id)!, win);
@@ -263,9 +283,10 @@ export function computeStandings(games: readonly ScheduleGame[]): Standings {
   for (const t of lines.values()) {
     const gp = t.w + t.l;
     t.pct = gp ? t.w / gp : 0;
-    t.ppg = gp ? t.pf / gp : 0;
-    t.oppg = gp ? t.pa / gp : 0;
-    t.diffPg = gp ? (t.pf - t.pa) / gp : 0;
+    const sg = scored.get(t.teamId) ?? 0;
+    t.ppg = sg ? t.pf / sg : 0;
+    t.oppg = sg ? t.pa / sg : 0;
+    t.diffPg = sg ? (t.pf - t.pa) / sg : 0;
     const r = results.get(t.teamId)!;
     for (const win of r.slice(-10)) add(t.last10, win);
     if (r.length) {
@@ -282,7 +303,7 @@ export function computeStandings(games: readonly ScheduleGame[]): Standings {
   for (const [id, list] of byTeam) {
     const t = lines.get(id)!;
     list.forEach((g, i) => {
-      if (g.gameType === 'regular' && g.status !== 'final' && !g.teamsTbd) {
+      if (g.gameType === 'regular' && g.status !== 'final' && !g.teamsTbd && !isPicked(g)) {
         t.left.total++;
         if (g.isNeutral) t.left.neutral++;
         else if (g.homeTeam.teamId === id) t.left.home++;
@@ -290,10 +311,10 @@ export function computeStandings(games: readonly ScheduleGame[]): Standings {
       }
       const prev = list[i - 1];
       if (!prev || daysApart(prev.dateEt, g.dateEt) !== 1) return;
-      if (g.status !== 'final') t.left.b2b++; // a back-to-back whose 2nd night is still to come
+      if (g.status !== 'final' && !isPicked(g)) t.left.b2b++; // a back-to-back whose 2nd night is still to come
       const result = (x: ScheduleGame) => (x.homeTeam.teamId === id) === x.homeTeam.score > x.awayTeam.score;
-      if (countsInStandings(prev)) add(t.b2bFirst, result(prev));
-      if (countsInStandings(g)) add(t.b2bSecond, result(g));
+      if (countsInStandings(prev) && !isPicked(prev)) add(t.b2bFirst, result(prev));
+      if (countsInStandings(g) && !isPicked(g)) add(t.b2bSecond, result(g));
     });
   }
 
@@ -328,7 +349,7 @@ export function computeStandings(games: readonly ScheduleGame[]): Standings {
   const West = seed([...lines.values()].filter((t) => t.conference === 'West'));
   const East = seed([...lines.values()].filter((t) => t.conference === 'East'));
   for (const conf of [West, East]) markClinches(conf);
-  return { West, East, through, games: counted.length };
+  return { West, East, through, games: real };
 }
 
 /**

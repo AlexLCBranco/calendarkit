@@ -5,8 +5,22 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
-- CK-100 — "Spots": who is tired, rested or on a long trip tonight (v1.141.0)
+- CK-100 — "Spots": who is tired, rested or on a long trip tonight (v1.148.0)
   A new page next to the Slate (Slate | Spots) lists every team playing that day with its days of rest, back-to-back night, 3-in-4 stretch, road trip or homestand, miles and clock change since its last game and its rest edge; six counts on top filter the list, column headers sort it, and "Next 7 days" lists the same teams day by day.
+- CK-99 — Standings simulator: move teams or play the games yourself (v1.147.0)
+  In "If the season ended today", a Simulate switch lets you drag teams to another place in their conference or click the winners of the games left (7 game days at a time, with a quick fill); the records, the order and the bracket follow, and the scenario bar saves it.
+- CK-90 — Options can hide the Cup tab (v1.146.0)
+  Options (the sliders button, now on every page) has "Hide the Cup tab": when on, the Cup leaves the main tabs (remembered); Cup links, Go anywhere and its address still open it, and its tab shows while you are there.
+- CK-89 — The Quick standings button is gone from the header (v1.145.0)
+  The small table button at the top right and its pop-up are removed; Standings is one click away in the main tabs, and the other header buttons close the gap.
+- CK-88 — A click keeps any hover pop-up open (v1.144.0)
+  Clicking a chip or text with a pop-up (3in4, the streak, G1/4, rest, B2B, Cup squares, holiday labels…) keeps its pop-up on screen until you click somewhere else, press Escape or click it again; team names and game links still go where they always went.
+- CK-87 — Rest box and stretch pill line up by their centres (v1.143.0)
+  In the list rows and the Slate cards, the "2d" rest box and the B2B badge are now exactly as tall as the "3in4 · 3rd" pill beside them, so they sit on one line instead of a pixel above or below it.
+- CK-86 — Series pop-up: one "Both:" line for the same back-to-back meeting (v1.142.0)
+  When both teams' back-to-back-meeting lines name the same games, the season-series pop-up shows one line, "Both: back-to-back meeting, play again Fri, Dec 18", instead of the same sentence twice.
+- CK-85 — Slate header: the day of the week (v1.141.0)
+  The Slate's top line reads "SLATE · Wed 16-12 · NBA", with the night's weekday before the date, on the page, the widget and the copied picture.
 - CK-98 — Past seasons' brackets: the Finals MVP (v1.140.0)
   Under the trophy of a past season's bracket: "Finals MVP: <player>", and a Finals MVP column in the champions table (names from NBA.com's awards list, 1968-69 on).
 - CK-97 — Past seasons' brackets: the trophy in the middle (v1.139.0)
@@ -17,6 +31,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   After selecting games in a team's List, the bar offers "Zoom on these days" (2 to 14 days from the first to the last selected game, greyed beyond); "Back to list" returns to the List where it was.
 - CK-82 — The selection box can start outside the games (v1.136.0)
   Dragging a box to select games now also works when the drag starts in the empty space around the list (the window's margins, under the last row); a press on a button such as "Load more games" still never starts one.
+
+### Internal
+- CI's Slate comparison names its reference by the full commit id (GitHub refused the short one, so CI failed since v1.134.0); reference moved to v1.144.0 for CK-85/CK-87
 
 ## 2026-12-15
 - CK-81 — Team calendar: every game reads "away @ home" (v1.135.0)

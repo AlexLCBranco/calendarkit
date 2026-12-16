@@ -205,3 +205,181 @@ button.ck-po-team:hover {
     display: none;
   }
 }
+
+/* The standings simulator (CK-99, SimGames.tsx): the switch, the draggable tables, the games left under the bracket */
+.ck-po-top .ck-po-simtoggle {
+  height: 26px;
+  font-size: 12px;
+  flex: none;
+}
+.ck-po-simtoggle[aria-checked='true'] {
+  border-color: #f6d36b;
+  background: color-mix(in srgb, #f6d36b 18%, var(--ck-bg));
+  color: var(--ck-text);
+}
+.ck-po-top .ck-po-hint {
+  flex: 1;
+  min-width: 0;
+}
+.ck-sim-drag tbody tr {
+  cursor: grab;
+}
+.ck-sim-drag tbody tr a,
+.ck-sim-drag tbody tr img {
+  -webkit-user-drag: none;
+}
+.ck-sim-drag tbody tr:focus-visible {
+  outline: 2px solid var(--ck-accent);
+  outline-offset: -2px;
+}
+.ck-sim-dragging td {
+  opacity: 0.4;
+}
+.ck-sim-drop-above td {
+  box-shadow: inset 0 2px 0 #f6d36b;
+}
+.ck-sim-drop-below td {
+  box-shadow: inset 0 -2px 0 #f6d36b;
+}
+.ck-sim-yours {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 2px 0 6px;
+  border: 1px solid #f6d36b;
+  border-radius: 9px;
+  color: #f6d36b;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ck-sim-yours button {
+  padding: 0 3px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ck-sim {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--ck-surface);
+  border: 1px solid var(--ck-border);
+  border-radius: 10px;
+  font-size: 12px;
+}
+.ck-sim-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ck-sim-range {
+  min-width: 150px;
+  text-align: center;
+  font-weight: 600;
+}
+.ck-sim-count {
+  flex: 1;
+  color: var(--ck-muted);
+}
+.ck-sim-menu {
+  position: relative;
+}
+.ck-sim-menu .ck-sim-fill {
+  height: 24px;
+  font-size: 12px;
+}
+.ck-sim-menu-list {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--ck-bg);
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+  white-space: nowrap;
+}
+.ck-sim-menu-list button {
+  padding: 5px 10px;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  color: var(--ck-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ck-sim-menu-list button:hover:not(:disabled) {
+  background: var(--ck-surface);
+}
+.ck-sim-menu-list button:disabled {
+  color: var(--ck-muted);
+  cursor: default;
+}
+.ck-sim-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+.ck-sim-day {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ck-sim-date {
+  color: var(--ck-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.ck-sim-game {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ck-sim-at {
+  color: var(--ck-muted);
+  font-size: 10px;
+}
+.ck-sim-team {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 20px;
+  min-width: 0;
+  padding: 0 3px;
+  background: var(--ck-bg);
+  color: var(--ck-text);
+  border: 1px solid var(--ck-border);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ck-sim-team:hover {
+  border-color: var(--ck-accent);
+}
+/* a pick, never a result: dashed, the simulator's gold */
+.ck-sim-won {
+  border: 1px dashed #f6d36b;
+  background: color-mix(in srgb, #f6d36b 16%, var(--ck-bg));
+}
+.ck-sim-lost {
+  opacity: 0.4;
+}
+.ck-sim-note {
+  margin: 0;
+  color: var(--ck-muted);
+  font-size: 11px;
+}

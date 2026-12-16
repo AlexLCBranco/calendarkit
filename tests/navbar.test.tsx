@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The header's and page rows' controls and what they do: the main sections (CK-48) and each section's parts; Schedule's
 // date block (‹ date › · calendar · Today, in every view), List · Calendar and the team box; the Cup's pages; the
-// Standings' column sets; Go anywhere, ⓘ, Quick standings and Copy everywhere. Which controls exist and what they do is
+// Standings' column sets; Go anywhere, Options, ⓘ and Copy everywhere. Which controls exist and what they do is
 // tested, never where they sit (the layout's own checks are e2e/nav.spec.ts).
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -10,6 +10,7 @@ import { cupNights, cupStageLabel } from '../src/data/cupSchedule';
 import { data } from './feed';
 import { clearScope, goTo, pickScope, scopeTeam } from './nav';
 import { TEAM } from './synthetic';
+import { setHideCupTab } from '../src/components/cupTab';
 
 afterEach(cleanup);
 
@@ -21,23 +22,22 @@ const selected = (list: string, name: string) => tabs(list).getByRole('tab', { n
 const block = () => screen.getByTestId('date-block');
 /** The date block's controls, in any order: ‹, title, ›, calendar, Today. */
 const blockParts = () => [...block().querySelectorAll('.ck-period > :not(.ck-date-box), .ck-period > .ck-date-box > *')].map((e) => (e.classList.contains('ck-nav-title') ? 'title' : e.getAttribute('data-testid') ?? e.getAttribute('aria-label')?.split(' ')[0])).sort();
-/** The shell's controls every destination has: the destinations, ⓘ, Quick standings, Copy. */
+/** The shell's controls every destination has: the destinations, ⓘ, Copy (CK-89: no Quick standings button). */
 const globals = () => [screen.queryAllByTestId('where-tabs').length, ...['go-anywhere', 'bar-info', 'standings-button', 'copy-view'].map((id) => screen.queryAllByTestId(id).length)];
-const ALL = [1, 1, 1, 1, 1];
+const ALL = [1, 1, 1, 0, 1];
 const where = () => within(screen.getByTestId('where-tabs')).getAllByRole('button');
 const placeOn = (name: string) => within(screen.getByTestId('where-tabs')).getByRole('button', { name }).getAttribute('aria-current') === 'page';
 /** Inside the pinned header (the two rows). */
 const inHeader = (el: Element) => screen.getByTestId('top-bar').contains(el);
 
 describe('top bar, global controls', () => {
-  it('in Slate, Schedule, Cup and Standings: the four sections; ⓘ, Quick standings and Copy as icon buttons', async () => {
+  it('in Slate, Schedule, Cup and Standings: the four sections; ⓘ and Copy as icon buttons, no Quick standings', async () => {
     open();
     expect(globals()).toEqual(ALL);
     expect(where().map((t) => t.textContent)).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
     expect(screen.getByTestId('app-name').textContent).toBe('CalendarKit');
     expect(screen.queryByTestId('breadcrumb')).toBeNull(); // CK-48: the lit section and part say where you are
-    const st = screen.getByTestId('standings-button');
-    expect([st.textContent, st.getAttribute('title'), st.getAttribute('aria-label')]).toEqual(['', 'Quick standings', 'Quick standings']);
+    expect(screen.queryByLabelText('Quick standings')).toBeNull();
     const copy = screen.getByTestId('copy-view');
     expect([copy.textContent, copy.getAttribute('title'), copy.getAttribute('aria-label')]).toEqual(['', 'Copy as image', 'Copy as image']);
     // no standalone text in the bar: the time zone and the data stamp are in ⓘ's title, its popover (and its
@@ -52,7 +52,7 @@ describe('top bar, global controls', () => {
     expect(screen.getByTestId("bar-info-pop").textContent).not.toMatch(/Menu .trial./);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.getByTestId('bar-info-pop').hidden).toBe(true);
-    // "Standings" is a destination only (the popup button says "Quick standings")
+    // "Standings" is a destination only
     expect(screen.getAllByText('Standings')).toHaveLength(1);
     goTo('Cup');
     await screen.findByTestId('cup');
@@ -66,7 +66,7 @@ describe('top bar, global controls', () => {
     expect(globals()).toEqual(ALL);
   });
 
-  it('Options: one popover with TV games only (and Rest days in the Team List); the button shows a filter that is on; Schedule only', async () => {
+  it('Options: one popover with TV games only (and Rest days in the Team List); the button shows a filter that is on; on every page', async () => {
     open();
     const button = () => screen.getByTestId('options-button');
     const pop = () => within(screen.getByTestId('options-button-pop'));
@@ -83,7 +83,37 @@ describe('top bar, global controls', () => {
     expect((pop().getByLabelText('Show rest days') as HTMLInputElement).checked).toBe(true);
     goTo('Cup');
     await screen.findByTestId('cup');
-    expect(screen.queryByTestId('options-button')).toBeNull();
+    // CK-90: Options is on every page; where the page has no switch of its own, it holds "Hide the Cup tab" only
+    expect(button().classList.contains('ck-opt-on')).toBe(false);
+    expect(pop().queryByLabelText('TV games only')).toBeNull();
+    expect(pop().getAllByRole('checkbox', { hidden: true }).map((c) => c.getAttribute('aria-label'))).toEqual(['Hide the Cup tab']);
+    goTo('Standings');
+    expect(pop().getAllByRole('checkbox', { hidden: true }).map((c) => c.getAttribute('aria-label'))).toEqual(['Hide the Cup tab']);
+  });
+
+  it('CK-90: "Hide the Cup tab" takes the Cup out of the main tabs, except while a Cup page is open; remembered', async () => {
+    try {
+      open();
+      const sw = () => within(screen.getByTestId('options-button-pop')).getByLabelText('Hide the Cup tab') as HTMLInputElement;
+      expect(sw().checked).toBe(false);
+      fireEvent.click(sw());
+      expect(where().map((t) => t.textContent)).toEqual(['Slate', 'Schedule', 'Standings']);
+      expect(localStorage.getItem('ck:hidecup:v1')).toBe('on');
+      // Go anywhere still has the Cup, and opening it shows its tab, lit, until you go elsewhere
+      fireEvent.click(screen.getByTestId('go-anywhere'));
+      expect(screen.getAllByTestId('go-item').map((i) => i.firstChild!.textContent)).toContain('Cup');
+      fireEvent.click(screen.getAllByTestId('go-item').find((i) => i.firstChild!.textContent === 'Cup')!);
+      await screen.findByTestId('cup');
+      expect(where().map((t) => t.textContent)).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
+      expect(placeOn('Cup')).toBe(true);
+      goTo('Standings');
+      expect(where().map((t) => t.textContent)).toEqual(['Slate', 'Schedule', 'Standings']);
+      fireEvent.click(sw());
+      expect(where().map((t) => t.textContent)).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
+      expect(localStorage.getItem('ck:hidecup:v1')).toBeNull();
+    } finally {
+      setHideCupTab(false);
+    }
   });
 
   it('League and Team are one destination: Schedule comes back to the scope used last', () => {
