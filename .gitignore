@@ -6,3 +6,4 @@ e2e/screenshots/*.png
 .vercel
 *.log
 test-output
+*.tsbuildinfo
