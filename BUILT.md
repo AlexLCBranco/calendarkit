@@ -5,6 +5,10 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-90 — Options can hide the Cup tab (v1.146.0)
+  Options (the sliders button, now on every page) has "Hide the Cup tab": when on, the Cup leaves the main tabs (remembered); Cup links, Go anywhere and its address still open it, and its tab shows while you are there.
+- CK-89 — The Quick standings button is gone from the header (v1.145.0)
+  The small table button at the top right and its pop-up are removed; Standings is one click away in the main tabs, and the other header buttons close the gap.
 - CK-88 — A click keeps any hover pop-up open (v1.144.0)
   Clicking a chip or text with a pop-up (3in4, the streak, G1/4, rest, B2B, Cup squares, holiday labels…) keeps its pop-up on screen until you click somewhere else, press Escape or click it again; team names and game links still go where they always went.
 - CK-87 — Rest box and stretch pill line up by their centres (v1.143.0)
