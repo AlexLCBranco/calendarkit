@@ -121,7 +121,7 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
   if (schedule) p.set('date', snap.at);
   if (s.tvOnly) p.set('tv', '1');
   if (s.teamSpan !== 'month') p.set('span', `${s.teamSpan}w`);
-  if (s.mode === 'team' && s.layout === 'calendar' && snap.zm) p.set('zoom', zoomParam(snap.zm));
+  if (s.mode === 'team' && (s.layout === 'calendar' || s.layout === 'list') && snap.zm) p.set('zoom', zoomParam(snap.zm));
   if (s.mode === 'matchup' && snap.mu) {
     p.set('game', snap.mu.game);
     p.set('layout', s.layout === 'list' ? 'list' : 'calendar');

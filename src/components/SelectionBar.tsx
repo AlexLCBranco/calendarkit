@@ -11,12 +11,14 @@ import { plural } from './widget';
 
 /**
  * `zoom` (the Team Calendar, CK-79): "Zoom on these days" once the marquee touched two or more day cells — the stretch
- * from the first to the last, rest days included; greyed past ZOOM_MAX_DAYS.
+ * from the first to the last, rest days included; greyed past ZOOM_MAX_DAYS. `daysOf` (the Team List, CK-83): the stretch
+ * is from the first to the last selected game's day instead.
  */
-export function SelectionBar({ store, copy, zoom }: { store: SelectionStore; copy: (button: HTMLButtonElement) => Promise<unknown>; zoom?: (span: ZoomSpan) => void }) {
-  const n = useSelection(store).size;
-  const days = useSelectionDays(store);
-  const span = zoom ? spanOf(days) : undefined;
+export function SelectionBar({ store, copy, zoom, daysOf }: { store: SelectionStore; copy: (button: HTMLButtonElement) => Promise<unknown>; zoom?: (span: ZoomSpan) => void; daysOf?: (ids: ReadonlySet<string>) => string[] }) {
+  const ids = useSelection(store);
+  const n = ids.size;
+  const cells = useSelectionDays(store);
+  const span = zoom ? spanOf(daysOf ? daysOf(ids) : cells) : undefined;
   return n || span ? <Bar n={n} store={store} copy={copy} span={span} zoom={zoom} /> : null;
 }
 

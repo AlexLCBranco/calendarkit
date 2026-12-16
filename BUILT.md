@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-83 — "Zoom on these days" from the Team List too (v1.137.0)
+  After selecting games in a team's List, the bar offers "Zoom on these days" (2 to 14 days from the first to the last selected game, greyed beyond); "Back to list" returns to the List where it was.
 - CK-82 — The selection box can start outside the games (v1.136.0)
   Dragging a box to select games now also works when the drag starts in the empty space around the list (the window's margins, under the last row); a press on a button such as "Load more games" still never starts one.
 

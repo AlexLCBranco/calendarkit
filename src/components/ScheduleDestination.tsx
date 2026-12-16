@@ -166,8 +166,13 @@ export function ScheduleDestination(p: ScheduleProps) {
   const weekView = !team && !list && !slate && size.width >= WEEK_MIN_WIDTH;
   // Team → Calendar week views (desktop/tablet; phones keep the month)
   const teamWeeks = team && !list && !compact && state.teamSpan !== 'month' ? state.teamSpan : undefined;
-  // a zoomed stretch is on show only in the Team Calendar (desktop / tablet)
-  const zoomOn = team && !list && !compact ? zoom : undefined;
+  // a zoomed stretch is on show in the Team Calendar and (CK-83) the Team List (desktop / tablet); Back returns to the
+  // view it was cut from (the layout stays List or Calendar while zoomed)
+  const zoomOn = team && !compact ? zoom : undefined;
+  // the Team List as on screen: not while a stretch cut from it is zoomed
+  const teamListShown = team && list && !zoomOn;
+  // CK-83: the Team List's row at the top when a stretch was cut from it, for Back
+  const zoomListTop = useRef('');
   const zoomLast = data.dates.at(-1) ?? '';
   const zoomFirst = data.dates[0] ?? '';
   // Month → week: the week of today if today is in the shown month, else the month's first week. Week → month: the
@@ -369,17 +374,19 @@ export function ScheduleDestination(p: ScheduleProps) {
   const listDay = days.find((d) => d.date === nearestDay(days, state.date));
   const listStyle = leagueListStyle(size.width);
   const listWidth = leagueListWidth(size);
-  const capturePeriod = team && list ? undefined : nav?.title; // the Team List's month is in its header
+  const capturePeriod = teamListShown ? undefined : nav?.title; // the Team List's month is in its header
   const fullHeight = { width: size.width, height: 1e6 };
 
   // Marquee selection of games (desktop/tablet, mouse): only to copy several games as one image
-  const selKind: SelectionKind | undefined = compact ? undefined : team ? (list ? 'team-list' : 'team-calendar') : slate ? 'league-slate' : list ? 'league-list' : weekView ? 'league-week' : undefined;
+  const selKind: SelectionKind | undefined = compact ? undefined : team ? (teamListShown ? 'team-list' : 'team-calendar') : slate ? 'league-slate' : list ? 'league-list' : weekView ? 'league-week' : undefined;
   // another period or day clears it (scrolling the League List doesn't); the shell clears it on the rest
   const shownWeek = weekView ? state.date : '';
   const slateDay = slate ? state.date : '';
   const zoomFrom = zoomOn?.from ?? '';
   useEffect(() => selection.clear(), [teamMonth, teamWeek, leagueMonth, shownWeek, slateDay, zoomFrom, selection]);
   const [selCapture, copyListSelection] = useSelectionCopy(root, selection);
+  const teamGameDate = useMemo(() => (team ? new Map(teamGames(data, state.teamId).map((g) => [g.gameId, g.dateEt])) : undefined), [data, state.teamId, team]);
+  const teamGameDays = useCallback((ids: ReadonlySet<string>) => [...ids].flatMap((id) => teamGameDate?.get(id) ?? []), [teamGameDate]);
   const copySelection = (button: HTMLButtonElement) => {
     if (!slate) return copyListSelection(button);
     const ids = selection.get();
@@ -495,7 +502,7 @@ export function ScheduleDestination(p: ScheduleProps) {
         </button>
       )}
     <div className="ck-period-wrap ck-date-block" data-testid="date-block">
-      {team && list && !compact ? (
+      {teamListShown && !compact ? (
         <TeamListNav store={teamTop} games={teamPickGames} atNext={teamAtNext} pick={{ open: datePick, onToggle: () => setDatePick((o) => !o) }} onDate={(d) => teamList.current?.toDate(d)} onToday={() => (jump(), teamList.current?.toNext())} />
       ) : (
         nav && <PeriodNav {...nav} />
@@ -609,9 +616,21 @@ export function ScheduleDestination(p: ScheduleProps) {
     </div>
   );
 
+  // CK-83: zoom from the List remembers its top row; Back puts that row at the top again
+  const zoomTo = (span: ZoomSpan) => {
+    if (list) zoomListTop.current = teamTop.get();
+    setZoom(span);
+  };
+  const zoomBack = () => {
+    if (list && zoomListTop.current) setTeamOpen({ date: zoomListTop.current });
+    setZoom(undefined);
+  };
+
   let body: ReactNode;
   if (team) {
-    body = teamMap ? (
+    body = zoomOn ? (
+      <TeamZoomView data={data} teamId={state.teamId} span={zoomOn} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} tvOnly={state.tvOnly} onBack={zoomBack} backLabel={list ? 'Back to list' : state.teamSpan === 'month' ? 'Back to month' : `Back to ${state.teamSpan === 1 ? 'week' : '2 weeks'}`} />
+    ) : teamMap ? (
       <div className="ck-league-split" {...hoverHandlers(mapHover, mapPin)}>
         <TeamListView {...teamListProps} />
         <div className="ck-map-slot">
@@ -624,8 +643,6 @@ export function ScheduleDestination(p: ScheduleProps) {
       </div>
     ) : list ? (
       <TeamListView {...teamListProps} />
-    ) : zoomOn ? (
-      <TeamZoomView data={data} teamId={state.teamId} span={zoomOn} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} tvOnly={state.tvOnly} onBack={() => setZoom(undefined)} backLabel={state.teamSpan === 'month' ? 'Back to month' : `Back to ${state.teamSpan === 1 ? 'week' : '2 weeks'}`} />
     ) : (
       <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings() : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
     );
@@ -652,28 +669,28 @@ export function ScheduleDestination(p: ScheduleProps) {
   return (
     <DestinationFrame slots={slots} what={what} sub={sub} date={date} options={options} info={leagueKey}>
       {body}
-      {!list && !slate && !compact && nav && <SideArrows nav={nav} />}
-      {selKind && <SelectionBar store={selection} copy={copySelection} zoom={selKind === 'team-calendar' && !zoomOn ? setZoom : undefined} />}
+      {(!list || zoomOn) && !slate && !compact && nav && <SideArrows nav={nav} />}
+      {selKind && <SelectionBar store={selection} copy={copySelection} zoom={team && !zoomOn ? zoomTo : undefined} daysOf={teamListShown ? teamGameDays : undefined} />}
       {slateCapture && (
         <CaptureStage key={slateCapture.cols} onReady={slateCapture.onReady} width={slateImageSize(slateCapture.games.length, slateCapture.cols, slateCapture.card).width} className=" ck-slate-capture">
           <SlateCopy data={data} games={slateCapture.games} cols={slateCapture.cols} cardWidth={slateCapture.card.width} timeZone={timeZone} notes={hideNotes ? undefined : notes} odds={odds?.get(slateCapture.games[0]!.dateEt)} cold={cold?.get(slateCapture.games[0]!.dateEt)} />
         </CaptureStage>
       )}
-      {selCapture && selKind && selKind !== 'league-slate' && <SelectionCopyStage capture={selCapture} kind={selKind} list={list} team={team} teamId={state.teamId} period={nav?.title} p={p} />}
+      {selCapture && selKind && selKind !== 'league-slate' && <SelectionCopyStage capture={selCapture} kind={selKind} list={list && !zoomOn} team={team} teamId={state.teamId} period={nav?.title} p={p} />}
       {capture && (
-        <CaptureStage onReady={capture} width={(list ? (team ? Math.min(size.width, TEAM_LIST_MAX_WIDTH) : listWidth) : size.width) + 2 * CAPTURE_PAD} className={`${compact ? ' ck-compact' : ''}${list ? ' ck-root-fill' : ' ck-root-grow'}`} minHeight={list || compact ? undefined : size.height}>
+        <CaptureStage onReady={capture} width={(list && !zoomOn ? (team ? Math.min(size.width, TEAM_LIST_MAX_WIDTH) : listWidth) : size.width) + 2 * CAPTURE_PAD} className={`${compact ? ' ck-compact' : ''}${list && !zoomOn ? ' ck-root-fill' : ' ck-root-grow'}`} minHeight={(list && !zoomOn) || compact ? undefined : size.height}>
           <div className="ck-capture-head">
             {title && <span className="ck-title">{title}</span>}
             {capturePeriod && <span className="ck-capture-period">{capturePeriod}</span>}
             {state.tvOnly && <span className="ck-capture-filter">TV games only</span>}
             {note && <span className="ck-note">{note}</span>}
           </div>
-          {team && <TeamHeader teamId={state.teamId} compact={compact} period={list ? teamListPeriod : undefined} position={list ? conferencePositions(data).get(state.teamId) : undefined} />}
+          {team && <TeamHeader teamId={state.teamId} compact={compact} period={teamListShown ? teamListPeriod : undefined} position={teamListShown ? conferencePositions(data).get(state.teamId) : undefined} />}
           {team ? (
-            list ? (
-              <TeamListView data={data} teamId={state.teamId} tvOnly={state.tvOnly} showRest={state.showRest && !compact} size={fullHeight} now={now} timeZone={timeZone} month={teamListMonth} monthTo={teamListTo} runs={!compact} />
-            ) : zoomOn ? (
+            zoomOn ? (
               <TeamZoomView data={data} teamId={state.teamId} span={zoomOn} size={size} now={now} today={today} timeZone={timeZone} tvOnly={state.tvOnly} />
+            ) : list ? (
+              <TeamListView data={data} teamId={state.teamId} tvOnly={state.tvOnly} showRest={state.showRest && !compact} size={fullHeight} now={now} timeZone={timeZone} month={teamListMonth} monthTo={teamListTo} runs={!compact} />
             ) : (
               <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} />
             )
