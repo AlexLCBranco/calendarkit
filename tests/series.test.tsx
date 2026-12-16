@@ -110,7 +110,7 @@ describe('where it shows', () => {
     for (const row of rows) expect(row.querySelector('[data-testid="series-chip"]')!.textContent).toBe(seriesChip(leagueSeries(data).get(row.dataset.gameId!)!));
   });
 
-  it('tight views: no chip; the week view line and the Team Calendar card carry the series as their tooltip', () => {
+  it('tight views: no chip, the week view line carries the series as its tooltip; Team Calendar cells show the chip (CK-92)', () => {
     render(<CalendarView data={data} size={{ width: 1840, height: 1000 }} now={NOW} timeZone="UTC" initial={{ mode: 'league', layout: 'calendar', date: '2026-11-15' }} />);
     const lines = document.querySelectorAll<HTMLElement>('.ck-month-game');
     expect(lines.length).toBeGreaterThan(20);
@@ -123,8 +123,13 @@ describe('where it shows', () => {
     render(<CalendarView data={data} size={{ width: 1840, height: 1000 }} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'calendar', teamId: TEAM.LAL }} />);
     const cards = document.querySelectorAll<HTMLElement>('.ck-team-grid .ck-card[data-game-id]');
     expect(cards.length).toBeGreaterThan(5);
-    expect(document.querySelector('.ck-team-grid [data-testid="series-chip"]')).toBeNull();
-    for (const c of cards) expect(c.dataset.tip).toMatch(/^Season series: G\d\/\d · /);
+    // CK-92: every regular-season game's month cell has the chip, on its time line; no tooltip line any more
+    for (const c of cards) {
+      const s = leagueSeries(data).get(c.dataset.gameId!);
+      if (!s) continue;
+      expect(c.querySelector('.ck-mc-top > [data-testid="series-chip"]')!.textContent).toBe(seriesChip(s));
+      expect(c.dataset.tip).toBeUndefined();
+    }
   });
 });
 

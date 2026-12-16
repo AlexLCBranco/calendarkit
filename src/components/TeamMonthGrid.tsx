@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Mo
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { addDays, hasNationalTv, isOver, leagueSeasonLines, monthGridDays, monthOf, nationalTv, opponentSecondNight, seasonMonths, teamGames, type B2BPair, type CalendarData } from '../data/model';
 import { teamThreeInFour, type ThreeInFour } from '../data/scheduleTags';
+import { leagueRematches, leagueSeries, type SeriesGame } from '../data/series';
 import { opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
 import { useFatigueInfo } from './fatigueInfo';
 import { TEAM_BY_ID } from '../data/teams';
@@ -58,6 +59,8 @@ export function probeCard(data: CalendarData, weekView = false, month?: { teamId
   const tif: ThreeInFour = { position: 3, sets: [], merged: { ids: Array(7).fill(''), dates: Array(7).fill('2026-11-01'), days: 11, position: 2 } };
   // and the widest streak ("W10")
   const lines = new Map([[widest.teamId, { streak: { kind: 'W' as const, n: 10 } }]]);
+  // and the season-series chip of a 4-game series' last meeting ("G4/4")
+  const series: SeriesGame = { series: { games: [game, game, game, game], teams: [widest.teamId, widest.teamId] }, n: 4 };
   // and the opponent's fullest line: a record, the widest streak, a travelling back-to-back night, the widest chip, days off
   const opp: OpponentSituation = { teamId: widest.teamId, tricode: WIDEST_TRICODE, record: { wins: 41, losses: 41 }, streak: { kind: 'W', n: 10 }, b2b: { pair, night: 2 }, tif, rest: { days: 10, tier: 'long', tip: '' } };
   if (month) {
@@ -65,9 +68,9 @@ export function probeCard(data: CalendarData, weekView = false, month?: { teamId
     // widest matchup), every chip of both team lines
     const own = data.games.flatMap((x) => [x.homeTeam, x.awayTeam]).find((t) => t.teamId === month.teamId) ?? widest;
     const mGame: ScheduleGame = { ...game, homeTeam: { ...own, score: 188 }, awayTeam: { ...widest, score: 186 } };
-    return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact', month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 } } };
+    return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact', series, month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 } } };
   }
-  return { game, teamId: widest.teamId, b2b: [{ pair, night: 1 }], tif, lines, opp, oppShort: !weekView, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact' };
+  return { game, teamId: widest.teamId, b2b: [{ pair, night: 1 }], tif, lines, opp, oppShort: !weekView, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact', series };
 }
 
 export interface TeamMonthGridProps {
@@ -139,6 +142,9 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
     opp: compact ? undefined : opponentSituation(data, g, teamId),
     oppShort: !weekView,
     month: monthCell ? { fatigue, streak: teamStreak(data, g, teamId) } : undefined,
+    // the season-series chip and its popup (CK-92), as on the Slate; phones keep the tooltip line
+    series: compact ? undefined : leagueSeries(data).get(g.gameId),
+    rematch: compact ? undefined : leagueRematches(data).get(g.gameId),
     now,
     timeZone,
   });
@@ -228,7 +234,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
             <div key={date} className={cls} role="gridcell" data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} data-goto-month={outside(date) && months.has(monthOf(date)) ? monthOf(date) : undefined} style={place(i)} onClick={onClick}>
               {/* week views can cross a month: the 1st says which; a month's dimmed boxes say theirs ("30 Nov") */}
               <span className="ck-daynum">{dayLabel(date)}</span>
-              {g && <GameCard {...cardProps(g)} teamFirst={!compact} awayHome={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={seriesLine(data, g)} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
+              {g && <GameCard {...cardProps(g)} teamFirst={!compact} awayHome={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
               <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
               {g && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
             </div>

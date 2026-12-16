@@ -61,13 +61,6 @@ From the owner, 2026-12-16 ("where are the eye buttons on the slate of calendark
 2. Calendars and lists: a game marked "watched" shows a small filled-eyes mark (the CK-80 watched look) in the team calendar cell (month, 2 weeks, 1 week, zoom), the Team list row and the League list row. "Will watch live / recorded" show the same small eyes in their own CK-80 look. Hover says which ("Watched", "Will watch recorded"). Stay away and one bet do not show there. Read-only there: marks are still set on the Slate. No row or cell grows.
 **Tests:** e2e: notes hidden → eyes on a card, menu opens, mark sticks after reload, card size unchanged against the reference; mark a game watched → its team calendar cell and both list rows show the mark; unmarked games show nothing.
 
-### CK-92 — Team calendar cells: the season-series chip (G1/4)
-**In short:** Every game in a team's calendar shows its "G1/4" chip, with the same pop-up as on the Slate.
-**Batch:** O
-From the owner, 2026-12-16 ("i need the g1/4 button on these cells with the matchups").
-- Month, 2-week and 1-week team calendar cells show the series chip on the matchup line (the zoomed cells already have it), with the usual pop-up of squares and its back-to-back-meeting look. It must fit the month cell without making the matchup text smaller and without a second line; if it cannot, put it on the open team's line at the bottom of the cell.
-**Tests:** e2e: a month cell shows "G2/4" for a known game; hover opens the series pop-up; the page still has no vertical scroll.
-
 ### CK-93 — Team calendar, 1 week and 2 weeks: cells that use their height
 **In short:** In the 1-week and 2-week team calendar the tall day boxes are filled like the zoomed days, with no empty lower half.
 **Batch:** O

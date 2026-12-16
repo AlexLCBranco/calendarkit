@@ -495,6 +495,9 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
           {timeEl}
           {gameChips}
           {otMark}
+          {/* the season-series chip (CK-92): on the time line, the one with room to spare. On the matchup line (no room on
+              a played game) or on the team line (the fullest one is already the widest line) it would make the text smaller */}
+          <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={teamId} />
         </span>
         {matchup}
         {ownLine && (

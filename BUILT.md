@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-92 — Team calendar cells: the season-series chip (G1/4) (v1.139.0)
+  Every game in a team's month, 2-week and 1-week calendar shows its "G2/4" chip on the tip-off line, with the same pop-up of squares as on the Slate; the matchup text keeps its size.
 - CK-84 — Zoomed days: the holiday label no longer covers "Same arena since…" (v1.138.0)
   In a team's zoomed days (from the Calendar or the List), a day label such as "Christmas" or "Cup semifinals" stays in the box's bottom-right corner when that corner is empty, and moves up beside the day's date when it would cover a line; no text is smaller.
 - CK-83 — "Zoom on these days" from the Team List too (v1.137.0)
