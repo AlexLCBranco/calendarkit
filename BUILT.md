@@ -48,6 +48,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 ### Internal
 - CI's Slate comparison names its reference by the full commit id (GitHub refused the short one, so CI failed since v1.134.0); reference moved to v1.144.0 for CK-85/CK-87
+- slate-same reference moved to v1.155.0 (CK-91 changes the notes-hidden Slate on purpose)
 
 ## 2026-12-15
 - CK-81 — Team calendar: every game reads "away @ home" (v1.135.0)
