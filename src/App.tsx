@@ -43,7 +43,7 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
   const layout = p.get('layout');
   return {
     mode: view === 'team' ? 'team' : view === 'league' ? 'league' : view === 'cup' ? 'cup' : view === 'standings' ? 'standings' : view === 'matchup' && p.get('game') ? 'matchup' : undefined,
-    layout: layout === 'list' || layout === 'calendar' || layout === 'slate' ? layout : view === 'team' ? 'calendar' : undefined,
+    layout: layout === 'list' || layout === 'calendar' || layout === 'slate' || layout === 'spots' ? layout : view === 'team' ? 'calendar' : undefined,
     teamId: team?.id,
     date: p.get('date') ?? undefined,
     tvOnly: p.get('tv') === '1' ? true : undefined,
