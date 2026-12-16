@@ -74,9 +74,9 @@ test('the league list says "Fri, Dec 11"; the arrows, the calendar button and To
   await expect(title).toHaveText('Tue, Dec 15');
 });
 
-test('a month keeps "December 2026"; the team list day is short too', async ({ page }) => {
+test('a month keeps "December 2026"; the team list shows its month too (CK-96)', async ({ page }) => {
   await open(page, '?view=team&layout=calendar&team=HOU');
   await expect(page.getByTestId('period-title')).toHaveText('December 2026');
   await open(page, '?view=team&layout=list&team=HOU');
-  await expect(page.getByTestId('team-day-title')).toHaveText(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), [A-Z][a-z]{2} \d{1,2}$/);
+  await expect(page.getByTestId('team-day-title')).toHaveText(/^[A-Z][a-z]+ \d{4}$/);
 });

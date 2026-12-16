@@ -22,7 +22,7 @@ test('Slate from a team on a day it doesn’t play: the day’s Slate with "XXX 
   });
   // the team's list opened on today (a team link's `on=`): with rest rows, its top row is today
   await page.goto(`${APP}?view=team&layout=list&team=${idle}&on=2026-11-15`);
-  await expect(page.getByTestId('team-day-title')).toHaveText(titleFor(page, 'Sunday, November 15, 2026'));
+  await expect(page.getByTestId('team-day-title')).toHaveText('November 2026'); // the month at the top (CK-96)
   await destination(page, 'Slate').click();
   await expect(page.getByTestId('day-title')).toHaveText(titleFor(page, 'Sunday, November 15, 2026'));
   await expect(page.getByTestId('slate-no-team')).toHaveText(`${idle} doesn’t play today`);

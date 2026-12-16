@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-96 — Team list: the date box stops chasing the scroll (v1.140.0)
+  In a team's List the date box shows the month at the top ("‹ December 2026 ›") and changes only when you scroll into another month; ‹ › jump to the first game of the previous / next month, and a day picked in the calendar is scrolled to the top and outlined for a moment.
 - CK-95 — League list: never a left–right scrollbar (v1.139.0)
   The league's game list fits its panel side to side at 1920 and 1366 wide (the row's copy button now sits inside the row, after "↗", with slightly tighter gaps); only up and down scroll, and no text is smaller or hidden.
 - CK-84 — Zoomed days: the holiday label no longer covers "Same arena since…" (v1.138.0)

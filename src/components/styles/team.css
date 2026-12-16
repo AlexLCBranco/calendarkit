@@ -276,3 +276,9 @@
   color: rgb(63 200 216 / 0.7);
   font-weight: 600;
 }
+
+/* CK-96: the row of a day picked in the calendar, outlined for a moment (TeamListView's flash, FLASH_MS) */
+.ck-team-rows > [data-flash] {
+  outline: 2px solid var(--ck-accent);
+  outline-offset: -2px;
+}

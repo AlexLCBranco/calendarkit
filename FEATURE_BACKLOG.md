@@ -85,14 +85,6 @@ From the owner, 2026-12-16 ("the content of these day cells doesnt look aligned"
 - Labels like "Road trip · 2/3" and "Homestand · 3/3" sit inside their row's top-left corner, not across the row's border. "Rest" rows are vertically centred like game rows.
 **Tests:** e2e: on a known pair, the "@" of every game row on a side has the same x (±1 px); no "vs" on the page; the road-trip label's box is inside its row's box.
 
-### CK-96 — Team list: the date box stops chasing the scroll
-**In short:** In a team's List the date box shows the month you are looking at ("‹ December 2026 ›") and no longer flips day by day while you scroll.
-**Batch:** P
-From the owner, 2026-12-16 ("the date picker changing as i scroll on the list is kinda weird").
-- In the Team list the date control shows a month, not a day. It changes only when the top row moves into another month. ‹ › jump to the first game of the previous / next month; the calendar button picks a day and the list scrolls to it and outlines that row for a moment. "Today" scrolls to the next game, as now.
-- The League list keeps its day control as it is.
-**Tests:** e2e: scroll within December → the box still reads December 2026; scroll into January → January 2027; › jumps to February's first game; picking a day scrolls to its row.
-
 ### CK-97 — Past seasons' brackets: the trophy in the middle
 **In short:** A past season's playoff bracket shows the trophy with the champion in its middle, like this season's bracket and the Cup's.
 **Batch:** Q
