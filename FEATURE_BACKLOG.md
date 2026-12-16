@@ -101,13 +101,6 @@ From the owner, 2026-12-16 ("the date picker changing as i scroll on the list is
 - The League list keeps its day control as it is.
 **Tests:** e2e: scroll within December → the box still reads December 2026; scroll into January → January 2027; › jumps to February's first game; picking a day scrolls to its row.
 
-### CK-97 — Past seasons' brackets: the trophy in the middle
-**In short:** A past season's playoff bracket shows the trophy with the champion in its middle, like this season's bracket and the Cup's.
-**Batch:** Q
-From the owner, 2026-12-16.
-- In Standings → a past season, the bracket's centre (the NBA Finals box) gets the same static trophy block as the current bracket and the Cup bracket (CK-50: no animation), with the champion's logo and name under it. The Finals series box stays.
-**Tests:** e2e: 2025-26 shows the trophy block with NYK; every past season with a bracket has it.
-
 ### CK-98 — Past seasons' brackets: the Finals MVP
 **In short:** Under the trophy of a past season's bracket: "Finals MVP: <player>".
 **Batch:** Q

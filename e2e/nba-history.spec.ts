@@ -38,3 +38,26 @@ test('pick 2015-16: standings and bracket render, a series hover shows its games
   await expect(page.getByTestId('standings-table')).toHaveCount(2);
   await expect(page).not.toHaveURL(/season=/);
 });
+
+test('CK-97: a past bracket has the trophy with the champion under the Finals; every past season has it', async ({ page }) => {
+  await page.goto(`${APP}?view=standings&season=2026`);
+  const trophy = page.getByTestId('hist-bracket').getByTestId('hist-trophy');
+  await expect(trophy).toHaveAttribute('data-team', 'NYK');
+  await expect(trophy).toContainText('🏆');
+  await expect(trophy).toContainText('New York');
+  await expect(trophy).toContainText('Knicks');
+  await expect(trophy.locator('img')).toHaveCount(1);
+  // it sits in the Finals column, under the Finals series box, which stays
+  const finalsCol = page.locator('.ck-nh-col[data-round="4"]');
+  await expect(finalsCol.getByTestId('hist-series')).toHaveCount(1);
+  await expect(finalsCol.getByTestId('hist-trophy')).toHaveCount(1);
+  const summary = page.getByTestId('hist-summary');
+  const rows = await summary.locator('tbody tr').count();
+  expect(rows).toBeGreaterThan(20);
+  for (let i = 0; i < rows; i++) {
+    const row = summary.locator('tbody tr').nth(i);
+    const champ = (await row.locator('td').nth(1).textContent())!.trim();
+    await row.getByRole('button').click();
+    await expect(page.getByTestId('hist-trophy'), `row ${i}`).toHaveAttribute('data-team', champ);
+  }
+});

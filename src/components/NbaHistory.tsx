@@ -9,6 +9,7 @@ import { TEAMS, type Team } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useHoverPopup } from '../slate/hoverPopup';
 import { TeamLogo } from './GameCard';
+import './styles/playoff.css';
 
 const SERIES_ATTR = 'data-hist-series';
 const CONFS = ['West', 'East'] as const;
@@ -59,6 +60,23 @@ function SeriesBox({ s, x, focus = false }: { s: HistSeason; x: HistSeries; focu
     <div className={`ck-nh-series${focus ? ' ck-nh-series-focus' : ''}`} data-focus={focus || undefined} tabIndex={0} role="button" aria-label={`${ROUND_NAMES[x.round]}: ${x.a} ${x.wins[0]}, ${x.b} ${x.wins[1]}. Show the games`} {...{ [SERIES_ATTR]: `${x.round}|${x.a}|${x.b}` }} data-testid="hist-series" data-round={x.round}>
       {side(x.a, x.aSeed, x.wins[0])}
       {side(x.b, x.bSeed, x.wins[1])}
+    </div>
+  );
+}
+
+/** The champion under the Finals box: the same static trophy block as this season's bracket. */
+function Trophy({ s, tri }: { s: HistSeason; tri: string }) {
+  const name = s.names[tri] ?? tri;
+  const t = today(tri, name);
+  const city = t && name.slice(0, name.length - t.name.length).trim();
+  return (
+    <div className="ck-po-champ ck-po-champ-set ck-nh-trophy" data-testid="hist-trophy" data-team={tri}>
+      <span aria-hidden="true">🏆</span>
+      {t ? <TeamLogo team={{ teamId: t.id, teamTricode: tri } as ScheduleGame['homeTeam']} link={false} /> : <span className="ck-logo-empty" aria-hidden="true" />}
+      <span className="ck-po-champ-name">
+        {city && <span className="ck-po-champ-city">{city}</span>}
+        {t ? t.name : name}
+      </span>
     </div>
   );
 }
@@ -187,6 +205,7 @@ export default function NbaHistory({ year, onSeason, focus }: { year: number; on
                   {list.map((x) => (
                     <SeriesBox key={`${x.a}|${x.b}`} s={s} x={x} focus={`${x.round}|${x.a}|${x.b}` === focus} />
                   ))}
+                  {round === 4 && <Trophy s={s} tri={finals.winner} />}
                 </div>
               </div>
             );
