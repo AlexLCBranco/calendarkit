@@ -85,14 +85,6 @@ From the owner, 2026-12-16 ("the content of these day cells doesnt look aligned"
 - Labels like "Road trip · 2/3" and "Homestand · 3/3" sit inside their row's top-left corner, not across the row's border. "Rest" rows are vertically centred like game rows.
 **Tests:** e2e: on a known pair, the "@" of every game row on a side has the same x (±1 px); no "vs" on the page; the road-trip label's box is inside its row's box.
 
-### CK-95 — League list: never a left–right scrollbar
-**In short:** The league's game list always fits the width of its panel; only up and down scroll.
-**Batch:** P
-From the owner, 2026-12-16 ("no left right handle here, shit has to fit side to side").
-- At the owner's window (full-size, 1920 wide, with the map beside the list) and down to 1366 wide, every row fits its panel with no horizontal scrollbar. Fit it by tightening gaps and the empty stretch at the row's start first; if that is not enough, the least needed thing goes into the hover (first the conference rank "11th W", then the stretch pill's ordinal "· 3rd"). Text size stays.
-- Rows stay one line (CK-49).
-**Tests:** e2e at 1920 and 1366 wide, on a 13-game night with B2B and stretch chips on both sides: the list's scrollWidth equals its clientWidth.
-
 ### CK-96 — Team list: the date box stops chasing the scroll
 **In short:** In a team's List the date box shows the month you are looking at ("‹ December 2026 ›") and no longer flips day by day while you scroll.
 **Batch:** P
