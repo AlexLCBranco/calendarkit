@@ -175,3 +175,14 @@
   color: var(--ck-muted);
   font-size: 12px;
 }
+/* The champion under a past Finals box: this season's trophy block (playoff.css), a larger logo. */
+.ck-nh-trophy {
+  --ck-logo: 30px;
+}
+.ck-nh-mvp {
+  color: var(--ck-muted);
+  font-size: 12px;
+}
+.ck-nh-mvp b {
+  color: var(--ck-text);
+}

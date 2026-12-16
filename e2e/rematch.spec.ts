@@ -41,5 +41,6 @@ test('the popup of a marked chip names the team', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('?view=league&layout=slate&date=2026-11-04');
   await page.locator('.ck-slate-card').filter({ hasText: 'Cavaliers' }).locator('.ck-series-rematch').hover();
-  await expect(page.getByTestId('rematch-line')).toHaveText(['CLE: back-to-back meeting, also played Mon, Nov 2', 'OKC: back-to-back meeting, also played Mon, Nov 2']);
+  // CK-86: both teams' lines name the same game, so one "Both:" line
+  await expect(page.getByTestId('rematch-line')).toHaveText(['Both: back-to-back meeting, also played Mon, Nov 2']);
 });

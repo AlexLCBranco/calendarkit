@@ -48,7 +48,7 @@ function Widget({ data }: { data: CalendarData }) {
   const tooltip = useTooltip();
   const links = useGameLinksPopup(data);
   return (
-    <div className="ck-root ck-slate-widget" data-testid="slate-widget" style={{ width }} {...tooltip.handlers} onMouseOver={(e) => (tooltip.handlers.onMouseOver(e), links.handlers.onMouseOver(e))} onFocus={(e) => (tooltip.handlers.onFocus(e), links.handlers.onFocus(e))} onMouseLeave={() => (tooltip.handlers.onMouseLeave(), links.handlers.onMouseLeave())}>
+    <div className="ck-root ck-slate-widget" data-testid="slate-widget" style={{ width }} {...tooltip.handlers} onMouseOver={(e) => (tooltip.handlers.onMouseOver(e), links.handlers.onMouseOver(e))} onFocus={(e) => (tooltip.handlers.onFocus(e), links.handlers.onFocus(e))} onMouseLeave={() => (tooltip.handlers.onMouseLeave(), links.handlers.onMouseLeave())} onClick={(e) => (tooltip.handlers.onClick(e), links.handlers.onClick(e))}>
       {one ? <Alone data={data} /> : copy ? <LiveCopy data={data} /> : <SlateDay data={data} date={date} timeZone={timeZone} notes={notes} width={width} gameLink={hoopsjunkieLink} gameMenu />}
       {tooltip.node}
       {links.node}

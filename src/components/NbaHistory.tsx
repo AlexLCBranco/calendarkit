@@ -5,10 +5,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { bracketOf, loadIndex, loadSeason, pastGameUrl, playInLabel, ROUND_NAMES, seasonLabel, type HistGame, type HistIndexRow, type HistRow, type HistSeason, type HistSeries } from '../data/nbaHistory';
+import { finalsMvp } from '../data/finalsMvp';
 import { TEAMS, type Team } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useHoverPopup } from '../slate/hoverPopup';
 import { TeamLogo } from './GameCard';
+import './styles/playoff.css';
 
 const SERIES_ATTR = 'data-hist-series';
 const CONFS = ['West', 'East'] as const;
@@ -59,6 +61,29 @@ function SeriesBox({ s, x, focus = false }: { s: HistSeason; x: HistSeries; focu
     <div className={`ck-nh-series${focus ? ' ck-nh-series-focus' : ''}`} data-focus={focus || undefined} tabIndex={0} role="button" aria-label={`${ROUND_NAMES[x.round]}: ${x.a} ${x.wins[0]}, ${x.b} ${x.wins[1]}. Show the games`} {...{ [SERIES_ATTR]: `${x.round}|${x.a}|${x.b}` }} data-testid="hist-series" data-round={x.round}>
       {side(x.a, x.aSeed, x.wins[0])}
       {side(x.b, x.bSeed, x.wins[1])}
+    </div>
+  );
+}
+
+/** The champion under the Finals box: the same static trophy block as this season's bracket. */
+function Trophy({ s, tri }: { s: HistSeason; tri: string }) {
+  const mvp = finalsMvp(s.year);
+  const name = s.names[tri] ?? tri;
+  const t = today(tri, name);
+  const city = t && name.slice(0, name.length - t.name.length).trim();
+  return (
+    <div className="ck-po-champ ck-po-champ-set ck-nh-trophy" data-testid="hist-trophy" data-team={tri}>
+      <span aria-hidden="true">🏆</span>
+      {t ? <TeamLogo team={{ teamId: t.id, teamTricode: tri } as ScheduleGame['homeTeam']} link={false} /> : <span className="ck-logo-empty" aria-hidden="true" />}
+      <span className="ck-po-champ-name">
+        {city && <span className="ck-po-champ-city">{city}</span>}
+        {t ? t.name : name}
+      </span>
+      {mvp && (
+        <span className="ck-nh-mvp" data-testid="hist-finals-mvp">
+          Finals MVP: <b>{mvp.player}</b>
+        </span>
+      )}
     </div>
   );
 }
@@ -187,6 +212,7 @@ export default function NbaHistory({ year, onSeason, focus }: { year: number; on
                   {list.map((x) => (
                     <SeriesBox key={`${x.a}|${x.b}`} s={s} x={x} focus={`${x.round}|${x.a}|${x.b}` === focus} />
                   ))}
+                  {round === 4 && <Trophy s={s} tri={finals.winner} />}
                 </div>
               </div>
             );
@@ -208,6 +234,7 @@ export default function NbaHistory({ year, onSeason, focus }: { year: number; on
                 <th>Season</th>
                 <th>Champion</th>
                 <th>Finals</th>
+                <th>Finals MVP</th>
                 <th>Runner-up</th>
                 <th>West</th>
                 <th>East</th>
@@ -223,6 +250,7 @@ export default function NbaHistory({ year, onSeason, focus }: { year: number; on
                   </td>
                   <td className="ck-nh-win">{r.champion}</td>
                   <td>{r.finals.join('–')}</td>
+                  <td data-testid="hist-summary-mvp">{finalsMvp(r.year)?.player ?? ''}</td>
                   <td>{r.runnerUp}</td>
                   <td>{r.west}</td>
                   <td>{r.east}</td>
@@ -230,7 +258,7 @@ export default function NbaHistory({ year, onSeason, focus }: { year: number; on
               ))}
             </tbody>
           </table>
-          {champ && <p className="ck-nh-note">From ESPN’s public data, 2001-02 on; game links open that day’s scores on NBA.com.</p>}
+          {champ && <p className="ck-nh-note">From ESPN’s public data, 2001-02 on; game links open that day’s scores on NBA.com. Finals MVPs from NBA.com’s awards list.</p>}
         </section>
       )}
       {pop.node}
