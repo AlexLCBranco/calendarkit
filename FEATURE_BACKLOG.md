@@ -147,17 +147,6 @@ From the owner, 2026-12-16 ("the dead space at the right side of the slate is ki
 Blocked: waits for calendarkit CK-100. What goes in the space at the right of the Slate: A) tonight's Spots, short version (the chips with counts and the teams under each; needs CK-100), B) the map of the night's games (arenas lit, B2B travel drawn), C) both, Spots on top and the map under it, or D) leave it empty?
 **Tests:** e2e at 1920 wide: the panel fills the band, the cards' size and position match the reference; at widths where the band is under 300 px the panel is not shown.
 
-### CK-102 — Travel map: easier to read
-**In short:** The game map fills its frame with the trip, says "both teams already in Boston" in one line, shows time zones and city names, and can show kilometres.
-**Batch:** T
-From the owner, 2026-12-16 ("could these maps be improved somehow in ur professional opinion"); Claude's list, from the WAS @ BOS screenshot.
-1. Frame: the map zooms and centres on the places of this game's legs (both teams, last and next game) with a margin, so they use most of the frame. Today a short trip sits in a corner with half the map empty.
-2. No trip, one line: when a team did not travel, the map shows one label at the arena, "WAS and BOS already here since Mon 14/12" (or one team), instead of a "stayed · 0 mi" line per team and leg. The table under the map keeps its rows.
-3. Orientation for someone who does not know US geography: the other NBA cities as faint dots with their team code, and the four time zones as very light bands with "PT · MT · CT · ET" along the top. Both sit behind the legs and never in a copied image's way (the map is not copied).
-4. Distances: Options gets "Distances: miles / km", miles by default, remembered; it changes the map, its table and every "miles since last game" on the site (zoomed cells, Spots).
-5. The mileage label on a leg never covers a city label; it moves along the line when it would.
-**Tests:** unit: the frame of a short and of a coast-to-coast leg; km conversion; the merged "already here" label. e2e: WAS @ BOS 2026-12-16 shows one "already here" label and "394 mi" (634 km after the switch); time-zone labels present.
-
 ### CK-103 — Share: one button for a link or a picture of exactly what is on screen
 **In short:** A Share button on every page gives a link that opens the same view for anyone, or the view as a picture, in one click.
 **Batch:** U

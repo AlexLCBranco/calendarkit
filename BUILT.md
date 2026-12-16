@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-102 — Travel map: easier to read (v1.139.0)
+  The game map now fills its frame with the trip and its labels, says "WAS and BOS already here since Mon 14/12" in one line instead of a "stayed · 0 mi" per team, names the time zones along the top over light bands, shows the other NBA cities as faint dots, never lets a leg's distance cover a city name, and Options → Distances switches the map, its table and the zoomed days' "miles since last game" to km.
 - CK-84 — Zoomed days: the holiday label no longer covers "Same arena since…" (v1.138.0)
   In a team's zoomed days (from the Calendar or the List), a day label such as "Christmas" or "Cup semifinals" stays in the box's bottom-right corner when that corner is empty, and moves up beside the day's date when it would cover a line; no text is smaller.
 - CK-83 — "Zoom on these days" from the Team List too (v1.137.0)

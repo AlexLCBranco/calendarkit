@@ -16,6 +16,7 @@ import { BigDayLabel } from '../slate/bigDay';
 import { SeriesChip } from '../slate/series';
 import { StreakChip } from '../slate/streakPopup';
 import { CopyButton } from './CopyButton';
+import { distanceText, useDistanceUnit } from './distance';
 import { GameCard, RunLabel, type GameLink } from './GameCard';
 import { fmtDate, useTeamB2B, type WidgetSize } from './widget';
 
@@ -69,6 +70,7 @@ export function TeamZoomView({ data, teamId, span, size, now, today, timeZone, g
   const tif = teamThreeInFour(data, teamId);
   const runs = teamRuns(data, teamId).byGame;
   const series = leagueSeries(data);
+  const unit = useDistanceUnit();
 
   const grid = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState({ key: '', s: 1 });
@@ -196,7 +198,7 @@ export function TeamZoomView({ data, teamId, span, size, now, today, timeZone, g
                     )}
                     {trip && (
                       <span className="ck-zoom-line" data-testid="zoom-miles" data-miles={trip.miles} title={`From the previous game, ${fmtDate(trip.from.dateEt, { weekday: 'short', month: 'short', day: 'numeric' })} (${trip.from.arenaCity ?? ''})`}>
-                        {trip.miles ? `${trip.miles.toLocaleString('en-US')} mi` : 'Same arena'}
+                        {trip.miles ? distanceText(trip.miles, unit) : 'Same arena'}
                         <span className="ck-zoom-muted"> since {tri(trip.from.homeTeam.teamId === teamId ? trip.from.awayTeam.teamId : trip.from.homeTeam.teamId)}</span>
                       </span>
                     )}

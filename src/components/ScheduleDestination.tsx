@@ -36,6 +36,7 @@ import { TeamMonthHead } from './TeamMonthHead';
 import { TeamZoomView } from './TeamZoomView';
 import { addDaysToSpan, parseZoom, spanLength, zoomRange, type ZoomSpan } from '../data/zoom';
 import { setFatigueInfo, useFatigueInfo } from './fatigueInfo';
+import { setDistanceUnit, useDistanceUnit } from './distance';
 import { OptionsIcon, PageRow } from './Header';
 import { createValueStore, useValue, type ValueStore } from './valueStore';
 import { WeekPicker } from './WeekPicker';
@@ -113,6 +114,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   const [datePick, setDatePick] = useState(false);
   const teamPicker = useRef<TeamPickerHandle | null>(null);
   const fatigueOn = useFatigueInfo();
+  const unit = useDistanceUnit();
   // Slate notes: the games' notes, saved in localStorage (notes.ts); "Hide all notes" is a view toggle, on at every
   // load and never stored (as "Show rest days"); the stored notes are untouched by it
   const [notes] = useState(localNotesStore);
@@ -605,6 +607,15 @@ export function ScheduleDestination(p: ScheduleProps) {
           <input type="checkbox" aria-label="Fatigue info" checked={fatigueOn} onChange={(e) => setFatigueInfo(e.target.checked)} /> Fatigue info (Team month)
         </label>
       )}
+      {/* CK-102: how travel distances are written everywhere (maps, their table, the zoomed days) */}
+      <div className="ck-opt-row" role="radiogroup" aria-label="Distances" title="How travel distances are written: on the maps, in their table and in the zoomed days">
+        Distances:
+        {(['mi', 'km'] as const).map((u) => (
+          <label key={u} className="ck-check ck-opt-radio">
+            <input type="radio" name="ck-distance" aria-label={u === 'mi' ? 'miles' : 'km'} checked={unit === u} onChange={() => setDistanceUnit(u)} /> {u === 'mi' ? 'miles' : 'km'}
+          </label>
+        ))}
+      </div>
     </PopoverButton>
   );
 
