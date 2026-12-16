@@ -6,14 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-88 — A click keeps any hover pop-up open
-**In short:** Click a chip or text that has a pop-up (3in4, the streak, G1/4, rest, B2B…) and the pop-up stays until you click somewhere else.
-**Batch:** M
-From the owner, 2026-12-16 ("if i click one of these texts the popup should stay on the screen until i click somewhere else … for all buttons, for all texts with a pop up like that").
-- Today only the Standings cells' game lists pin on a click. Make it the rule for every hover pop-up on the site and in the Slate widget (stretch, streak, season series, rest, B2B, Cup squares, holiday labels, TV, record…): a click on the thing pins its pop-up; it then closes only on a click outside it, on Escape, or on a second click on the same thing. Hovering still opens and closes it as today when not pinned. One pop-up at a time stays the rule: pinning another closes the first.
-- Where the thing is also a link (a team name goes to its schedule, a game square goes to the game), the link keeps winning: those are not pinned by the click. Rows inside a pinned pop-up stay clickable.
-**Tests:** e2e: click a 3in4 pill, move the pointer away, the pop-up is still there; click elsewhere, it closes; Escape closes; clicking a second chip moves the pin; a team-name click still navigates.
-
 ### CK-89 — Remove the Quick standings button from the header
 **In short:** The small table button at the top right (Quick standings) is gone; Standings stays one click away in the main tabs.
 **Batch:** N

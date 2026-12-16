@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-88 — A click keeps any hover pop-up open (v1.142.0)
+  Clicking a chip or text with a pop-up (3in4, the streak, G1/4, rest, B2B, Cup squares, holiday labels…) keeps its pop-up on screen until you click somewhere else, press Escape or click it again; team names and game links still go where they always went.
 - CK-87 — Rest box and stretch pill line up by their centres (v1.141.0)
   In the list rows and the Slate cards, the "2d" rest box and the B2B badge are now exactly as tall as the "3in4 · 3rd" pill beside them, so they sit on one line instead of a pixel above or below it.
 - CK-86 — Series pop-up: one "Both:" line for the same back-to-back meeting (v1.140.0)

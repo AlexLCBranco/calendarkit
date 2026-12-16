@@ -588,6 +588,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         onFocus={(e) => (tooltip.handlers.onFocus(e), series.handlers.onFocus(e), streakPop.handlers.onFocus(e), gameLinksPop.handlers.onFocus(e), cupPop.handlers.onFocus(e))}
         onMouseLeave={() => (tooltip.handlers.onMouseLeave(), series.handlers.onMouseLeave(), streakPop.handlers.onMouseLeave(), gameLinksPop.handlers.onMouseLeave(), cupPop.handlers.onMouseLeave())}
         onBlur={tooltip.handlers.onBlur}
+        // CK-88: a click pins the clicked thing's pop-up (each hook acts only on its own elements)
+        onClick={(e) => (tooltip.handlers.onClick(e), series.handlers.onClick(e), streakPop.handlers.onClick(e), gameLinksPop.handlers.onClick(e), cupPop.handlers.onClick(e))}
         onScrollCapture={onScrollCapture}
       >
         {/* The pinned header (CK-48; the same on every page, never changing height): ← →, the app's name, the main
