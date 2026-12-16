@@ -61,3 +61,12 @@ test('CK-97: a past bracket has the trophy with the champion under the Finals; e
     await expect(page.getByTestId('hist-trophy'), `row ${i}`).toHaveAttribute('data-team', champ);
   }
 });
+
+test('CK-98: a past bracket shows the Finals MVP under the trophy, and the champions table has the column', async ({ page }) => {
+  await page.goto(`${APP}?view=standings&season=2016`);
+  await expect(page.getByTestId('hist-trophy').getByTestId('hist-finals-mvp')).toHaveText('Finals MVP: LeBron James');
+  const summary = page.getByTestId('hist-summary');
+  await expect(summary.locator('thead th').nth(3)).toHaveText('Finals MVP');
+  const row = summary.locator('tbody tr', { has: page.getByRole('button', { name: '2025-26' }) });
+  await expect(row.getByTestId('hist-summary-mvp')).toHaveText('Jalen Brunson');
+});

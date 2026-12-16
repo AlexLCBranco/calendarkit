@@ -101,14 +101,6 @@ From the owner, 2026-12-16 ("the date picker changing as i scroll on the list is
 - The League list keeps its day control as it is.
 **Tests:** e2e: scroll within December → the box still reads December 2026; scroll into January → January 2027; › jumps to February's first game; picking a day scrolls to its row.
 
-### CK-98 — Past seasons' brackets: the Finals MVP
-**In short:** Under the trophy of a past season's bracket: "Finals MVP: <player>".
-**Batch:** Q
-From the owner, 2026-12-16.
-- A small static file of Finals MVPs for every season the Standings history covers (the award starts with the 1969 Finals; earlier seasons show nothing). Take the names from the NBA's own awards list and check them against Basketball-Reference; write the source and the date in the file. Never fill a season from memory: a season you cannot confirm stays empty and is named in the report.
-- Shown under the champion in the trophy block (CK-97) and as a column in the "Champions and conference winners" table.
-**Tests:** unit: every season from 1968-69 to the last finished one has a name or is listed as unconfirmed; e2e: a past bracket shows "Finals MVP".
-
 ### CK-99 — Standings simulator: move teams or play the games yourself
 **In short:** While the season is on, "If the season ended today" gets a Simulate mode: drag teams up and down the table, or click winners of the games left, and the bracket follows.
 **Batch:** R
