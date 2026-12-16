@@ -29,6 +29,18 @@ export const rematchLine = (r: Rematch) =>
   `${tri(r.teamId)}: back-to-back meeting, ${[r.prev && `also played ${dayShort(r.prev.dateEt)}`, r.next && `plays again ${dayShort(r.next.dateEt)}`].filter(Boolean).join(', ')}`;
 
 /**
+ * The lines for a game's back-to-back meetings (CK-86): one per team, or a single "Both: back-to-back meeting, play
+ * again Fri, Dec 18" when both teams' lines name the same games (the same "also played" and the same "plays again").
+ */
+export function rematchLines(rs: readonly Rematch[] | undefined): string[] {
+  if (!rs?.length) return [];
+  const [a, b] = rs;
+  if (rs.length === 2 && a && b && a.prev?.gameId === b.prev?.gameId && a.next?.gameId === b.next?.gameId)
+    return [`Both: back-to-back meeting, ${[a.prev && `also played ${dayShort(a.prev.dateEt)}`, a.next && `play again ${dayShort(a.next.dateEt)}`].filter(Boolean).join(', ')}`];
+  return rs.map(rematchLine);
+}
+
+/**
  * The chip for a game (leagueSeries(data).get(gameId)), or nothing when it isn't in a series. `rematch`: the game's
  * back-to-back meetings (leagueRematches); the chip is marked (its look only, never its size) when a team counted has
  * one — `focus`: a team's own views, where only that team counts.
@@ -37,7 +49,7 @@ export function SeriesChip({ s, gameId, rematch, focus }: { s?: SeriesGame; game
   if (!s) return null;
   const marked = rematchesShown(rematch, focus);
   return (
-    <span className={`ck-series${marked.length ? ' ck-series-rematch' : ''}`} data-series-game={gameId} data-testid="series-chip" data-rematch={marked.length ? marked.map((r) => tri(r.teamId)).join(' ') : undefined} tabIndex={0} aria-label={`Meeting ${s.n} of ${s.series.games.length} this season. ${seriesStatus(s.series, tri)}${marked.map((r) => `. ${rematchLine(r)}`).join('')}`}>
+    <span className={`ck-series${marked.length ? ' ck-series-rematch' : ''}`} data-series-game={gameId} data-testid="series-chip" data-rematch={marked.length ? marked.map((r) => tri(r.teamId)).join(' ') : undefined} tabIndex={0} aria-label={`Meeting ${s.n} of ${s.series.games.length} this season. ${seriesStatus(s.series, tri)}${rematchLines(marked).map((l) => `. ${l}`).join('')}`}>
       {seriesChip(s)}
     </span>
   );
@@ -263,9 +275,9 @@ function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: S
         </span>
       </div>
       {!back &&
-        rematch?.map((r) => (
-          <div key={r.teamId} className="ck-series-rematch-line" data-testid="rematch-line">
-            {rematchLine(r)}
+        rematchLines(rematch).map((line) => (
+          <div key={line} className="ck-series-rematch-line" data-testid="rematch-line">
+            {line}
           </div>
         ))}
       <div className="ck-series-row">

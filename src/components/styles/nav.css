@@ -49,11 +49,9 @@
 .ck-head-end .ck-copy {
   width: 32px;
 }
+/* the Schedule's switches in the shell's Options popover: laid out as the popover's own rows */
 .ck-bar-options {
-  display: inline-flex;
-}
-.ck-bar-options:empty {
-  display: none;
+  display: contents;
 }
 /* CK-48: top row: the app's name, then the four main sections in the middle, always all on screen */
 .ck-app-name {

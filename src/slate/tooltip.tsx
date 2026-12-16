@@ -3,7 +3,7 @@
 import { atMark, neutralProps } from './matchupLink';
 import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { teamLogo } from '../data/teams';
-import { claimPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
+import { claimPopup, onLink, pinPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useLive } from './live';
 import { drawScaled, popScale } from './popScale';
@@ -111,17 +111,25 @@ function DayStrip({ days, games }: { days: string; games?: ReadonlyMap<string, S
  * `games` gives the strip its matchups (none: plain squares). Streaks and series chips have their own popups, so the
  * tooltip ignores them (also inside an element with a tip). Open and "has a strip" are kept in refs too: a fast sweep
  * fires the next mouseover before React re-renders. One popup at a time across every hook (popupGate).
+ * CK-88: a click on the element pins its tip — it stays when the pointer leaves, until Escape, a click outside it or
+ * another click on the element; a click on another tipped element moves the pin; a click on a link pins nothing.
+ * While pinned, a scroll moves it with its element (it closes when the element is gone).
  */
 export function useTooltip(games?: StripGames) {
   const [tip, setTip] = useState<{ text: string; days?: string; ids?: string; x: number; top: number; bottom: number; /** --slate-pop-scale (CK-66) */ s: number }>();
   const ref = useRef<HTMLDivElement>(null);
   const closer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const shown = useRef<'plain' | 'days'>(undefined);
+  /** the pinned tip's element (CK-88) */
+  const pinned = useRef<Element>(undefined);
+  const [isPinned, setPinned] = useState(false);
   const [hide] = useState(() => {
     const h = () => {
       clearTimeout(closer.current);
       if (!shown.current) return;
       shown.current = undefined;
+      pinned.current = undefined;
+      setPinned(false);
       releasePopup(h);
       setTip(undefined);
     };
@@ -130,18 +138,17 @@ export function useTooltip(games?: StripGames) {
   const keep = () => clearTimeout(closer.current);
   const later = () => {
     keep();
+    if (pinned.current) return;
     closer.current = setTimeout(hide, STRIP_CLOSE_MS);
   };
-  // leaving: a tip with a strip stays for the trip into it, a plain one goes at once
-  const leave = () => (shown.current === 'days' ? later() : hide());
-  const show = (e: SyntheticEvent) => {
-    const target = e.target as Element;
-    if (ref.current?.contains(target)) return keep();
+  // leaving: a tip with a strip stays for the trip into it, a plain one goes at once; a pinned one stays
+  const leave = () => (pinned.current ? keep() : shown.current === 'days' ? later() : hide());
+  const tipOf = (target: Element) => {
     const el = target.closest?.('[data-tip]');
     // A streak or a series chip has its popup instead
-    if (!el || target.closest?.('[data-streak], [data-series-game]')) return leave();
-    keep();
-    claimPopup(hide);
+    return !el || target.closest?.('[data-streak], [data-series-game]') ? undefined : el;
+  };
+  const place = (el: Element) => {
     const r = el.getBoundingClientRect();
     const text = el.getAttribute('data-tip')!;
     const days = el.getAttribute('data-tip-days') ?? undefined;
@@ -149,6 +156,30 @@ export function useTooltip(games?: StripGames) {
     shown.current = days ? 'days' : 'plain';
     const s = popScale(el);
     setTip((t) => (t && t.text === text && t.days === days && t.x === r.left + r.width / 2 && t.top === r.top && t.s === s ? t : { text, days, ids, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, s }));
+  };
+  const show = (e: SyntheticEvent) => {
+    const target = e.target as Element;
+    if (ref.current?.contains(target)) return keep();
+    const el = tipOf(target);
+    if (!el) return leave();
+    // pinned: another element's tip waits for the pin to end, and so does a hover while another hook's popup is pinned
+    if (pinned.current && pinned.current !== el) return;
+    if (!claimPopup(hide)) return;
+    keep();
+    place(el);
+  };
+  const click = (e: SyntheticEvent) => {
+    const target = e.target as Element;
+    if (ref.current?.contains(target) || onLink(target)) return;
+    const el = tipOf(target);
+    if (!el) return;
+    if (pinned.current === el) return hide();
+    claimPopup(hide, true);
+    keep();
+    place(el);
+    pinned.current = el;
+    setPinned(true);
+    pinPopup(hide, true);
   };
   useLayoutEffect(() => {
     const el = ref.current;
@@ -164,15 +195,36 @@ export function useTooltip(games?: StripGames) {
   });
   useEffect(() => {
     if (!tip) return;
-    window.addEventListener('scroll', hide, true);
-    return () => window.removeEventListener('scroll', hide, true);
-  }, [tip, hide]);
+    // a pinned tip follows its element; an unpinned one closes
+    const scrolled = () => {
+      const el = pinned.current;
+      if (el?.isConnected) place(el);
+      else hide();
+    };
+    window.addEventListener('scroll', scrolled, true);
+    return () => window.removeEventListener('scroll', scrolled, true);
+  });
+  // a pinned tip closes on Escape and on a press outside it and its element
+  useEffect(() => {
+    if (!isPinned) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && hide();
+    const outside = (e: PointerEvent) => {
+      const t = e.target as Element;
+      if (!ref.current?.contains(t) && !pinned.current?.contains(t)) hide();
+    };
+    window.addEventListener('keydown', esc);
+    window.addEventListener('pointerdown', outside, true);
+    return () => {
+      window.removeEventListener('keydown', esc);
+      window.removeEventListener('pointerdown', outside, true);
+    };
+  }, [isPinned, hide]);
   useEffect(() => hide, [hide]);
   const strip = tip?.days && tip.ids && games ? games(tip.ids.split(' ')) : undefined;
   return {
-    handlers: { onMouseOver: show, onFocus: show, onMouseLeave: leave, onBlur: hide },
+    handlers: { onMouseOver: show, onFocus: show, onMouseLeave: leave, onBlur: () => (pinned.current ? undefined : hide()), onClick: click },
     node: tip && (
-      <div ref={ref} className={`ck-tooltip${tip.days ? ' ck-tooltip-days' : ''}`} role="tooltip" data-testid="tooltip" data-capture-exclude="true" onMouseEnter={keep} onMouseLeave={later}>
+      <div ref={ref} className={`ck-tooltip${tip.days ? ' ck-tooltip-days' : ''}`} role="tooltip" data-testid="tooltip" data-pinned={isPinned || undefined} data-capture-exclude="true" onMouseEnter={keep} onMouseLeave={later}>
         {tip.text}
         {tip.days && <DayStrip days={tip.days} games={strip} />}
       </div>

@@ -1,0 +1,187 @@
+/* Spots (CK-100): the chips with counts, then one table, a row per team, a game's two rows together (a thin line
+   between games). Unusual values in the site's colours: B2B yellow, the 3-in-4 stretch purple, rest teal, road trips
+   the runs' pink, the more rested side green. The table is only as wide as its columns: never a left-right scrollbar. */
+.ck-spots {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ck-spots-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 2px 0 8px;
+  font-size: 13px;
+}
+.ck-spots-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ck-spot-chip[aria-pressed='true'],
+.ck-spots-week[aria-pressed='true'] {
+  border-color: var(--ck-accent);
+  background: rgb(78 161 255 / 0.16);
+}
+.ck-spot-chip:disabled {
+  opacity: 0.35;
+}
+.ck-spots-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.ck-spots-table {
+  --ck-logo: 18px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ck-spots-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ck-bg);
+  text-align: left;
+  border-bottom: 1px solid var(--ck-border);
+  padding: 0;
+}
+.ck-spots-sort {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ck-muted);
+  background: none;
+  border: 0;
+  padding: 4px 8px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ck-spots-sort:hover,
+.ck-spots-table th[aria-sort] .ck-spots-sort {
+  color: var(--ck-text);
+}
+.ck-spots-table td {
+  padding: 3px 8px;
+  height: 26px;
+}
+.ck-spots-game + .ck-spots-game .ck-spots-row:first-child td {
+  border-top: 1px solid var(--ck-border);
+}
+.ck-spots-row:hover td {
+  background: var(--ck-surface);
+}
+.ck-spots-time {
+  color: var(--ck-muted);
+  min-width: 5.5em;
+}
+.ck-spots-time a {
+  color: inherit;
+}
+.ck-spots-teamcell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ck-spots-tri {
+  font-weight: 700;
+  color: var(--ck-text);
+  text-decoration: none;
+}
+.ck-spots-tri:hover {
+  text-decoration: underline;
+}
+.ck-spots-team .ck-spots-tri {
+  min-width: 2.6em;
+}
+.ck-spots-rec {
+  color: var(--ck-muted);
+  text-decoration: none;
+  min-width: 3.4em;
+}
+.ck-spots-at {
+  color: var(--ck-muted);
+}
+.ck-spot-val {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  line-height: 20px;
+  color: var(--ck-text);
+}
+.ck-spot-rest-short {
+  color: var(--ck-rest);
+}
+.ck-spot-rest-long {
+  background: var(--ck-rest);
+  color: #062226;
+  font-weight: 700;
+}
+.ck-spot-b2b {
+  color: var(--ck-b2b);
+  border: 1px solid rgb(245 224 66 / 0.5);
+}
+.ck-spot-b2b-2 {
+  background: var(--ck-b2b);
+  color: #1f1a02;
+  font-weight: 700;
+}
+.ck-spot-stretch {
+  background: #2a2140;
+  color: #c4b5fd;
+  border: 1px solid #4c3d75;
+}
+.ck-spot-stretch-long {
+  background: #3a2160;
+  color: #e9d5ff;
+  border-color: #7c4dcc;
+  font-weight: 700;
+}
+.ck-spot-road {
+  color: var(--ck-road);
+}
+.ck-spot-home {
+  color: var(--ck-home);
+}
+.ck-spot-road-long {
+  border: 1px solid var(--ck-road);
+  font-weight: 700;
+}
+.ck-spot-far {
+  border: 1px solid var(--ck-muted);
+  font-weight: 700;
+}
+.ck-spots-tz {
+  color: var(--ck-muted);
+}
+.ck-spot-edge-plus {
+  color: var(--ck-tv);
+}
+.ck-spot-edge-minus {
+  color: var(--ck-muted);
+}
+.ck-spot-edge-big {
+  background: var(--ck-tv);
+  color: #04170f;
+  font-weight: 700;
+}
+.ck-spots-week-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ck-spots-week-list li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ck-border);
+}
+.ck-spots-week-day {
+  font-weight: 700;
+  display: inline-block;
+  min-width: 4em;
+}

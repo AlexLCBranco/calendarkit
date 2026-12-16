@@ -6,52 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-85 — Slate header: the day of the week
-**In short:** The Slate's top line reads "SLATE · Wed 16-12 · NBA", with the weekday before the date.
-**Batch:** M
-From the owner, 2026-12-16 ("include the day of the week here").
-- The header line of every Slate (the site's Slate page, the widget, the copied image) gets the short weekday of that night, in English, before the date: `SLATE · Wed 16-12 · NBA`. The weekday is the night's own day (the same day the date shows).
-- Same change in the shared header function, so a combined Slate reads `SLATE · Wed 16-12 · NBA + Football`. Nothing else on the line moves or changes size.
-**Tests:** unit: the header label for 2026-12-16 is "SLATE · Wed 16-12 · NBA", and with two sports. e2e: the Slate page shows it.
-
-### CK-86 — Series pop-up: one line when both teams have the same back-to-back meeting
-**In short:** The season-series pop-up says "Both: back-to-back meeting, play again Fri, Dec 18" once, not one line per team.
-**Batch:** M
-From the owner, 2026-12-16 (LAL – MIN pop-up showed the same sentence twice).
-- When both teams' back-to-back-meeting lines say the same thing (same "also played" day and / or same "plays again" day), show one line: `Both: back-to-back meeting, play again Fri, Dec 18` (or `Both: back-to-back meeting, also played Tue, Nov 18`, or both parts joined as today).
-- When only one team has it, or the two lines differ, nothing changes.
-**Tests:** unit: two equal entries give one "Both:" line; one entry, and two different entries, keep today's text.
-
-### CK-87 — Rest chip and stretch chip line up by their centres
-**In short:** In the list rows and the Slate cards, the "2d" / "3d" rest box sits at the same height as the "3in4 · 3rd" pill next to it.
-**Batch:** M
-From the owner, 2026-12-16 (screenshot of the league list: the rest box sits lower / higher than the pills).
-- Everywhere a rest chip (2d, 3d…), a B2B chip, the home / plane icons and a stretch pill (3in4, 4in6, 6in9, 7in11) share a line, their vertical centres are on one line, and so is the W/L streak text beside them. No size changes.
-**Tests:** e2e: in a league-list row and on a Slate card, the centre of the rest chip and of the stretch pill differ by at most 1 px.
-
-### CK-88 — A click keeps any hover pop-up open
-**In short:** Click a chip or text that has a pop-up (3in4, the streak, G1/4, rest, B2B…) and the pop-up stays until you click somewhere else.
-**Batch:** M
-From the owner, 2026-12-16 ("if i click one of these texts the popup should stay on the screen until i click somewhere else … for all buttons, for all texts with a pop up like that").
-- Today only the Standings cells' game lists pin on a click. Make it the rule for every hover pop-up on the site and in the Slate widget (stretch, streak, season series, rest, B2B, Cup squares, holiday labels, TV, record…): a click on the thing pins its pop-up; it then closes only on a click outside it, on Escape, or on a second click on the same thing. Hovering still opens and closes it as today when not pinned. One pop-up at a time stays the rule: pinning another closes the first.
-- Where the thing is also a link (a team name goes to its schedule, a game square goes to the game), the link keeps winning: those are not pinned by the click. Rows inside a pinned pop-up stay clickable.
-**Tests:** e2e: click a 3in4 pill, move the pointer away, the pop-up is still there; click elsewhere, it closes; Escape closes; clicking a second chip moves the pin; a team-name click still navigates.
-
-### CK-89 — Remove the Quick standings button from the header
-**In short:** The small table button at the top right (Quick standings) is gone; Standings stays one click away in the main tabs.
-**Batch:** N
-From the owner, 2026-12-16 ("this standings button on calendarkit can be deleted").
-- Remove the header's Quick standings icon button and its pop-up. If nothing else opens that pop-up, remove its code too; if something else does (say so in the report), leave that way working.
-- The other header buttons keep their order and close the gap.
-**Tests:** e2e: no Quick standings button on any page; the Standings tab still opens Standings.
-
-### CK-90 — Option to hide the Cup tab
-**In short:** Options (the sliders button) has "Hide the Cup tab"; when on, the Cup tab leaves the main tabs.
-**Batch:** N
-From the owner, 2026-12-16 ("once the nba cup ends that information isnt really useful daily").
-- Options gets a switch "Hide the Cup tab", off by default, remembered in the browser. The sliders button must be in the header on every page for this (today it is the Schedule's): on pages with no other option it shows this one.
-- When on: the Cup tab is not in the main tabs. The Cup pages still open from "Go anywhere", from links (Cup chips, Cup squares, history) and from their address; while one is open the Cup tab shows, lit, and leaves again when you go elsewhere.
-**Tests:** e2e: switch on → three tabs, kept after reload; a Cup link still opens the Cup; switch off → four tabs.
 
 ### CK-91 — Slate eyes with notes hidden, and watched games marked on the calendars
 **In short:** The eyes are on every Slate card even with notes hidden, and a game you marked as watched shows a small eyes mark on the team calendar and the lists.
@@ -59,6 +13,7 @@ From the owner, 2026-12-16 ("once the nba cup ends that information isnt really 
 From the owner, 2026-12-16 ("where are the eye buttons on the slate of calendarkit … also display on the calendar in general, like yo i have watched this game"). Why they are missing: the marks sit inside the note box, and the Slate opens with notes hidden (CK-55, CK-72). Part 2 takes the "watched" half of idea I-13.
 1. Slate, notes hidden: each card shows its marks spot (eyes, with stay away / one bet when set) and it opens the same marks menu. The card and the Slate keep their size exactly (owner's rule of 2026-12-10); put it in space that is already empty on the card. If no spot fits on every card (TV card, Cup card, live card) without growing it, stop and add a `Blocked:` note with a picture of the choices. With notes shown, nothing changes.
 2. Calendars and lists: a game marked "watched" shows a small filled-eyes mark (the CK-80 watched look) in the team calendar cell (month, 2 weeks, 1 week, zoom), the Team list row and the League list row. "Will watch live / recorded" show the same small eyes in their own CK-80 look. Hover says which ("Watched", "Will watch recorded"). Stay away and one bet do not show there. Read-only there: marks are still set on the Slate. No row or cell grows.
+Blocked: with notes hidden, the only spot that is empty on every card (TV, Cup group, Cup knockout, plain; at 1280 and 1920 wide) is the end of the time column's second line, after "↗ G2/4": about 21 × 13 px, room for one small eyes icon but not the eyes with stay away / one bet beside them. Which do you want: A) small eyes there, one icon (stay away / one bet only in its hover and the menu), the card unchanged — pictures `docs/backlog-img/CK-91-A-cup.png`, `docs/backlog-img/CK-91-A-plain.png` (eyes in each state: unset faint, will live, will recorded, watched live, watched recorded); B) full-size marks at the card's bottom right, the card one line taller (78 → 104 px, against the 2026-12-10 rule) — picture `docs/backlog-img/CK-91-B-plain.png`; or C) no eyes while notes are hidden: build part 2 only?
 **Tests:** e2e: notes hidden → eyes on a card, menu opens, mark sticks after reload, card size unchanged against the reference; mark a game watched → its team calendar cell and both list rows show the mark; unmarked games show nothing.
 
 ### CK-92 — Team calendar cells: the season-series chip (G1/4)
@@ -86,29 +41,6 @@ From the owner, 2026-12-16 ("the content of these day cells doesnt look aligned"
 **Tests:** e2e: on a known pair, the "@" of every game row on a side has the same x (±1 px); no "vs" on the page; the road-trip label's box is inside its row's box.
 
 
-### CK-99 — Standings simulator: move teams or play the games yourself
-**In short:** While the season is on, "If the season ended today" gets a Simulate mode: drag teams up and down the table, or click winners of the games left, and the bracket follows.
-**Batch:** R
-From the owner, 2026-12-16 ("a simulator mode … change the standings myself by dragging teams or simulating games"). Builds on CK-45 (the clickable bracket) and CK-46 (saved scenarios). Table and bracket stay on screen together (owner's rule from the football simulator, 2026-11-05).
-- A "Simulate" switch on the page, only while the regular season is not over. Off: the page is as today.
-- Way 1, drag: in Simulate, a team row in West or East can be dragged to another place in its own conference. The table shows the new order, the play-in and first-round boxes refill from it, and a "Your order" mark shows on the table. Records are not changed by a drag.
-- Way 2, play the games: a panel lists the games left, day by day from the next one, 7 days at a time with ‹ ›. Click a team to make it the winner (click again to clear). Records, GB and the order recompute at once with the site's normal tie-break rules, and the bracket follows. A quick-fill menu: "Rest of season: better record wins" and "Clear my picks". Filled games are marked as picks, never mistaken for results.
-- A drag after picks keeps the picked records and only overrides the order; "Reset" clears both. Saving and loading use the scenario bar (CK-46) and keep order and picks.
-- Nothing here is a forecast: no percentages, no ratings.
-**Tests:** unit: picks change records and order with tie-breaks; quick-fill; a drag overrides the order only. e2e: drag the 7th seed to 5th → first-round boxes change; pick a winner → W-L changes; save, reload, load → same; Simulate off → today's page.
-
-### CK-100 — "Spots": who is tired, rested or on a long trip tonight
-**In short:** A new page next to the Slate lists every team playing that night with its rest, back-to-back night, busy stretch, road trip and miles, and counts the unusual ones at the top.
-**Batch:** S
-From the owner, 2026-12-16 ("a place where i get to see teams with abnormal rest and teams on the second leg of a b2b or teams on a long road trip").
-- Slate section, second row: "Slate | Spots". Spots uses the Slate's day and its ‹ › / calendar / Today.
-- Top line, chips with counts, each a filter (click again to clear): "2nd night of a B2B (4)" · "3+ days rest (2)" · "Rest edge 2+ days (1)" · "4th game or later of a road trip (1)" · "6in9 or 7in11 (2)" · "1,000+ miles since last game (1)". A chip with 0 is greyed.
-- Under it one table, one row per team playing, the two teams of a game on neighbouring rows with a thin separator per game: time · team (logo, code, record, streak) · opponent with @ / vs · days of rest · B2B (night, HH/HA/AH/AA) · stretch (3in4 · 3rd…) · run ("Road trip 3/5", "Homestand 2/4") · miles since last game and time-zone change · rest edge against the opponent ("+2 days", green for the more rested side). Unusual values use the site's existing colours (B2B yellow, stretch purple, rest teal). Sort by tip-off time; a click on a column header sorts by it.
-- No single "difficulty" number and no score (owner, 2026-11-21: shallow stats are worse than none).
-- Clicks follow the site's rule: team → its calendar, the row's time → the game's page, chips have their usual pop-ups.
-- A "Next 7 days" switch shows the same chips' teams day by day, as a short list per day ("Thu 17: SAS 2nd night at TOR · …"), to plan ahead.
-- All from data the site already has (rest, fatigue, runs, travel); no new request.
-**Tests:** unit: the six counts on a fixture night; rest edge. e2e: 2026-12-16 lists 26 teams; the "2nd night of a B2B" chip keeps CLE and SAS (DAL and IND are on their 1st night); a team click opens its calendar; no horizontal scrollbar at 1920 and 1366.
 
 ### CK-101 — Slate page: use the empty space at the right
 **In short:** The empty band at the right of the Slate's three columns gets something useful instead of nothing.
