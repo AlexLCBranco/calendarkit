@@ -6,13 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-87 — Rest chip and stretch chip line up by their centres
-**In short:** In the list rows and the Slate cards, the "2d" / "3d" rest box sits at the same height as the "3in4 · 3rd" pill next to it.
-**Batch:** M
-From the owner, 2026-12-16 (screenshot of the league list: the rest box sits lower / higher than the pills).
-- Everywhere a rest chip (2d, 3d…), a B2B chip, the home / plane icons and a stretch pill (3in4, 4in6, 6in9, 7in11) share a line, their vertical centres are on one line, and so is the W/L streak text beside them. No size changes.
-**Tests:** e2e: in a league-list row and on a Slate card, the centre of the rest chip and of the stretch pill differ by at most 1 px.
-
 ### CK-88 — A click keeps any hover pop-up open
 **In short:** Click a chip or text that has a pop-up (3in4, the streak, G1/4, rest, B2B…) and the pop-up stays until you click somewhere else.
 **Batch:** M
