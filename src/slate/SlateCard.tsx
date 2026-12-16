@@ -189,7 +189,7 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
   );
 }
 
-/** The header line across the top of the grid ("SLATE · 18-11 · NBA"), on screen, in copies and in host widgets; its
+/** The header line across the top of the grid ("SLATE · Wed 18-11 · NBA"), on screen, in copies and in host widgets; its
     controls (countdown, Underdog) only where it is shown live. */
 function SlateHeader({ date, data, countdown, timeZone }: { date: string; data: CalendarData; /** The night's games for the "⏱ Countdown" button; none: no button (images) */ countdown?: readonly ScheduleGame[]; timeZone?: string }) {
   return (

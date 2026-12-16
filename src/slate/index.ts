@@ -16,7 +16,7 @@ export { CountdownLink } from './CountdownLink';
 export { UnderdogLink, UNDERDOG_TIP } from './UnderdogLink';
 export { countdownName, countdownTarget, countdownUrl, HALFTIME_TIMER_URL, type CountdownTarget } from './countdown';
 export { gameLinkUrl, hoopsjunkieLink, UNDERDOG_URL, type GameLink } from './links';
-// "SLATE · 18-11 · NBA" — the header line's text; a combined Slate passes every sport ("NBA + Football")
+// "SLATE · Wed 18-11 · NBA" — the header line's text; a combined Slate passes every sport ("NBA + Football")
 export { slateHeaderLabel } from './header';
 export {
   createNotesStore,

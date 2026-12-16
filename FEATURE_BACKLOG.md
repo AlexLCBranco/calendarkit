@@ -6,14 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-85 — Slate header: the day of the week
-**In short:** The Slate's top line reads "SLATE · Wed 16-12 · NBA", with the weekday before the date.
-**Batch:** M
-From the owner, 2026-12-16 ("include the day of the week here").
-- The header line of every Slate (the site's Slate page, the widget, the copied image) gets the short weekday of that night, in English, before the date: `SLATE · Wed 16-12 · NBA`. The weekday is the night's own day (the same day the date shows).
-- Same change in the shared header function, so a combined Slate reads `SLATE · Wed 16-12 · NBA + Football`. Nothing else on the line moves or changes size.
-**Tests:** unit: the header label for 2026-12-16 is "SLATE · Wed 16-12 · NBA", and with two sports. e2e: the Slate page shows it.
-
 ### CK-86 — Series pop-up: one line when both teams have the same back-to-back meeting
 **In short:** The season-series pop-up says "Both: back-to-back meeting, play again Fri, Dec 18" once, not one line per team.
 **Batch:** M
