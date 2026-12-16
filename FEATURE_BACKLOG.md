@@ -16,21 +16,6 @@ From the owner, 2026-12-16 ("where are the eye buttons on the slate of calendark
 Blocked: with notes hidden, the only spot that is empty on every card (TV, Cup group, Cup knockout, plain; at 1280 and 1920 wide) is the end of the time column's second line, after "↗ G2/4": about 21 × 13 px, room for one small eyes icon but not the eyes with stay away / one bet beside them. Which do you want: A) small eyes there, one icon (stay away / one bet only in its hover and the menu), the card unchanged — pictures `docs/backlog-img/CK-91-A-cup.png`, `docs/backlog-img/CK-91-A-plain.png` (eyes in each state: unset faint, will live, will recorded, watched live, watched recorded); B) full-size marks at the card's bottom right, the card one line taller (78 → 104 px, against the 2026-12-10 rule) — picture `docs/backlog-img/CK-91-B-plain.png`; or C) no eyes while notes are hidden: build part 2 only?
 **Tests:** e2e: notes hidden → eyes on a card, menu opens, mark sticks after reload, card size unchanged against the reference; mark a game watched → its team calendar cell and both list rows show the mark; unmarked games show nothing.
 
-### CK-95 — League list: never a left–right scrollbar
-**In short:** The league's game list always fits the width of its panel; only up and down scroll.
-**Batch:** P
-From the owner, 2026-12-16 ("no left right handle here, shit has to fit side to side").
-- At the owner's window (full-size, 1920 wide, with the map beside the list) and down to 1366 wide, every row fits its panel with no horizontal scrollbar. Fit it by tightening gaps and the empty stretch at the row's start first; if that is not enough, the least needed thing goes into the hover (first the conference rank "11th W", then the stretch pill's ordinal "· 3rd"). Text size stays.
-- Rows stay one line (CK-49).
-**Tests:** e2e at 1920 and 1366 wide, on a 13-game night with B2B and stretch chips on both sides: the list's scrollWidth equals its clientWidth.
-
-### CK-96 — Team list: the date box stops chasing the scroll
-**In short:** In a team's List the date box shows the month you are looking at ("‹ December 2026 ›") and no longer flips day by day while you scroll.
-**Batch:** P
-From the owner, 2026-12-16 ("the date picker changing as i scroll on the list is kinda weird").
-- In the Team list the date control shows a month, not a day. It changes only when the top row moves into another month. ‹ › jump to the first game of the previous / next month; the calendar button picks a day and the list scrolls to it and outlines that row for a moment. "Today" scrolls to the next game, as now.
-- The League list keeps its day control as it is.
-**Tests:** e2e: scroll within December → the box still reads December 2026; scroll into January → January 2027; › jumps to February's first game; picking a day scrolls to its row.
 
 
 ### CK-101 — Slate page: use the empty space at the right
@@ -39,17 +24,6 @@ From the owner, 2026-12-16 ("the date picker changing as i scroll on the list is
 From the owner, 2026-12-16 ("the dead space at the right side of the slate is kinda ugly … gimme some options"). The cards keep their size (owner, 2026-11-21) and the grid stays at the left (owner dislikes centred layouts, 2026-10-30). The space under the games fills when notes are shown; nothing is planned for it.
 Blocked: waits for calendarkit CK-100. What goes in the space at the right of the Slate: A) tonight's Spots, short version (the chips with counts and the teams under each; needs CK-100), B) the map of the night's games (arenas lit, B2B travel drawn), C) both, Spots on top and the map under it, or D) leave it empty?
 **Tests:** e2e at 1920 wide: the panel fills the band, the cards' size and position match the reference; at widths where the band is under 300 px the panel is not shown.
-
-### CK-102 — Travel map: easier to read
-**In short:** The game map fills its frame with the trip, says "both teams already in Boston" in one line, shows time zones and city names, and can show kilometres.
-**Batch:** T
-From the owner, 2026-12-16 ("could these maps be improved somehow in ur professional opinion"); Claude's list, from the WAS @ BOS screenshot.
-1. Frame: the map zooms and centres on the places of this game's legs (both teams, last and next game) with a margin, so they use most of the frame. Today a short trip sits in a corner with half the map empty.
-2. No trip, one line: when a team did not travel, the map shows one label at the arena, "WAS and BOS already here since Mon 14/12" (or one team), instead of a "stayed · 0 mi" line per team and leg. The table under the map keeps its rows.
-3. Orientation for someone who does not know US geography: the other NBA cities as faint dots with their team code, and the four time zones as very light bands with "PT · MT · CT · ET" along the top. Both sit behind the legs and never in a copied image's way (the map is not copied).
-4. Distances: Options gets "Distances: miles / km", miles by default, remembered; it changes the map, its table and every "miles since last game" on the site (zoomed cells, Spots).
-5. The mileage label on a leg never covers a city label; it moves along the line when it would.
-**Tests:** unit: the frame of a short and of a coast-to-coast leg; km conversion; the merged "already here" label. e2e: WAS @ BOS 2026-12-16 shows one "already here" label and "394 mi" (634 km after the switch); time-zone labels present.
 
 ### CK-103 — Share: one button for a link or a picture of exactly what is on screen
 **In short:** A Share button on every page gives a link that opens the same view for anyone, or the view as a picture, in one click.

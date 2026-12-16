@@ -26,16 +26,15 @@ test('League List: no active-day highlight (one day on screen), also after the w
   expect(await lit()).toBe(0);
 });
 
-// The Team List has no day strip (its rows show their dates), so nothing marks an "active" row; the title follows.
+// The Team List has no day strip (its rows show their dates), so nothing marks an "active" row; the title shows the month at the top (CK-96).
 test('Team List: no day strip and no highlighted row, also after the wheel; the title follows', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=LAL');
   const list = page.getByTestId('team-list');
   await expect(page.getByTestId('week-strip')).toHaveCount(0);
-  const title = await page.getByTestId('team-day-title').textContent();
   await list.hover();
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 300);
   await page.waitForTimeout(400); // the title catches up every 120 ms and when the list stops
   expect(await page.evaluate(() => document.querySelectorAll('.ck-active-day, .ck-hl').length)).toBe(0);
   await expect(page.getByTestId('week-strip')).toHaveCount(0);
-  expect(await page.getByTestId('team-day-title').textContent()).not.toBe(title);
+  await expect(page.getByTestId('team-day-title')).toHaveText(/^[A-Z][a-z]+ \d{4}$/);
 });

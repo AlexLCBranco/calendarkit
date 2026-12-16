@@ -186,11 +186,11 @@ describe('league list: one day at a time (round 8)', () => {
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
     expect(title()).toBe('Sat, Oct 24');
     pickScope('Atlanta Hawks');
-    const looked = screen.getByTestId('team-day-title').textContent; // the team's row the list opened at
+    const looked = screen.getByTestId('team-day-title').textContent!; // the month of the team's row the list opened at (CK-96)
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getByTestId('team-day-title').textContent).toBe(looked); // no day keys in the Team List
-    clearScope(); // All teams comes back on the date looked at in the team's view
-    expect(title()).toBe(looked);
+    clearScope(); // All teams comes back on the date looked at in the team's view (a day of that month)
+    expect(title()).toMatch(new RegExp(` ${looked.slice(0, 3)} \\d{1,2}$`));
   });
 
   it('week strip click and prev/next arrows jump between game days', () => {

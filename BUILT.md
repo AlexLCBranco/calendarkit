@@ -5,12 +5,18 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
-- CK-94 — Two teams' schedules side by side: everything lines up (v1.151.0)
+- CK-94 — Two teams' schedules side by side: everything lines up (v1.154.0)
   In the two-schedules list (e.g. Wizards | Heat) every game reads "away @ home" with the side's own team bold and underlined, the "@" sits in one column on each side whether or not there is a score, and the road-trip / homestand labels sit inside their row's top-left corner.
-- CK-93 — Team calendar, 1 week and 2 weeks: cells that use their height (v1.150.0)
+- CK-93 — Team calendar, 1 week and 2 weeks: cells that use their height (v1.153.0)
   The 1-week and 2-week team calendar now has the zoomed days' boxes: matchup at the top, both teams' lines in the middle, the opponent's record, the season series and the miles at the bottom; a day off says "Rest · day 1 of 2" and, when the team moves before its next game, "→ Indianapolis · 384 mi".
-- CK-92 — Team calendar cells: the season-series chip (G1/4) (v1.149.0)
+- CK-92 — Team calendar cells: the season-series chip (G1/4) (v1.152.0)
   Every game in a team's month, 2-week and 1-week calendar shows its "G2/4" chip on the tip-off line, with the same pop-up of squares as on the Slate; the matchup text keeps its size.
+- CK-96 — Team list: the date box stops chasing the scroll (v1.151.0)
+  In a team's List the date box shows the month at the top ("‹ December 2026 ›") and changes only when you scroll into another month; ‹ › jump to the first game of the previous / next month, and a day picked in the calendar is scrolled to the top and outlined for a moment.
+- CK-95 — League list: never a left–right scrollbar (v1.150.0)
+  The league's game list fits its panel side to side at 1920 and 1366 wide (the row's copy button now sits inside the row, after "↗", with slightly tighter gaps); only up and down scroll, and no text is smaller or hidden.
+- CK-102 — Travel map: easier to read (v1.149.0)
+  The game map now fills its frame with the trip and its labels, says "WAS and BOS already here since Mon 14/12" in one line instead of a "stayed · 0 mi" per team, names the time zones along the top over light bands, shows the other NBA cities as faint dots, never lets a leg's distance cover a city name, and Options → Distances (every page) switches the map, its table, the zoomed days and Spots to km.
 - CK-100 — "Spots": who is tired, rested or on a long trip tonight (v1.148.0)
   A new page next to the Slate (Slate | Spots) lists every team playing that day with its days of rest, back-to-back night, 3-in-4 stretch, road trip or homestand, miles and clock change since its last game and its rest edge; six counts on top filter the list, column headers sort it, and "Next 7 days" lists the same teams day by day.
 - CK-99 — Standings simulator: move teams or play the games yourself (v1.147.0)

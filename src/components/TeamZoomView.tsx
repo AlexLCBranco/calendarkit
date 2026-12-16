@@ -17,6 +17,7 @@ import { BigDayLabel } from '../slate/bigDay';
 import { SeriesChip } from '../slate/series';
 import { StreakChip } from '../slate/streakPopup';
 import { CopyButton } from './CopyButton';
+import { distanceText, useDistanceUnit } from './distance';
 import { GameCard, RunLabel, type B2BNight, type GameLink } from './GameCard';
 import { fmtDate, useTeamB2B, type WidgetSize } from './widget';
 
@@ -208,6 +209,7 @@ export interface ZoomProbe {
  */
 export function ZoomBody({ data, teamId, date, game: g, hidden, nights, tif, now, timeZone, gameLink, travel = false, probe }: ZoomBodyProps) {
   if (probe) g = probe.card.game;
+  const unit = useDistanceUnit();
   const s = probe ? probe.series : g && leagueSeries(data).get(g.gameId);
   const opp = probe ? probe.opp : g && opponentSituation(data, g, teamId);
   const trip = probe ? probe.trip : g && milesSincePrev(data, teamId, g);
@@ -258,7 +260,7 @@ export function ZoomBody({ data, teamId, date, game: g, hidden, nights, tif, now
             )}
             {trip && (
               <span className="ck-zoom-line" data-testid="zoom-miles" data-miles={trip.miles} title={`From the previous game, ${fmtDate(trip.from.dateEt, { weekday: 'short', month: 'short', day: 'numeric' })} (${trip.from.arenaCity ?? ''})`}>
-                {trip.miles ? `${trip.miles.toLocaleString('en-US')} mi` : 'Same arena'}
+                {trip.miles ? distanceText(trip.miles, unit) : 'Same arena'}
                 <span className="ck-zoom-muted"> since {tri(trip.from.homeTeam.teamId === teamId ? trip.from.awayTeam.teamId : trip.from.homeTeam.teamId)}</span>
               </span>
             )}
@@ -272,7 +274,7 @@ export function ZoomBody({ data, teamId, date, game: g, hidden, nights, tif, now
         )}
         {move && (
           <span className="ck-zoom-rest ck-zoom-travel" data-testid="zoom-rest-travel" data-miles={move.miles} title={`Next game: ${fmtDate(move.next.dateEt, { weekday: 'short', month: 'short', day: 'numeric' })} in ${move.city}`}>
-            → {move.city} · {move.miles.toLocaleString('en-US')} mi
+            → {move.city} · {distanceText(move.miles, unit)}
           </span>
         )}
     </>

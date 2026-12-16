@@ -221,11 +221,18 @@ test('hover a row: the game focused — exactly its teams\' legs (solid since th
       await row(page, g.id).locator('.ck-time').hover();
       await expect(map(page)).toHaveAttribute('data-focus', g.id);
       await expect(map(page).locator('.ck-map-dot.ck-map-hot')).toHaveAttribute('data-map-game', g.id);
-      // a line per leg between two arenas; the same arena: no line, "stayed / stays · 0 mi" by the dot
+      // a line per leg between two arenas; the same arena: no line, and (CK-102) one "already here" line by the dot for
+      // the teams whose last game was there, never a "stayed / stays · 0 mi" line per team and leg
       const want = (g.legs as Leg[]).filter((l) => l.from !== l.to).map((l) => `${l.tri}:${l.kind} ${l.from} -> ${l.to}`).sort();
       const got = (await map(page).locator('path[data-leg]').evaluateAll((els) => els.map((e) => `${(e as SVGElement).dataset.leg} ${(e as SVGElement).dataset.from} -> ${(e as SVGElement).dataset.to}`))).sort();
       expect(got, `${date} ${g.id}`).toEqual(want);
-      for (const l of (g.legs as Leg[]).filter((x) => x.from === x.to)) await expect(map(page).locator('.ck-tv-this .ck-map-label').first()).toContainText(`${l.tri} ${l.kind === 'prev' ? 'stayed' : 'stays'} · 0 mi`);
+      const stayed = (g.legs as Leg[]).filter((x) => x.from === x.to && x.kind === 'prev');
+      const self = map(page).locator('.ck-tv-this .ck-map-label').first();
+      // innerText: one line per label line ("WAS and BOS already here" / "since Mon 14/12" on a narrow map)
+      const hereLine = async () => (await self.innerText()).split('\n').find((t) => t.includes('already here')) ?? '';
+      if (stayed.length) for (const l of stayed) await expect.poll(hereLine).toMatch(new RegExp(`\\b${l.tri}\\b`));
+      else await expect(self).not.toContainText('already here');
+      await expect(self).not.toContainText('0 mi');
       // every line has its miles printed on it; past solid, next dashed
       for (const l of want) {
         const key = l.split(' ')[0]!;

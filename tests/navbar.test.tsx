@@ -221,11 +221,11 @@ describe('Schedule controls', () => {
   it('the Slate section from a team: All teams on the date looked at, the team’s game highlighted; gone on another day', () => {
     // BOS's next game (the row its list opens at)
     open({ mode: 'team', layout: 'list', teamId: TEAM.BOS });
-    const date = screen.getByTestId('team-day-title').textContent;
+    const month = screen.getByTestId('team-day-title').textContent!; // the month at the top (CK-96)
     goTo('Slate');
     expect(scopeTeam()).toBeUndefined();
     expect(placeOn('Slate')).toBe(true);
-    expect(screen.getByTestId('day-title').textContent).toBe(date);
+    expect(screen.getByTestId('day-title').textContent).toMatch(new RegExp(` ${month.slice(0, 3)} \\d{1,2}$`));
     const day = screen.getByTestId('slate').closest('[data-day]')!.getAttribute('data-day')!;
     const game = data.byDate.get(day)!.find((g) => g.homeTeam.teamId === TEAM.BOS || g.awayTeam.teamId === TEAM.BOS)!;
     expect(document.querySelector('.ck-slate-focus')!.getAttribute('data-game-id')).toBe(game.gameId);

@@ -8,6 +8,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { CalendarView } from '../src/components/CalendarView';
 import { hasNationalTv, monthOf, teamGames, weekOf } from '../src/data/model';
 import { TEAM_BY_ID } from '../src/data/teams';
+import { fmtMonth } from '../src/components/widget';
 import { data } from './feed';
 
 afterEach(() => {
@@ -77,7 +78,7 @@ const scrollTo = async (y: number) => {
 };
 
 describe('Team List title (no strip)', () => {
-  it('desktop: no day strip; the title follows the row at the top', async () => {
+  it('desktop: no day strip; the title shows the month of the row at the top (CK-96)', async () => {
     fakeLayout();
     render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId: LAL, showRest: false }} />);
     expect(screen.queryByTestId('week-strip')).toBeNull();
@@ -85,9 +86,9 @@ describe('Team List title (no strip)', () => {
     // opens at the next game not over (Nov 15 15:00 UTC), in its month (the list holds that month's rows)
     const next = all.find((g) => Date.parse(g.startTimeUtc!) + 3 * 3_600_000 > NOW)!;
     const games = all.filter((g) => monthOf(g.dateEt) === monthOf(next.dateEt));
-    expect(screen.getByTestId('team-day-title').textContent).toMatch(new RegExp(` ${Number(next.dateEt.slice(8))}$`));
+    expect(screen.getByTestId('team-day-title').textContent).toBe(fmtMonth(monthOf(next.dateEt)));
     await scrollTo(10 * 40);
-    expect(screen.getByTestId('team-day-title').textContent).toMatch(new RegExp(` ${Number(games[10]!.dateEt.slice(8))}$`));
+    expect(screen.getByTestId('team-day-title').textContent).toBe(fmtMonth(monthOf(games[10]!.dateEt)));
     expect(screen.queryByTestId('week-strip')).toBeNull();
     // and with "Show rest days"
     cleanup();
@@ -106,7 +107,7 @@ describe('Team List title (no strip)', () => {
     });
     const before = screen.getByTestId('team-day-title').textContent;
     await scrollTo(30 * 40);
-    expect(screen.getByTestId('team-day-title').textContent).not.toBe(before); // the title followed
+    expect(screen.getByTestId('team-day-title').textContent).toBe(before); // the same month: the title stays (CK-96)
     expect(tipoffs).toBe(0);
   });
 

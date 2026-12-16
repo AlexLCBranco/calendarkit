@@ -45,6 +45,7 @@ import { cupTabs, CUP_SEASONS } from './CupDestination';
 import { SET_OPTIONS, type StandingsSet } from './standingsSets';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
 import { BarInfo, PageArrows, StaleBanner } from './TopBar';
+import { DistanceSwitch } from './DistanceSwitch';
 import { fullName, isCompact, type WidgetSize } from './widget';
 import './calendar.css';
 
@@ -612,6 +613,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
               <PopoverButton label="Options" testId="options-button" buttonClass={tvOn ? ' ck-opt-on' : ''} title={tvOn ? 'Options — TV games only is on' : 'Options'} icon={<OptionsIcon />}>
                 <span className="ck-pop-head">Options</span>
                 <div className="ck-bar-options" />
+                <DistanceSwitch />
                 {slateFits && (
                   <label className="ck-check" title="Take the Cup out of the main tabs (it still opens from Go anywhere and Cup links)">
                     <input type="checkbox" aria-label="Hide the Cup tab" checked={hideCup} onChange={(e) => setHideCupTab(e.target.checked)} /> Hide the Cup tab

@@ -77,9 +77,7 @@ test('League Calendar, Team Calendar and Team List: a reload keeps the week, the
   await ready(page);
   const top = page.getByTestId('team-day-title');
   const opened = await top.textContent();
-  await page.getByRole('button', { name: 'Next game', exact: true }).click();
-  await page.getByRole('button', { name: 'Next game', exact: true }).click();
-  await page.getByRole('button', { name: 'Next game', exact: true }).click();
+  await page.getByRole('button', { name: 'Next month', exact: true }).click(); // the next month's first game (CK-96)
   await expect(top).not.toHaveText(opened!);
   const moved = await top.textContent();
   // the row at the top reaches the tab's history entry a moment after the scrolling stops (a person doesn't reload

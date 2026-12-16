@@ -135,13 +135,13 @@ test.describe('desktop and tablet: picker, Today (no day strip)', () => {
 
   test('month change: click → next frame (printed), guarded', async ({ page }, info) => {
     await open(page, 'LAL');
-    // across the Nov → Dec edge and back, with the bar's ‹ › (previous / next game): November's last row at the top
+    // across the Nov → Dec edge and back, with the bar's ‹ › (previous / next month, CK-96): November's last row at the top
     await page.getByTestId('team-list').evaluate((l) => (l.scrollTop = l.scrollHeight));
     await page.waitForTimeout(300);
     const times: number[] = [];
     for (let i = 0; i < 10; i++) {
       const before = await page.getByTestId('team-month').textContent();
-      const label = before === 'November 2026' ? 'Next game' : 'Previous game';
+      const label = before === 'November 2026' ? 'Next month' : 'Previous month';
       times.push(
         await page.evaluate(
           (label) =>

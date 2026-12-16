@@ -28,7 +28,8 @@ export const LIST_MAX_WIDTH = 960;
  *   Oct 23, played), and an unplayed 836 px row gains ~66 px of score slots when it's played: 910 keeps every row on
  *   one line. CK-49 (2026-12-09): rows never wrap (short competition labels, the TV pill, 6 px between the parts, 7 px
  *   side padding); 925 fits every row of the season (measured: the Cup knockout nights are the widest). The map gets
- *   what's left of the width.
+ *   what's left of the width. CK-95 (2026-12-16): the row's hover copy button moved inside the row (31 px right
+ *   padding), paid for by tighter gaps (layout.css); e2e ck95 sweeps every day for a sideways scroll.
  */
 export const LEAGUE_FONT_MIN = 14;
 export const LEAGUE_FONT_MAX = 18.2;

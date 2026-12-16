@@ -70,9 +70,15 @@ export interface TeamListOpen {
 
 export interface TeamListHandle {
   toNext: () => void;
-  /** Scrolls the row of this date (game or rest day), or the next row after it, to the top. */
-  toDate: (date: string) => void;
+  /**
+   * Scrolls the row of this date (game or rest day), or the next row after it, to the top; `flash`: outline that row
+   * for a moment (CK-96: a day picked in the calendar).
+   */
+  toDate: (date: string, opts?: { flash?: boolean }) => void;
 }
+
+/** How long a picked day's row stays outlined (CK-96), ms. */
+export const FLASH_MS = 1600;
 
 /** While scrolling, the title and the date block catch up with the row at the top at most this often (ms). */
 export const FOLLOW_MS = 120;
@@ -158,7 +164,18 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
     track();
   };
   // A row in another month: the host switches months first, then the layout effect below puts it at the top.
-  const pending = useRef<{ next: true } | { date: string }>(undefined);
+  const pending = useRef<{ next: true } | { date: string; flash?: boolean }>(undefined);
+  /** Outlines the row of this date for FLASH_MS (an attribute on the row, no re-render). */
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const flash = (date: string) => {
+    const el = scroller.current;
+    clearTimeout(flashTimer.current);
+    el?.querySelectorAll('[data-flash]').forEach((r) => r.removeAttribute('data-flash'));
+    const row = el?.querySelector<HTMLElement>(`.ck-daylist > [data-row-date="${date}"]`);
+    if (!row) return;
+    row.setAttribute('data-flash', '');
+    flashTimer.current = setTimeout(() => row.removeAttribute('data-flash'), FLASH_MS);
+  };
   const otherMonth = (date: string) => !!month && !!onMonthChange && !inRange(monthOf(date));
   // A month added above or below keeps the row on screen where it was (the row at the top and how far
   // into it the list was scrolled, put back after the new rows are laid out)
@@ -179,16 +196,17 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
     } else scrollTo(nextTop() ?? 0);
   };
   /** The row of this date, or the next row after it (a day without a game → the next game). */
-  const toDate = (date: string) => {
+  const toDate = (date: string, opts?: { flash?: boolean }) => {
     const target = allRows.map(rowDateOf).find((d) => d >= date);
     if (!target) return;
     if (otherMonth(target)) {
-      pending.current = { date: target };
+      pending.current = { date: target, flash: opts?.flash };
       onMonthChange!(monthOf(target));
       return;
     }
     const row = tops.current.find((r) => r.date >= date);
     if (row) scrollTo(row.top);
+    if (row && opts?.flash) flash(row.date);
   };
   if (handle) handle.current = { toNext, toDate };
   // While scrolling, the title and the date block follow at most every FOLLOW_MS, and once more when the list stops: every change
@@ -215,6 +233,7 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
     () => () => {
       cancelAnimationFrame(timer.current.frame);
       clearTimeout(timer.current.trailing);
+      clearTimeout(flashTimer.current);
     },
     [],
   );
@@ -242,6 +261,7 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
     if (date) {
       const row = tops.current.find((r) => r.date >= date) ?? tops.current.at(-1);
       scrollTo(row?.top ?? 0);
+      if (row && p && 'flash' in p && p.flash) flash(row.date);
     } else scrollTo(nextTop() ?? 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list changes, not on every render (`now` ticks); the helpers read refs
   }, [rows, openAt]);

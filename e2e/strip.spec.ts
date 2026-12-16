@@ -61,8 +61,8 @@ test('Team List: no day strip; the title follows the wheel, rows untouched; pick
       const rows = [...el.querySelectorAll<HTMLElement>('[data-row-date]')];
       return (rows.filter((r) => r.getBoundingClientRect().top <= top + 1).at(-1)?.dataset.rowDate ?? rows[0]!.dataset.rowDate)!;
     });
-  // the date box's short day (CK-65)
-  const long = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  // the date box's month of the row at the top (CK-96)
+  const long = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   await expect(title).toHaveText(long(await topRow()));
   // watch the rows: a scroll must not replace or change any of them
   await list.evaluate((el) => {

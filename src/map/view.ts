@@ -34,6 +34,48 @@ export function fitView(pts: readonly { x: number; y: number }[], w: number, pad
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.round(k * 1000) / 1000 };
 }
 
+/**
+ * CK-102: the view again, now that the labels are known, so the places and everything drawn beside them (`content`: the
+ * labels' and dots' box, px under `v`) fill the frame with `margin` px to spare, centred. Labels keep their screen size
+ * whatever the zoom, so the points' span scales and the labels' overhang beyond it doesn't. Never past REFIT_MAX_ZOOM nor
+ * closer than REFIT_MIN_SPAN; at or under 1, the whole map.
+ */
+export function refitView(v: View, w: number, pts: readonly { x: number; y: number }[], content: Rect, margin = 10): View {
+  if (!pts.length || w <= 0) return v;
+  const h = (w * MAP_H) / MAP_W;
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const a = toPx(v, w, { x: x0, y: y0 });
+  const b = toPx(v, w, { x: x1, y: y1 });
+  const over = { l: Math.max(0, a.x - content.x), r: Math.max(0, content.x + content.w - b.x), t: Math.max(0, a.y - content.y), b: Math.max(0, content.y + content.h - b.y) };
+  const s = w / MAP_W;
+  const kx = (w - 2 * margin - over.l - over.r) / (s * Math.max(x1 - x0, REFIT_MIN_SPAN));
+  const ky = (h - 2 * margin - over.t - over.b) / (s * Math.max(y1 - y0, (REFIT_MIN_SPAN * MAP_H) / MAP_W));
+  // labels too wide for a narrow frame: zooming out wouldn't make room (they keep their size), it would only shrink the
+  // trip; so never much below the first fit
+  const k = Math.max(Math.min(REFIT_MAX_ZOOM, kx, ky), v.k * REFIT_MIN_SHARE);
+  if (!(k > 1.001)) return WHOLE;
+  const S2 = s * k;
+  return { cx: (x0 + x1) / 2 + (over.r - over.l) / (2 * S2), cy: (y0 + y1) / 2 + (over.b - over.t) / (2 * S2), k: Math.round(k * 1000) / 1000 };
+}
+
+/** The bounding box of some boxes. */
+export const boxOf = (rs: readonly Rect[]): Rect | undefined => {
+  if (!rs.length) return undefined;
+  const x = Math.min(...rs.map((r) => r.x));
+  const y = Math.min(...rs.map((r) => r.y));
+  return { x, y, w: Math.max(...rs.map((r) => r.x + r.w)) - x, h: Math.max(...rs.map((r) => r.y + r.h)) - y };
+};
+
+/** The most the label-aware fit (refitView) zooms in: a short trip fills the frame. */
+export const REFIT_MAX_ZOOM = 6;
+/** …and the least it lets the places span (map units, ≈ 280 mi), so a short trip isn't blown up to one metro area. */
+export const REFIT_MIN_SPAN = 100;
+
+/** …and the least, as a share of the first fit's zoom. */
+export const REFIT_MIN_SHARE = 0.85;
+
 /** The stage's CSS transform for a view (origin top left; % of the box, so it holds at any width). */
 export const stageTransform = (v: View) => `translate(${(50 - (v.k * v.cx * 100) / MAP_W).toFixed(3)}%, ${(50 - (v.k * v.cy * 100) / MAP_H).toFixed(3)}%) scale(${v.k})`;
 
@@ -78,6 +120,8 @@ export interface LabelAsk {
   options: (Rect & { variant: number })[];
   /** Must be shown even when every option overlaps (the least overlapping one is taken). */
   force?: boolean;
+  /** How much covering this label costs a later forced one, per px² (default 1): a city label is dear (CK-102). */
+  weight?: number;
 }
 
 /**
@@ -86,7 +130,7 @@ export interface LabelAsk {
  * takes the least overlapping one.
  */
 export function placeLabels(asks: readonly LabelAsk[], blocked: readonly Rect[], bounds: Rect, gap = 2): Map<string, Rect & { variant: number }> {
-  const taken: Rect[] = [...blocked];
+  const taken: (Rect & { weight?: number })[] = [...blocked];
   const out = new Map<string, Rect & { variant: number }>();
   const inside = (r: Rect) => r.x >= bounds.x && r.y >= bounds.y && r.x + r.w <= bounds.x + bounds.w && r.y + r.h <= bounds.y + bounds.h;
   const grown = (r: Rect): Rect => ({ x: r.x - gap, y: r.y - gap, w: r.w + 2 * gap, h: r.h + 2 * gap });
@@ -94,7 +138,7 @@ export function placeLabels(asks: readonly LabelAsk[], blocked: readonly Rect[],
     let best: (Rect & { variant: number }) | undefined;
     let bestCost = Infinity;
     for (const o of a.options) {
-      const cost = taken.reduce((s, t) => s + overlap(grown(o), t), 0) + (inside(o) ? 0 : 1e6);
+      const cost = taken.reduce((s, t) => s + overlap(grown(o), t) * (t.weight ?? 1), 0) + (inside(o) ? 0 : 1e6);
       if (cost === 0) {
         best = o;
         bestCost = 0;
@@ -104,7 +148,7 @@ export function placeLabels(asks: readonly LabelAsk[], blocked: readonly Rect[],
     }
     if (!best || (bestCost > 0 && !a.force)) continue;
     out.set(a.key, best);
-    taken.push(best);
+    taken.push(a.weight ? { ...best, weight: a.weight } : best);
   }
   return out;
 }

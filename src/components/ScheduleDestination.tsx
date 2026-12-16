@@ -40,7 +40,7 @@ import { PageRow } from './Header';
 import { createValueStore, useValue, type ValueStore } from './valueStore';
 import { WeekPicker } from './WeekPicker';
 import { conferencePositions } from '../data/standings';
-import { fmtRange, isCompact, LEAGUE_MAP_GAP, LEAGUE_MAP_MIN, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, type WidgetSize } from './widget';
+import { fmtMonth, fmtRange, isCompact, LEAGUE_MAP_GAP, LEAGUE_MAP_MIN, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, type WidgetSize } from './widget';
 
 const NO_GAMES: readonly ScheduleGame[] = [];
 /** The Slate section's pages (CK-100). */
@@ -539,7 +539,7 @@ export function ScheduleDestination(p: ScheduleProps) {
           onPick={(date) => {
             setDatePick(false);
             jump();
-            if (team && list) teamList.current?.toDate(date);
+            if (team && list) teamList.current?.toDate(date, { flash: true });
             else if (team) {
               setTeamMonth(monthOf(date));
               setTeamWeek(weekOf(date)[0]!);
@@ -795,19 +795,22 @@ function teamListMonths(games: readonly ScheduleGame[]): string[] {
 }
 
 /**
- * Team List's date block (the same ‹ date › · calendar · Today as every view): the date of the row at
- * the top ("Sun, Nov 15") from the store, so scrolling re-renders only this; ‹ › go to the previous / next
- * game; Today (the next game) disabled while the list is there.
+ * Team List's date block (the same ‹ date › · calendar · Today as every view): the month of the row at the top
+ * ("December 2026", CK-96: it changes only when the top row moves into another month, not day by day while
+ * scrolling) from the store, so scrolling re-renders only this; ‹ › go to the first game of the previous / next month
+ * (with games); Today (the next game) disabled while the list is there.
  */
 function TeamListNav({ store, games, atNext, pick, onDate, onToday }: { store: ValueStore<string>; games: readonly ScheduleGame[]; atNext: ValueStore<boolean>; pick: PeriodNavProps['pick']; onDate: (date: string) => void; onToday: () => void }) {
   const top = useValue(store);
   const at = useValue(atNext);
-  const prev = top ? games.findLast((g) => g.dateEt < top) : undefined;
-  const next = top ? games.find((g) => g.dateEt > top) : undefined;
+  const shown = top ? monthOf(top) : '';
+  const before = shown ? games.findLast((g) => monthOf(g.dateEt) < shown) : undefined;
+  const prev = before && games.find((g) => monthOf(g.dateEt) === monthOf(before.dateEt));
+  const next = shown ? games.find((g) => monthOf(g.dateEt) > shown) : undefined;
   return (
     <PeriodNav
-      title={top ? dayTitle(top) : ''}
-      unit="game"
+      title={shown ? fmtMonth(shown) : ''}
+      unit="month"
       testId="team-day-title"
       titleClass=" ck-team-day-title"
       onPrev={() => prev && onDate(prev.dateEt)}
