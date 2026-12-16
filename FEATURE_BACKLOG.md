@@ -6,37 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-85 — Slate header: the day of the week
-**In short:** The Slate's top line reads "SLATE · Wed 16-12 · NBA", with the weekday before the date.
-**Batch:** M
-From the owner, 2026-12-16 ("include the day of the week here").
-- The header line of every Slate (the site's Slate page, the widget, the copied image) gets the short weekday of that night, in English, before the date: `SLATE · Wed 16-12 · NBA`. The weekday is the night's own day (the same day the date shows).
-- Same change in the shared header function, so a combined Slate reads `SLATE · Wed 16-12 · NBA + Football`. Nothing else on the line moves or changes size.
-**Tests:** unit: the header label for 2026-12-16 is "SLATE · Wed 16-12 · NBA", and with two sports. e2e: the Slate page shows it.
-
-### CK-86 — Series pop-up: one line when both teams have the same back-to-back meeting
-**In short:** The season-series pop-up says "Both: back-to-back meeting, play again Fri, Dec 18" once, not one line per team.
-**Batch:** M
-From the owner, 2026-12-16 (LAL – MIN pop-up showed the same sentence twice).
-- When both teams' back-to-back-meeting lines say the same thing (same "also played" day and / or same "plays again" day), show one line: `Both: back-to-back meeting, play again Fri, Dec 18` (or `Both: back-to-back meeting, also played Tue, Nov 18`, or both parts joined as today).
-- When only one team has it, or the two lines differ, nothing changes.
-**Tests:** unit: two equal entries give one "Both:" line; one entry, and two different entries, keep today's text.
-
-### CK-87 — Rest chip and stretch chip line up by their centres
-**In short:** In the list rows and the Slate cards, the "2d" / "3d" rest box sits at the same height as the "3in4 · 3rd" pill next to it.
-**Batch:** M
-From the owner, 2026-12-16 (screenshot of the league list: the rest box sits lower / higher than the pills).
-- Everywhere a rest chip (2d, 3d…), a B2B chip, the home / plane icons and a stretch pill (3in4, 4in6, 6in9, 7in11) share a line, their vertical centres are on one line, and so is the W/L streak text beside them. No size changes.
-**Tests:** e2e: in a league-list row and on a Slate card, the centre of the rest chip and of the stretch pill differ by at most 1 px.
-
-### CK-88 — A click keeps any hover pop-up open
-**In short:** Click a chip or text that has a pop-up (3in4, the streak, G1/4, rest, B2B…) and the pop-up stays until you click somewhere else.
-**Batch:** M
-From the owner, 2026-12-16 ("if i click one of these texts the popup should stay on the screen until i click somewhere else … for all buttons, for all texts with a pop up like that").
-- Today only the Standings cells' game lists pin on a click. Make it the rule for every hover pop-up on the site and in the Slate widget (stretch, streak, season series, rest, B2B, Cup squares, holiday labels, TV, record…): a click on the thing pins its pop-up; it then closes only on a click outside it, on Escape, or on a second click on the same thing. Hovering still opens and closes it as today when not pinned. One pop-up at a time stays the rule: pinning another closes the first.
-- Where the thing is also a link (a team name goes to its schedule, a game square goes to the game), the link keeps winning: those are not pinned by the click. Rows inside a pinned pop-up stay clickable.
-**Tests:** e2e: click a 3in4 pill, move the pointer away, the pop-up is still there; click elsewhere, it closes; Escape closes; clicking a second chip moves the pin; a team-name click still navigates.
-
 ### CK-89 — Remove the Quick standings button from the header
 **In short:** The small table button at the top right (Quick standings) is gone; Standings stays one click away in the main tabs.
 **Batch:** N
@@ -100,21 +69,6 @@ From the owner, 2026-12-16 ("the date picker changing as i scroll on the list is
 - In the Team list the date control shows a month, not a day. It changes only when the top row moves into another month. ‹ › jump to the first game of the previous / next month; the calendar button picks a day and the list scrolls to it and outlines that row for a moment. "Today" scrolls to the next game, as now.
 - The League list keeps its day control as it is.
 **Tests:** e2e: scroll within December → the box still reads December 2026; scroll into January → January 2027; › jumps to February's first game; picking a day scrolls to its row.
-
-### CK-97 — Past seasons' brackets: the trophy in the middle
-**In short:** A past season's playoff bracket shows the trophy with the champion in its middle, like this season's bracket and the Cup's.
-**Batch:** Q
-From the owner, 2026-12-16.
-- In Standings → a past season, the bracket's centre (the NBA Finals box) gets the same static trophy block as the current bracket and the Cup bracket (CK-50: no animation), with the champion's logo and name under it. The Finals series box stays.
-**Tests:** e2e: 2025-26 shows the trophy block with NYK; every past season with a bracket has it.
-
-### CK-98 — Past seasons' brackets: the Finals MVP
-**In short:** Under the trophy of a past season's bracket: "Finals MVP: <player>".
-**Batch:** Q
-From the owner, 2026-12-16.
-- A small static file of Finals MVPs for every season the Standings history covers (the award starts with the 1969 Finals; earlier seasons show nothing). Take the names from the NBA's own awards list and check them against Basketball-Reference; write the source and the date in the file. Never fill a season from memory: a season you cannot confirm stays empty and is named in the report.
-- Shown under the champion in the trophy block (CK-97) and as a column in the "Champions and conference winners" table.
-**Tests:** unit: every season from 1968-69 to the last finished one has a name or is listed as unconfirmed; e2e: a past bracket shows "Finals MVP".
 
 ### CK-99 — Standings simulator: move teams or play the games yourself
 **In short:** While the season is on, "If the season ended today" gets a Simulate mode: drag teams up and down the table, or click winners of the games left, and the bracket follows.

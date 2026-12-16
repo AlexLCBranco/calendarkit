@@ -5,8 +5,20 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
-- CK-102 — Travel map: easier to read (v1.139.0)
+- CK-102 — Travel map: easier to read (v1.145.0)
   The game map now fills its frame with the trip and its labels, says "WAS and BOS already here since Mon 14/12" in one line instead of a "stayed · 0 mi" per team, names the time zones along the top over light bands, shows the other NBA cities as faint dots, never lets a leg's distance cover a city name, and Options → Distances switches the map, its table and the zoomed days' "miles since last game" to km.
+- CK-88 — A click keeps any hover pop-up open (v1.144.0)
+  Clicking a chip or text with a pop-up (3in4, the streak, G1/4, rest, B2B, Cup squares, holiday labels…) keeps its pop-up on screen until you click somewhere else, press Escape or click it again; team names and game links still go where they always went.
+- CK-87 — Rest box and stretch pill line up by their centres (v1.143.0)
+  In the list rows and the Slate cards, the "2d" rest box and the B2B badge are now exactly as tall as the "3in4 · 3rd" pill beside them, so they sit on one line instead of a pixel above or below it.
+- CK-86 — Series pop-up: one "Both:" line for the same back-to-back meeting (v1.142.0)
+  When both teams' back-to-back-meeting lines name the same games, the season-series pop-up shows one line, "Both: back-to-back meeting, play again Fri, Dec 18", instead of the same sentence twice.
+- CK-85 — Slate header: the day of the week (v1.141.0)
+  The Slate's top line reads "SLATE · Wed 16-12 · NBA", with the night's weekday before the date, on the page, the widget and the copied picture.
+- CK-98 — Past seasons' brackets: the Finals MVP (v1.140.0)
+  Under the trophy of a past season's bracket: "Finals MVP: <player>", and a Finals MVP column in the champions table (names from NBA.com's awards list, 1968-69 on).
+- CK-97 — Past seasons' brackets: the trophy in the middle (v1.139.0)
+  In Standings → a past season, the playoff bracket shows the trophy with the champion's logo and name under the NBA Finals box, like this season's bracket.
 - CK-84 — Zoomed days: the holiday label no longer covers "Same arena since…" (v1.138.0)
   In a team's zoomed days (from the Calendar or the List), a day label such as "Christmas" or "Cup semifinals" stays in the box's bottom-right corner when that corner is empty, and moves up beside the day's date when it would cover a line; no text is smaller.
 - CK-83 — "Zoom on these days" from the Team List too (v1.137.0)
