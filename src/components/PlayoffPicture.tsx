@@ -5,25 +5,26 @@
 
 import type { ReactNode } from 'react';
 import { pickWinner, playoffPicture, type PlayoffKey, type PlayoffMatch, type PlayoffPicks, type PlayoffSide } from '../data/playoffPicture';
-import { playoffCodec } from '../data/scenarios';
 import type { Standings } from '../data/standings';
 import { TEAM_BY_ID, teamLogo, type Conference } from '../data/teams';
-import { ScenarioBar, type ScenarioControl } from './ScenarioBar';
 import './styles/playoff.css';
 
 export interface PlayoffPictureProps {
   standings: Standings;
   picks: PlayoffPicks;
   onPicks: (picks: PlayoffPicks) => void;
-  /** The saved scenarios; none: no scenarios line. */
-  scenarios?: ScenarioControl<PlayoffPicks>;
+  /** The saved scenarios line, given the bracket picks on screen; none: no scenarios line. */
+  scenarios?: (picks: PlayoffPicks) => ReactNode;
+  /** The standings simulator (CK-99), while the regular season is on: its switch, its panel of games left (in place of
+      the play-in rules while on), and whether anything is simulated (Reset clears it too). */
+  sim?: { on: boolean; onOn: (on: boolean) => void; panel: ReactNode; changed: boolean; onReset: () => void };
   /** A conference's table, beside its half of the bracket; `out`: the teams the play-in picks sent home. */
   table: (conf: Conference, out: ReadonlySet<number>, inAs: ReadonlyMap<number, number>) => ReactNode;
 }
 
 const PLAY_IN_LABELS = { '78': '7 v 8 · the winner is seed 7', '910': '9 v 10 · the loser is out', '8': 'Last game · the winner is seed 8' } as const;
 
-export default function PlayoffPicture({ standings, picks, onPicks, scenarios, table }: PlayoffPictureProps) {
+export default function PlayoffPicture({ standings, picks, onPicks, scenarios, sim, table }: PlayoffPictureProps) {
   const p = playoffPicture(standings, picks);
   const m = p.matches;
   const click = (key: PlayoffKey, teamId: number) => onPicks(pickWinner(standings, p.picks, key, teamId));
@@ -55,13 +56,18 @@ export default function PlayoffPicture({ standings, picks, onPicks, scenarios, t
   const champ = p.champion;
   const champTeam = champ ? TEAM_BY_ID.get(champ) : undefined;
   return (
-    <div className="ck-po" data-testid="playoff-picture" data-picks={p.picks.size}>
+    <div className={`ck-po${sim?.on ? ' ck-po-sim' : ''}`} data-testid="playoff-picture" data-picks={p.picks.size} data-sim={sim?.on || undefined}>
       {tables('West')}
       <div className="ck-po-mid">
         <div className="ck-po-top">
-          <span className="ck-po-hint">Click a team to send it through; click it again to take it back · H = home court</span>
-          {scenarios && <ScenarioBar {...scenarios} codec={playoffCodec} picks={p.picks} onLoad={onPicks} />}
-          <button type="button" className="ck-today ck-po-reset" data-testid="po-reset" data-capture-exclude="true" disabled={!p.picks.size} onClick={() => onPicks(new Map())}>
+          {sim && (
+            <button type="button" className="ck-today ck-po-simtoggle" role="switch" aria-checked={sim.on} data-testid="sim-toggle" data-capture-exclude="true" title={sim.on ? 'Back to the real table' : 'Change the table yourself: drag teams, or pick the winners of the games left'} onClick={() => sim.onOn(!sim.on)}>
+              Simulate
+            </button>
+          )}
+          <span className="ck-po-hint">{sim?.on ? 'Drag teams in the tables, or pick winners below · click a team in the bracket to send it through' : 'Click a team to send it through; click it again to take it back · H = home court'}</span>
+          {scenarios?.(p.picks)}
+          <button type="button" className="ck-today ck-po-reset" data-testid="po-reset" data-capture-exclude="true" title={sim?.on ? 'Clear the bracket picks, the game picks and the dragged order' : 'Clear the bracket picks'} disabled={!p.picks.size && !(sim?.on && sim.changed)} onClick={() => (onPicks(new Map()), sim?.on && sim.onReset())}>
             Reset
           </button>
         </div>
@@ -92,6 +98,7 @@ export default function PlayoffPicture({ standings, picks, onPicks, scenarios, t
           </div>
           {side('East').map((c, i) => <div key={`e${i}`} className="ck-po-cell ck-po-east">{c}</div>)}
         </div>
+        {sim?.on ? sim.panel : (
         <div className="ck-po-rules" data-testid="po-rules">
           <b>How the play-in works.</b> Teams 1 to 6 are in the playoffs. Teams 11 to 15 are out. Teams 7 to 10 play for the last two places:
           <ol>
@@ -100,6 +107,7 @@ export default function PlayoffPicture({ standings, picks, onPicks, scenarios, t
             <li>The loser of game 1 plays the winner of game 2. The winner is in, as seed 8. The loser goes home.</li>
           </ol>
         </div>
+        )}
       </div>
       {tables('East')}
     </div>

@@ -116,17 +116,6 @@ From the owner, 2026-12-16.
 - Shown under the champion in the trophy block (CK-97) and as a column in the "Champions and conference winners" table.
 **Tests:** unit: every season from 1968-69 to the last finished one has a name or is listed as unconfirmed; e2e: a past bracket shows "Finals MVP".
 
-### CK-99 — Standings simulator: move teams or play the games yourself
-**In short:** While the season is on, "If the season ended today" gets a Simulate mode: drag teams up and down the table, or click winners of the games left, and the bracket follows.
-**Batch:** R
-From the owner, 2026-12-16 ("a simulator mode … change the standings myself by dragging teams or simulating games"). Builds on CK-45 (the clickable bracket) and CK-46 (saved scenarios). Table and bracket stay on screen together (owner's rule from the football simulator, 2026-11-05).
-- A "Simulate" switch on the page, only while the regular season is not over. Off: the page is as today.
-- Way 1, drag: in Simulate, a team row in West or East can be dragged to another place in its own conference. The table shows the new order, the play-in and first-round boxes refill from it, and a "Your order" mark shows on the table. Records are not changed by a drag.
-- Way 2, play the games: a panel lists the games left, day by day from the next one, 7 days at a time with ‹ ›. Click a team to make it the winner (click again to clear). Records, GB and the order recompute at once with the site's normal tie-break rules, and the bracket follows. A quick-fill menu: "Rest of season: better record wins" and "Clear my picks". Filled games are marked as picks, never mistaken for results.
-- A drag after picks keeps the picked records and only overrides the order; "Reset" clears both. Saving and loading use the scenario bar (CK-46) and keep order and picks.
-- Nothing here is a forecast: no percentages, no ratings.
-**Tests:** unit: picks change records and order with tie-breaks; quick-fill; a drag overrides the order only. e2e: drag the 7th seed to 5th → first-round boxes change; pick a winner → W-L changes; save, reload, load → same; Simulate off → today's page.
-
 ### CK-100 — "Spots": who is tired, rested or on a long trip tonight
 **In short:** A new page next to the Slate lists every team playing that night with its rest, back-to-back night, busy stretch, road trip and miles, and counts the unusual ones at the top.
 **Batch:** S

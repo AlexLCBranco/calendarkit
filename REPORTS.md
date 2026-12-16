@@ -2,6 +2,13 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-16 — Batch R: CK-99
+Built: CK-99 standings simulator (v1.139.0). In Standings › "If the season ended today" a Simulate switch (only today's table, only while regular-season games are left). On: the conference tables beside the bracket can be dragged (Alt + ↑/↓ from the keyboard too); "Your order" shows with × to go back. Under the bracket, in place of the play-in rules, the games left, 7 game days at a time with ‹ ›; a click makes a team the winner, again clears it. Quick fill: "Rest of season: better record wins", "Clear my picks". Picks are dashed gold, no score. Records, GB, order and the bracket follow at once with the normal tie-breaks. Reset clears bracket, picks and order. Saved scenarios keep all three; older bracket-only scenarios read back unchanged.
+Choices made without asking: a drag changes places only, GB stays "behind the best record"; picks made after a drag change records but the dragged order stays until × or Reset; quick fill uses the records on screen (picks included), level records → home team; a pick counts in W-L, splits, head-to-head, L10 and streak, never in points/margins/OT; loading a scenario with picks turns Simulate on; with Simulate on the page scrolls a little at 1920 × 900 (the games panel is below the bracket; table and bracket stay on screen).
+Tests: unit standings-sim (5): picks → records/order with the h2h tie-break, quick fill, drag = order only, scenario round-trip and old format. e2e ck99: drag 7th → 5th changes the 4 v 5 game, pick → W-L, save/reload/load, quick fill/clear, Simulate off = today's page, Reset.
+Blocked: none. Ideas added: none.
+Check by hand: how the drag feels (a mouse drag can't judge feel).
+
 ## 2026-12-16 — Batch L: CK-84
 Built: CK-84 zoomed days, the big-day label no longer covers a line (v1.138.0). Reproduced first: from the List the 2- and 14-day zoom on 25 Dec (SAS) had "Christmas" over the opponent line and "Same arena since UTA"; Veterans Day, Cup quarterfinals and Cup semifinals overlapped the same way. The Calendar zoom only escaped it because its boxes are taller. Cause: in the zoom the label kept the month cell's rule (pinned to the box's bottom-right corner), and the text-size fit ignored it.
 Where the label sits (builder's choice): in the bottom-right corner as before when that corner is clear of every line; otherwise in the day line at the top, right end (its own line only if the day line has no room). The fit picks per box and counts the label, never cuts it short. Putting it always in the day line was tried first and made the 2-day Calendar zoom at 1280 a step smaller (4 → 3.9), so it was dropped.
