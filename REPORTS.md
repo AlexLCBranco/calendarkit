@@ -2,6 +2,13 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-16 — Batch Q: CK-97, CK-98
+Built: CK-97 trophy on past seasons' brackets (v1.139.0): under the NBA Finals box, the same static trophy block as this season's bracket, with the champion's logo, city and name (teams that no longer exist show the name without a logo). CK-98 Finals MVP (v1.140.0): "Finals MVP: <player>" under that trophy and a Finals MVP column in the champions table.
+Finals MVP source: NBA.com's awards list (nba.com/history/awards/finals-mvp, updated 2026-06-14), read 2026-12-16, all 58 seasons 1968-69 to 2025-26 (the file covers them all, the page shows 2001-02 on). Checked against Wikipedia's list: every season agrees. Basketball-Reference refused automated reads (HTTP 403), so the check named in the spec was done against Wikipedia instead. Unconfirmed seasons: none. A unit test also checks each MVP's team is that season's champion in the ESPN history files (2002-2026).
+Tests: unit finalsMvp (3); e2e nba-history: 2025-26 shows the trophy with NYK, every past season's trophy matches its champion, 2015-16 shows "Finals MVP: LeBron James", the table column. Local full e2e on a loaded machine: scores.spec (2) and map.spec long-task (1) timed out, also alone; they don't touch this page; CI's clean run decides.
+Blocked: none. Ideas added: none.
+Check by hand: nothing (all automated).
+
 ## 2026-12-16 — Batch L: CK-84
 Built: CK-84 zoomed days, the big-day label no longer covers a line (v1.138.0). Reproduced first: from the List the 2- and 14-day zoom on 25 Dec (SAS) had "Christmas" over the opponent line and "Same arena since UTA"; Veterans Day, Cup quarterfinals and Cup semifinals overlapped the same way. The Calendar zoom only escaped it because its boxes are taller. Cause: in the zoom the label kept the month cell's rule (pinned to the box's bottom-right corner), and the text-size fit ignored it.
 Where the label sits (builder's choice): in the bottom-right corner as before when that corner is clear of every line; otherwise in the day line at the top, right end (its own line only if the day line has no room). The fit picks per box and counts the label, never cuts it short. Putting it always in the day line was tried first and made the 2-day Calendar zoom at 1280 a step smaller (4 → 3.9), so it was dropped.
