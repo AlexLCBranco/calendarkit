@@ -5,12 +5,16 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
-- CK-94 — Two teams' schedules side by side: everything lines up (v1.149.0)
+- CK-94 — Two teams' schedules side by side: everything lines up (v1.151.0)
   In the two-schedules list (e.g. Wizards | Heat) every game reads "away @ home" with the side's own team bold and underlined, the "@" sits in one column on each side whether or not there is a score, and the road-trip / homestand labels sit inside their row's top-left corner.
-- CK-93 — Team calendar, 1 week and 2 weeks: cells that use their height (v1.148.0)
+- CK-93 — Team calendar, 1 week and 2 weeks: cells that use their height (v1.150.0)
   The 1-week and 2-week team calendar now has the zoomed days' boxes: matchup at the top, both teams' lines in the middle, the opponent's record, the season series and the miles at the bottom; a day off says "Rest · day 1 of 2" and, when the team moves before its next game, "→ Indianapolis · 384 mi".
-- CK-92 — Team calendar cells: the season-series chip (G1/4) (v1.147.0)
+- CK-92 — Team calendar cells: the season-series chip (G1/4) (v1.149.0)
   Every game in a team's month, 2-week and 1-week calendar shows its "G2/4" chip on the tip-off line, with the same pop-up of squares as on the Slate; the matchup text keeps its size.
+- CK-100 — "Spots": who is tired, rested or on a long trip tonight (v1.148.0)
+  A new page next to the Slate (Slate | Spots) lists every team playing that day with its days of rest, back-to-back night, 3-in-4 stretch, road trip or homestand, miles and clock change since its last game and its rest edge; six counts on top filter the list, column headers sort it, and "Next 7 days" lists the same teams day by day.
+- CK-99 — Standings simulator: move teams or play the games yourself (v1.147.0)
+  In "If the season ended today", a Simulate switch lets you drag teams to another place in their conference or click the winners of the games left (7 game days at a time, with a quick fill); the records, the order and the bracket follow, and the scenario bar saves it.
 - CK-90 — Options can hide the Cup tab (v1.146.0)
   Options (the sliders button, now on every page) has "Hide the Cup tab": when on, the Cup leaves the main tabs (remembered); Cup links, Go anywhere and its address still open it, and its tab shows while you are there.
 - CK-89 — The Quick standings button is gone from the header (v1.145.0)

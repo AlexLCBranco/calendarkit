@@ -12,7 +12,10 @@ import { DatePickButton, DatePicker } from './DatePicker';
 import PlayoffPicture from './PlayoffPicture';
 import PlayoffRace from './PlayoffRace';
 import type { PlayoffPicks } from '../data/playoffPicture';
-import type { ScenarioControl } from './ScenarioBar';
+import { ScenarioBar, type ScenarioControl } from './ScenarioBar';
+import { standingsCodec, type StandingsScenario } from '../data/scenarios';
+import { fillBetterRecord, gamesLeft, moveTeam, NO_SIM, orderedConfs, pickGame, seasonOn, simStandings, simulated, type SimState } from '../data/standingsSim';
+import { SimGames } from './SimGames';
 import { CellGamesList, CELL_ATTR } from './StandingsGames';
 import { leagueRatings, loadRatings, type RatingsFile, type TeamRating } from '../data/ratings';
 import { ordinal } from '../data/scheduleTags';
@@ -185,9 +188,17 @@ export interface StandingsViewProps {
   /** With it the title has ◀ ▶, a date picker and Today. */
   onDate?: (date: string | undefined) => void;
   /** "If the season ended today": the play-in and the playoff bracket from the table on show, in place of the wide tables. */
-  playoff?: { open: boolean; picks: PlayoffPicks; onOpen: (open: boolean) => void; onPicks: (picks: PlayoffPicks) => void; scenarios?: ScenarioControl<PlayoffPicks> };
+  playoff?: { open: boolean; picks: PlayoffPicks; onOpen: (open: boolean) => void; onPicks: (picks: PlayoffPicks) => void; scenarios?: ScenarioControl<StandingsScenario>; sim?: SimControl };
   /** The playoff race (CK-53): both conferences against the two lines, in place of the wide tables. */
   race?: { open: boolean; onOpen: (open: boolean) => void };
+}
+
+/** The standings simulator's state (CK-99), held by the destination so it lasts while another page is on show. */
+export interface SimControl {
+  on: boolean;
+  onOn: (on: boolean) => void;
+  state: SimState;
+  onState: (state: SimState) => void;
 }
 
 /** The cells that open their games on hover (pinned by a click), CK-18. */
@@ -206,7 +217,15 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
     },
     { className: 'ck-series-pop ck-st-games-pop', label: 'Games', testId: 'st-games-popup', pin: true },
   );
-  const s = dated?.standings ?? leagueStandings(data);
+  // the simulator (CK-99): today's table only, while the regular season is on
+  const simCtl = playoff?.sim;
+  const season = useMemo(() => seasonOn(data.games), [data]);
+  const simAvail = !!simCtl && !date && season;
+  const simOn = simAvail && !!playoff?.open && simCtl.on;
+  const simState = simCtl?.state;
+  const simmed = useMemo(() => (simOn && simState ? simStandings(data.games, simState) : undefined), [simOn, simState, data]);
+  const left = useMemo(() => (simAvail ? gamesLeft(data.games) : []), [simAvail, data]);
+  const s = simmed ?? dated?.standings ?? leagueStandings(data);
   const range = useMemo(() => standingsDates(data), [data]);
   const shown = date ?? today ?? range?.last;
   const moves = useMemo(() => (shown ? placesMoved(data, shown, s) : new Map<number, SeedMove>()), [data, shown, s]);
@@ -295,7 +314,65 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
         {race?.open ? (
           <PlayoffRace standings={s} games={games} gameLink={gameLink} timeZone={timeZone} when={date ? `on ${fmtDay(date)}` : 'today'} seedCell={(t) => <Seed t={t} />} teamCell={(t) => <TeamCell t={t} />} />
         ) : playoff?.open ? (
-          <PlayoffPicture standings={s} picks={playoff.picks} onPicks={playoff.onPicks} scenarios={playoff.scenarios} table={(conf, out, inAs) => <MiniTable conf={conf} teams={teamsOf(s[conf])} testId="po-mini" out={out} inAs={inAs} brief />} />
+          <PlayoffPicture
+            standings={s}
+            picks={playoff.picks}
+            onPicks={playoff.onPicks}
+            scenarios={
+              playoff.scenarios &&
+              ((bracket) => (
+                <ScenarioBar
+                  {...playoff.scenarios!}
+                  codec={standingsCodec}
+                  picks={{ bracket, sim: simOn ? simCtl!.state : NO_SIM }}
+                  onLoad={(x) => {
+                    playoff.onPicks(x.bracket);
+                    if (!simCtl) return;
+                    simCtl.onState(x.sim);
+                    if (simulated(x.sim) && simAvail) simCtl.onOn(true);
+                  }}
+                />
+              ))
+            }
+            sim={
+              simAvail && simCtl
+                ? {
+                    on: simCtl.on,
+                    onOn: simCtl.onOn,
+                    changed: simulated(simCtl.state),
+                    onReset: () => simCtl.onState(NO_SIM),
+                    panel: (
+                      <SimGames
+                        left={left}
+                        picks={simCtl.state.games}
+                        onPick={(id, team) => simCtl.onState({ ...simCtl.state, games: pickGame(simCtl.state.games, id, team) })}
+                        onFill={() => simCtl.onState({ ...simCtl.state, games: fillBetterRecord(left, simCtl.state.games, s) })}
+                        onClear={() => simCtl.onState({ ...simCtl.state, games: new Map() })}
+                      />
+                    ),
+                  }
+                : undefined
+            }
+            table={(conf, out, inAs) => (
+              <MiniTable
+                conf={conf}
+                teams={teamsOf(s[conf])}
+                testId="po-mini"
+                out={out}
+                inAs={inAs}
+                brief
+                drag={
+                  simOn && simCtl
+                    ? {
+                        ordered: orderedConfs(s, simCtl.state.order).includes(conf),
+                        onMove: (from, to) => simCtl.onState({ ...simCtl.state, order: { ...simCtl.state.order, [conf]: moveTeam(s[conf], from, to) } }),
+                        onClear: () => simCtl.onState({ ...simCtl.state, order: { ...simCtl.state.order, [conf]: undefined } }),
+                      }
+                    : undefined
+                }
+              />
+            )}
+          />
         ) : (
         <>
         <div className="ck-st-pair">
@@ -376,13 +453,59 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
  * `brief`: without last 10 and streak (beside the bracket, which needs the width).
  * `out`: teams to dim (the play-in sent them home; seeds 11–15 with them); `inAs`: teams the play-in let in, and their seed.
  */
-function MiniTable({ conf, teams, testId, out, inAs, brief = false }: { conf: 'West' | 'East'; teams: Team[]; testId: string; out?: ReadonlySet<number>; inAs?: ReadonlyMap<number, number>; brief?: boolean }) {
+function MiniTable({ conf, teams, testId, out, inAs, brief = false, drag }: { conf: 'West' | 'East'; teams: Team[]; testId: string; out?: ReadonlySet<number>; inAs?: ReadonlyMap<number, number>; brief?: boolean; drag?: MiniDrag }) {
+  // the simulator's drag (CK-99): the row picked up, and the place it would go to
+  const [from, setFrom] = useState<number>();
+  const [over, setOver] = useState<number>();
+  const end = () => (setFrom(undefined), setOver(undefined));
+  const rowDrag = (i: number) =>
+    drag
+      ? {
+          draggable: true,
+          onDragStart: (e: React.DragEvent) => {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(i));
+            setFrom(i);
+          },
+          onDragOver: (e: React.DragEvent) => {
+            if (from === undefined) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            if (over !== i) setOver(i);
+          },
+          onDrop: (e: React.DragEvent) => {
+            e.preventDefault();
+            if (from !== undefined && from !== i) drag.onMove(from, i);
+            end();
+          },
+          onDragEnd: end,
+          onKeyDown: (e: React.KeyboardEvent) => {
+            // the keyboard's drag: Alt + ↑ / ↓ moves the focused row one place
+            if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+            e.preventDefault();
+            const to = i + (e.key === 'ArrowUp' ? -1 : 1);
+            if (to >= 0 && to < teams.length) drag.onMove(i, to);
+          },
+          tabIndex: 0,
+          title: 'Drag to another place in the conference (or Alt + ↑ / ↓)',
+        }
+      : {};
+  const dropClass = (i: number) => (from === undefined || over !== i || over === from ? '' : over < from ? ' ck-sim-drop-above' : ' ck-sim-drop-below');
   return (
-    <table className="ck-st-mini" data-conference={conf} data-testid={testId}>
+    <table className={`ck-st-mini${drag ? ' ck-sim-drag' : ''}`} data-conference={conf} data-testid={testId} data-order={drag?.ordered ? 'yours' : undefined}>
       <thead>
         <tr>
           <th className="ck-st-seed">{conf}</th>
-          <th className="ck-st-team" />
+          <th className="ck-st-team">
+            {drag?.ordered && (
+              <span className="ck-sim-yours" data-testid="sim-yours">
+                Your order
+                <button type="button" aria-label={`${conf}: back to the table's order`} title="Back to the order of the records" data-testid="sim-yours-clear" onClick={drag.onClear}>
+                  ×
+                </button>
+              </span>
+            )}
+          </th>
           <th>W-L</th>
           <th>GB</th>
           {!brief && <th>L10</th>}
@@ -391,7 +514,7 @@ function MiniTable({ conf, teams, testId, out, inAs, brief = false }: { conf: 'W
       </thead>
       <tbody>
         {teams.map((t, i) => (
-          <tr key={t.teamId} data-team={t.tricode} data-out={out && (out.has(t.teamId) || i >= PLAY_IN_SEEDS) ? 'true' : undefined} className={`ck-st-row${lineClass(i, true)}${out && (out.has(t.teamId) || i >= PLAY_IN_SEEDS) ? ' ck-po-row-out' : ''}`}>
+          <tr key={t.teamId} data-team={t.tricode} data-out={out && (out.has(t.teamId) || i >= PLAY_IN_SEEDS) ? 'true' : undefined} className={`ck-st-row${lineClass(i, true)}${out && (out.has(t.teamId) || i >= PLAY_IN_SEEDS) ? ' ck-po-row-out' : ''}${dropClass(i)}${from === i ? ' ck-sim-dragging' : ''}`} {...rowDrag(i)}>
             <td className="ck-st-seed">
               <Seed t={t} />
             </td>
@@ -416,6 +539,13 @@ function MiniTable({ conf, teams, testId, out, inAs, brief = false }: { conf: 'W
       </tbody>
     </table>
   );
+}
+
+/** A conference table's drag in the simulator: `ordered` while its dragged order is on show. */
+interface MiniDrag {
+  ordered: boolean;
+  onMove: (from: number, to: number) => void;
+  onClear: () => void;
 }
 
 function Legend({ ratings, past }: { ratings: boolean; past: boolean }) {

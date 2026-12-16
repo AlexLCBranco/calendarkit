@@ -32,29 +32,6 @@ From the owner, 2026-12-16 ("the date picker changing as i scroll on the list is
 - The League list keeps its day control as it is.
 **Tests:** e2e: scroll within December → the box still reads December 2026; scroll into January → January 2027; › jumps to February's first game; picking a day scrolls to its row.
 
-### CK-99 — Standings simulator: move teams or play the games yourself
-**In short:** While the season is on, "If the season ended today" gets a Simulate mode: drag teams up and down the table, or click winners of the games left, and the bracket follows.
-**Batch:** R
-From the owner, 2026-12-16 ("a simulator mode … change the standings myself by dragging teams or simulating games"). Builds on CK-45 (the clickable bracket) and CK-46 (saved scenarios). Table and bracket stay on screen together (owner's rule from the football simulator, 2026-11-05).
-- A "Simulate" switch on the page, only while the regular season is not over. Off: the page is as today.
-- Way 1, drag: in Simulate, a team row in West or East can be dragged to another place in its own conference. The table shows the new order, the play-in and first-round boxes refill from it, and a "Your order" mark shows on the table. Records are not changed by a drag.
-- Way 2, play the games: a panel lists the games left, day by day from the next one, 7 days at a time with ‹ ›. Click a team to make it the winner (click again to clear). Records, GB and the order recompute at once with the site's normal tie-break rules, and the bracket follows. A quick-fill menu: "Rest of season: better record wins" and "Clear my picks". Filled games are marked as picks, never mistaken for results.
-- A drag after picks keeps the picked records and only overrides the order; "Reset" clears both. Saving and loading use the scenario bar (CK-46) and keep order and picks.
-- Nothing here is a forecast: no percentages, no ratings.
-**Tests:** unit: picks change records and order with tie-breaks; quick-fill; a drag overrides the order only. e2e: drag the 7th seed to 5th → first-round boxes change; pick a winner → W-L changes; save, reload, load → same; Simulate off → today's page.
-
-### CK-100 — "Spots": who is tired, rested or on a long trip tonight
-**In short:** A new page next to the Slate lists every team playing that night with its rest, back-to-back night, busy stretch, road trip and miles, and counts the unusual ones at the top.
-**Batch:** S
-From the owner, 2026-12-16 ("a place where i get to see teams with abnormal rest and teams on the second leg of a b2b or teams on a long road trip").
-- Slate section, second row: "Slate | Spots". Spots uses the Slate's day and its ‹ › / calendar / Today.
-- Top line, chips with counts, each a filter (click again to clear): "2nd night of a B2B (4)" · "3+ days rest (2)" · "Rest edge 2+ days (1)" · "4th game or later of a road trip (1)" · "6in9 or 7in11 (2)" · "1,000+ miles since last game (1)". A chip with 0 is greyed.
-- Under it one table, one row per team playing, the two teams of a game on neighbouring rows with a thin separator per game: time · team (logo, code, record, streak) · opponent with @ / vs · days of rest · B2B (night, HH/HA/AH/AA) · stretch (3in4 · 3rd…) · run ("Road trip 3/5", "Homestand 2/4") · miles since last game and time-zone change · rest edge against the opponent ("+2 days", green for the more rested side). Unusual values use the site's existing colours (B2B yellow, stretch purple, rest teal). Sort by tip-off time; a click on a column header sorts by it.
-- No single "difficulty" number and no score (owner, 2026-11-21: shallow stats are worse than none).
-- Clicks follow the site's rule: team → its calendar, the row's time → the game's page, chips have their usual pop-ups.
-- A "Next 7 days" switch shows the same chips' teams day by day, as a short list per day ("Thu 17: SAS 2nd night at TOR · …"), to plan ahead.
-- All from data the site already has (rest, fatigue, runs, travel); no new request.
-**Tests:** unit: the six counts on a fixture night; rest edge. e2e: 2026-12-16 lists 26 teams; the "2nd night of a B2B" chip keeps CLE and SAS (DAL and IND are on their 1st night); a team click opens its calendar; no horizontal scrollbar at 1920 and 1366.
 
 ### CK-101 — Slate page: use the empty space at the right
 **In short:** The empty band at the right of the Slate's three columns gets something useful instead of nothing.

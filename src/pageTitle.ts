@@ -33,6 +33,7 @@ export function pagePart(snap: ViewSnapshot): string {
     return `${tri} schedule · ${range(snap.teamWeek, addDays(snap.teamWeek, 7 * s.teamSpan - 1))}`;
   }
   if (s.layout === 'slate') return `Slate · ${md(snap.at)}`;
+  if (s.layout === 'spots') return `Spots · ${md(snap.at)}`;
   if (s.layout === 'calendar') {
     return `League · ${range(s.date, addDays(s.date, 6))}`;
   }

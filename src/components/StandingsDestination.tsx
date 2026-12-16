@@ -4,7 +4,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
 import type { PlayoffPicks } from '../data/playoffPicture';
-import { playoffCodec } from '../data/scenarios';
+import { standingsCodec } from '../data/scenarios';
+import { NO_SIM, type SimState } from '../data/standingsSim';
 import { useScenarios } from './ScenarioBar';
 import { seasonDay } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
@@ -64,7 +65,10 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   // the playoff race (CK-53); one of the two at a time, in place of the wide tables
   const [race, setRace] = useState(false);
   const [playoffPicks, setPlayoffPicks] = useState<PlayoffPicks>(() => new Map());
-  const playoffScenarios = useScenarios('playoff', playoffCodec);
+  const playoffScenarios = useScenarios('playoff', standingsCodec);
+  // the standings simulator (CK-99): on or off, and its picks and dragged order (kept while another page is on show)
+  const [simOn, setSimOn] = useState(false);
+  const [sim, setSim] = useState<SimState>(NO_SIM);
   const [season, setSeason] = useState<number | undefined>(isHistoryYear(p.initialSeason) ? p.initialSeason : undefined);
   // the playoff series a "View series" link asked for, for the season it belongs to
   const [focus, setFocus] = useState<{ year: number; series: string } | undefined>(() => (isHistoryYear(p.initialSeason) && p.initialSeries ? { year: p.initialSeason, series: p.initialSeries } : undefined));
@@ -116,7 +120,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </Suspense>
       ) : (
         <Suspense fallback={<p className="ck-empty">Loading the standings…</p>}>
-          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: (o) => (setPlayoff(o), o && setRace(false)), onPicks: setPlayoffPicks, scenarios: playoffScenarios }} race={{ open: race, onOpen: (o) => (setRace(o), o && setPlayoff(false)) }} />
+          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: (o) => (setPlayoff(o), o && setRace(false)), onPicks: setPlayoffPicks, scenarios: playoffScenarios, sim: { on: simOn, onOn: setSimOn, state: sim, onState: setSim } }} race={{ open: race, onOpen: (o) => (setRace(o), o && setPlayoff(false)) }} />
         </Suspense>
       )}
     </DestinationFrame>
