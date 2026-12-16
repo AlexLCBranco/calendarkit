@@ -6,11 +6,11 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { hasNationalTv, isOver, leagueSeasonLines, opponentSecondNight, teamGames, type CalendarData } from '../data/model';
-import { opponentSituation, teamStreak } from '../data/opponent';
+import { opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
 import { teamThreeInFour, type ThreeInFour } from '../data/scheduleTags';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { runLabel, runTip, runTipDays, teamRuns } from '../data/runs';
-import { leagueSeries, seriesStatus } from '../data/series';
+import { leagueSeries, seriesStatus, type SeriesGame } from '../data/series';
 import { TEAM_BY_ID } from '../data/teams';
 import { milesSincePrev, restPlace, restTravel, zoomDayHead, zoomDays, zoomGames, zoomRows, zoomTitle, type ZoomSpan } from '../data/zoom';
 import { BigDayLabel } from '../slate/bigDay';
@@ -188,6 +188,16 @@ export interface ZoomBodyProps {
   gameLink?: GameLink;
   /** A day off also says where the team goes next and how far, when it moves (the 1- and 2-week calendar, CK-93). */
   travel?: boolean;
+  /** Instead of the day's game: the fullest cell the season can have, for sizing the week ranges' text (weekProbe). */
+  probe?: ZoomProbe;
+}
+
+/** The fullest zoomed-day cell: the month's probe card, the widest opponent line, series status and miles line. */
+export interface ZoomProbe {
+  card: Parameters<typeof GameCard>[0];
+  opp: OpponentSituation;
+  series: SeriesGame;
+  trip: { miles: number; from: ScheduleGame };
 }
 
 /**
@@ -196,15 +206,17 @@ export interface ZoomBodyProps {
  * from the team's previous game; a day off says which one it is in the break and (`travel`), when the team moves
  * before its next game, where to and how far.
  */
-export function ZoomBody({ data, teamId, date, game: g, hidden, nights, tif, now, timeZone, gameLink, travel = false }: ZoomBodyProps) {
-  const s = g && leagueSeries(data).get(g.gameId);
-  const opp = g && opponentSituation(data, g, teamId);
-  const trip = g && milesSincePrev(data, teamId, g);
+export function ZoomBody({ data, teamId, date, game: g, hidden, nights, tif, now, timeZone, gameLink, travel = false, probe }: ZoomBodyProps) {
+  if (probe) g = probe.card.game;
+  const s = probe ? probe.series : g && leagueSeries(data).get(g.gameId);
+  const opp = probe ? probe.opp : g && opponentSituation(data, g, teamId);
+  const trip = probe ? probe.trip : g && milesSincePrev(data, teamId, g);
   const rest = !g && !hidden ? restPlace(data, teamId, date) : undefined;
   const move = travel && rest ? restTravel(data, teamId, date) : undefined;
   return (
     <>
-        {g && (
+        {probe && <GameCard {...probe.card} series={undefined} />}
+        {g && !probe && (
           <GameCard
             game={g}
             teamId={teamId}
@@ -240,7 +252,8 @@ export function ZoomBody({ data, teamId, date, game: g, hidden, nights, tif, now
             {s && (
               <span className="ck-zoom-line" data-testid="zoom-series" data-series={`${s.n}/${s.series.games.length}`}>
                 <SeriesChip s={s} gameId={g.gameId} />
-                <span className="ck-zoom-muted"> {seriesStatus(s.series, tri)}</span>
+                {/* the probe: the widest status */}
+            <span className="ck-zoom-muted"> {probe ? 'No games played yet' : seriesStatus(s.series, tri)}</span>
               </span>
             )}
             {trip && (

@@ -80,6 +80,8 @@ for (const span of [1, 2] as const) {
     }
     console.log(`[teamweeks] ${info.project.name} ${span} week(s): scale ${[...scales]}`);
     expect(scales.size).toBe(1);
-    expect([...scales][0]!).toBeGreaterThanOrEqual(1);
+    // CK-93: the zoomed-day text is sized by the fullest possible cell, so it is one size all season; seven columns of
+    // 1280 are narrower than that cell at 1x, so there it sits at the zoom floor (0.8), at 1920 above 1x
+    expect([...scales][0]!).toBeGreaterThanOrEqual(info.project.name === 'desktop' ? 0.8 : 1);
   });
 }

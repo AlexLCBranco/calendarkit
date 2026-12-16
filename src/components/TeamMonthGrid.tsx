@@ -14,7 +14,7 @@ import { BigDayLabel } from '../slate/bigDay';
 import { GameCard, RunLabel, type GameLink } from './GameCard';
 import { runLabel, runTip, runTipDays, teamRuns } from '../data/runs';
 import { monthNav, PeriodNav } from './PeriodNav';
-import { fitZoomScale, ZoomBody } from './TeamZoomView';
+import { fitZoomScale, ZoomBody, type ZoomProbe } from './TeamZoomView';
 import { fmtDate, isCompact, useTeamB2B, WEEKDAYS, type WidgetSize } from './widget';
 
 /** Smallest team calendar row (px) on desktop/tablet; the grid fills the window above that. */
@@ -72,6 +72,18 @@ export function probeCard(data: CalendarData, weekView = false, month?: { teamId
     return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact', series, month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 } } };
   }
   return { game, teamId: widest.teamId, b2b: [{ pair, night: 1 }], tif, lines, opp, oppShort: !weekView, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact', series };
+}
+
+/**
+ * The week ranges' fullest cell (CK-93): the month cell's probe (the widest matchup, every chip of both team lines),
+ * the widest opponent line and season-series line, and a four-digit miles line. Sized with it, the text keeps one
+ * size from week to week.
+ */
+export function weekProbe(data: CalendarData, teamId: number): ZoomProbe | undefined {
+  const card = probeCard(data, false, { teamId, fatigue: true });
+  if (!card?.opp) return undefined;
+  const g = card.game;
+  return { card, opp: card.opp, series: { series: { games: [g, g, g, g], teams: [teamId, card.opp.teamId] }, n: 4 }, trip: { miles: 2888, from: g } };
 }
 
 export interface TeamMonthGridProps {
@@ -165,10 +177,22 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
   const [scale, setScale] = useState({ key: '', s: 1 });
   const key = `${size.width}x${size.height}${weekView ? `w${weekRows}${start}t${teamId}${tvOnly ? 'tv' : ''}` : monthCell ? `m${weeks}${fatigue ? 'f' : ''}t${teamId}${head ? 'h' : ''}` : ''}`;
   const measuring = !compact && !weekZoom && !!probe && scale.key !== key;
+  // the week ranges: the shown cells and a hidden fullest cell (weekProbe) of a real cell's size, so the text has one
+  // size from week to week (a shown cell wider still lowers it)
+  const wProbe = useMemo(() => (weekZoom ? weekProbe(data, teamId) : undefined), [weekZoom, data, teamId]);
+  const wMeasuring = weekZoom && scale.key !== key;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render on purpose: the key guard ends it once measured
   useLayoutEffect(() => {
-    if (!weekZoom || !grid.current || scale.key === key) return;
-    setScale({ key, s: fitZoomScale(grid.current, true) });
+    const g = grid.current;
+    if (!weekZoom || !g || scale.key === key) return;
+    const probeCell = g.querySelector<HTMLElement>('.ck-week-probe');
+    const real = g.querySelector<HTMLElement>('.ck-day-cell:not(.ck-week-probe)');
+    if (probeCell && real) {
+      const r = real.getBoundingClientRect();
+      probeCell.style.width = `${r.width}px`;
+      probeCell.style.height = `${r.height}px`;
+    }
+    setScale({ key, s: fitZoomScale(g, true) });
   });
   const grid = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render on purpose: the measuring guard ends it once the scale matches
@@ -225,6 +249,17 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
         {measuring && (
           <div className="ck-cell ck-team-probe" aria-hidden="true">
             <GameCard {...probe} timeZone={timeZone} />
+          </div>
+        )}
+        {wMeasuring && wProbe && (
+          <div className="ck-cell ck-day-cell ck-zoom-cell ck-team-probe ck-week-probe" aria-hidden="true">
+            <div className="ck-zoom-in">
+              <span className="ck-zoom-dayline">
+                <span className="ck-daynum ck-zoom-day">Dec 31</span>
+                <RunLabel kind="home" text="Homestand · 10/10" tip="" days="" />
+              </span>
+              <ZoomBody data={data} teamId={teamId} date="" hidden={false} now={0} timeZone="UTC" probe={wProbe} />
+            </div>
           </div>
         )}
         {WEEKDAYS.map((d, i) => (
