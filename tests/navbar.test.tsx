@@ -21,23 +21,22 @@ const selected = (list: string, name: string) => tabs(list).getByRole('tab', { n
 const block = () => screen.getByTestId('date-block');
 /** The date block's controls, in any order: ‹, title, ›, calendar, Today. */
 const blockParts = () => [...block().querySelectorAll('.ck-period > :not(.ck-date-box), .ck-period > .ck-date-box > *')].map((e) => (e.classList.contains('ck-nav-title') ? 'title' : e.getAttribute('data-testid') ?? e.getAttribute('aria-label')?.split(' ')[0])).sort();
-/** The shell's controls every destination has: the destinations, ⓘ, Quick standings, Copy. */
+/** The shell's controls every destination has: the destinations, ⓘ, Copy (CK-89: no Quick standings button). */
 const globals = () => [screen.queryAllByTestId('where-tabs').length, ...['go-anywhere', 'bar-info', 'standings-button', 'copy-view'].map((id) => screen.queryAllByTestId(id).length)];
-const ALL = [1, 1, 1, 1, 1];
+const ALL = [1, 1, 1, 0, 1];
 const where = () => within(screen.getByTestId('where-tabs')).getAllByRole('button');
 const placeOn = (name: string) => within(screen.getByTestId('where-tabs')).getByRole('button', { name }).getAttribute('aria-current') === 'page';
 /** Inside the pinned header (the two rows). */
 const inHeader = (el: Element) => screen.getByTestId('top-bar').contains(el);
 
 describe('top bar, global controls', () => {
-  it('in Slate, Schedule, Cup and Standings: the four sections; ⓘ, Quick standings and Copy as icon buttons', async () => {
+  it('in Slate, Schedule, Cup and Standings: the four sections; ⓘ and Copy as icon buttons, no Quick standings', async () => {
     open();
     expect(globals()).toEqual(ALL);
     expect(where().map((t) => t.textContent)).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
     expect(screen.getByTestId('app-name').textContent).toBe('CalendarKit');
     expect(screen.queryByTestId('breadcrumb')).toBeNull(); // CK-48: the lit section and part say where you are
-    const st = screen.getByTestId('standings-button');
-    expect([st.textContent, st.getAttribute('title'), st.getAttribute('aria-label')]).toEqual(['', 'Quick standings', 'Quick standings']);
+    expect(screen.queryByLabelText('Quick standings')).toBeNull();
     const copy = screen.getByTestId('copy-view');
     expect([copy.textContent, copy.getAttribute('title'), copy.getAttribute('aria-label')]).toEqual(['', 'Copy as image', 'Copy as image']);
     // no standalone text in the bar: the time zone and the data stamp are in ⓘ's title, its popover (and its
@@ -52,7 +51,7 @@ describe('top bar, global controls', () => {
     expect(screen.getByTestId("bar-info-pop").textContent).not.toMatch(/Menu .trial./);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.getByTestId('bar-info-pop').hidden).toBe(true);
-    // "Standings" is a destination only (the popup button says "Quick standings")
+    // "Standings" is a destination only
     expect(screen.getAllByText('Standings')).toHaveLength(1);
     goTo('Cup');
     await screen.findByTestId('cup');

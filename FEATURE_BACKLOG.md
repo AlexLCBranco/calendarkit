@@ -37,14 +37,6 @@ From the owner, 2026-12-16 ("if i click one of these texts the popup should stay
 - Where the thing is also a link (a team name goes to its schedule, a game square goes to the game), the link keeps winning: those are not pinned by the click. Rows inside a pinned pop-up stay clickable.
 **Tests:** e2e: click a 3in4 pill, move the pointer away, the pop-up is still there; click elsewhere, it closes; Escape closes; clicking a second chip moves the pin; a team-name click still navigates.
 
-### CK-89 — Remove the Quick standings button from the header
-**In short:** The small table button at the top right (Quick standings) is gone; Standings stays one click away in the main tabs.
-**Batch:** N
-From the owner, 2026-12-16 ("this standings button on calendarkit can be deleted").
-- Remove the header's Quick standings icon button and its pop-up. If nothing else opens that pop-up, remove its code too; if something else does (say so in the report), leave that way working.
-- The other header buttons keep their order and close the gap.
-**Tests:** e2e: no Quick standings button on any page; the Standings tab still opens Standings.
-
 ### CK-90 — Option to hide the Cup tab
 **In short:** Options (the sliders button) has "Hide the Cup tab"; when on, the Cup tab leaves the main tabs.
 **Batch:** N
