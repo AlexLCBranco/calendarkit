@@ -85,20 +85,6 @@ From the owner, 2026-12-16 ("the content of these day cells doesnt look aligned"
 - Labels like "Road trip · 2/3" and "Homestand · 3/3" sit inside their row's top-left corner, not across the row's border. "Rest" rows are vertically centred like game rows.
 **Tests:** e2e: on a known pair, the "@" of every game row on a side has the same x (±1 px); no "vs" on the page; the road-trip label's box is inside its row's box.
 
-### CK-97 — Past seasons' brackets: the trophy in the middle
-**In short:** A past season's playoff bracket shows the trophy with the champion in its middle, like this season's bracket and the Cup's.
-**Batch:** Q
-From the owner, 2026-12-16.
-- In Standings → a past season, the bracket's centre (the NBA Finals box) gets the same static trophy block as the current bracket and the Cup bracket (CK-50: no animation), with the champion's logo and name under it. The Finals series box stays.
-**Tests:** e2e: 2025-26 shows the trophy block with NYK; every past season with a bracket has it.
-
-### CK-98 — Past seasons' brackets: the Finals MVP
-**In short:** Under the trophy of a past season's bracket: "Finals MVP: <player>".
-**Batch:** Q
-From the owner, 2026-12-16.
-- A small static file of Finals MVPs for every season the Standings history covers (the award starts with the 1969 Finals; earlier seasons show nothing). Take the names from the NBA's own awards list and check them against Basketball-Reference; write the source and the date in the file. Never fill a season from memory: a season you cannot confirm stays empty and is named in the report.
-- Shown under the champion in the trophy block (CK-97) and as a column in the "Champions and conference winners" table.
-**Tests:** unit: every season from 1968-69 to the last finished one has a name or is listed as unconfirmed; e2e: a past bracket shows "Finals MVP".
 
 ### CK-99 — Standings simulator: move teams or play the games yourself
 **In short:** While the season is on, "If the season ended today" gets a Simulate mode: drag teams up and down the table, or click winners of the games left, and the bracket follows.
