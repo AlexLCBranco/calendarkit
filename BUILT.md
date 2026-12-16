@@ -30,6 +30,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - CK-82 — The selection box can start outside the games (v1.136.0)
   Dragging a box to select games now also works when the drag starts in the empty space around the list (the window's margins, under the last row); a press on a button such as "Load more games" still never starts one.
 
+### Internal
+- CI's Slate comparison names its reference by the full commit id (GitHub refused the short one, so CI failed since v1.134.0); reference moved to v1.144.0 for CK-85/CK-87
+
 ## 2026-12-15
 - CK-81 — Team calendar: every game reads "away @ home" (v1.135.0)
   In a team's month, 2-week and 1-week calendar (and its zoom), each game reads like "LAC 103 @ 105 GSW", never "vs"; the open team's tricode is bold and underlined on whichever side it is.
