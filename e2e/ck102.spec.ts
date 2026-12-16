@@ -72,3 +72,21 @@ test('zoomed days: "miles since last game" follows Distances too', async ({ page
   await page.getByRole('radio', { name: 'miles' }).check();
   await expect(trip).toContainText(`${mi} mi`);
 });
+
+test('Spots: the travel column and the "1,000+ miles" chip follow Distances', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-16T15:00:00Z'));
+  await page.goto('/calendar/?view=league&layout=spots&date=2026-12-16');
+  await expect(page.getByTestId('spots-table')).toBeVisible();
+  const cells = page.locator('[data-testid="spot-row"] .ck-spots-miles');
+  const miles = (await cells.allInnerTexts()).map((t) => t.trim()).filter((t) => / mi$/.test(t));
+  expect(miles.length).toBeGreaterThan(3);
+  const chip = page.getByTestId('spot-chip-miles');
+  await expect(chip).toContainText('1,000+ miles since last game');
+  await page.getByTestId('options-button').click();
+  await page.getByRole('radio', { name: 'km' }).check();
+  const km = (n: string) => `${Math.round(Number(n.replace(/\D/g, '')) * 1.609344).toLocaleString('en-US')} km`;
+  await expect.poll(async () => (await cells.allInnerTexts()).map((t) => t.trim()).filter((t) => / km$/.test(t))).toEqual(miles.map(km));
+  await expect(chip).toContainText('1,609+ km since last game');
+  await page.getByRole('radio', { name: 'miles' }).check();
+  await expect(chip).toContainText('1,000+ miles since last game');
+});

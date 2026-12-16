@@ -1,20 +1,13 @@
-// CK-102 "Distances: miles / km" (Options): how every travel distance on the site is written — the maps, their table,
-// the zoomed days' "miles since last game". Miles by default; the choice is remembered between visits. One store, so the
-// views read the same value without passing it through every view. The numbers are worked out in miles (rounded) and
-// converted when written, so a leg reads the same in both units wherever it shows (394 mi = 634 km).
+// CK-102 "Distances: miles / km" (Options, every page): how every travel distance on the site is written — the maps
+// and their table, the zoomed days' "miles since last game", Spots. Miles by default; the choice is remembered between
+// visits. One store, so the views read the same value without passing it through every view.
 
+import type { DistanceUnit } from '../data/distance';
 import { createValueStore, useValue } from './valueStore';
 
-export type DistanceUnit = 'mi' | 'km';
+export { distanceText, KM_PER_MILE, type DistanceUnit } from '../data/distance';
 
-export const KM_PER_MILE = 1.609344;
 const KEY = 'ck:distance:v1';
-
-/** A distance given in miles, in `unit`: "394 mi" / "634 km". */
-export function distanceText(miles: number, unit: DistanceUnit): string {
-  const n = unit === 'km' ? Math.round(miles * KM_PER_MILE) : Math.round(miles);
-  return `${n.toLocaleString('en-US')} ${unit}`;
-}
 
 function stored(): DistanceUnit {
   try {

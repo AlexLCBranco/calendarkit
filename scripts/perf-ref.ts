@@ -12,8 +12,15 @@ const git = (...args: string[]) => execFileSync('git', args, { stdio: ['ignore',
 
 export const perfRefDir = (commit: string) => resolve('test-output', 'perf-ref', commit);
 
+/**
+ * A reference must be named by its full 40-character commit id: CI's checkout is shallow, and GitHub refuses
+ * `git fetch origin <short id>` (a short id once broke CI's Slate comparison for weeks while passing locally).
+ */
+export const isFullCommit = (commit: string) => /^[0-9a-f]{40}$/.test(commit);
+
 /** The reference build's folder, built first if it isn't there yet. */
 export function buildPerfRef(commit: string): string {
+  if (!isFullCommit(commit)) throw new Error(`perf-ref: "${commit}" is not a full commit id (CI can't fetch a short one); use git rev-parse`);
   const out = perfRefDir(commit);
   if (existsSync(join(out, 'index.html'))) return out;
   try {

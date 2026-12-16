@@ -6,6 +6,7 @@
 
 import { BRACKET_KEYS, type BracketKey, type BracketPick, type BracketPicks } from './cupBracket';
 import { PLAYOFF_KEYS, type PlayoffKey, type PlayoffPicks } from './playoffPicture';
+import type { GamePicks, SimOrder, SimState } from './standingsSim';
 
 export const SCENARIOS_KEY = 'ck:whatif:v1';
 export type SimulatorId = 'cup' | 'playoff';
@@ -127,6 +128,42 @@ export const playoffCodec: Codec<PlayoffPicks> = {
       out.set(k as PlayoffKey, id);
     }
     return out;
+  },
+};
+
+/**
+ * Standings' scenarios (CK-99): the bracket picks plus the simulator's game picks and dragged order. Stored as the
+ * bracket alone (CK-46's format) while the simulator has nothing, so scenarios saved before it read back the same.
+ */
+export interface StandingsScenario {
+  bracket: PlayoffPicks;
+  sim: SimState;
+}
+
+const isGameId = (k: string) => /^\d{10}$/.test(k);
+export const standingsCodec: Codec<StandingsScenario> = {
+  toJson: ({ bracket, sim }) => {
+    const b = playoffCodec.toJson(bracket);
+    const order = Object.fromEntries((['West', 'East'] as const).filter((c) => sim.order[c]?.length).map((c) => [c, [...sim.order[c]!]]));
+    if (!sim.games.size && !Object.keys(order).length) return b;
+    return { bracket: b, games: Object.fromEntries([...sim.games].sort(([x], [y]) => x.localeCompare(y))), order };
+  },
+  fromJson: (v) => {
+    if (!isObject(v)) return undefined;
+    if (!('bracket' in v)) {
+      const bracket = playoffCodec.fromJson(v);
+      return bracket && { bracket, sim: { games: new Map(), order: {} } };
+    }
+    const bracket = playoffCodec.fromJson(v.bracket);
+    if (!bracket || !isObject(v.games) || !isObject(v.order)) return undefined;
+    const games: GamePicks = new Map(Object.entries(v.games).map(([k, id]) => [k, id as number]));
+    for (const [k, id] of games) if (!isGameId(k) || !isId(id)) return undefined;
+    const order: SimOrder = {};
+    for (const [c, ids] of Object.entries(v.order)) {
+      if ((c !== 'West' && c !== 'East') || !Array.isArray(ids) || !ids.every(isId)) return undefined;
+      order[c] = ids;
+    }
+    return { bracket, sim: { games, order } };
   },
 };
 

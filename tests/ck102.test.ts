@@ -139,3 +139,14 @@ describe('a distance label never covers a city label', () => {
     }
   });
 });
+
+describe('Spots in km', () => {
+  it('the miles chip and a row phrase', async () => {
+    const { milesFlag, flagPhrase } = await import('../src/data/spots');
+    expect(milesFlag('mi').label).toBe('1,000+ miles since last game');
+    expect(milesFlag('km').label).toBe('1,609+ km since last game');
+    const r = { miles: 1234 } as Parameters<typeof flagPhrase>[0];
+    expect(flagPhrase(r, 'miles')).toBe('1,234 mi');
+    expect(flagPhrase(r, 'miles', 'km')).toBe('1,986 km');
+  });
+});

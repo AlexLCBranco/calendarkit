@@ -307,85 +307,25 @@ const VIEWS: { name: string; url: string; marker: string; then?: (p: Page) => Pr
   { name: 'Standings', url: '?view=standings', marker: '[data-testid="standings-table"]' },
 ];
 
-test.describe('Standings popup', () => {
+// CK-89: the header's Quick standings button and its popup are gone; Standings is the main tab
+test.describe('No Quick standings button', () => {
   test.beforeEach(({}, info) => test.skip(!desktop(info.project.name), 'desktop only'));
 
   for (const v of VIEWS)
-    test(`over ${v.name}: opens without leaving it; closes with the button, Esc and a click outside`, async ({ page }) => {
+    test(`not on ${v.name}`, async ({ page }) => {
       await page.goto(`${APP}${v.url}`);
       await v.then?.(page);
-      const marker = page.locator(v.marker).first();
-      await expect(marker).toBeVisible();
-      await page.waitForFunction(() => (history.state as { ck?: number } | null)?.ck === 1); // The first page has its entry
-      const url = page.url();
-      const button = page.getByTestId('standings-button');
-      const pop = page.getByTestId('standings-popup');
-      // 1. button opens, button closes
-      await button.click();
-      await expect(pop).toBeVisible();
-      await expect(button).toHaveAttribute('aria-expanded', 'true');
-      await expect(pop.getByTestId('standings-mini')).toHaveCount(2);
-      await expect(pop.locator('[data-conference="West"] tbody tr')).toHaveCount(15);
-      await expect(pop.locator('[data-conference="East"] tbody tr')).toHaveCount(15);
-      await expect(pop.locator('.ck-st-line-playoffs')).toHaveCount(2);
-      await expect(pop.locator('.ck-st-line-playin')).toHaveCount(2);
-      await expect(pop.locator('[data-conference="West"] thead th')).toHaveText(['West', '', 'W-L', 'GB', 'L10', 'Strk']);
-      await expect(pop.locator('tbody .ck-st-name[data-team-link]')).toHaveCount(30);
-      await expect(marker).toBeVisible(); // still on the same view underneath
-      expect(page.url()).toBe(url);
-      await button.click();
-      await expect(pop).toHaveCount(0);
-      // 2. Esc
-      await button.click();
-      await expect(pop).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(pop).toHaveCount(0);
-      // 3. a click outside it: the page's left gutter, at the popup's height
-      await button.click();
-      await expect(pop).toBeVisible();
-      const box = (await pop.boundingBox())!;
-      expect(box.x).toBeGreaterThan(20);
-      await page.mouse.click(4, box.y + box.height / 2);
-      await expect(pop).toHaveCount(0);
-      // the view never changed
-      await expect(marker).toBeVisible();
-      expect(page.url()).toBe(url);
+      await expect(page.locator(v.marker).first()).toBeVisible();
+      await expect(page.getByTestId('standings-button')).toHaveCount(0);
+      await expect(page.getByLabel('Quick standings')).toHaveCount(0);
+      await expect(page.getByTestId('standings-popup')).toHaveCount(0);
     });
 
-  test('a click inside keeps it open; a team link in it opens the Team view and closes it', async ({ page }) => {
+  test('the Standings tab still opens Standings', async ({ page }) => {
     await page.goto(`${APP}?view=league&layout=list`);
-    await page.getByTestId('standings-button').click();
-    const pop = page.getByTestId('standings-popup');
-    await pop.locator('.ck-st-title').click();
-    await expect(pop).toBeVisible();
-    const tri = await pop.locator('[data-conference="East"] tbody tr').first().getAttribute('data-team');
-    await pop.locator('[data-conference="East"] tbody tr .ck-st-name').first().click();
-    await expect(pop).toHaveCount(0);
-    await expect(page).toHaveURL(new RegExp(`view=team.*team=${tri}`));
-  });
-
-  test('copy as image: both conferences, all 30 rows and the lines', async ({ page }) => {
-    mkdirSync(OUT, { recursive: true });
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto(`${APP}?view=league&layout=list`);
-    await page.getByTestId('standings-button').click();
-    const body = page.getByTestId('standings-popup-body');
-    const size = await body.evaluate((e) => ({ w: e.scrollWidth, h: e.scrollHeight, top: e.getBoundingClientRect().top, left: e.getBoundingClientRect().left }));
-    const probes = await body.locator('.ck-st-line-playoffs').evaluateAll((els, o) => els.map((r) => { const b = r.getBoundingClientRect(); return { x: b.left - o.left + b.width / 2, y: b.bottom - o.top }; }), size);
-    expect(probes).toHaveLength(2);
-    const button = page.getByTestId('standings-popup-copy');
-    await page.evaluate(() => navigator.clipboard.writeText(''));
-    await button.click();
-    await expect(button).toHaveAttribute('data-state', 'copied', { timeout: 60_000 });
-    const png = await clipboardPng(page);
-    writeFileSync(`${OUT}/${test.info().project.name}-standings-popup.png`, Buffer.from(png, 'base64'));
-    const ratio = await page.evaluate(({ w, h }) => Math.min(4, 16000 / Math.max(w, h)), size);
-    const img = await imagePixels(page, png, ratio, probes);
-    expect(Math.abs(img.width - size.w * ratio)).toBeLessThanOrEqual(2 * ratio);
-    expect(Math.abs(img.height - size.h * ratio)).toBeLessThanOrEqual(2 * ratio);
-    const near = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]!) <= 14);
-    for (const p of img.px) expect(near(p, [229, 83, 75])).toBe(true);
-    await expect(page.getByTestId('standings-popup')).toBeVisible(); // copying doesn't close it
+    await destination(page, 'Standings').click();
+    await expect(page.getByTestId('standings-table').first()).toBeVisible();
+    await expect(destination(page, 'Standings')).toHaveAttribute('aria-current', 'page');
   });
 });
 
