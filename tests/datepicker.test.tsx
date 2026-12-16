@@ -95,7 +95,7 @@ describe('Team List', () => {
     // The list holds November's rows (the month of the next game); these picks stay in it
     const games = all.filter((g) => g.dateEt.startsWith('2026-11'));
     // ‹ title › · calendar · Today, as in every view (‹ › = previous / next game)
-    expect(screen.getByTestId('team-day-title').nextElementSibling!.getAttribute('aria-label')).toBe('Next game');
+    expect(screen.getByTestId('team-day-title').nextElementSibling!.getAttribute('aria-label')).toBe('Next month'); // CK-96: ‹ › = months
     expect(screen.getByTestId('team-day-title').nextElementSibling!.nextElementSibling).toBe(screen.getByRole('button', { name: 'Pick a date' }));
     open();
     for (const c of popup().querySelectorAll<HTMLButtonElement>('[data-date]')) {
