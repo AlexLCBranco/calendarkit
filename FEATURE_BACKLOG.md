@@ -6,17 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-82 — The selection box can start outside the games
-**In short:** Dragging a box to select games works when the drag starts in the empty space beside, above or under the list, not only on the list itself.
-**Batch:** K
-From the owner, 2026-12-15 (screenshot of a Team List): "the marquee feature has to work outside of the list here cause the marquee usually starts away from the list".
-Today `useMarqueeSelection` (`src/components/selection.ts`) only hears a press on the box that holds the rows, so a drag that starts in the page's empty margin does nothing.
-- A drag may start anywhere in the page below the header: the margins left and right of the content, the gaps between rows, the space under the last row and under "Load more games". The box selects every game it touches, as now.
-- In every view that has the selection (team list, team calendar, league list, league week, Slate, Cup schedule).
-- A press on a button, link, field, note or scroll bar is never the start of a box. A plain click on empty space still clears the selection.
-- No slower: nothing is re-drawn while the box moves except the box and the lit rows.
-**Tests:** e2e: start a drag 40 px left of the list and end it inside: the games touched are selected; start under the last row and drag up: same; start on "Load more games": no box; the "n games selected" bar counts right.
-
 ### CK-83 — "Zoom on these days" from the Team List too
 **In short:** After selecting games in a team's List, the bar offers "Zoom on these days", as the Calendar already does.
 **Batch:** K

@@ -6,7 +6,7 @@
 // scrolling list scrolls it, and the box's start stays anchored to the content, so rows scrolled past stay selected
 // (their last measured position is remembered — the League List unmounts days far off-screen).
 
-import { useSyncExternalStore, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { useSyncExternalStore, type RefObject } from 'react';
 
 /** The selected game ids, outside React state so a change re-renders only its subscribers (highlight, bar). */
 export interface SelectionStore {
@@ -130,24 +130,58 @@ export function gamesTouching(root: ParentNode, box: Box, anchor?: HTMLElement, 
   return [...ids];
 }
 
+/** What the marquee reads from a press: a React pointer event on the content area, or a native one on the page. */
+export interface MarqueePress {
+  button: number;
+  isPrimary: boolean;
+  pointerType: string;
+  pointerId: number;
+  clientX: number;
+  clientY: number;
+  shiftKey: boolean;
+  target: EventTarget | null;
+}
+
 /**
- * Returns the `onPointerDown` for the views' content area. `box` is the (fixed-position) marquee element.
+ * CK-82: the scrolling list a press in empty space beside it belongs to: one the pressed element holds (the press is
+ * around it, not on another panel) whose rows span the press's height, the nearest one sideways. A drag from there
+ * scrolls that list at its edges, and its start stays on the list's content.
+ */
+export function besideScroller(area: Element, pressed: Element, x: number, y: number): HTMLElement | undefined {
+  let best: HTMLElement | undefined;
+  let bestGap = Infinity;
+  for (const el of area.querySelectorAll<HTMLElement>(SCROLLER)) {
+    if (!pressed.contains(el)) continue;
+    const b = el.getBoundingClientRect();
+    if (!b.width || !b.height || y < b.top || y > b.bottom) continue;
+    const gap = x < b.left ? b.left - x : x > b.right ? x - b.right : 0;
+    if (gap < bestGap) [best, bestGap] = [el, gap];
+  }
+  return best;
+}
+
+/**
+ * Returns the `onPointerDown` for the views' content area. `box` is the (fixed-position) marquee element. A press in
+ * the page's empty space outside the area (CK-82: the window's margins) is handed in with the area as `onArea`.
  */
 export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDivElement | null>) {
-  return function handlePointerDown(event: ReactPointerEvent<HTMLElement>) {
-    const area = event.currentTarget;
+  return function handlePointerDown(event: MarqueePress & { currentTarget?: EventTarget | null }, onArea?: HTMLElement) {
+    const area = onArea ?? (event.currentTarget as HTMLElement);
     const boxEl = box.current;
     const target = event.target;
     if (!boxEl || event.button !== 0 || !event.isPrimary || event.pointerType !== 'mouse') return;
-    if (!(target instanceof Element) || !area.contains(target)) return;
+    if (!(target instanceof Element)) return;
+    // inside the area, or the empty page around it (an element that holds the area)
+    if (!area.contains(target) && !target.contains(area)) return;
     // a game link (the matchup) may start a marquee; other controls don't
     const control = target.closest(INTERACTIVE);
     if (control && !control.matches(GAME_LINK)) return;
-    const scroller = target.closest<HTMLElement>(SCROLLER) ?? undefined;
-    if (scroller) {
+    const own = target.closest<HTMLElement>(SCROLLER) ?? undefined;
+    const scroller = own ?? besideScroller(area, target, event.clientX, event.clientY);
+    if (own) {
       // a press on the list's own scrollbar scrolls it
-      const b = scroller.getBoundingClientRect();
-      if (event.clientX - b.left >= scroller.clientWidth || event.clientY - b.top >= scroller.clientHeight) return;
+      const b = own.getBoundingClientRect();
+      if (event.clientX - b.left >= own.clientWidth || event.clientY - b.top >= own.clientHeight) return;
     }
     const additive = event.shiftKey;
     const base = additive ? [...store.get()] : [];
@@ -158,8 +192,9 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
     // the content moved), and the scroll offset only once that element is gone (unmounted far off-screen).
     const pressed = target;
     const anchor = { y: start.y, offset: start.y - pressed.getBoundingClientRect().top, scroll: scroller?.scrollTop ?? 0 };
+    // a press beside a list (not in it) follows the list's scroll offset
     const startY = () => {
-      if (pressed.isConnected) {
+      if (pressed.isConnected && (own || !scroller)) {
         anchor.y = pressed.getBoundingClientRect().top + anchor.offset;
         anchor.scroll = scroller?.scrollTop ?? 0;
         return anchor.y;
@@ -223,9 +258,9 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
     const handleScroll = () => drawing && schedule();
 
     function finish() {
-      area.removeEventListener('pointermove', handlePointerMove);
-      area.removeEventListener('pointerup', handlePointerUp);
-      area.removeEventListener('pointercancel', finish);
+      window.removeEventListener('pointermove', handlePointerMove, true);
+      window.removeEventListener('pointerup', handlePointerUp, true);
+      window.removeEventListener('pointercancel', finish, true);
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('dragstart', noNativeDrag, true);
       if (frame) cancelAnimationFrame(frame);
@@ -254,9 +289,10 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
       if (!drawing && !additive) store.clear();
     }
 
-    area.addEventListener('pointermove', handlePointerMove);
-    area.addEventListener('pointerup', handlePointerUp);
-    area.addEventListener('pointercancel', finish);
+    // on the window: a press in the page's margin is outside the area until the drag captures the pointer
+    window.addEventListener('pointermove', handlePointerMove, true);
+    window.addEventListener('pointerup', handlePointerUp, true);
+    window.addEventListener('pointercancel', finish, true);
     window.addEventListener('scroll', handleScroll, true);
     window.addEventListener('dragstart', noNativeDrag, true);
   };

@@ -223,6 +223,22 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // a new view, team, span or toggle clears it; the destinations clear it on their own periods and views
   const viewKey = [state.mode, state.layout, state.teamId, state.tvOnly, state.showRest, state.teamSpan, compact].join('|');
   useEffect(() => selection.clear(), [viewKey, selection]);
+  // CK-82: a box may start in the page's empty space around the content (the window's margins), below the header
+  const onMarqueeRef = useRef(onMarquee);
+  onMarqueeRef.current = onMarquee;
+  const apiOfRef = useRef(apiOf);
+  apiOfRef.current = apiOf;
+  useEffect(() => {
+    const onPage = (e: PointerEvent) => {
+      const area = root.current;
+      if (!area || !(e.target instanceof Element) || e.target === area || !e.target.contains(area)) return;
+      const head = area.querySelector('.ck-header');
+      if (head && e.clientY < head.getBoundingClientRect().bottom) return;
+      if (apiOfRef.current().selKind) onMarqueeRef.current(e, area);
+    };
+    document.addEventListener('pointerdown', onPage);
+    return () => document.removeEventListener('pointerdown', onPage);
+  }, []);
 
   // Team links open the team's Calendar (List is one click away in its bar). The date being looked at is read when a
   // link is pressed, never rendered into the links (no re-render of the cards when it changes).
