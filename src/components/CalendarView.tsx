@@ -37,7 +37,9 @@ import type { ZoomSpan } from '../data/zoom';
 import { SelectionStyle } from './SelectionBar';
 import { SLATE_MIN_WIDTH } from './SlateView';
 import { StandingsDestination, type StandingsApi } from './StandingsDestination';
-import { GoAnywhere, Sections } from './Header';
+import { GoAnywhere, OptionsIcon, Sections } from './Header';
+import { PopoverButton } from './Popover';
+import { sectionsShown, setHideCupTab, useHideCupTab } from './cupTab';
 import { entry, SECTIONS, type SearchEntry, type Section } from './nav';
 import { cupTabs, CUP_SEASONS } from './CupDestination';
 import { SET_OPTIONS, type StandingsSet } from './standingsSets';
@@ -183,7 +185,10 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     lastScope.current = state.mode === 'team' ? 'team' : 'league';
     lastLayout.current = state.layout === 'calendar' ? 'calendar' : 'list';
   }
-  const sections: Section[] = slateFits ? ['slate', 'schedule', 'cup', 'standings'] : ['schedule'];
+  // CK-90: "Hide the Cup tab" takes the Cup out of the main tabs, except while a Cup page is open
+  const hideCup = useHideCupTab();
+  const sections: Section[] = slateFits ? sectionsShown<Section>(['slate', 'schedule', 'cup', 'standings'], hideCup, section) : ['schedule'];
+  const tvOn = destination === 'schedule' && state.tvOnly;
   // today's date from the clock (nbaToday: still yesterday before 06:00): the view re-renders when it changes, not every minute
   const today = useSyncExternalStore(clock.subscribe, () => nbaToday(clock.get(), timeZone));
   // Below BAR_SHORT_BELOW px the one-row bar takes the short date ("Fri, Nov 6, 2026") and "TV only"
@@ -578,7 +583,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         onScrollCapture={onScrollCapture}
       >
         {/* The pinned header (CK-48; the same on every page, never changing height): ← →, the app's name, the main
-            sections, Go anywhere and the icon buttons — the Schedule's Options, ⓘ, Copy — and under
+            sections, Go anywhere and the icon buttons — Options, ⓘ, Copy — and under
             them the open section's parts, then the page's own controls: nothing with controls sits under its line. */}
         <header className="ck-header" data-testid="top-bar" data-destination={destination}>
           {title && <h1 className="ck-title ck-sr">{title}</h1>}
@@ -601,7 +606,16 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
             <Sections value={section} sections={sections} onChange={goSection} />
             <span className="ck-head-end">
               <GoAnywhere entries={searchEntries} />
-              <span className="ck-bar-options" />
+              {/* Options on every page: the Schedule's switches (portalled into the slot), then the shell's own */}
+              <PopoverButton label="Options" testId="options-button" buttonClass={tvOn ? ' ck-opt-on' : ''} title={tvOn ? 'Options — TV games only is on' : 'Options'} icon={<OptionsIcon />}>
+                <span className="ck-pop-head">Options</span>
+                <div className="ck-bar-options" />
+                {slateFits && (
+                  <label className="ck-check" title="Take the Cup out of the main tabs (it still opens from Go anywhere and Cup links)">
+                    <input type="checkbox" aria-label="Hide the Cup tab" checked={hideCup} onChange={(e) => setHideCupTab(e.target.checked)} /> Hide the Cup tab
+                  </label>
+                )}
+              </PopoverButton>
               {note && (
                 <BarInfo note={note} updatedAt={compact ? undefined : updatedAt} now={now} timeZone={timeZone}>
                   <div className="ck-info-slot" />

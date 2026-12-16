@@ -37,14 +37,6 @@ From the owner, 2026-12-16 ("if i click one of these texts the popup should stay
 - Where the thing is also a link (a team name goes to its schedule, a game square goes to the game), the link keeps winning: those are not pinned by the click. Rows inside a pinned pop-up stay clickable.
 **Tests:** e2e: click a 3in4 pill, move the pointer away, the pop-up is still there; click elsewhere, it closes; Escape closes; clicking a second chip moves the pin; a team-name click still navigates.
 
-### CK-90 — Option to hide the Cup tab
-**In short:** Options (the sliders button) has "Hide the Cup tab"; when on, the Cup tab leaves the main tabs.
-**Batch:** N
-From the owner, 2026-12-16 ("once the nba cup ends that information isnt really useful daily").
-- Options gets a switch "Hide the Cup tab", off by default, remembered in the browser. The sliders button must be in the header on every page for this (today it is the Schedule's): on pages with no other option it shows this one.
-- When on: the Cup tab is not in the main tabs. The Cup pages still open from "Go anywhere", from links (Cup chips, Cup squares, history) and from their address; while one is open the Cup tab shows, lit, and leaves again when you go elsewhere.
-**Tests:** e2e: switch on → three tabs, kept after reload; a Cup link still opens the Cup; switch off → four tabs.
-
 ### CK-91 — Slate eyes with notes hidden, and watched games marked on the calendars
 **In short:** The eyes are on every Slate card even with notes hidden, and a game you marked as watched shows a small eyes mark on the team calendar and the lists.
 **Batch:** N

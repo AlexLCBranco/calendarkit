@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-90 — Options can hide the Cup tab (v1.140.0)
+  Options (the sliders button, now on every page) has "Hide the Cup tab": when on, the Cup leaves the main tabs (remembered); Cup links, Go anywhere and its address still open it, and its tab shows while you are there.
 - CK-89 — The Quick standings button is gone from the header (v1.139.0)
   The small table button at the top right and its pop-up are removed; Standings is one click away in the main tabs, and the other header buttons close the gap.
 - CK-84 — Zoomed days: the holiday label no longer covers "Same arena since…" (v1.138.0)

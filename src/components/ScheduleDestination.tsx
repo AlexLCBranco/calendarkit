@@ -23,7 +23,6 @@ import { LeagueWeekView } from './LeagueWeekView';
 import { hoverHandlers, useClearHover, useHoverRow, usePinRow } from './MapHover';
 import { MonthNavigator } from './MonthNavigator';
 import { monthNav, PeriodNav, type PeriodNavProps } from './PeriodNav';
-import { PopoverButton } from './Popover';
 import { Segmented } from './Segmented';
 import { SelectionBar } from './SelectionBar';
 import type { SelectionKind } from './SelectionCapture';
@@ -36,7 +35,7 @@ import { TeamMonthHead } from './TeamMonthHead';
 import { TeamZoomView } from './TeamZoomView';
 import { addDaysToSpan, parseZoom, spanLength, zoomRange, type ZoomSpan } from '../data/zoom';
 import { setFatigueInfo, useFatigueInfo } from './fatigueInfo';
-import { OptionsIcon, PageRow } from './Header';
+import { PageRow } from './Header';
 import { createValueStore, useValue, type ValueStore } from './valueStore';
 import { WeekPicker } from './WeekPicker';
 import { conferencePositions } from '../data/standings';
@@ -590,8 +589,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     </PageRow>
   );
   const options = (
-    <PopoverButton label="Options" testId="options-button" buttonClass={state.tvOnly ? ' ck-opt-on' : ''} title={state.tvOnly ? 'Options — TV games only is on' : 'Options'} icon={<OptionsIcon />}>
-      <span className="ck-pop-head">Options</span>
+    <>
       <label className="ck-check" title="Only games on US national TV">
         <input type="checkbox" aria-label="TV games only" checked={state.tvOnly} onChange={(e) => update({ tvOnly: e.target.checked })} /> TV games only
       </label>
@@ -605,7 +603,7 @@ export function ScheduleDestination(p: ScheduleProps) {
           <input type="checkbox" aria-label="Fatigue info" checked={fatigueOn} onChange={(e) => setFatigueInfo(e.target.checked)} /> Fatigue info (Team month)
         </label>
       )}
-    </PopoverButton>
+    </>
   );
 
   // The League List's legend: in the ⓘ popover, not under the list
