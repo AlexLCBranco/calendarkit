@@ -17,7 +17,9 @@ import { MAP_H, MAP_W } from './basemap';
 import { arc, arcPoint, Basemap, pct } from './draw';
 import { placeName, type GameLocation } from './location';
 import { gameTravel, tzLabel, type GameTravel, type Leg, type TeamTravel } from './travel';
-import { around, fitView, placeLabels, stageTransform, textWidth, toPx, WHOLE, type LabelAsk, type Rect, type View } from './view';
+import { around, boxOf, fitView, placeLabels, refitView, stageTransform, textWidth, toPx, WHOLE, type LabelAsk, type Rect, type View } from './view';
+import { distanceText, useDistanceUnit, type DistanceUnit } from '../components/distance';
+import { CITY_FONT, cityDots, zoneLabels, type CityDot } from './orient';
 import './map.css';
 
 export type Placed = Exclude<GameLocation, { kind: 'unknown' }>;
@@ -77,9 +79,11 @@ export interface FocusLayout {
   points: FocusPoint[];
   lines: FocusLine[];
   labels: Map<string, Rect>;
+  /** The faint NBA cities' labels that fit (by CityDot key): only those drawn. */
+  cityLabels: Map<string, Rect>;
 }
 
-function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor): { points: FocusPoint[]; lines: FocusLine[] } {
+function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = Infinity): { points: FocusPoint[]; lines: FocusLine[] } {
   const here = tv.loc;
   if (!placed(here)) return { points: [], lines: [] };
   const g = tv.game;
@@ -91,10 +95,7 @@ function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor): { p
     for (const kind of ['prev', 'next'] as const) {
       const leg = t[kind];
       if (!leg) continue;
-      if (leg.stays) {
-        self.lines.push({ text: `${t.team} ${kind === 'prev' ? 'stayed' : 'stays'} · 0 mi`, color: c });
-        continue;
-      }
+      if (leg.stays) continue; // CK-102: no line per team and leg; one "already here" line below
       if (!placed(leg.loc)) continue;
       const k = placeKey(leg.loc);
       let p = pts.get(k);
@@ -104,51 +105,133 @@ function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor): { p
       lines.push({ key: `${t.team}:${kind}`, color: c, kind, from: kind === 'prev' ? leg.loc : here, to: kind === 'prev' ? here : leg.loc, miles: leg.miles });
     }
   }
+  const already = alreadyHereText(tv);
+  if (already) {
+    // one line; two on a narrow map ("WAS and BOS already here" / "since Mon 14/12"), where one would run off it
+    const two = labelSize([{ text: already }]).w > w * 0.45 ? /^(.*?) (since .*)$/.exec(already) : null;
+    self.lines.push(...(two ? [{ text: two[1]! }, { text: two[2]! }] : [{ text: already }]));
+  }
   return { points: [...pts.values()], lines };
 }
 
-export const milesText = (m: number | undefined) => (m === undefined ? '? mi' : `${m.toLocaleString('en-US')} mi`);
+/**
+ * CK-102: the teams that didn't travel to this game (their last game was in this arena), in one line:
+ * "WAS and BOS already here since Mon 14/12"; one team: "BOS already here since Sat 6/12"; two teams there since
+ * different days: "BOS already here since Sat 6/12, WAS since Mon 14/12" (the longer stay first). None: undefined.
+ */
+export function alreadyHereText(tv: GameTravel): string | undefined {
+  const here = tv.teams.filter((t) => t.hereSince);
+  if (!here.length) return undefined;
+  if (here.every((t) => t.hereSince === here[0]!.hereSince)) return `${here.map((t) => t.team).join(' and ')} already here since ${rowDate(here[0]!.hereSince!)}`;
+  const [a, b] = [...here].sort((x, y) => x.hereSince!.localeCompare(y.hereSince!));
+  return `${a!.team} already here since ${rowDate(a!.hereSince!)}, ${b!.team} since ${rowDate(b!.hereSince!)}`;
+}
+
+export const milesText = (m: number | undefined, unit: DistanceUnit = 'mi') => (m === undefined ? `? ${unit}` : distanceText(m, unit));
 const side = (c: TeamColor) => (c === 'a' ? 'away' : 'home');
 /** Where along a line its distance label may sit (share of the way), best first. */
-const ALONG = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74];
+const ALONG = [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74, 0.2, 0.8, 0.15, 0.85];
 /** …and how far beside it (px, either side), when nowhere on it is free. */
-const SIDEWAYS = [0, 20, -20, 40, -40, 62, -62];
+const SIDEWAYS = [0, 20, -20, 40, -40, 62, -62, 90, -90, 120, -120];
 /** Places closer than this on screen share a label. */
 const MERGE_PX = 30;
 
-export function focusLayout(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w: number, zoom = true): FocusLayout {
-  const { points, lines } = focusParts(tv, colorOf); // fresh objects: label is set below
-  const view = points.length && zoom ? fitView(points.map((p) => p.loc), w) : WHOLE;
-  const px = (p: { x: number; y: number }) => toPx(view, w, p);
-  const blocked = points.map((p) => {
-    const q = px(p.loc);
-    const r = p.isThis ? 13 : 9; // the focused game's dot is bigger, with a ring
-    return { x: q.x - r, y: q.y - r, w: 2 * r, h: 2 * r };
-  });
-  // the miles first (on their line, else just beside it), then the places (next to the dot, else a little further)
-  const asks: LabelAsk[] = lines.map((l) => {
-    const tw = Math.ceil(textWidth(milesText(l.miles), distFont())) + 14;
-    const on = ALONG.map((t) => px(arcPoint(l.from, l.to, side(l.color), t)));
-    const a = px(l.from);
-    const b = px(l.to);
-    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    const [nx, ny] = [-(b.y - a.y) / len, (b.x - a.x) / len];
-    const options = SIDEWAYS.flatMap((o) => on.map((q) => ({ x: q.x + nx * o - tw / 2, y: q.y + ny * o - DIST_H / 2, w: tw, h: DIST_H, variant: 0 })));
-    return { key: `d:${l.key}`, force: true, options };
-  });
-  // places a few px apart on screen (Los Angeles / Inglewood) share one label, on the first of them (the game's own first)
-  const done = new Set<FocusPoint>();
-  for (const p of points) {
-    if (done.has(p)) continue;
-    const q = px(p.loc);
-    const group = points.filter((o) => !done.has(o) && Math.hypot(px(o.loc).x - q.x, px(o.loc).y - q.y) < MERGE_PX);
-    group.forEach((o) => done.add(o));
-    p.label = group.flatMap((o) => o.lines);
-    const s = labelSize(p.label);
-    asks.push({ key: `pt:${p.key}`, options: (p.isThis ? [16, 32, 52] : [12, 30, 52]).flatMap((r) => around(q, s.w, s.h, r)).map((r) => ({ ...r, variant: 0 })), force: true });
-  }
+export interface FocusOptions {
+  /** Zoom to fit the game's places (else the whole map). */
+  zoom?: boolean;
+  unit?: DistanceUnit;
+  /** The other NBA cities, drawn faint where there's room (CK-102). */
+  cities?: readonly CityDot[];
+}
+
+const overlapping = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+/** Whether a distance label covers a city label. */
+const clash = (labels: Map<string, Rect>) => {
+  const all = [...labels];
+  const pts = all.filter(([k]) => k.startsWith('pt:'));
+  return all.some(([k, d]) => k.startsWith('d:') && pts.some(([, p]) => overlapping(d, p)));
+};
+
+/** A city label's weight: a forced distance label pays this per px² it would cover, so it moves along its line instead. */
+const CITY_WEIGHT = 1000;
+
+export function focusLayout(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w: number, opts: boolean | FocusOptions = {}): FocusLayout {
+  const o: FocusOptions = typeof opts === 'boolean' ? { zoom: opts } : opts;
+  const { zoom = true, unit = 'mi', cities = [] } = o;
+  const { points, lines } = focusParts(tv, colorOf, w); // fresh objects: label is set below
   const h = (w * MAP_H) / MAP_W;
-  return { view, points, lines, labels: placeLabels(asks, blocked, { x: 2, y: 2, w: w - 4, h: h - 4 }) };
+  const bounds = { x: 2, y: 2, w: w - 4, h: h - 4 };
+  const at = (view: View) => {
+    const px = (p: { x: number; y: number }) => toPx(view, w, p);
+    const blocked = points.map((p) => {
+      const q = px(p.loc);
+      const r = p.isThis ? 13 : 9; // the focused game's dot is bigger, with a ring
+      return { x: q.x - r, y: q.y - r, w: 2 * r, h: 2 * r };
+    });
+    // the places first (next to the dot, else a little further); places a few px apart on screen (Los Angeles /
+    // Inglewood) share one label, on the first of them (the game's own first)
+    const asks: LabelAsk[] = [];
+    const done = new Set<FocusPoint>();
+    for (const p of points) {
+      p.label = undefined;
+      if (done.has(p)) continue;
+      const q = px(p.loc);
+      const group = points.filter((o) => !done.has(o) && Math.hypot(px(o.loc).x - q.x, px(o.loc).y - q.y) < MERGE_PX);
+      group.forEach((o) => done.add(o));
+      p.label = group.flatMap((o) => o.lines);
+      const s = labelSize(p.label);
+      asks.push({ key: `pt:${p.key}`, weight: CITY_WEIGHT, options: (p.isThis ? [16, 32, 52] : [12, 30, 52]).flatMap((r) => around(q, s.w, s.h, r)).map((r) => ({ ...r, variant: 0 })), force: true });
+    }
+    // then the distances: on their line, moving along it off a city label (CK-102), else just beside it
+    const dists: LabelAsk[] = [];
+    for (const l of lines) {
+      const tw = Math.ceil(textWidth(milesText(l.miles, unit), distFont())) + 14;
+      const on = ALONG.map((t) => px(arcPoint(l.from, l.to, side(l.color), t)));
+      const a = px(l.from);
+      const b = px(l.to);
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const [nx, ny] = [-(b.y - a.y) / len, (b.x - a.x) / len];
+      const options = SIDEWAYS.flatMap((o) => on.map((q) => ({ x: q.x + nx * o - tw / 2, y: q.y + ny * o - DIST_H / 2, w: tw, h: DIST_H, variant: 0 })));
+      dists.push({ key: `d:${l.key}`, force: true, options });
+    }
+    // a crowded corner where a distance still lands on a city label: the distances first instead, the city labels
+    // finding room around them (both orders keep every label; the first that keeps them apart wins)
+    let labels = placeLabels([...asks, ...dists], blocked, bounds);
+    if (clash(labels)) {
+      const other = placeLabels([...dists, ...asks], blocked, bounds);
+      if (!clash(other)) labels = other;
+    }
+    return { labels, content: boxOf([...blocked, ...labels.values()]) };
+  };
+  let view = points.length && zoom ? fitView(points.map((p) => p.loc), w) : WHOLE;
+  const first = at(view);
+  let labels = first.labels;
+  const content = first.content;
+  // CK-102: fit again with the labels known, so the places and their labels fill the frame, centred
+  if (points.length && zoom && content) {
+    const next = refitView(view, w, points.map((p) => p.loc), content);
+    if (Math.abs(next.k - view.k) > 0.01 || Math.hypot(next.cx - view.cx, next.cy - view.cy) > 0.5) {
+      view = next;
+      ({ labels } = at(view));
+    }
+  }
+  // the other NBA cities, faint, only where nothing of the game's is (never forced)
+  const taken = [...labels.values()];
+  const near = points.map((p) => toPx(view, w, p.loc));
+  const cityLabels = new Map<string, Rect & { variant: number }>();
+  if (cities.length) {
+    const blocked = [...taken, ...near.map((q) => ({ x: q.x - 9, y: q.y - 9, w: 18, h: 18 }))];
+    const asks: LabelAsk[] = [];
+    for (const c of cities) {
+      const q = toPx(view, w, c);
+      if (q.x < 0 || q.y < 0 || q.x > w || q.y > h || near.some((n) => Math.hypot(n.x - q.x, n.y - q.y) < MERGE_PX)) continue;
+      const tw = Math.ceil(textWidth(c.label, CITY_FONT)) + 4;
+      asks.push({ key: c.key, options: around(q, tw, 13, 5).map((r) => ({ ...r, variant: 0 })) });
+      blocked.push({ x: q.x - 3, y: q.y - 3, w: 6, h: 6 });
+    }
+    for (const [k, r] of placeLabels(asks, blocked, bounds)) cityLabels.set(k, r);
+  }
+  return { view, points, lines, labels, cityLabels };
 }
 
 // ---------------------------------------------------------------- the day's dots (League map, nothing focused)
@@ -287,11 +370,13 @@ export interface TravelMapProps {
 
 export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots, timeZone, testId, label, legend, idle }: TravelMapProps) {
   const tv = useMemo(() => (focus ? gameTravel(data, focus) : undefined), [data, focus]);
+  const unit = useDistanceUnit();
+  const cities = useMemo(() => cityDots(data), [data]);
   const colorOf = useMemo(() => {
     const a = first ?? focus?.awayTeam.teamId;
     return (id: number): TeamColor => (id === a ? 'a' : 'b');
   }, [first, focus]);
-  const layout = useMemo(() => (tv && width > 0 ? focusLayout(tv, colorOf, width, zoom) : undefined), [tv, colorOf, width, zoom]);
+  const layout = useMemo(() => (tv && width > 0 ? focusLayout(tv, colorOf, width, { zoom, unit, cities }) : undefined), [tv, colorOf, width, zoom, unit, cities]);
   const day = useMemo(() => (dots && width > 0 ? dayLayout(dots, width) : undefined), [dots, width]);
   const view = layout?.view ?? WHOLE;
   const h = (width * MAP_H) / MAP_W;
@@ -299,11 +384,35 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
   // Team map: no day dots, so the focused game's own dot is drawn here (and is hoverable: it lights its row)
   const selfDot = !dots && layout?.points.find((p) => p.isThis);
   const px = (l: { x: number; y: number }) => toPx(view, width, l);
+  // px in the box → map units (the stage's anchors)
+  const unitAt = (x: number, y: number) => ({ x: view.cx + (x - width / 2) / ((width / MAP_W) * view.k), y: view.cy + (y - h / 2) / ((width / MAP_W) * view.k) });
+  const zones = width > 0 ? zoneLabels(view, width) : [];
   return (
     <aside className="ck-map" data-testid={testId} data-capture-exclude="true" aria-label={label} style={{ width }} data-focus={focusId} data-pinned={pinned ? '' : undefined}>
       <div className={`ck-map-box${focus ? ' ck-map-focused' : ''}`} style={{ height: h, '--u': (MAP_W / Math.max(1, width)).toFixed(4) } as CSSProperties}>
         <div className="ck-map-stage" data-testid="map-stage" data-view={`${view.cx.toFixed(1)},${view.cy.toFixed(1)},${view.k}`} style={{ transform: stageTransform(view), '--k': view.k } as CSSProperties}>
           <Basemap />
+          {zones.map((z) => (
+            <div key={z.zone} className="ck-map-dot ck-map-orient" style={anchor(unitAt(z.x, 0))}>
+              <span className="ck-map-zone" data-testid="map-zone" data-zone={z.zone}>
+                {z.zone}
+              </span>
+            </div>
+          ))}
+          {layout &&
+            cities.map((c) => {
+              const r = layout.cityLabels.get(c.key);
+              if (!r) return null;
+              const q = px(c);
+              return (
+                <div key={c.key} className="ck-map-dot ck-map-orient" style={anchor(c)} data-city={c.label}>
+                  <span className="ck-map-city-dot" aria-hidden="true" />
+                  <span className="ck-map-label ck-map-city" style={{ left: r.x - q.x, top: r.y - q.y, width: r.w }}>
+                    {c.label}
+                  </span>
+                </div>
+              );
+            })}
           {layout && <LegLines lines={layout.lines} />}
           {dots?.map((d) => {
             if (!placed(d.loc)) return null;
@@ -351,7 +460,7 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
             return (
               <div key={l.key} className="ck-map-dot ck-tv-dist-at" style={anchor(at)}>
                 <span className={`ck-map-label ck-tv-dist ck-tv-dist-${l.kind} ck-tc-${l.color}`} style={{ left: r.x - q.x, top: r.y - q.y, width: r.w }} data-dist={l.key}>
-                  {milesText(l.miles)}
+                  {milesText(l.miles, unit)}
                 </span>
               </div>
             );
@@ -367,7 +476,7 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
           </div>
         )}
       </div>
-      <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} idle={idle} />
+      <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} idle={idle} unit={unit} />
       <div className="ck-map-legend" data-testid="map-legend" style={{ height: LEGEND_H }}>
         {legend}
       </div>
@@ -393,7 +502,7 @@ function Opp({ g, teamId }: { g: ScheduleGame; teamId: number }) {
 const restText = (n: number) => (n === 1 ? <span className="ck-tv-b2b">B2B</span> : n === 0 ? 'same day' : `${n} days rest`);
 const placeText = (l: GameLocation) => (placed(l) ? cityLabel(l) : 'location unknown');
 
-function LegRow({ kind, t, timeZone }: { kind: 'prev' | 'next'; t: TeamTravel; timeZone?: string }) {
+function LegRow({ kind, t, timeZone, unit }: { kind: 'prev' | 'next'; t: TeamTravel; timeZone?: string; unit: DistanceUnit }) {
   const leg: Leg | undefined = t[kind];
   const k = <span className="ck-tv-k">{kind === 'prev' ? 'last' : 'next'}</span>;
   if (!leg)
@@ -404,13 +513,13 @@ function LegRow({ kind, t, timeZone }: { kind: 'prev' | 'next'; t: TeamTravel; t
     );
   return (
     <div className="ck-tv-row" data-leg={kind} data-rest={leg.rest} data-miles={leg.miles} data-tz={tzLabel(leg.tz)}>
-      {k} <Opp g={leg.game} teamId={t.teamId} /> · {when(leg.game, timeZone)} · {placeText(leg.loc)} → <b className="ck-tv-mi">{milesText(leg.miles)}</b>
+      {k} <Opp g={leg.game} teamId={t.teamId} /> · {when(leg.game, timeZone)} · {placeText(leg.loc)} → <b className="ck-tv-mi">{milesText(leg.miles, unit)}</b>
       {leg.stays ? ' (stayed)' : ''} · {restText(leg.rest)} · TZ {tzLabel(leg.tz)}
     </div>
   );
 }
 
-function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle }: { tv?: GameTravel; colorOf: (id: number) => TeamColor; first?: number; pinned: boolean; timeZone?: string; idle: ReactNode }) {
+function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle, unit }: { tv?: GameTravel; colorOf: (id: number) => TeamColor; first?: number; pinned: boolean; timeZone?: string; idle: ReactNode; unit: DistanceUnit }) {
   if (!tv)
     return (
       <div className="ck-tv-panel ck-tv-idle" data-testid="map-panel" style={{ height: PANEL_H }}>
@@ -438,12 +547,12 @@ function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle }: { tv?: Game
             <TeamLink teamId={t.teamId}>{t.team}</TeamLink>
           </div>
           <div className="ck-tv-rows">
-            <LegRow kind="prev" t={t} timeZone={timeZone} />
+            <LegRow kind="prev" t={t} timeZone={timeZone} unit={unit} />
             <div className="ck-tv-row" data-leg="this">
               <span className="ck-tv-k">this</span> <Opp g={g} teamId={t.teamId} /> · {when(g, timeZone)} · {placeText(tv.loc)}
               {t.tif && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, t.tif.position)} ck-tv-chip`}>{t.tif.label}</span>}
             </div>
-            <LegRow kind="next" t={t} timeZone={timeZone} />
+            <LegRow kind="next" t={t} timeZone={timeZone} unit={unit} />
           </div>
         </div>
       ))}
@@ -453,6 +562,7 @@ function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle }: { tv?: Game
 
 /** The legend's line samples and colour keys. */
 export function LegendKeys({ a, b }: { a: string; b: string }) {
+  const unit = useDistanceUnit();
   return (
     <>
       <span className="ck-map-key ck-tc-a">
@@ -467,7 +577,7 @@ export function LegendKeys({ a, b }: { a: string; b: string }) {
       <span className="ck-map-key">
         <i className="ck-key-line ck-key-dashed" /> to next game
       </span>
-      <span className="ck-map-note">straight-line miles</span>
+      <span className="ck-map-note" data-testid="map-unit-note">{unit === 'km' ? 'straight-line km' : 'straight-line miles'}</span>
     </>
   );
 }

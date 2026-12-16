@@ -10,6 +10,7 @@ import { leagueSeasonLines, teamGames, teamLabel, type CalendarData, type Season
 import { restDays, REST_FLAG_DAYS } from './rest';
 import { teamRuns, type Run } from './runs';
 import { milesSincePrev } from './zoom';
+import { distanceText, type DistanceUnit } from './distance';
 import { tzChange } from './tz';
 
 /** The top line's filters, in their order. */
@@ -138,8 +139,15 @@ export const daysText = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
 /** "+2 days" / "−1 day" / "even". */
 export const edgeText = (n: number) => (n === 0 ? 'even' : `${n > 0 ? '+' : '−'}${daysText(Math.abs(n))}`);
 
+/** CK-102: the miles flag's chip label and tip in the chosen unit ("1,000+ miles since last game" / "1,609+ km …"). */
+export function milesFlag(unit: DistanceUnit): { label: string; tip: string } {
+  if (unit === 'mi') return SPOT_FLAGS.find((f) => f.id === 'miles')!;
+  const km = distanceText(SPOT_MILES, 'km');
+  return { label: `${km.replace(' km', '+ km')} since last game`, tip: `${km} or more (${SPOT_MILES.toLocaleString('en-US')} miles) from the last game's arena (straight line)` };
+}
+
 /** A flag said in a few words for one row, for the next-7-days list: "2nd night", "4 days rest", "road trip 4/6". */
-export function flagPhrase(r: SpotRow, f: SpotFlag): string {
+export function flagPhrase(r: SpotRow, f: SpotFlag, unit: DistanceUnit = 'mi'): string {
   switch (f) {
     case 'b2b2':
       return '2nd night';
@@ -152,13 +160,13 @@ export function flagPhrase(r: SpotRow, f: SpotFlag): string {
     case 'stretch':
       return `${r.stretch!.games}in${r.stretch!.days}`;
     case 'miles':
-      return `${r.miles!.toLocaleString('en-US')} mi`;
+      return distanceText(r.miles!, unit);
   }
 }
 
 /** "SAS 2nd night @ TOR": a row with its flags (only `only` when given), or undefined when it has none of them. */
-export function spotLine(r: SpotRow, only?: SpotFlag): string | undefined {
+export function spotLine(r: SpotRow, only?: SpotFlag, unit: DistanceUnit = 'mi'): string | undefined {
   const flags = SPOT_FLAGS.map((f) => f.id).filter((f) => r.flags.has(f) && (!only || f === only));
   if (!flags.length) return undefined;
-  return `${r.tricode} ${flags.map((f) => flagPhrase(r, f)).join(', ')} ${r.game.isNeutral ? 'vs' : r.home ? 'vs' : '@'} ${r.oppTricode}`;
+  return `${r.tricode} ${flags.map((f) => flagPhrase(r, f, unit)).join(', ')} ${r.game.isNeutral ? 'vs' : r.home ? 'vs' : '@'} ${r.oppTricode}`;
 }

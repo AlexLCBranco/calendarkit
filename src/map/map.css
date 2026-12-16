@@ -1,5 +1,5 @@
-/* The maps (LeagueMap, TeamMap → TravelMap). Loaded with the map's own chunk. No time-zone tint any more (the panel
-   says the clock change): one quiet land colour, so the two teams' lines and the B2B yellow stand out. Team colours:
+/* The maps (LeagueMap, TeamMap → TravelMap). Loaded with the map's own chunk. Quiet land colours (the time zones only as very
+   light bands, CK-102 below; the panel says the clock change), so the two teams' lines and the B2B yellow stand out. Team colours:
    --ck-team-a pink (away / the selected team), --ck-team-b green (home / the opponent) — clear of the B2B yellow, the
    rest teal and the 3-in-4 purples. */
 @property --k {
@@ -313,4 +313,41 @@
 }
 .ck-map-note {
   opacity: 0.8;
+}
+
+/* CK-102: orientation, behind the legs. The time zones: the states in very light alternating bands (Pacific and Central
+   a shade lighter), the zones' names along the frame's top. The other NBA cities: faint dots with their team code. */
+.ck-map-state.ck-tz-PT,
+.ck-map-state.ck-tz-CT {
+  fill: #212838;
+}
+.ck-map-orient {
+  z-index: 0;
+  pointer-events: none;
+}
+.ck-map-zone {
+  position: absolute;
+  top: 3px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #5d6678;
+  white-space: nowrap;
+}
+.ck-map-city-dot {
+  position: absolute;
+  left: -2.5px;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #4a5262;
+}
+.ck-map-label.ck-map-city {
+  font-size: 10px;
+  line-height: 11px;
+  font-weight: 600;
+  color: #5d6678;
 }

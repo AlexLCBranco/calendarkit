@@ -41,6 +41,8 @@ export interface TeamTravel {
   prev?: Leg;
   /** undefined: no next game in the schedule. */
   next?: Leg;
+  /** The team didn't travel (its last game was in this arena): the date of its first game of that run in this arena. */
+  hereSince?: string;
   /** The merged 3-in-4 stretch label ("3in4 · 2nd"), as the lists' chip; and its position (1–3+), for the chip's tint. */
   tif?: { label: string; position: number };
 }
@@ -87,12 +89,22 @@ export function gameTravel(data: CalendarData, game: ScheduleGame): GameTravel {
     const prev = i > 0 ? games[i - 1] : undefined;
     const next = i >= 0 ? games[i + 1] : undefined;
     const m = fatigue?.get(t.teamId)?.tif?.merged;
+    const prevLeg = prev ? legOf(prev, prev, game) : undefined;
+    // already here: back through the team's games in this same arena
+    let since: string | undefined;
+    if (prevLeg?.stays) {
+      const here = arenaOf(game);
+      let j = i - 1;
+      while (j > 0 && arenaOf(games[j - 1]!) === here) j--;
+      since = games[j]!.dateEt;
+    }
     teams.push({
       teamId: t.teamId,
       team: teamLabel(t),
       side,
-      ...(prev ? { prev: legOf(prev, prev, game) } : {}),
+      ...(prevLeg ? { prev: prevLeg } : {}),
       ...(next ? { next: legOf(next, game, next) } : {}),
+      ...(since ? { hereSince: since } : {}),
       ...(m ? { tif: { label: mergedChip(m), position: m.position } } : {}),
     });
   }

@@ -11,7 +11,8 @@ import { addDays, dateFormat, tipoff, type CalendarData } from '../data/model';
 import { mergedDays, mergedTip, ordinal } from '../data/scheduleTags';
 import { restLines } from '../data/rest';
 import { runName, runTip, runTipDays } from '../data/runs';
-import { daysText, edgeText, SPOT_EDGE_DAYS, SPOT_FLAGS, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
+import { distanceText, useDistanceUnit } from './distance';
+import { daysText, edgeText, milesFlag, SPOT_EDGE_DAYS, SPOT_FLAGS, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
 import { tzLabel } from '../data/tz';
 import { slateGames } from '../slate/SlateCard';
 import { TeamLogo, TipTime } from '../slate/parts';
@@ -28,7 +29,7 @@ const COLUMNS: [SortKey, string, string][] = [
   ['b2b', 'B2B', 'Back-to-back night and legs (H home, A away)'],
   ['stretch', 'Stretch', 'The 3-in-4 stretch and tonight’s place in it'],
   ['run', 'Run', 'Road trip or homestand, tonight’s game of it'],
-  ['miles', 'Travel', 'Miles from the last game’s arena and the clock change'],
+  ['miles', 'Travel', 'Distance from the last game’s arena and the clock change'],
   ['edge', 'Rest edge', 'Days of rest more (or fewer) than the opponent'],
 ];
 /** Text columns sort A→Z first; the numbers most unusual first. */
@@ -82,6 +83,7 @@ export interface SpotsViewProps {
 
 export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false }: SpotsViewProps) {
   const rows = useMemo(() => spotRows(data, slateGames(data, date, tvOnly)), [data, date, tvOnly]);
+  const unit = useDistanceUnit();
   const counts = spotCounts(rows);
   const [filter, setFilter] = useState<SpotFlag>();
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'time', desc: false });
@@ -95,7 +97,7 @@ export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false
     <section className="ck-spots" aria-label="Spots: rest and travel tonight" data-day={date} data-testid="spots">
       <div className="ck-spots-tools" data-capture-exclude={copy ? undefined : 'true'}>
         <span className="ck-spots-chips" role="group" aria-label="Show only">
-          {SPOT_FLAGS.map((f) => (
+          {SPOT_FLAGS.map((flag) => ({ ...flag, ...(flag.id === 'miles' ? milesFlag(unit) : {}) })).map((f) => (
             <button
               key={f.id}
               type="button"
@@ -152,6 +154,7 @@ export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false
 
 function SpotLine({ r, first, timeZone, url }: { r: SpotRow; first: boolean; timeZone?: string; url?: string }) {
   const g = r.game;
+  const unit = useDistanceUnit();
   const team = r.home ? g.homeTeam : g.awayTeam;
   const tip = tipoff(g, timeZone);
   const rec = r.line?.record;
@@ -223,8 +226,8 @@ function SpotLine({ r, first, timeZone, url }: { r: SpotRow; first: boolean; tim
       </td>
       <td className="ck-spots-miles">
         {r.miles !== undefined && (
-          <span className={`ck-spot-val${r.miles >= SPOT_MILES ? ' ck-spot-far' : ''}`} data-tip={r.miles ? `${r.miles.toLocaleString('en-US')} miles (straight line) from the last game's arena; clock ${tzLabel(r.tz)}` : 'Same arena as the last game'}>
-            {r.miles ? `${r.miles.toLocaleString('en-US')} mi` : 'same arena'}
+          <span className={`ck-spot-val${r.miles >= SPOT_MILES ? ' ck-spot-far' : ''}`} data-tip={r.miles ? `${distanceText(r.miles, unit)} (straight line) from the last game's arena; clock ${tzLabel(r.tz)}` : 'Same arena as the last game'}>
+            {r.miles ? distanceText(r.miles, unit) : 'same arena'}
             {!!r.tz && <span className="ck-spots-tz"> {tzLabel(r.tz)}</span>}
           </span>
         )}
@@ -242,13 +245,14 @@ function SpotLine({ r, first, timeZone, url }: { r: SpotRow; first: boolean; tim
 
 /** "Next 7 days": from `from` on, per day the teams with any of the chips' flags (or only `only`), one short line each. */
 function SpotsWeek({ data, from, tvOnly, only }: { data: CalendarData; from: string; tvOnly: boolean; only?: SpotFlag }) {
+  const unit = useDistanceUnit();
   const days = useMemo(
     () =>
       Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((d) => {
         const games = slateGames(data, d, tvOnly);
-        return { date: d, games: games.length, lines: spotRows(data, games).flatMap((r) => spotLine(r, only) ?? []) };
+        return { date: d, games: games.length, lines: spotRows(data, games).flatMap((r) => spotLine(r, only, unit) ?? []) };
       }),
-    [data, from, tvOnly, only],
+    [data, from, tvOnly, only, unit],
   );
   return (
     <ol className="ck-spots-week-list" data-testid="spots-week-list">

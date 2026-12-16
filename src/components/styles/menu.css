@@ -66,6 +66,14 @@
 .ck-pop .ck-check {
   font-size: 13px;
 }
+/* CK-102: "Distances: miles / km" */
+.ck-pop .ck-opt-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ck-text);
+}
 .ck-pop .ck-check input {
   margin: 0;
 }

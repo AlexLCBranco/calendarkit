@@ -91,7 +91,7 @@ export function restPlace(data: CalendarData, teamId: number, date: string): { d
 }
 
 /**
- * Miles from the team's previous game's arena to this game's (the travel map's legs use the same two arenas and the
+ * Miles from the team's previous game's arena (written in the chosen unit, CK-102) to this game's (the travel map's legs use the same two arenas and the
  * same distance); 0 when both are in one arena; undefined for the season's first game or an arena not in the table.
  */
 export function milesSincePrev(data: CalendarData, teamId: number, game: ScheduleGame): { miles: number; from: ScheduleGame } | undefined {
