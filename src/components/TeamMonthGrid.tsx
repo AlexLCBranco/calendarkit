@@ -14,6 +14,7 @@ import { BigDayLabel } from '../slate/bigDay';
 import { GameCard, RunLabel, type GameLink } from './GameCard';
 import { runLabel, runTip, runTipDays, teamRuns } from '../data/runs';
 import { monthNav, PeriodNav } from './PeriodNav';
+import { fitZoomScale, ZoomBody } from './TeamZoomView';
 import { fmtDate, isCompact, useTeamB2B, WEEKDAYS, type WidgetSize } from './widget';
 
 /** Smallest team calendar row (px) on desktop/tablet; the grid fills the window above that. */
@@ -112,6 +113,10 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
   const weekView = !!weekRows && !!start;
   // the Month range on a desktop window: the four-line cells; the week ranges and phones keep theirs
   const monthCell = !weekView && !compact;
+  // the week ranges on a desktop window (CK-93): the zoomed days' cells, spread over the boxes' height
+  const weekZoom = weekView && !compact;
+  const allByDate = useMemo(() => new Map(teamGames(data, teamId).map((g) => [g.dateEt, g])), [data, teamId]);
+  const { byGame: runByGame } = teamRuns(data, teamId);
   const fatigue = useFatigueInfo();
   const cells = useMemo(() => (weekView ? Array.from({ length: 7 * weekRows }, (_, i) => addDays(start, i)) : monthGridDays(month)), [weekView, weekRows, start, month]);
   const weeks = cells.length / 7;
@@ -123,14 +128,14 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
   // No lines between cells (B2B nights, road trips / homestands): each game's own labels say it.
   // every shown game of a run carries its own label (its place in the run)
   const runTags = useMemo(() => {
-    if (!runs) return [];
+    if (!runs || weekZoom) return [];
     const { byGame } = teamRuns(data, teamId);
     return cells.flatMap((d, i) => {
       const g = byDate.get(d);
       const at = g && byGame.get(g.gameId);
       return at ? [{ i, ...at }] : [];
     });
-  }, [runs, cells, byDate, data, teamId]);
+  }, [runs, weekZoom, cells, byDate, data, teamId]);
 
   const cardProps = (g: ScheduleGame) => ({
     game: g,
@@ -155,10 +160,16 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
   // cells — so it doesn't change from month to month. Week views: the shown cells (all the same size), up to
   // TEAM_WEEK_SCALE_MAX. The probe is rendered only while measuring, before paint.
   // Month cells: the same probe idea, against the shown month's own cells (5 or 6 weeks) and the matchup line's width.
+  // Week ranges: the zoomed days' fit (fitZoomScale) over the shown cells.
   const probe = useMemo(() => probeCard(data, weekView, monthCell ? { teamId, fatigue } : undefined), [data, weekView, monthCell, teamId, fatigue]);
   const [scale, setScale] = useState({ key: '', s: 1 });
-  const key = `${size.width}x${size.height}${weekView ? `w${weekRows}` : monthCell ? `m${weeks}${fatigue ? 'f' : ''}t${teamId}${head ? 'h' : ''}` : ''}`;
-  const measuring = !compact && !!probe && scale.key !== key;
+  const key = `${size.width}x${size.height}${weekView ? `w${weekRows}${start}t${teamId}${tvOnly ? 'tv' : ''}` : monthCell ? `m${weeks}${fatigue ? 'f' : ''}t${teamId}${head ? 'h' : ''}` : ''}`;
+  const measuring = !compact && !weekZoom && !!probe && scale.key !== key;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render on purpose: the key guard ends it once measured
+  useLayoutEffect(() => {
+    if (!weekZoom || !grid.current || scale.key === key) return;
+    setScale({ key, s: fitZoomScale(grid.current, true) });
+  });
   const grid = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render on purpose: the measuring guard ends it once the scale matches
   useLayoutEffect(() => {
@@ -205,11 +216,11 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
       {monthCell && head}
       <div
         ref={grid}
-        className="ck-grid ck-team-grid"
+        className={`ck-grid ck-team-grid${weekZoom ? ' ck-week-zoom' : ''}`}
         role="grid"
         data-weeks={weeks}
         data-scale={s}
-        style={{ gridTemplateRows: `auto repeat(${weeks}, ${compact ? '1fr' : `minmax(${TEAM_CELL_MIN_HEIGHT}px, 1fr)`})`, '--ck-team-scale': s } as CSSProperties}
+        style={{ gridTemplateRows: `auto repeat(${weeks}, ${compact ? '1fr' : weekZoom ? 'minmax(0, 1fr)' : `minmax(${TEAM_CELL_MIN_HEIGHT}px, 1fr)`})`, ...(weekZoom ? { '--ck-team-scale': 1, '--ck-zoom-scale': s } : { '--ck-team-scale': s }) } as CSSProperties}
       >
         {measuring && (
           <div className="ck-cell ck-team-probe" aria-hidden="true">
@@ -224,7 +235,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
         {cells.map((date, i) => {
           const g = byDate.get(date);
           const nights = g && b2b.byGame.get(g.gameId);
-          const cls = `ck-cell ck-day-cell${g ? ' ck-cell-game' : ''}${g && isOver(g, now) ? ' ck-cell-past' : ''}${selected === date ? ' ck-cell-selected' : ''}${today === date ? ' ck-cell-today' : ''}${!compact && g && hasNationalTv(g) ? ' ck-cell-tv' : ''}${outside(date) ? ' ck-cell-outside' : ''}`;
+          const cls = `ck-cell ck-day-cell${weekZoom ? ` ck-zoom-cell${g ? '' : ' ck-zoom-restday'}` : ''}${g ? ' ck-cell-game' : ''}${g && isOver(g, now) ? ' ck-cell-past' : ''}${selected === date ? ' ck-cell-selected' : ''}${today === date ? ' ck-cell-today' : ''}${!compact && g && hasNationalTv(g) ? ' ck-cell-tv' : ''}${outside(date) ? ' ck-cell-outside' : ''}`;
           // a dimmed box: its game clicks as usual; its empty part moves the calendar to its month (inside the season)
           const onClick = (e: MouseEvent) => {
             if (outside(date) && months.has(monthOf(date)) && !(e.target as HTMLElement).closest('.ck-card, button, a')) return onMonthChange(monthOf(date));
@@ -232,10 +243,23 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
           };
           return (
             <div key={date} className={cls} role="gridcell" data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} data-goto-month={outside(date) && months.has(monthOf(date)) ? monthOf(date) : undefined} style={place(i)} onClick={onClick}>
+              {weekZoom && (() => {
+                const run = g && runs ? runByGame.get(g.gameId) : undefined;
+                return (
+                  <div className="ck-zoom-in">
+                    <span className="ck-zoom-dayline">
+                      <span className="ck-daynum ck-zoom-day">{dayLabel(date)}</span>
+                      {run && <RunLabel kind={run.run.kind} text={runLabel(run.run, run.index)} tip={runTip(run.run, run.index)} days={runTipDays(run.run, run.index)} games={run.run.games.map((x) => x.gameId).join(' ')} />}
+                      <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
+                    </span>
+                    <ZoomBody data={data} teamId={teamId} date={date} game={g} hidden={!g && allByDate.has(date)} nights={nights} tif={g && tif.get(g.gameId)} now={now} timeZone={timeZone} gameLink={gameLink} travel />
+                  </div>
+                );
+              })()}
               {/* week views can cross a month: the 1st says which; a month's dimmed boxes say theirs ("30 Nov") */}
-              <span className="ck-daynum">{dayLabel(date)}</span>
-              {g && <GameCard {...cardProps(g)} teamFirst={!compact} awayHome={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
-              <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
+              {!weekZoom && <span className="ck-daynum">{dayLabel(date)}</span>}
+              {g && !weekZoom && <GameCard {...cardProps(g)} teamFirst={!compact} awayHome={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
+              {!weekZoom && <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />}
               {g && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
             </div>
           );

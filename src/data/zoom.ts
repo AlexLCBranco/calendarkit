@@ -103,3 +103,18 @@ export function milesSincePrev(data: CalendarData, teamId: number, game: Schedul
   if (!a || !b) return undefined;
   return { miles: a === b ? 0 : Math.round(miles(a, b)), from: prev };
 }
+
+/**
+ * A day off on which the team still has to move: its next game is in another arena than its last one. The next
+ * game's city and the miles between the two arenas (the travel map's distance); undefined when it stays put, outside
+ * its season, or for an arena not in the table.
+ */
+export function restTravel(data: CalendarData, teamId: number, date: string): { city: string; miles: number; next: ScheduleGame } | undefined {
+  const games = teamGames(data, teamId);
+  const prev = games.findLast((g) => g.dateEt < date);
+  const next = games.find((g) => g.dateEt > date);
+  if (!prev || !next) return undefined;
+  const [a, b] = [arenaOf(prev), arenaOf(next)];
+  if (!a || !b || a === b) return undefined;
+  return { city: next.arenaCity, miles: Math.round(miles(a, b)), next };
+}

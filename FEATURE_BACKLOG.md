@@ -61,14 +61,6 @@ From the owner, 2026-12-16 ("where are the eye buttons on the slate of calendark
 2. Calendars and lists: a game marked "watched" shows a small filled-eyes mark (the CK-80 watched look) in the team calendar cell (month, 2 weeks, 1 week, zoom), the Team list row and the League list row. "Will watch live / recorded" show the same small eyes in their own CK-80 look. Hover says which ("Watched", "Will watch recorded"). Stay away and one bet do not show there. Read-only there: marks are still set on the Slate. No row or cell grows.
 **Tests:** e2e: notes hidden → eyes on a card, menu opens, mark sticks after reload, card size unchanged against the reference; mark a game watched → its team calendar cell and both list rows show the mark; unmarked games show nothing.
 
-### CK-93 — Team calendar, 1 week and 2 weeks: cells that use their height
-**In short:** In the 1-week and 2-week team calendar the tall day boxes are filled like the zoomed days, with no empty lower half.
-**Batch:** O
-From the owner, 2026-12-16 ("the dead space at the bottom doesnt look great").
-- The 1-week view (one row of 7) and the 2-week view (two rows of 7) use the zoomed-days cell (CK-79): the game block, the opponent's record and streak, the season-series game, the miles since the last game, both teams' fatigue lines. The content is spread over the box's height (matchup at the top, fatigue lines in the middle, travel line at the bottom), not stacked at the top.
-- A rest day's box says where the team is and what comes next: "Rest · day 1 of 2" and, when it travels before the next game, "→ Brooklyn · 950 mi". Today, TV and holiday looks stay as they are (CK-74). Month view is not touched.
-**Tests:** e2e: 1-week view, a game cell's last line of content ends in the lower third of the box; a rest day shows the "Rest · day n of m" line; no scrollbars.
-
 ### CK-94 — Two teams' schedules side by side: everything lines up
 **In short:** In the view of two teams' schedules (e.g. Wizards | Heat), times, logos, team codes, scores and the "@" sit in fixed columns, row after row and mirrored on both sides.
 **Batch:** O

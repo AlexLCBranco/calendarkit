@@ -12,6 +12,8 @@ import { cupNightHeading, cupNights, cupTeamTag } from '../data/cupSchedule';
 import { teamThreeInFour } from '../data/scheduleTags';
 import { timeGroups } from './dayflow';
 import { GameCard } from './GameCard';
+import { ZoomBody } from './TeamZoomView';
+import { leagueRematches, leagueSeries } from '../data/series';
 import { listDays } from './LeagueListView';
 import { FATIGUE_SLOTS_MIN_WIDTH, leagueListStyle, ListDaySection } from './LeagueListView';
 import { MonthGameLine } from './LeagueWeekView';
@@ -82,13 +84,20 @@ function TeamDays({ data, teamId, now, timeZone, games, cellWidth, teamScale = 1
   const tif = teamThreeInFour(data, teamId);
   const fatigue = useFatigueInfo();
   return (
-    <div className="ck-team-grid ck-sel-days" style={{ '--ck-team-scale': teamScale } as CSSProperties}>
+    // the week ranges have the zoomed days' cells (CK-93), at the grid's zoom scale
+    <div className="ck-team-grid ck-sel-days" style={(teamMonth ? { '--ck-team-scale': teamScale } : { '--ck-team-scale': 1, '--ck-zoom-scale': teamScale }) as unknown as CSSProperties}>
       {byDay(games).map(([date, gs]) => (
         <div key={date} className="ck-cell ck-day-cell ck-sel-day" data-date={date} style={{ width: cellWidth }}>
           <span className="ck-sel-dayhead">{dayHead(date, gs.length)}</span>
-          {gs.map((g) => (
-            <GameCard key={g.gameId} game={g} teamId={teamId} b2b={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} tvPill opponentB2B={opponentSecondNight(data, g, teamId)} lines={leagueSeasonLines(data).get(g.gameId)} opp={opponentSituation(data, g, teamId)} oppShort={teamMonth} month={teamMonth ? { fatigue, streak: teamStreak(data, g, teamId) } : undefined} now={now} timeZone={timeZone} teamFirst awayHome logos scores size="compact" />
-          ))}
+          {gs.map((g) =>
+            teamMonth ? (
+              <GameCard key={g.gameId} game={g} teamId={teamId} b2b={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} tvPill opponentB2B={opponentSecondNight(data, g, teamId)} lines={leagueSeasonLines(data).get(g.gameId)} opp={opponentSituation(data, g, teamId)} oppShort month={{ fatigue, streak: teamStreak(data, g, teamId) }} series={leagueSeries(data).get(g.gameId)} rematch={leagueRematches(data).get(g.gameId)} now={now} timeZone={timeZone} teamFirst awayHome logos scores size="compact" />
+            ) : (
+              <div key={g.gameId} className="ck-zoom-in">
+                <ZoomBody data={data} teamId={teamId} date={date} game={g} hidden={false} nights={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} now={now} timeZone={timeZone} />
+              </div>
+            ),
+          )}
         </div>
       ))}
     </div>

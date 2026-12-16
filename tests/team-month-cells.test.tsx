@@ -168,12 +168,15 @@ describe('the game cell (CK-39)', () => {
     expect(c.querySelector('[data-testid="team-line"], [data-testid="opp-line"]')).toBeNull();
   });
 
-  it('the week ranges keep the classic cell', () => {
+  it('the week ranges have the zoomed days\' cell (CK-93): both team lines, the opponent\'s record, a day off\'s place in its break', () => {
     const c = open({ teamSpan: 2 });
-    expect(c.querySelectorAll('.ck-team-grid [data-game-id]').length).toBeGreaterThan(0);
-    expect(c.querySelector('.ck-mcell, .ck-mc-line')).toBeNull();
-    expect(c.querySelector('.ck-team-grid .ck-oppline .ck-oppline-team')).not.toBeNull();
-    expect(c.querySelector('.ck-team-grid [data-testid="opp-rec"]')).not.toBeNull();
+    const games = c.querySelectorAll('.ck-team-grid .ck-zoom-cell [data-game-id].ck-mcell').length;
+    expect(games).toBeGreaterThan(0);
+    expect(c.querySelectorAll('.ck-team-grid [data-testid="zoom-opp"]')).toHaveLength(games);
+    expect(c.querySelector('.ck-team-grid .ck-oppline')).toBeNull();
+    const rest = [...c.querySelectorAll<HTMLElement>('.ck-team-grid [data-testid="zoom-rest"]')];
+    expect(rest.length).toBeGreaterThan(0);
+    for (const r of rest) if (r.dataset.day) expect(r.textContent).toMatch(/^Rest · day \d+ of \d+$/);
   });
 });
 

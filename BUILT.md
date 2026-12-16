@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-93 — Team calendar, 1 week and 2 weeks: cells that use their height (v1.140.0)
+  The 1-week and 2-week team calendar now has the zoomed days' boxes: matchup at the top, both teams' lines in the middle, the opponent's record, the season series and the miles at the bottom; a day off says "Rest · day 1 of 2" and, when the team moves before its next game, "→ Indianapolis · 384 mi".
 - CK-92 — Team calendar cells: the season-series chip (G1/4) (v1.139.0)
   Every game in a team's month, 2-week and 1-week calendar shows its "G2/4" chip on the tip-off line, with the same pop-up of squares as on the Slate; the matchup text keeps its size.
 - CK-84 — Zoomed days: the holiday label no longer covers "Same arena since…" (v1.138.0)

@@ -132,3 +132,28 @@
   cursor: not-allowed;
   opacity: 0.7;
 }
+/* CK-93: the 1- and 2-week team calendar has the zoomed days' cells. Measured stacked at the top (data-spread="off"),
+   then spread over the box: the matchup at the top, both team lines in the middle, the opponent / series / miles lines
+   at the bottom (a day off: its rest line at the top, the travel line at the bottom). */
+.ck-week-zoom > .ck-zoom-cell {
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  padding: 6px 8px;
+}
+.ck-week-zoom[data-spread='on'] .ck-zoom-in {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.ck-week-zoom[data-spread='on'] .ck-zoom-in > .ck-card {
+  flex: 1 1 auto;
+}
+.ck-week-zoom[data-spread='on'] .ck-mcell > .ck-mc-line:nth-child(1 of .ck-mc-line) {
+  margin-top: auto;
+}
+.ck-week-zoom[data-spread='on'] .ck-mcell > .ck-mc-line:nth-last-child(1 of .ck-mc-line) {
+  margin-bottom: auto;
+}
+.ck-week-zoom[data-spread='on'] .ck-zoom-travel {
+  margin-top: auto;
+}

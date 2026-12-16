@@ -117,9 +117,14 @@ describe('week view sizes', () => {
 
 describe('team calendar sizes', () => {
   it('desktop: cell content scaled (--ck-team-scale); the measuring probe is gone after render', () => {
-    // a week range: jsdom measures nothing, so the probe "fits" at the largest scale
+    // a week range has the zoomed days' cells (CK-93): their own fit, no probe, the cards not scaled twice
     const wk = render(<TeamMonthGrid data={data} teamId={1610612747} month="2026-11" onMonthChange={() => {}} size={XL} now={NOW} timeZone="UTC" weeks={1} start="2026-11-01" />);
-    expect(Number(wk.container.querySelector('.ck-team-grid')!.getAttribute('data-scale'))).toBeGreaterThan(1);
+    const wg = wk.container.querySelector<HTMLElement>('.ck-team-grid')!;
+    expect(wg.classList.contains('ck-week-zoom')).toBe(true);
+    expect(wg.dataset.spread).toBe('on');
+    expect(wg.style.getPropertyValue('--ck-team-scale')).toBe('1');
+    expect(wg.style.getPropertyValue('--ck-zoom-scale')).toBe(wg.dataset.scale);
+    expect(wk.container.querySelector('.ck-team-probe')).toBeNull();
     wk.unmount();
     // the Month range sizes its four-line cells from the probe's measured size; with nothing to measure: 1
     const el = render(<TeamMonthGrid data={data} teamId={1610612747} month="2026-11" onMonthChange={() => {}} size={XL} now={NOW} timeZone="UTC" />);

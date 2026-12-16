@@ -257,10 +257,13 @@ test('whole view and a day: team calendar in 1 and 2 weeks', async ({ page }) =>
     await open(page, `?view=team&layout=calendar&team=LAL&span=${span}`);
     await expect(page.locator('.ck-team-month')).toHaveAttribute('data-span', span);
     const view = await copyView(page);
-    // every game card of the shown weeks is in the image: 2 logos each, + the team header's
+    // every game card of the shown weeks is in the image: every logo of its zoomed-day cell (CK-93: the matchup's two
+    // and each team line's), + the team header's
     const cards = await page.locator('.ck-team-grid .ck-card').count();
     expect(cards).toBeGreaterThan(span === '1w' ? 1 : 4);
-    expect(view.target.regions.filter((r) => r.kind === 'logo').length).toBe(2 * cards + 1);
+    const logos = await page.locator('.ck-team-grid .ck-card .ck-logo-backing:has(img)').count();
+    expect(logos).toBeGreaterThan(2 * cards);
+    expect(view.target.regions.filter((r) => r.kind === 'logo').length).toBe(logos + 1);
     await check(page, `view-team-calendar-${span}`, view, ['logo', 'text']);
     await check(page, `day-team-calendar-${span}`, await copyPart(page, page.locator('.ck-team-grid .ck-day-cell:has(.ck-card)').first(), 'copy-day'), ['logo', 'text']);
   }
@@ -510,8 +513,9 @@ test('selection images: only the selected games, in on-screen order, as drawn in
     expect(shot.stage.heads.length, `${k.name} headers`).toBe(k.heads ? days.length : 0);
     // 2 logos per game (the week view too: scores in their own slots), + the team header in team views
     const logos = shot.target.regions.filter((r) => r.kind === 'logo').length;
-    if (k.name === 'team-calendar-month') {
-      // month cells: the matchup's two, and one more at the start of each team's own line (CK-39)
+    if (k.name.startsWith('team-calendar')) {
+      // month cells and the weeks' zoomed-day cells (CK-93): the matchup's two, and one more at the start of each team's
+      // own line (CK-39)
       expect(logos, k.name).toBeGreaterThan(2 * picked.length + 1);
       expect(logos, k.name).toBeLessThanOrEqual(4 * picked.length + 1);
     } else expect(logos, k.name).toBe(2 * picked.length + (k.search.includes('view=team') ? 1 : 0));
