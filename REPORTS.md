@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-16 — Batch K: CK-82, CK-83
+Built: CK-82 selection box from outside the games (v1.136.0): a drag may start in the window's margins beside the content and in the empty space under the last row / under "Load more games", in every view with the selection (team list and calendar, league list and week, Slate, Cup schedule). A press on a button, link, field, note or the header never starts one; a plain click in the margin still clears the selection. A drag started beside a scrolling list still scrolls it at its top / bottom edge. CK-83 zoom from the Team List (v1.137.0): selecting games in a team's List offers "Zoom on these days" (from the first to the last selected game's day, 2 to 14 days, greyed "14 days at most" beyond); it opens the CK-79 zoom with "← Back to list", which returns to the List at the row that was at the top. The zoom keeps its own address (layout=list&zoom=…), so a reload and back / forward work.
+Choices made without asking: in the List the stretch runs from the first to the last selected game's day (the List has no day boxes); while zoomed, the List tab stays lit and pressing it also returns to the List.
+Noticed, not fixed (CK-79 view): in a zoomed cell with a big-day label (25 Dec "Christmas") the label overlaps the "Same arena since…" line.
+Tests: e2e ck82 (14) and ck83 (6), both fail on the old code; full suite, unit tests and perf guard pass.
+Blocked: none. Ideas added: none. Backlog: empty.
+Check by hand: whether starting a box in the margin feels right with your mouse (feel can't be automated).
+
 ## 2026-12-15 — Batch J: CK-80, CK-81
 Built: CK-80 Slate eyes (v1.134.0): the unmarked spot is now very faint (0.08) and comes back to its old strength only while the card is hovered; will watch live = white outlined eyes, will watch recorded = red outlined eyes with a REC dot, watched = the same eyes filled with a green tick. CK-81 team calendar away @ home (v1.135.0): month, 2-week and 1-week cells read "LAC 103 @ 105 GSW", never "vs"; the open team's tricode is bold and underlined, also when it lost.
 Choices made without asking: CK-81 also applies to the zoom view (CK-79) and to a copied selection of team-calendar days; phone calendar cells (opponent only, phones parked) are unchanged. Open team = weight 800 + underline (a lost game keeps the muted colour).
