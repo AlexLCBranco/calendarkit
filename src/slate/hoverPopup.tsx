@@ -7,15 +7,17 @@
 // One popup at a time across every hook (popupGate).
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
-import { claimPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
+import { claimPopup, onLink, pinPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
 import { clampX } from './tooltip';
 import { drawScaled, popScale } from './popScale';
 
 export const POPUP_CLOSE_MS = POPUP_GRACE_MS;
 
 /**
- * `box.pin`: a click on the element pins the popup (`box.pinInside`: a click inside the popup does) — it stays when the pointer leaves, until Escape, a click outside it
- * or another click on the element (the Standings cells' game lists, CK-18).
+ * A click on the element pins the popup (CK-88, every popup; it was the Standings cells' game lists only, CK-18) — it
+ * stays when the pointer leaves, until Escape, a click outside it or another click on the element; a click on another
+ * element moves the pin. A click on a link pins nothing (the link is followed). `box.pin: false` turns the click pin
+ * off; `box.pinInside`: the element's own click does something else (it is a link), and a click inside the popup pins.
  */
 export function useHoverPopup(attr: string, render: (value: string, close: () => void) => ReactNode, box: { className: string; label: string; testId: string; pin?: boolean; /** a click inside the popup pins it (its element's own click does something else) */ pinInside?: boolean }) {
   const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number; /** --slate-pop-scale (CK-66) */ s: number }>();
@@ -49,8 +51,9 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     if (!el) return later();
     // pinned: another element's popup waits for the pin to end
     if (pinned.current && el.getAttribute(attr) !== open?.value) return;
+    // another hook's pinned popup: the same
+    if (!claimPopup(close)) return;
     keep();
-    claimPopup(close);
     isOpen.current = true;
     const r = el.getBoundingClientRect();
     const value = el.getAttribute(attr)!;
@@ -82,20 +85,26 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     window.addEventListener('pointerdown', outside, true);
     return () => window.removeEventListener('pointerdown', outside, true);
   }, [isPinned, attr, close]);
+  const pinOn = box.pin ?? !box.pinInside;
   const click = (e: SyntheticEvent) => {
-    if (!box.pin) return;
-    const el = (e.target as Element).closest?.(`[${attr}]`);
-    if (!el || ref.current?.contains(e.target as Node)) return;
+    if (!pinOn) return;
+    const t = e.target as Element;
+    const el = t.closest?.(`[${attr}]`);
+    if (!el || ref.current?.contains(t) || onLink(t)) return;
     if (pinned.current && open?.value === el.getAttribute(attr)) return close();
     pinned.current = false;
+    // the pin takes the gate from any other popup, pinned or not
+    claimPopup(close, true);
     over(e);
     pinned.current = true;
     setPinned(true);
+    pinPopup(close, true);
   };
   const pinHere = () => {
     keep();
     pinned.current = true;
     setPinned(true);
+    pinPopup(close, true);
   };
   useEffect(() => close, [close]);
   const content = open ? render(open.value, close) : null;
