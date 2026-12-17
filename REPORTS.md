@@ -2,6 +2,13 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-17 — Batch Y: CK-111
+Built: CK-111 (v1.162.0): Shift + click on a game adds it to the selection, Shift + click on a selected game takes it out, and the selection is the box's own (same outline, bar, Copy, Copy link, Zoom on these days, Ctrl+C, Esc). It works on every page that has the box: team calendar (month, 1 week, 2 weeks), Team List, League List, league week view, Slate, and the Cup schedule (league and team list). A box and Shift + clicks mix. A Shift + click never opens the game, team or link under it, opens no new window and selects no text. It is one piece of code with the box (useMarqueeSelection), so a new box action reaches both.
+Different from the spec / choices made without asking: a Shift + click on a button inside a game (eyes, ⇄, share) also selects the game instead of pressing the button; only text fields keep their own Shift + click. On the team calendar a Shift + clicked game brings its day into "Zoom on these days", as a box around it would.
+Tests: e2e ck111 (4 × 2 widths: team calendar, League List, Slate; box vs Shift + click give the same count, actions and picture size; toggle out; no navigation / new tab / text selection; box then Shift + click adds). All failed on the old code. Full check: check-version, lint (leftover .claude worktree ignored), check-shared, unit 153 files / 1147 passed, build, e2e 4 shards 934 passed with 3 load flakes in desktop shard 2 (hover-close 109 ms vs 100, notes two tabs, streak logo requests) that all passed on rerun, perf 7/7.
+Blocked: none. Ideas added: none. Still waiting: no other batch.
+Check by hand: how Shift + click feels to you (feel can't be automated).
+
 ## 2026-12-17 — Batch X: CK-108, CK-109, CK-110
 Built: CK-108 (v1.160.1): on every Slate card the eyes now sit centred under the ⇄ (within 1 px), with the same gap on every card and in every watch state. The cause was that both were right-aligned but have different widths (⇄ 23 px, eyes 46 px), which left them 12.8 px apart on the Slate page and 9.8 px in the widget layout (scaled with the widget). The widget's scale was not the cause. The fix is CSS only, in the package, so the gauntlet's widget gets it once its pin moves.
 CK-109 (v1.160.2): the road-trip, homestand and stretch pop-ups on Spots had empty squares, because Spots passed the days but not the games. They now show each game (vs / @, green or red once played, the live score), and a click opens its game page. The run's games now come from one shared helper used everywhere. Two other differences from their twins were also fixed: Spots' B2B pop-up had no strip at all, and the stretch text lacked its "4in6 · 4th" prefix.
