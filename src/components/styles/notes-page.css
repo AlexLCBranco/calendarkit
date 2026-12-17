@@ -1,0 +1,150 @@
+/* The Notes page (CK-107): one column, the page itself scrolls (no box with its own scrollbar), never sideways. */
+.ck-notes-page {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 4px 0 32px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ck-notes-count {
+  margin: 0 0 8px;
+  color: var(--ck-muted);
+  font-size: 13px;
+}
+.ck-notes-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+}
+.ck-notes-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ck-notes-month,
+.ck-notes-search {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--ck-border);
+  border-radius: 6px;
+  background: var(--ck-surface);
+  color: var(--ck-text);
+  font: inherit;
+  font-size: 13px;
+  color-scheme: dark;
+}
+.ck-notes-search {
+  flex: 1 1 160px;
+  min-width: 120px;
+  max-width: 260px;
+}
+.ck-notes-month:focus-visible,
+.ck-notes-search:focus-visible {
+  outline: none;
+  border-color: var(--ck-accent);
+}
+.ck-notes-empty,
+.ck-notes-none {
+  margin: 12px 0;
+  color: var(--ck-muted);
+}
+.ck-notes-empty a {
+  color: var(--ck-accent);
+}
+.ck-notes-month-head {
+  margin: 18px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ck-border);
+  color: var(--ck-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.ck-notes-game {
+  margin-bottom: 10px;
+  padding: 8px 12px 10px;
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  background: var(--ck-surface);
+}
+.ck-notes-line {
+  --ck-logo: 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ck-notes-date,
+.ck-notes-at {
+  color: var(--ck-text);
+  text-decoration: none;
+}
+.ck-notes-date {
+  margin-right: 6px;
+  color: var(--ck-muted);
+}
+.ck-notes-date:hover,
+.ck-notes-at:hover {
+  color: var(--ck-accent);
+  text-decoration: underline;
+}
+.ck-notes-at {
+  font-variant-numeric: tabular-nums;
+}
+.ck-notes-tri {
+  color: var(--ck-text);
+  text-decoration: none;
+}
+.ck-notes-slot {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin-top: 4px;
+}
+.ck-notes-label {
+  padding-top: 4px;
+  color: #ffd34d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+/* the text and its field: the same box, so a click into it moves nothing */
+.ck-notes-text,
+.ck-notes-field .ck-gnote-rich {
+  position: static;
+  width: 100%;
+  min-height: 1.6em;
+  height: auto;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: visible;
+}
+.ck-notes-text {
+  cursor: text;
+}
+.ck-notes-text:hover,
+.ck-notes-text:focus-visible {
+  border-color: var(--ck-border);
+  outline: none;
+}
+.ck-notes-field .ck-gnote-rich {
+  border-color: #ffd34d;
+  background: var(--ck-bg);
+}
+.ck-notes-hit {
+  border-radius: 2px;
+  background: rgb(255 211 77 / 0.45);
+  color: inherit;
+}

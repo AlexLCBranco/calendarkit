@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-17
+- CK-107 — "Notes" page: every game you wrote on, in one list (v1.160.0)
+  Slate › Notes lists every game with a note, newest first by month, with a team, month, space and search filter; texts edit in place and the date opens that night's Slate; also reached from "All my notes" in any note pop-up.
 - CK-106 — A small note mark on every game that has a note, anywhere a game is shown (v1.159.0)
   Any game you wrote a note on shows a small N with three dots (PRE, LIVE, POST) on the calendars, lists, zoom, matchup pages, pop-ups, Cup schedule and Spots; hover reads the note, a click edits it, and a game's Share menu has "+ note".
 - CK-105 — Zoom on a stretch: the date box shows the whole range (v1.158.1)

@@ -181,7 +181,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     },
     [onStateChange],
   );
-  const { slate, list, teamMap } = scheduleShape(state, size);
+  const { slate, notesPage, list, teamMap } = scheduleShape(state, size);
   // The Cup and Standings: desktop only, like the Slate; a narrower widget shows the League views meanwhile (the state
   // keeps "cup" or "standings").
   const slateFits = !compact && size.width >= SLATE_MIN_WIDTH;
@@ -388,6 +388,10 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     jump.current = true;
     update({ mode: 'league', layout: 'slate', date });
   };
+  /** CK-107: every note, the Slate section's Notes page (the note pop-up's "All my notes", Go anywhere). */
+  const openAllNotesRef = useRef<() => void>(() => {});
+  openAllNotesRef.current = () => update({ mode: 'league', layout: 'notes' });
+  const [openAllNotes] = useState(() => () => openAllNotesRef.current());
   /** The name in the header: the page a fresh visit opens on (the league List, today), as a new page. */
   const goHomeRef = useRef<() => void>(() => {});
   goHomeRef.current = () => {
@@ -503,6 +507,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       out.push(entry(`${fullName(t)} · List`, 'Team', words, go(() => openTeamRef.current(t.id, 'list')), 2));
     }
     if (shown.current.slateFits) {
+      out.push(entry('Notes', 'Slate', 'all my notes pre live post written', go(() => openAllNotesRef.current()), 1));
       for (const [tab, label] of cupTabs) out.push(entry(`NBA Cup · ${label}`, 'Cup', 'in-season tournament', go(() => (update({ mode: 'cup' }), cupApi.current!.go({ tab }))), 1));
       for (const y of CUP_SEASONS) out.push(entry(`NBA Cup ${y}`, 'Cup history', 'past cups champion', go(() => (update({ mode: 'cup' }), cupApi.current!.go({ tab: 'history', hs: y }))), 2));
       for (const [set, label] of SET_OPTIONS) out.push(entry(`Standings · ${label}`, 'Standings', 'table columns', go(() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(undefined), standingsApi.current!.setSet(set))), 2));
@@ -513,7 +518,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
 
   // Standings grows with its content (a past season's page is long, and the pinned header sticks only inside the page's
   // own box); the other pages as before
-  const fill = destination !== 'standings' && (list || slate);
+  // (the Notes page is one long column: the page scrolls, CK-107)
+  const fill = destination !== 'standings' && (list || slate) && !notesPage;
   // A narrow window's page rows scroll away under the pinned header. A Schedule calendar fills the window under the
   // header once they have: its height grows by what scrolls away (the page's top padding and the rows). With the
   // controls in the header nothing scrolls away: the calendars fit the window as it is.
@@ -581,7 +587,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // the header's Share (CK-103): the page as a link, its picture (the old "Copy as image") copied, saved or shared
   const shareLines = (): ShareLine[] => [
     ...(shareHref ? [{ id: 'link', text: 'Copy link', run: () => copyLink(shareLinks.page()!), testId: 'share-link' }] : []),
-    ...pictureLines((el, out) => apiOf().copy(el, out), () => apiOf().label(), () => shareLinks.page(), { copy: 'copy-view', save: 'save-view', share: 'share-system' }),
+    // the Notes page: no picture (the notes never leave the browser, CK-107)
+    ...(destination === 'schedule' && notesPage ? [] : pictureLines((el, out) => apiOf().copy(el, out), () => apiOf().label(), () => shareLinks.page(), { copy: 'copy-view', save: 'save-view', share: 'share-system' })),
   ];
   const shared: DestinationProps = { active: false, data, size, now, today, timeZone, compact, barShort, headRow, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, selection, jump: markJump, rendered };
 
@@ -689,7 +696,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         {gameLinksPop.node}
         {cupPop.node}
         {/* CK-106: the page's one note pop-up (the note marks' hover, pinned to edit) */}
-        <NotePopHost />
+        <NotePopHost allNotes={slateFits ? openAllNotes : undefined} />
         <div ref={marquee} className="ck-marquee" aria-hidden="true" data-testid="marquee" />
         <SelectionStyle store={selection} scope=".ck-select-area" />
       </div>

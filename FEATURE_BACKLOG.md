@@ -6,17 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-107 — "Notes" page: every game you wrote on, in one list
-**In short:** A new "Notes" page lists every game that has a note, newest first, with the PRE / LIVE / POST text right there, so a note from a November game is two clicks away.
-**Batch:** W
-**What:** proposed by Claude chat on the owner's "be creative" (2026-12-17), built on CK-106's lookup. A page reached from the main menu's second level (not a new first-level tab: the owner wants the menu small) and from a "All my notes" link at the foot of every CK-106 pop-up.
-- One block per game, newest first, grouped by month with the month name as a heading: the game's line (date, teams with logos, score if final and not hidden), then the filled spaces with their labels, whole text, no box with its own scrollbar here (the page scrolls up and down only, CK-95).
-- Filters on one line: team (the normal team picker; a team shows its games home and away), month, and which space (All / PRE / LIVE / POST). A search box finds a word inside the notes and highlights it.
-- Clicks follow the site's rules: team names and logos open that team's schedule, the game line opens that day's Slate with the game's card in view, texts are editable in place (click away saves).
-- A count on top ("43 games with notes"). No notes at all: one plain line saying notes are written on the Slate, with a link there.
-- Not in copied pictures; nothing here leaves the browser.
-**Tests:** unit: grouping and newest-first order; the three filters and the search, alone and together. e2e: notes on three games in two months and two teams, the page lists them in order; team filter, space filter and search each narrow it; editing a text here shows on the Slate; the page never scrolls sideways at 1366 px.
-
 ### CK-108 — Slate card: the ⇄ and the eyes line up
 **In short:** The two small marks at the edge of a Slate card (the ⇄ and the eyes under it) sit exactly one above the other, same size, on every card.
 **Batch:** X

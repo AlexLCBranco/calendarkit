@@ -10,10 +10,11 @@ import { fmtMonth } from './widget';
 
 /** League, Team, or (desktop) Cup: the NBA Cup group standings, or (desktop) Standings. */
 export type CalendarMode = 'team' | 'league' | 'cup' | 'standings' | 'matchup';
-/** List, Calendar, or (League, desktop) Slate: a day of games as cards, or its Spots page (CK-100: rest and travel per team). */
-export type CalendarLayout = 'list' | 'calendar' | 'slate' | 'spots';
-/** The Slate section's pages: the cards or Spots (both one league day). */
-export const isSlateLayout = (l: CalendarLayout) => l === 'slate' || l === 'spots';
+/** List, Calendar, or (League, desktop) Slate: a day of games as cards, its Spots page (CK-100: rest and travel per
+ * team), or the Notes page (CK-107: every game with a note). */
+export type CalendarLayout = 'list' | 'calendar' | 'slate' | 'spots' | 'notes';
+/** The Slate section's pages: the cards, Spots (both one league day) and Notes. */
+export const isSlateLayout = (l: CalendarLayout) => l === 'slate' || l === 'spots' || l === 'notes';
 /** Team → Calendar: a month grid (default) or 1 or 2 week rows. */
 export type TeamSpan = 'month' | 1 | 2;
 

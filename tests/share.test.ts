@@ -47,6 +47,10 @@ describe('shareUrlOf', () => {
     // a filter on another page is not carried, and an unknown one is not read
     expect(new URL(link(snap({ sf: 'b2b2', state: { layout: 'slate' } }))).searchParams.has('sf')).toBe(false);
     expect(back(`${ORIGIN}${PATH}?view=league&layout=spots&sf=nope`).sf).toBeUndefined();
+    // CK-107: the Notes page's link is the page alone: no day, no note, no filter
+    const notes = new URL(link(snap({ state: { layout: 'notes' } }))).searchParams;
+    expect([...notes.keys()].sort()).toEqual(['layout', 'view']);
+    expect(back(link(snap({ state: { layout: 'notes' } })))).toMatchObject({ mode: 'league', layout: 'notes' });
     const mu = link(snap({ mu: { game: '0022600123', from: '2027-01-05' }, state: { mode: 'matchup', layout: 'list' } }));
     expect(back(mu)).toMatchObject({ mode: 'matchup', layout: 'list', mu: { game: '0022600123', from: '2027-01-05' } });
   });

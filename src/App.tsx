@@ -44,7 +44,7 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
   const layout = p.get('layout');
   return {
     mode: view === 'team' ? 'team' : view === 'league' ? 'league' : view === 'cup' ? 'cup' : view === 'standings' ? 'standings' : view === 'matchup' && p.get('game') ? 'matchup' : undefined,
-    layout: layout === 'list' || layout === 'calendar' || layout === 'slate' || layout === 'spots' ? layout : view === 'team' ? 'calendar' : undefined,
+    layout: layout === 'list' || layout === 'calendar' || layout === 'slate' || layout === 'spots' || layout === 'notes' ? layout : view === 'team' ? 'calendar' : undefined,
     teamId: team?.id,
     date: p.get('date') ?? undefined,
     tvOnly: p.get('tv') === '1' ? true : undefined,
@@ -167,7 +167,8 @@ export function shareUrlOf(snap: ViewSnapshot, games: readonly string[] = [], or
     : team ? snap.top ?? snap.at
     : s.mode === 'matchup' ? snap.mu?.from
     : undefined;
-  if (on) p.set('on', on);
+  // the Notes page has no day (and its link never carries a note or a filter)
+  if (on && !(s.mode === 'league' && s.layout === 'notes')) p.set('on', on);
   if (s.mode === 'league' && s.layout === 'spots' && snap.sf) p.set('sf', snap.sf);
   if (games.length) p.set('games', games.slice(0, SHARE_GAMES_MAX).join(','));
   return `${origin}${pathname}?${p}`;

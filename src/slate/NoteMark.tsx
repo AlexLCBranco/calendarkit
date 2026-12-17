@@ -347,7 +347,7 @@ function NotePopBody({ game, pinned }: { game: ScheduleGame; pinned: boolean }) 
   );
 }
 
-function NotePopBox({ state }: { state: NotePopState }) {
+function NotePopBox({ state, allNotes }: { state: NotePopState; allNotes?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   // below what opened it (above when there is no room), kept inside the window; placed again when it opens elsewhere
   useLayoutEffect(() => {
@@ -376,6 +376,21 @@ function NotePopBox({ state }: { state: NotePopState }) {
     >
       <NoteGameLine game={state.game} />
       <NotePopBody key={`${state.game.gameId} ${state.pinned}`} game={state.game} pinned={state.pinned} />
+      {allNotes && (
+        <a
+          className="ck-note-pop-all"
+          data-testid="note-pop-all"
+          href={`${window.location.pathname}?view=league&layout=notes`}
+          onClick={(e) => {
+            if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            closeNotes();
+            allNotes();
+          }}
+        >
+          All my notes
+        </a>
+      )}
     </div>
   );
 }
@@ -383,8 +398,9 @@ function NotePopBox({ state }: { state: NotePopState }) {
 /**
  * The page's one note pop-up: mount it once (calendarkit's shell does). While none is mounted no mark is drawn.
  * Pinned, it closes on Escape or a press outside it (and outside the game's marks); unpinned, also on a scroll.
+ * `allNotes`: the host's page of every note, linked at the pop-up's foot ("All my notes").
  */
-export function NotePopHost() {
+export function NotePopHost({ allNotes }: { allNotes?: () => void } = {}) {
   const state = useSyncExternalStore(notePop.subscribe, notePop.get, notePop.get);
   useEffect(() => {
     notePopHosts.set(notePopHosts.get() + 1);
@@ -412,5 +428,5 @@ export function NotePopHost() {
       window.removeEventListener('scroll', scrolled, true);
     };
   }, [gameId, pinned]);
-  return state ? <NotePopBox state={state} /> : null;
+  return state ? <NotePopBox state={state} allNotes={allNotes} /> : null;
 }

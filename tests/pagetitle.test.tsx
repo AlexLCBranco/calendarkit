@@ -30,6 +30,11 @@ describe('pageTitle: every view', () => {
     expect(title()).toBe('League · Nov 14 — CalendarKit');
     goTo('Slate');
     expect(title()).toBe('Slate · Nov 14 — CalendarKit');
+    // CK-107: the Notes page has no day
+    click('Slate page', 'Notes');
+    expect(title()).toBe('Notes — CalendarKit');
+    click('Slate page', 'Slate');
+    expect(title()).toBe('Slate · Nov 14 — CalendarKit');
     goTo('Schedule');
     click('Layout', 'Calendar');
     expect(title()).toBe('League · Nov 14 – 20 — CalendarKit'); // the day shown is the first of the seven (CK-59)

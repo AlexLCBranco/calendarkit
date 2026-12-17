@@ -28,6 +28,8 @@ import { SelectionBar } from './SelectionBar';
 import type { SelectionKind } from './SelectionCapture';
 import { SlateCopy, slateGames, SlateView, SLATE_MIN_WIDTH } from './SlateView';
 import { SpotsView } from './SpotsView';
+import { NotesView } from './NotesView';
+import type { NotesFilter } from './notesList';
 import type { SpotFlag } from '../data/spots';
 import { TeamHeader } from './TeamHeader';
 import { TeamListView, type TeamListHandle, type TeamListOpen } from './TeamListView';
@@ -45,9 +47,10 @@ import { fmtMonth, fmtRange, isCompact, LEAGUE_MAP_GAP, LEAGUE_MAP_MIN, leagueSi
 
 const NO_GAMES: readonly ScheduleGame[] = [];
 /** The Slate section's pages (CK-100). */
-const SLATE_PAGES: ['slate' | 'spots', string][] = [
+const SLATE_PAGES: ['slate' | 'spots' | 'notes', string][] = [
   ['slate', 'Slate'],
   ['spots', 'Spots'],
+  ['notes', 'Notes'],
 ];
 /** The League List's map, its own chunk (outline + styles), loaded after the list is on screen. */
 const LeagueMap = lazy(() => import('../map/LeagueMap'));
@@ -67,12 +70,13 @@ export function scheduleShape(state: CalendarState, size: WidgetSize) {
   // keeps "slate" or "cup", so they come back).
   const slateFits = !compact && size.width >= SLATE_MIN_WIDTH;
   const other = (state.mode === 'cup' || state.mode === 'standings' || state.mode === 'matchup') && slateFits;
-  // the Slate section: the cards, or Spots (CK-100) on the same day
+  // the Slate section: the cards, Spots (CK-100) on the same day, or every note (CK-107)
   const slate = !team && !other && isSlateLayout(state.layout) && slateFits;
   const spots = slate && state.layout === 'spots';
+  const notesPage = slate && state.layout === 'notes';
   const list = state.layout === 'list' || (isSlateLayout(state.layout) && !slate);
   const teamMap = team && list && !compact && teamMapFits(size.width);
-  return { team, slate, spots, list, teamMap };
+  return { team, slate, spots, notesPage, list, teamMap };
 }
 
 export interface ScheduleApi extends DestinationApi {
@@ -108,7 +112,7 @@ export interface ScheduleProps extends DestinationProps {
 
 export function ScheduleDestination(p: ScheduleProps) {
   const { active, data, size, now, today, timeZone, compact, barShort, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, selection, jump, odds, cold, openTeam } = p;
-  const { team, slate, spots, list, teamMap } = scheduleShape(state, size);
+  const { team, slate, spots, notesPage, list, teamMap } = scheduleShape(state, size);
   const snap0 = p.initialSnap;
   const [leagueMonth, setLeagueMonth] = useState(() => snap0?.leagueMonth ?? monthOf(state.date));
   const initialTeamDate = p.teamDate && /^\d{4}-\d{2}-\d{2}$/.test(p.teamDate) ? p.teamDate : undefined;
@@ -132,6 +136,8 @@ export function ScheduleDestination(p: ScheduleProps) {
   // CK-79: the Team Calendar's zoomed stretch (cut with the marquee); none: the month or week range
   // Spots: the count filtering the list, here so a shared link carries it (CK-103)
   const [spotsFilter, setSpotsFilter] = useState<SpotFlag | undefined>(() => snap0?.sf ?? p.initialSpots);
+  // CK-107: the Notes page's filters, here so they are still set on coming back from a game's night
+  const [notesFilter, setNotesFilter] = useState<NotesFilter>({});
   const [zoom, setZoom] = useState<ZoomSpan | undefined>(() => (snap0 ? parseZoom(snap0.zm) : state.mode === 'team' ? p.initialZoom : undefined));
 
   const pickTeam = (teamId: number) => {
@@ -261,6 +267,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     };
   } else if (team && !list) nav = monthNav(teamMonth, seasonMonths(data), setTeamMonth);
   else if (team && compact) nav = { ...monthNav(teamListMonth, teamListMonths(teamPickGames), setTeamListMonth), testId: 'team-month' };
+  else if (notesPage) nav = undefined; // a page of every day: no date
   else if (!team && (list || slate)) {
     const cur = nearestDay(days, state.date);
     const i = days.findIndex((d) => d.date === cur);
@@ -312,7 +319,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   // Slate and the League List: the day changes with ← / → — the top bar's arrows, or the arrow keys
   // anywhere but in a field, a tab row or an open picker (they keep their own arrow keys). Scrolling never changes the
   // day. One listener for whichever of the two is on show, so the keys never act twice.
-  const dayKeys = active && (slate || (!team && list) || !!zoomOn);
+  const dayKeys = active && ((slate && !notesPage) || (!team && list) || !!zoomOn);
   const navRef = useRef(nav);
   navRef.current = nav;
   useEffect(() => {
@@ -376,7 +383,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   // copied (CSS px) and the pixel ratio used: data-captured="1840x1010@4".
   const [capture, setCapture] = useState<(node: HTMLElement) => void>();
   const copyView = (button: HTMLButtonElement, out?: CopyOut) =>
-    slate && !spots ? copySlate(button, slateGames(data, nearestDay(days, state.date), state.tvOnly), out) :
+    slate && !spots && !notesPage ? copySlate(button, slateGames(data, nearestDay(days, state.date), state.tvOnly), out) :
     new Promise<HTMLCanvasElement>((resolve, reject) =>
       setCapture(() => (node: HTMLElement) => {
         button.dataset.captured = `${node.offsetWidth}x${node.offsetHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
@@ -393,7 +400,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   const fullHeight = { width: size.width, height: 1e6 };
 
   // Marquee selection of games (desktop/tablet, mouse): only to copy several games as one image
-  const selKind: SelectionKind | undefined = compact || spots ? undefined : team ? (teamListShown ? 'team-list' : 'team-calendar') : slate ? 'league-slate' : list ? 'league-list' : weekView ? 'league-week' : undefined;
+  const selKind: SelectionKind | undefined = compact || spots || notesPage ? undefined : team ? (teamListShown ? 'team-list' : 'team-calendar') : slate ? 'league-slate' : list ? 'league-list' : weekView ? 'league-week' : undefined;
   // another period or day clears it (scrolling the League List doesn't); the shell clears it on the rest
   const shownWeek = weekView ? state.date : '';
   const slateDay = slate ? state.date : '';
@@ -482,6 +489,7 @@ export function ScheduleDestination(p: ScheduleProps) {
         const period = zoomOn ? zoomRange(zoomOn) : list ? (teamListTo !== teamListMonth ? `${fmtShortMonth(teamListMonth)} – ${fmtShortMonth(teamListTo)}` : fmtShortMonth(teamListMonth)) : teamWeeks ? fmtRange(teamWeek, addDays(teamWeek, 7 * teamWeeks - 1)) : fmtShortMonth(teamMonth);
         return `${t ? `${t.city} ${t.name}` : 'Team'}, ${period}`;
       }
+      if (notesPage) return 'Notes';
       const view = spots ? 'Spots' : slate ? 'Slate' : list ? 'List' : 'Calendar';
       const when = list || slate ? listTitle(nearestDay(days, state.date), true) : weekView ? fmtRange(state.date, addDays(state.date, 6)) : fmtShortMonth(leagueMonth);
       return `All teams, ${view} · ${when}`;
@@ -572,11 +580,14 @@ export function ScheduleDestination(p: ScheduleProps) {
   // (the Team List's rows have no room for it), plain text
   const what = (
     <PageRow label="What" className=" ck-prow-what">
-      {slate && <Segmented label="Slate page" className=" ck-parts" value={spots ? 'spots' : 'slate'} options={SLATE_PAGES} onChange={(layout) => update({ layout })} />}
-      <span className="ck-scope-join" data-testid="scope-join">
-        {!slate && <AllTeamsButton on={!team} onClick={() => pickScope(undefined)} />}
-        <TeamPicker teamId={team ? state.teamId : undefined} onChange={pickScope} compact={compact} handle={teamPicker} />
-      </span>
+      {slate && <Segmented label="Slate page" className=" ck-parts" value={spots ? 'spots' : notesPage ? 'notes' : 'slate'} options={SLATE_PAGES} onChange={(layout) => update({ layout })} />}
+      {/* the Notes page has its own team filter, in the page */}
+      {!notesPage && (
+        <span className="ck-scope-join" data-testid="scope-join">
+          {!slate && <AllTeamsButton on={!team} onClick={() => pickScope(undefined)} />}
+          <TeamPicker teamId={team ? state.teamId : undefined} onChange={pickScope} compact={compact} handle={teamPicker} />
+        </span>
+      )}
       {team && <InjuriesLink teamId={state.teamId} />}
       {position && (
         <span className="ck-team-pos" data-testid="team-pos" title="Current conference standings">
@@ -642,6 +653,13 @@ export function ScheduleDestination(p: ScheduleProps) {
     setZoom(undefined);
   };
 
+  // CK-107: a game's night from the Notes page: the league Slate on its day, its card lit and in view (the TV filter
+  // goes off when it would hide the game)
+  const openNight = (g: ScheduleGame) => {
+    setSlateFocus({ teamId: g.homeTeam.teamId, date: g.dateEt });
+    update({ layout: 'slate', date: g.dateEt, ...(state.tvOnly && !hasNationalTv(g) ? { tvOnly: false } : {}) });
+  };
+
   let body: ReactNode;
   if (team) {
     body = zoomOn ? (
@@ -662,6 +680,8 @@ export function ScheduleDestination(p: ScheduleProps) {
     ) : (
       <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings() : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
     );
+  } else if (notesPage) {
+    body = <NotesView data={data} filter={notesFilter} onFilter={setNotesFilter} onOpenNight={openNight} onSlate={() => update({ layout: 'slate' })} />;
   } else if (spots) {
     body = <SpotsView data={data} date={nearestDay(days, state.date)} tvOnly={state.tvOnly} timeZone={timeZone} gameLink={gameLink} filter={spotsFilter} onFilter={setSpotsFilter} />;
   } else if (slate) {

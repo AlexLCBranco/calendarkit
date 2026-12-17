@@ -28,6 +28,14 @@ const backToFinals = async (p: Page) => {
   await expect(p).toHaveURL(new RegExp(`date=${lastFinal}`));
 };
 
+/** The Notes page with two games' notes (one final), read after a reload. */
+async function seedNotes(p: Page) {
+  const n = (t: string) => ({ pre: t, live: '', post: t, shown: 'pre' });
+  await p.evaluate((v) => localStorage.setItem('ck:notes:v1', v), JSON.stringify({ '0022600026': n('a note'), '0022600240': n('another') }));
+  await p.reload();
+  await p.waitForSelector('[data-testid="notes-game"]');
+}
+
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-xl', 'desktop, 1920 px: every view fits'));
 
 type View = { name: string; search: string; ready: string; now?: Date; prepare?: (p: Page) => Promise<void> };
@@ -47,6 +55,7 @@ const VIEWS: View[] = [
   { name: 'Cup simulator', search: '?view=cup&cup=simulator', ready: '[data-testid="sim-game"]' },
   { name: 'Cup history', search: '?view=cup&cup=history', ready: '[data-testid="cup-history"], .ck-hist' },
   { name: 'Standings', search: '?view=standings', ready: '[data-testid="standings"] tr' },
+  { name: 'Notes', search: '?view=league&layout=notes', ready: '[data-testid="notes-page"]', prepare: seedNotes },
 ];
 
 async function open(page: Page, v: View) {

@@ -34,6 +34,7 @@ export function pagePart(snap: ViewSnapshot): string {
   }
   if (s.layout === 'slate') return `Slate · ${md(snap.at)}`;
   if (s.layout === 'spots') return `Spots · ${md(snap.at)}`;
+  if (s.layout === 'notes') return 'Notes';
   if (s.layout === 'calendar') {
     return `League · ${range(s.date, addDays(s.date, 6))}`;
   }

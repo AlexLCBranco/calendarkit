@@ -277,3 +277,18 @@
   border-top: 1px solid var(--ck-border);
   border-radius: 0 0 6px 6px;
 }
+/* the pop-up's foot: the Notes page (CK-107) */
+.ck-note-pop-all {
+  display: block;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ck-border);
+  color: var(--ck-accent);
+  font-size: 12px;
+  text-decoration: none;
+}
+.ck-note-pop-all:hover,
+.ck-note-pop-all:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
