@@ -241,3 +241,8 @@
 .ck-toolbar .ck-date-box > .ck-nav-title {
   width: 6.6em;
 }
+/* a zoomed stretch's range ("Dec 21, 2026 – Jan 3, 2027"): the box grows to the whole text, never clips it */
+.ck-toolbar .ck-date-box > .ck-nav-title.ck-nav-range {
+  width: auto;
+  overflow: visible;
+}

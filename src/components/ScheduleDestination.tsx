@@ -242,6 +242,8 @@ export function ScheduleDestination(p: ScheduleProps) {
       title: fmtRange(zoomOn.from, zoomOn.to),
       unit: 'day',
       testId: 'zoom-range',
+      // a range is wider than the one day the box is sized for: it takes its text's width (CK-105)
+      titleClass: ' ck-nav-range',
       onPrev: () => setZoom(addDaysToSpan(zoomOn, -1)),
       onNext: () => setZoom(addDaysToSpan(zoomOn, 1)),
       prevDisabled: zoomOn.from <= zoomFirst,

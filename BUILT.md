@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-17
+- CK-105 — Zoom on a stretch: the date box shows the whole range (v1.158.1)
+  With a stretch of a team's schedule zoomed, the date between the ‹ › arrows shows the full range ("Dec 21, 2026 – Jan 3, 2027"), no longer cut on both sides; the header line keeps its height.
+
 ## 2026-12-16
 - CK-104 — Busy-stretch pop-up: national TV games marked (v1.158.0)
   In the pop-up of a 3in4 / 4in6 / 6in9 / 7in11 stretch or a road trip, a game on US national TV has a small green "TV" tag in its square's top-right corner; hovering the square or the tag shows "National TV: NBC · Peacock", and a click on the tag pins it.

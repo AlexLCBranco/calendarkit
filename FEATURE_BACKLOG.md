@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-105 — Zoom on a stretch: the date box shows the whole range
-**In short:** With a stretch of a team's schedule zoomed (CK-79), the date between the ‹ › arrows shows the full range ("Dec 21, 2026 – Jan 3, 2027"), no longer cut on both sides.
-**Batch:** W
-**What:** bug, from the owner 2026-12-17 with a screenshot ("needs more space here in the new stretch section its glitched"): the box between ‹ and › reads "c 21, 2026 – Jan 3, 20", the text cut at both ends. The date control (CK-65) was sized for one day or one month and the range is longer. Reproduce first on a 14-day zoom that crosses a year (Dec 21 – Jan 3). Fix: the box grows to fit the range, inside the menu's second line (CK-64: three zones, same height, nothing crosses the header line, the line does not get taller). If the full text cannot fit at 1366 px wide, shorten the text, never clip it: drop the first year when both years are the same ("Dec 8 – Dec 21, 2026"), then short form ("Dec 21 '26 – Jan 3 '27"). The arrows stay right beside the text on both sides.
-**Tests:** e2e: zoom on 2, 7 and 14 days, one range inside a month, one across two months, one across two years, at 1366 and 1920 px wide: the label's scrollWidth is not larger than its clientWidth, it has no ellipsis, and the menu line's height is the same as without a zoom.
-
 ### CK-106 — A small note mark on every game that has a note, anywhere a game is shown
 **In short:** Any game you wrote a note on gets a small "N" mark wherever that game appears (team calendar, lists, zoom, pop-ups, Spots); hover it to read your PRE / LIVE / POST notes, click to pin and edit.
 **Batch:** W
