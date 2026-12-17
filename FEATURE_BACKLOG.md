@@ -6,8 +6,3 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-111 — Shift + click selects games, the same as dragging a box
-**In short:** Holding Shift and clicking games picks them one by one, and that selection can do everything a dragged box can (copy as one image and the rest), on every page that has the box.
-**Batch:** Y
-**What:** from the owner 2026-12-17: "clicking games on the calendar while holding shift should have the same powers as the marquee select thing everywehere". On every page where dragging a box selects games (the calendars, the lists, the Slate, Cup pages: list them in the report from the code): Shift + click on a game adds it to the selection, Shift + click on a selected game takes it out, and the selection looks and behaves exactly like one made by the box: same outline, same action bar with every action the box offers, Esc or a plain click on empty space clears it. The two mix: drag a box, then Shift + click to add or remove. A plain click without Shift keeps doing what it does today (opens the game, the team ...), and a Shift + click never follows the link under it or selects text. One piece of code for both ways, so a new box action reaches both.
-**Tests:** e2e on the team calendar, the league list and the Slate: Shift + click three games shows the action bar with "3" and the same actions as a box around the same three; copying gives the same image size; Shift + click on one of them leaves 2; a Shift + click does not navigate; a box followed by a Shift + click adds to it.

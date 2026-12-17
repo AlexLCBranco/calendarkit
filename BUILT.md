@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-17
+- CK-111 — Shift + click selects games, the same as dragging a box (v1.162.0)
+  On the team calendar, Team List, League List, league week view, Slate and Cup schedule, Shift + click on a game adds it to the selection (or takes it out), with the same outline and action bar as a box, and the two mix; it never opens the game.
 - CK-110 — Team calendar: a live game shows only "LIVE" and the quarter (v1.161.0)
   In the team calendar's cells (month, 1 week, 2 weeks) a game in progress reads "LIVE Q4", "LIVE HT" or "LIVE OT" with no clock, clear of the series chip beside it; the score still updates, and the lists, Slate cards and live scores window keep the clock.
 - CK-109 — Spots: the stretch pop-up shows the games in its squares (v1.160.2)

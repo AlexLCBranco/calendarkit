@@ -4,7 +4,8 @@
 // goes to a small store, and an unchanged set notifies nobody. Differences from Boardkit: rows here aren't
 // draggable, so a drag may start on a game; mouse only (touch keeps scrolling); dragging near the top/bottom of a
 // scrolling list scrolls it, and the box's start stays anchored to the content, so rows scrolled past stay selected
-// (their last measured position is remembered — the League List unmounts days far off-screen).
+// (their last measured position is remembered — the League List unmounts days far off-screen). CK-111: a Shift +
+// click on a game (no drag) adds it to the selection or takes it out, through this same code on every page with the box.
 
 import { useSyncExternalStore, type RefObject } from 'react';
 
@@ -142,6 +143,47 @@ export interface MarqueePress {
   target: EventTarget | null;
 }
 
+/** CK-111: form fields keep a Shift + click; on any other part of a game it selects the game. */
+const FIELD = 'input, textarea, select, [contenteditable="true"]';
+
+/** The game a Shift + click in `area` lands on (never the Team Calendar's measuring probe). */
+export function gameAt(area: Element, target: Element): HTMLElement | undefined {
+  if (target.closest(FIELD)) return undefined;
+  const item = target.closest<HTMLElement>(ITEM);
+  return item && area.contains(item) && !item.closest('.ck-team-probe') ? item : undefined;
+}
+
+/**
+ * CK-111: a Shift + click on a game adds it to the selection, or takes it out if it is in; its Team Calendar day goes
+ * with it (as a box around it would touch that day).
+ */
+export function toggleGame(store: SelectionStore, item: HTMLElement) {
+  const id = item.dataset.gameId!;
+  const day = item.closest<HTMLElement>(DAY_CELL)?.dataset.date;
+  const ids = new Set(store.get());
+  const days = new Set(store.days());
+  if (ids.has(id)) {
+    ids.delete(id);
+    if (day) days.delete(day);
+  } else {
+    ids.add(id);
+    if (day) days.add(day);
+  }
+  store.set(ids);
+  store.setDays(days);
+}
+
+/** The next click inside `area` does nothing (it would open the game or team under it); only that click. */
+function swallowNextClick(area: Element) {
+  const swallow = (e: MouseEvent) => {
+    if (!(e.target instanceof Node) || !area.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+}
+
 /**
  * CK-82: the scrolling list a press in empty space beside it belongs to: one the pressed element holds (the press is
  * around it, not on another panel) whose rows span the press's height, the nearest one sideways. A drag from there
@@ -173,9 +215,11 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
     if (!(target instanceof Element)) return;
     // inside the area, or the empty page around it (an element that holds the area)
     if (!area.contains(target) && !target.contains(area)) return;
+    // CK-111: Shift on a game selects it (or starts a box from it), whatever part of the game is pressed
+    const shiftGame = event.shiftKey ? gameAt(area, target) : undefined;
     // a game link (the matchup) may start a marquee; other controls don't
     const control = target.closest(INTERACTIVE);
-    if (control && !control.matches(GAME_LINK)) return;
+    if (control && !control.matches(GAME_LINK) && !shiftGame) return;
     const own = target.closest<HTMLElement>(SCROLLER) ?? undefined;
     const scroller = own ?? besideScroller(area, target, event.clientX, event.clientY);
     if (own) {
@@ -206,6 +250,9 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
     const previousUserSelect = document.body.style.userSelect;
     let drawing = false;
     let frame = 0;
+    // a Shift + press would extend the page's text selection (on mousedown, which comes next) and move the focus
+    const noTextSelect = (e: MouseEvent) => e.preventDefault();
+    if (shiftGame) window.addEventListener('mousedown', noTextSelect, { capture: true, once: true });
 
     // One update per frame: auto-scroll, hit-test (all reads), then draw the box (writes).
     function update() {
@@ -263,6 +310,7 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
       window.removeEventListener('pointercancel', finish, true);
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('dragstart', noNativeDrag, true);
+      window.removeEventListener('mousedown', noTextSelect, true);
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       if (area.hasPointerCapture(event.pointerId)) area.releasePointerCapture(event.pointerId);
@@ -275,16 +323,11 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
         update(); // the last position counts
       }
       finish();
-      if (drawing && pressed.closest(GAME_LINK)) {
-        // the click that ends a drag started on a game link must not open it (only that click: the listener goes
-        // after this task)
-        const swallow = (e: MouseEvent) => {
-          if (!(e.target instanceof Node) || !area.contains(e.target)) return;
-          e.preventDefault();
-          e.stopPropagation();
-        };
-        window.addEventListener('click', swallow, { capture: true, once: true });
-        setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+      // the click that ends a drag started on a game link must not open it, nor a Shift + click anything under it
+      if ((drawing && pressed.closest(GAME_LINK)) || shiftGame) swallowNextClick(area);
+      if (!drawing && shiftGame) {
+        window.getSelection()?.removeAllRanges();
+        toggleGame(store, shiftGame);
       }
       if (!drawing && !additive) store.clear();
     }
