@@ -6,7 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { liveDetail, type GameLive } from '../data/odds';
+import { liveDetail, livePeriod, type GameLive } from '../data/odds';
 import { gameLive, withFinal, type SlateOdds } from './odds';
 
 /** The odds store the views read live scores from; none (tests, hosts without it): no live scores, no request. */
@@ -54,11 +54,12 @@ export const liveFrom = (g: ScheduleGame, live: GameLive, teamId: number) =>
 /**
  * The red "LIVE" label and, beside it, the period and clock ("Q3 4:12", "Half", "End Q3", "OT 1:30"); `detail={false}`
  * drops them (the small calendar cells); `score` adds the score where the view has no score of its own ("58–61");
- * `maxChars`: a longer detail shows the period alone ("Q1" for "Q1 11:48"), the full one in the tooltip (the Slate strip).
+ * `maxChars`: a longer detail shows the period alone ("Q1" for "Q1 11:48"), the full one in the tooltip (the Slate strip);
+ * `clock={false}`: the period alone always, "HT" at halftime (the calendar cells, CK-110; the clock stays in the tooltip).
  */
-export function LiveLabel({ live, detail = true, score, maxChars }: { live: GameLive; detail?: boolean; score?: string; maxChars?: number }) {
+export function LiveLabel({ live, detail = true, clock = true, score, maxChars }: { live: GameLive; detail?: boolean; clock?: boolean; score?: string; maxChars?: number }) {
   const full = liveDetail(live);
-  const d = maxChars && full.length > maxChars ? full.split(' ')[0]! : full;
+  const d = !clock ? livePeriod(live) : maxChars && full.length > maxChars ? full.split(' ')[0]! : full;
   return (
     <span className="ck-live" data-testid="live" data-tip={`Live: ${full}`} aria-label={`Live, ${full}${score ? `, ${score}` : ''}`}>
       <span className="ck-live-tag">LIVE</span>

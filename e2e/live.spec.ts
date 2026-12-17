@@ -88,3 +88,26 @@ test('Slate: the live status stays clear of the game button beside it, the wides
   const heights = await page.locator('[data-testid="slate"] .ck-slate-card').evaluateAll((cs) => cs.map((c) => Math.round(c.getBoundingClientRect().height)));
   expect(new Set(heights).size, String(heights)).toBe(1);
 });
+
+// CK-110: in a calendar cell the badge is "LIVE" and the period only, no clock, and it never runs over the series chip
+// beside it (the owner's screenshot: "LIVE Q4 4:54" printed over "G1/2"); the longest badge, "LIVE 2OT", too.
+for (const [period, clock, text] of [[4, '4:54', 'LIVE Q4'], [6, '10:59', 'LIVE 2OT']] as const) {
+  for (const width of [1366, 1920]) {
+    for (const span of ['month', '2w'] as const) {
+      test(`Team Calendar ${span} at ${width}: "${text}" with no clock, clear of the series chip`, async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop', 'sets its own window sizes');
+        await page.setViewportSize({ width, height: width === 1366 ? 768 : 1080 });
+        await open(page, `${APP}?view=team&layout=calendar&team=${g.awayTeam.teamTricode}&date=${DATE}${span === '2w' ? '&span=2w' : ''}`, { ...live, inPlay: { [KEY]: { away: 112, home: 111, period, clock, status: 'STATUS_IN_PROGRESS' } } });
+        const cell = page.locator(`.ck-card.ck-mcell[data-game-id="${g.gameId}"]`);
+        await expect(cell.getByTestId('live')).toHaveText(text);
+        await expect(cell).not.toContainText(clock);
+        await expect(cell).toContainText('112');
+        const badge = (await cell.getByTestId('live').boundingBox())!;
+        // the month cell has the chip on its top line; the week ranges' zoomed cells under the card (the same day's box)
+        const chip = (await page.locator(`[data-testid="series-chip"][data-series-game="${g.gameId}"]`).boundingBox())!;
+        const apart = badge.x + badge.width <= chip.x + 0.5 || chip.x + chip.width <= badge.x + 0.5 || badge.y + badge.height <= chip.y + 0.5 || chip.y + chip.height <= badge.y + 0.5;
+        expect(apart, `badge ${JSON.stringify(badge)} chip ${JSON.stringify(chip)}`).toBe(true);
+      });
+    }
+  }
+}

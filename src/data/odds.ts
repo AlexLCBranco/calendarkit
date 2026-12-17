@@ -164,6 +164,12 @@ export function liveDetail(l: Pick<GameLive, 'period' | 'clock' | 'status'>): st
   return `${p} ${clock}`;
 }
 
+/**
+ * The calendar cells' short badge beside LIVE (CK-110): the period alone, no clock: "Q1" … "Q4", "HT" at halftime,
+ * "OT", "2OT" … (the break after a period keeps that period's name).
+ */
+export const livePeriod = (l: Pick<GameLive, 'period' | 'status'>) => (/HALFTIME/i.test(l.status) ? 'HT' : periodName(l.period));
+
 /** Any game of the scoreboard being played. */
 export const anyLive = (events: EspnEvent[] | undefined) => (events ?? []).some((e) => eventState(e) === 'in');
 

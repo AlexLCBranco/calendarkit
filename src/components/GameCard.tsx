@@ -483,7 +483,8 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
   const timeEl = live ? (
     // a game being played: the red LIVE label in the tip-off's place (the time no longer matters, the row keeps its columns)
     <span className="ck-time ck-time-live" data-testid="tipoff">
-      <LiveLabel live={live} detail={size !== 'compact' || !!logos} score={!scores && liveScore ? `${liveScore.score}–${liveScore.oppScore}` : undefined} />
+      {/* a calendar cell (CK-110): "LIVE Q4", no clock, so it stays clear of the series chip beside it */}
+      <LiveLabel live={live} detail={size !== 'compact' || !!logos} clock={!mc} score={!scores && liveScore ? `${liveScore.score}–${liveScore.oppScore}` : undefined} />
     </span>
   ) : (
     <span className={`ck-time${tip.tbd ? ' ck-tbd' : ''}`} data-testid="tipoff">

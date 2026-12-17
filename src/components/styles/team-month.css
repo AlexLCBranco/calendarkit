@@ -176,3 +176,10 @@
 .ck-team-grid .ck-card-final .ck-matchup .ck-team.ck-opp:not(.ck-loss) {
   font-weight: 700;
 }
+
+/* CK-110: a live game's badge ("LIVE Q4", "LIVE 2OT") takes its own width in the cell's top line, so the series chip
+   after it starts past its end (the list rows' 5.5em cap let it run under the chip) */
+.ck-mcell .ck-mc-top > .ck-time-live {
+  flex: none;
+  max-width: none;
+}

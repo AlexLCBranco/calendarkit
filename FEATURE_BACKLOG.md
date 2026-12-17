@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-110 — Team calendar: a live game shows only "LIVE" and the quarter
-**In short:** In a calendar cell a game in progress reads "LIVE Q4", with no clock, so it no longer runs over the "G1/2" chip.
-**Batch:** X
-**What:** from the owner 2026-12-17, with a screenshot of a calendar cell (Homestand 1/5 · "LIVE Q4 4:54" printed over the "G1/2" chip · NYK 112 @ 111 NOP): "ON THESE JUST SHOW THE LIVE TEXT AND THE QUARTER NO NEED FOR THE EXACT TIME". In every calendar cell (team calendar at 1 week, 2 weeks and month, and the league calendar if it shows live games): the live badge reads "LIVE Q1" to "LIVE Q4", "LIVE HT" at halftime, "LIVE OT" / "LIVE 2OT"; no game clock. The score keeps updating as today. The badge and the series chip ("G1/2") never overlap: test with the longest badge ("LIVE 2OT") beside the longest chip. Slate cards, the lists and the floating live scores window keep the clock (he asked for the cells only).
-**Tests:** unit: the badge text for each period, halftime and overtimes. e2e with a mocked live game in Q4 4:54: the cell shows "LIVE Q4" and no "4:54"; the badge's box and the series chip's box do not intersect at 1366 and 1920 px in the month and 2-week views.
-
 ### CK-111 — Shift + click selects games, the same as dragging a box
 **In short:** Holding Shift and clicking games picks them one by one, and that selection can do everything a dragged box can (copy as one image and the rest), on every page that has the box.
 **Batch:** Y

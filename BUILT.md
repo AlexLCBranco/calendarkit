@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-17
+- CK-110 — Team calendar: a live game shows only "LIVE" and the quarter (v1.161.0)
+  In the team calendar's cells (month, 1 week, 2 weeks) a game in progress reads "LIVE Q4", "LIVE HT" or "LIVE OT" with no clock, clear of the series chip beside it; the score still updates, and the lists, Slate cards and live scores window keep the clock.
 - CK-109 — Spots: the stretch pop-up shows the games in its squares (v1.160.2)
   On Spots, the pop-ups of a road trip, homestand, stretch and back-to-back now show each game in its square (opponent with vs or @, green or red once played, the live score while on), linked to its game page, the same as on the team calendar.
 - CK-108 — Slate card: the ⇄ and the eyes line up (v1.160.1)
