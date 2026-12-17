@@ -13,7 +13,7 @@ import { slateCopyCup } from '../slate/SlateCard';
 import { countdown, nextBigDay } from '../data/holidays';
 import { fmtShortMonth, fmtMonthSpan, seasonDay, teamDefaultDate, teamListTarget, isSlateLayout, type CalendarLayout, type CalendarState, type TeamLayout, type TeamSpan, type ViewSnapshot } from './calendarState';
 import { CaptureStage, CAPTURE_PAD } from './CaptureStage';
-import { capturePixelRatio, copyAsImage, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
+import { capturePixelRatio, copyAsImage, copyElement, COPY_PIXEL_RATIO, type CopyOut } from './copyAsImage';
 import { DatePicker } from './DatePicker';
 import { WEEK_MIN_WIDTH } from './dayflow';
 import { DestinationFrame, leagueListWidth, SelectionCopyStage, useSelectionCopy, type DestinationApi, type DestinationProps } from './destination';
@@ -28,6 +28,7 @@ import { SelectionBar } from './SelectionBar';
 import type { SelectionKind } from './SelectionCapture';
 import { SlateCopy, slateGames, SlateView, SLATE_MIN_WIDTH } from './SlateView';
 import { SpotsView } from './SpotsView';
+import type { SpotFlag } from '../data/spots';
 import { TeamHeader } from './TeamHeader';
 import { TeamListView, type TeamListHandle, type TeamListOpen } from './TeamListView';
 import { TeamMonthGrid } from './TeamMonthGrid';
@@ -77,7 +78,7 @@ export function scheduleShape(state: CalendarState, size: WidgetSize) {
 export interface ScheduleApi extends DestinationApi {
   /** The date-only parts of the page (a change is a day step). */
   dateKey(): unknown[];
-  snap(): Pick<ViewSnapshot, 'leagueMonth' | 'teamMonth' | 'teamWeek' | 'teamListMonth' | 'teamListTo' | 'top' | 'zm'>;
+  snap(): Pick<ViewSnapshot, 'leagueMonth' | 'teamMonth' | 'teamWeek' | 'teamListMonth' | 'teamListTo' | 'top' | 'zm' | 'sf'>;
   /** The parts of the page that make a new page (CK-79: a zoomed stretch and its length). */
   pageKey(): unknown;
   restore(snap: ViewSnapshot): void;
@@ -96,6 +97,8 @@ export interface ScheduleProps extends DestinationProps {
   initialSnap?: ViewSnapshot;
   /** A shared link's zoomed stretch (CK-79), for the Team Calendar. */
   initialZoom?: ZoomSpan;
+  /** A shared link's Spots filter (CK-103). */
+  initialSpots?: SpotFlag;
   /** A team link's or the scope picker's team: that team's Team view (the shell's team-link rule). */
   openTeam: (teamId: number, view?: TeamLayout) => void;
   /** Page history: the Team List's row at the top changed while its page is the one on screen. */
@@ -127,6 +130,8 @@ export function ScheduleDestination(p: ScheduleProps) {
   const [hideNotes, setHideNotes] = useState(true);
   const [slateFocus, setSlateFocus] = useState<{ teamId: number; date: string }>();
   // CK-79: the Team Calendar's zoomed stretch (cut with the marquee); none: the month or week range
+  // Spots: the count filtering the list, here so a shared link carries it (CK-103)
+  const [spotsFilter, setSpotsFilter] = useState<SpotFlag | undefined>(() => snap0?.sf ?? p.initialSpots);
   const [zoom, setZoom] = useState<ZoomSpan | undefined>(() => (snap0 ? parseZoom(snap0.zm) : state.mode === 'team' ? p.initialZoom : undefined));
 
   const pickTeam = (teamId: number) => {
@@ -326,7 +331,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   // Slate copies (whole day or a selection): the cards on a transparent page, in the column count that suits the page
   // (this window's shape — the whiteboard's page is the window), SLATE_COPY_GAP apart, sharp at 2× their fitted size.
   const [slateCapture, setSlateCapture] = useState<{ games: ScheduleGame[]; cols: number; card: { width: number; height: number }; onReady: (node: HTMLElement) => void }>();
-  const copySlate = (button: HTMLButtonElement, games: ScheduleGame[]) => {
+  const copySlate = (button: HTMLButtonElement, games: ScheduleGame[], out?: CopyOut) => {
     const cards = [...(root.current?.querySelectorAll<HTMLElement>('[data-testid="slate"] .ck-slate-card') ?? [])];
     if (!games.length || !cards.length) return Promise.reject(new Error('no games to copy'));
     // the card size: info-only cards as on screen; with notes no wider than the enlarged info and the label need
@@ -355,7 +360,7 @@ export function ScheduleDestination(p: ScheduleProps) {
             if (again && slateCopyColumns(games.length, real, page) !== cols) return stage(real, false);
             const ratio = capturePixelRatio(node.scrollWidth, node.scrollHeight, slatePixelRatio(slateImageSize(games.length, cols, real), page));
             button.dataset.captured = `${node.offsetWidth}x${node.offsetHeight}@${ratio}`;
-            copyAsImage(node, { pixelRatio: ratio, zoom: 1 }) // no background: transparent around the cards
+            copyAsImage(node, { pixelRatio: ratio, zoom: 1 }, undefined, undefined, out) // no background: transparent around the cards
               .then(resolve, reject)
               .finally(() => setSlateCapture(undefined));
           },
@@ -368,12 +373,12 @@ export function ScheduleDestination(p: ScheduleProps) {
   // "Copy view as image": render the view off-screen (CaptureStage), copy it, remove it. The button records the size
   // copied (CSS px) and the pixel ratio used: data-captured="1840x1010@4".
   const [capture, setCapture] = useState<(node: HTMLElement) => void>();
-  const copyView = (button: HTMLButtonElement) =>
-    slate && !spots ? copySlate(button, slateGames(data, nearestDay(days, state.date), state.tvOnly)) :
+  const copyView = (button: HTMLButtonElement, out?: CopyOut) =>
+    slate && !spots ? copySlate(button, slateGames(data, nearestDay(days, state.date), state.tvOnly), out) :
     new Promise<HTMLCanvasElement>((resolve, reject) =>
       setCapture(() => (node: HTMLElement) => {
         button.dataset.captured = `${node.offsetWidth}x${node.offsetHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
-        copyElement(node, 1)
+        copyElement(node, 1, undefined, out)
           .then(resolve, reject)
           .finally(() => setCapture(undefined));
       }),
@@ -395,10 +400,10 @@ export function ScheduleDestination(p: ScheduleProps) {
   const [selCapture, copyListSelection] = useSelectionCopy(root, selection);
   const teamGameDate = useMemo(() => (team ? new Map(teamGames(data, state.teamId).map((g) => [g.gameId, g.dateEt])) : undefined), [data, state.teamId, team]);
   const teamGameDays = useCallback((ids: ReadonlySet<string>) => [...ids].flatMap((id) => teamGameDate?.get(id) ?? []), [teamGameDate]);
-  const copySelection = (button: HTMLButtonElement) => {
-    if (!slate) return copyListSelection(button);
+  const copySelection = (button: HTMLButtonElement, out?: CopyOut) => {
+    if (!slate) return copyListSelection(button, out);
     const ids = selection.get();
-    return copySlate(button, slateGames(data, nearestDay(days, state.date), state.tvOnly).filter((g) => ids.has(g.gameId)));
+    return copySlate(button, slateGames(data, nearestDay(days, state.date), state.tvOnly).filter((g) => ids.has(g.gameId)), out);
   };
   // The game hovered in the League List or on its map; the list's row is lit without re-rendering it
   const [mapHover] = useState(() => createValueStore(''));
@@ -444,7 +449,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     openSlate: () => (team ? setLayout('slate') : update({ layout: 'slate', date: lookingAt() })),
     dateKey: () => [leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, zoomOn?.from ?? ''],
     pageKey: () => (zoomOn ? spanLength(zoomOn) : 0),
-    snap: () => ({ leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, top: team && list ? teamTop.get() || undefined : undefined, zm: zoomOn }),
+    snap: () => ({ leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, top: team && list ? teamTop.get() || undefined : undefined, zm: zoomOn, sf: spots ? spotsFilter : undefined }),
     restore: (snap) => {
       const s = snap.state;
       const sTeam = s.mode === 'team';
@@ -457,6 +462,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       setPicking(false);
       setDatePick(false);
       setZoom(parseZoom(snap.zm));
+      setSpotsFilter(snap.sf);
     },
     showTeam: (teamId, layout, date, s) => {
       setTeamMonth(monthOf(date));
@@ -655,7 +661,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings() : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
     );
   } else if (spots) {
-    body = <SpotsView data={data} date={nearestDay(days, state.date)} tvOnly={state.tvOnly} timeZone={timeZone} gameLink={gameLink} />;
+    body = <SpotsView data={data} date={nearestDay(days, state.date)} tvOnly={state.tvOnly} timeZone={timeZone} gameLink={gameLink} filter={spotsFilter} onFilter={setSpotsFilter} />;
   } else if (slate) {
     body = <SlateView focusTeam={slateFocusTeam} today={today} data={data} date={nearestDay(days, state.date)} tvOnly={state.tvOnly} timeZone={timeZone} gameLink={gameLink} width={size.width} notes={notes} odds={odds} cold={cold} hideNotes={hideNotes} onHideNotes={setHideNotes} onAllSpots={() => update({ layout: 'spots' })} />;
   } else if (list && leagueSideBySide(size.width)) {

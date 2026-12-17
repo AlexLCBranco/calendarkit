@@ -4,6 +4,7 @@
 
 import { expect, test, type Page } from './fixtures';
 import { showMonth } from './teamMonths';
+import { copyViewButton } from './shareMenu';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
 
@@ -117,7 +118,7 @@ test('the map is in no copy: the view copy is the Team List only', async ({ page
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page, 'BOS');
   await expect(map(page)).toHaveAttribute('data-capture-exclude', 'true');
-  const button = page.getByTestId('copy-view');
+  const button = await copyViewButton(page);
   await button.click();
   await expect(button).toHaveAttribute('data-captured', /^\d+x\d+@/, { timeout: 30_000 });
   const w = Number((await button.getAttribute('data-captured'))!.split('x')[0]);

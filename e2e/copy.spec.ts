@@ -8,6 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from './fixtures';
 import { setOption } from './nav';
 import { showMonth } from './teamMonths';
+import { copyViewButton } from './shareMenu';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
 const OUT = 'test-output/copy-images';
@@ -83,7 +84,10 @@ async function clickCopy(page: Page, button: Locator): Promise<string> {
 async function copyPart(page: Page, parent: Locator, testId: string) {
   await parent.scrollIntoViewIfNeeded();
   await parent.hover();
-  const button = parent.locator(`> [data-testid="${testId}"]`);
+  // CK-103: a row with the "↗" copies its picture from its Share menu ("Copy picture of this game")
+  const share = testId === 'copy-game' && (await parent.locator('> [data-testid="share-game"]').count());
+  if (share) await parent.locator('> [data-testid="share-game"]').click();
+  const button = share ? page.getByTestId('share-game-picture') : parent.locator(`> [data-testid="${testId}"]`);
   await expect(button).toBeVisible();
   const target = (await parent.evaluate((el, src) => (0, eval)(src)(el), MEASURE)) as Omit<Target, 'ratio'>;
   // html-to-image sizes the image from the element's own box (scrollWidth/Height for the cap)
@@ -109,7 +113,7 @@ async function copyView(page: Page) {
     });
     obs.observe(document.body, { childList: true, subtree: true });
   }, MEASURE);
-  const button = page.getByTestId('copy-view');
+  const button = await copyViewButton(page);
   const png = await clickCopy(page, button);
   const target = (await page.evaluate(() => (window as unknown as { __ckStage: unknown }).__ckStage)) as Omit<Target, 'ratio'>;
   expect(target, 'stage measured').toBeTruthy();
@@ -363,7 +367,8 @@ test('final scores are in the images: week view, league list day, team calendar,
 test('blank logos are caught: the pixel check flags them; a logo that cannot be fetched fails the copy with !', async ({ page }) => {
   // html-to-image keeps embedded images for the page's life, so each case starts on a fresh page
   const card = page.locator('.ck-lday[data-day="2026-11-15"] .ck-card').first();
-  const button = card.locator('> [data-testid="copy-game"]');
+  // CK-103: the row's picture is a line of its Share menu
+  const button = page.getByTestId('share-game-picture');
 
   // logo files missing: no half-made image on the clipboard — the button shows ! and the error is logged
   const errors: string[] = [];
@@ -371,10 +376,11 @@ test('blank logos are caught: the pixel check flags them; a logo that cannot be 
   await open(page, '?view=league&layout=list&date=2026-11-15');
   await page.route('**/logos/*.svg', (r) => r.fulfill({ status: 404, body: '' }));
   await card.hover();
+  await card.locator('> [data-testid="share-game"]').click();
   await button.click();
   await expect(button).toHaveAttribute('data-state', 'error');
-  await expect(button).toHaveAttribute('data-state', 'idle', { timeout: 2500 });
-  expect(errors.some((e) => e.includes('Copy game as image failed'))).toBe(true);
+  await expect(button).toHaveAttribute('data-state', 'idle', { timeout: 3000 });
+  expect(errors.some((e) => e.includes('Copy picture of this game failed'))).toBe(true);
   await page.unroute('**/logos/*.svg');
 
   // logo files that load but draw nothing: an image is made, and the logo check must reject it
@@ -387,8 +393,9 @@ test('blank logos are caught: the pixel check flags them; a logo that cannot be 
 
 test('buttons: ✓ then back after 1.5 s; never in the image; the hover buttons hide until hovered', async ({ page }) => {
   await open(page, '?view=league&layout=list&date=2026-11-15');
-  const card = page.locator('.ck-lday[data-day="2026-11-15"] .ck-card').first();
-  const button = card.locator('> [data-testid="copy-game"]');
+  // a day's copy button (a game row's is its Share menu now: CK-103)
+  const card = page.locator('.ck-lday[data-day="2026-11-15"]');
+  const button = card.locator('> [data-testid="copy-day"]');
   await page.mouse.move(0, 0);
   await expect(button).toHaveCSS('opacity', '0');
   await card.hover();

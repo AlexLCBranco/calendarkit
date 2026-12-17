@@ -3,6 +3,7 @@
 // markers for places off the map, out of every copy, not in the Slate or on tablets/phones.
 
 import { expect, test, type Page } from './fixtures';
+import { copyViewButton } from './shareMenu';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
 const YELLOW = 'rgb(245, 224, 66)';
@@ -159,7 +160,7 @@ test('the map is in no copy: the view copy and a day are the list only', async (
   await open(page, '2026-11-02');
   await expect(map(page)).toHaveAttribute('data-capture-exclude', 'true');
   const listW = await page.locator('.ck-league-list').evaluate((e) => e.getBoundingClientRect().width);
-  const button = page.getByTestId('copy-view');
+  const button = await copyViewButton(page);
   await button.click();
   await expect(button).toHaveAttribute('data-captured', /^\d+x\d+@/);
   const w = Number((await button.getAttribute('data-captured'))!.split('x')[0]);

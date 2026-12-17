@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
 import { destination, pickScope } from './nav';
+import { copyViewButton } from './shareMenu';
 
 const OUT = 'test-output/copy-images';
 const desktop = (name: string) => ['desktop', 'desktop-xl'].includes(name);
@@ -206,7 +207,7 @@ test.describe('Standings view', () => {
       expect(probes).toHaveLength(2);
       expect(probes[1]!.x).toBeGreaterThan(size.w / 2); // East's is in the right half
       const tables = await page.getByTestId('standings-table').evaluateAll((ts, o) => ts.map((t) => { const b = t.getBoundingClientRect(); return { right: b.right - o.left, bottom: b.bottom - o.top }; }), size);
-      const button = page.getByTestId('copy-view');
+      const button = await copyViewButton(page);
       await page.evaluate(() => navigator.clipboard.writeText(''));
       await button.click();
       await expect(button).toHaveAttribute('data-state', 'copied', { timeout: 60_000 });

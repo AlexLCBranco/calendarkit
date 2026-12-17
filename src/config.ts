@@ -17,3 +17,9 @@ export const isRotationkitConfigured = (base: string = ROTATIONKIT_BASE_URL) => 
 export { gameLinkUrl, HOOPSJUNKIE_BASE_URL, isGameLinkConfigured } from './slate/links';
 
 export { SCHEDULE_DATA_URL } from './data/address';
+
+/**
+ * The public site's build (GO_PUBLIC.md: one repo, two sites; `VITE_PUBLIC_SITE=1` at build time). Today it only picks
+ * the default of Share's strip (the site's name under its pictures: CK-103); the owner's site is built without it.
+ */
+export const PUBLIC_SITE: boolean = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PUBLIC_SITE === '1';

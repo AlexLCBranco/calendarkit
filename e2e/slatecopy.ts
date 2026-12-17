@@ -3,6 +3,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
+import { copyViewButton } from './shareMenu';
 
 const OUT = 'test-output/copy-images';
 
@@ -61,7 +62,7 @@ export async function copySlate(page: Page, testId: 'copy-view' | 'copy-selectio
     w.__slateObs = obs;
     obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
   });
-  const button = page.getByTestId(testId);
+  const button = testId === 'copy-view' ? await copyViewButton(page) : page.getByTestId(testId);
   await page.evaluate(() => navigator.clipboard.writeText(''));
   const t0 = Date.now();
   await button.click();

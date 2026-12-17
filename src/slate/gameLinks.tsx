@@ -93,7 +93,7 @@ export const OutLink = ({ url, children, className }: { url: string; children: R
 );
 
 /** The widget's game-links pop-up (on useHoverPopup): spread `handlers` on the wrapper, render `node` inside it. */
-export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?: SlateCold } = {}) {
+export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?: SlateCold; /** The host's own lines under the links (calendarkit: the game's Share lines, CK-103) */ extra?: (game: { gameId: string; dateEt: string }) => ReactNode } = {}) {
   return useHoverPopup(
     'data-game-links',
     (gameId) => {
@@ -119,6 +119,7 @@ export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?:
               </li>
             ))}
           </ul>
+          {opts.extra?.(g)}
         </>
       );
     },

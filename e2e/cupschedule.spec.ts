@@ -9,6 +9,7 @@
 import { expect, test, type Locator, type Page } from './fixtures';
 import { APP, scrollAway } from './app';
 import { pickScope, teamBox } from './nav';
+import { copyViewButton } from './shareMenu';
 
 const desktop = (name: string) => ['desktop', 'desktop-xl'].includes(name);
 
@@ -411,7 +412,7 @@ test.describe('Cup schedule', () => {
         });
       });
       expect(all, 'every row and the legend inside the copied node').toBe(true);
-      const view = await size(page.getByTestId('copy-view'));
+      const view = await size((await copyViewButton(page)));
       expect(Math.abs(view.w / 4 - box.width)).toBeLessThan(3);
       expect(Math.abs(view.h / 4 - box.height)).toBeLessThan(3);
       return view;
@@ -439,7 +440,7 @@ test.describe('Cup schedule', () => {
     await page.getByRole('tablist', { name: 'Cup list' }).getByRole('tab', { name: 'Team' }).click();
     await pickTeam(page, 'Boston Celtics');
     const t = (await page.getByTestId('cup-team').boundingBox())!;
-    const tv = await size(page.getByTestId('copy-view'));
+    const tv = await size((await copyViewButton(page)));
     expect(Math.abs(tv.w / 4 - t.width)).toBeLessThan(3);
     expect(Math.abs(tv.h / 4 - t.height)).toBeLessThan(3);
   });

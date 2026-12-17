@@ -133,6 +133,7 @@ describe('Team List rest rows', () => {
     Object.defineProperty(HTMLImageElement.prototype, 'decode', { value: () => new Promise(() => {}), configurable: true });
     const month = shownMonth();
     const title = screen.getByTestId('team-month').textContent;
+    fireEvent.click(screen.getByTestId('share-button'));
     fireEvent.click(screen.getByTestId('copy-view'));
     const stage = await waitFor(() => document.querySelector<HTMLElement>('.ck-capture')!);
     // The shown month, every row of it (games and rest days), not only what's on screen

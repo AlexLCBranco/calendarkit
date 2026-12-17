@@ -57,11 +57,11 @@ export function MatchupDestination(p: DestinationProps & { initial?: { game: str
     keys: () => [page?.game ?? '', page?.from ?? ''],
     lookingAt: () => game?.dateEt ?? today,
     label: () => `${name} · ${days.length ? fmtRange(days[0]!, days.at(-1)!) : ''}`,
-    copy: (button) => {
+    copy: (button, out) => {
       const node = root.current?.querySelector<HTMLElement>('[data-testid="matchup-lanes"], [data-testid="matchup-lists"]');
       if (!node) return Promise.reject(new Error('the matchup is not on screen yet'));
       button.dataset.captured = `${node.scrollWidth}x${node.scrollHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
-      return copyElement(node, 1);
+      return copyElement(node, 1, undefined, out);
     },
     selKind: undefined,
   };

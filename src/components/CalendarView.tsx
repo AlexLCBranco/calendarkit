@@ -27,7 +27,10 @@ import { cupFocusOf, cupFocusParam, type CupFocus } from '../data/cupPopup';
 import { useTooltip } from '../slate/tooltip';
 import { BAR_SHORT_BELOW, seasonDay, type CalendarHandle, type CalendarState, type CupState, type Destination, type PageHistory, type TeamLayout, type TeamTarget, type ViewSnapshot } from './calendarState';
 import { ClockProvider, useClock } from './clock';
-import { CopyButton } from './CopyButton';
+import { GameShare, GameShareLines, pictureLines, ShareMenu, StripSwitch, type ShareLine } from './ShareMenu';
+import { copyLink, ShareContext, type ShareLinks } from './share';
+import { GameShareContext, type GameShareRender } from './share';
+import type { SpotFlag } from '../data/spots';
 import { CupDestination, type CupApi } from './CupDestination';
 import type { BarSlots, DestinationApi, DestinationProps } from './destination';
 import type { GameLink } from './GameCard';
@@ -73,7 +76,7 @@ export interface CalendarViewProps {
    * opened in a new tab): the Team view opens on this date instead of the next game. `snap` (a reloaded tab): the page
    * as it was — its months, weeks, the Team List's row at the top and the scroll position (the state comes in the rest).
    */
-  initial?: Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; /** Standings, a past season: the playoff series outlined */ ss?: string; /** The matchup page's game (a shared link) */ mu?: { game: string; from?: string }; /** The Team Calendar's zoomed stretch (CK-79, a shared link) */ zm?: ZoomSpan; snap?: ViewSnapshot };
+  initial?: Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; /** Standings, a past season: the playoff series outlined */ ss?: string; /** The matchup page's game (a shared link) */ mu?: { game: string; from?: string }; /** The Team Calendar's zoomed stretch (CK-79, a shared link) */ zm?: ZoomSpan; /** Spots: the count filtering the list (a shared link) */ sf?: SpotFlag; /** A shared link's games, outlined as a selection (CK-103) */ games?: string[]; snap?: ViewSnapshot };
   /**
    * The URL of a team's Team view (team links: Ctrl / middle-click → new tab). Given → every team name, logo
    * and tricode is a link (a plain click switches to that Team view here); none → no team links.
@@ -85,6 +88,11 @@ export interface CalendarViewProps {
   dayHref?: (date: string) => string;
   /** The URL of a past season's page in Standings, on one of its playoff series ("View series": Ctrl / middle-click → new tab). */
   seasonHref?: (year: number, series: string) => string;
+  /**
+   * CK-103: a page's link for someone else (the page's snapshot, the games to outline): Share's "Copy link" lines.
+   * None: Share offers the pictures only.
+   */
+  shareHref?: (snap: ViewSnapshot, games?: readonly string[]) => string;
   /** Fixed clock (ms) for tests or replays; default: live clock. */
   now?: number;
   timeZone?: string;
@@ -112,6 +120,8 @@ export interface CalendarViewProps {
 }
 
 const DEFAULT_TEAM = TEAMS[0]!.id;
+/** CK-103: a Slate card's Share lines, at the bottom of its "⋯" pop-up (the card has no free corner for a button). */
+const gameShareLines = (g: { gameId: string; dateEt: string }) => <GameShareLines gameId={g.gameId} dateEt={g.dateEt} />;
 /**
  * The content width from which a page's controls sit in the header's second row, after the Where tabs (the widest set,
  * the Team Calendar's, fits with its short labels). Narrower (tablets and phones, parked): in page rows under the
@@ -125,7 +135,7 @@ const DATE_GAP = 8;
 export const TEAM_LINK_LAYOUT: TeamLayout = 'calendar';
 /** The condensed standings popup, in the Standings destination's chunk, loaded on first use. */
 
-export function CalendarView({ data, odds, cold, size: outerSize, initial, now: fixedNow, timeZone, onOpenGame, gameLink, onStateChange, title, note, updatedAt, teamHref, cupHref, dayHref, seasonHref, onNavigate, handle, pageHistory }: CalendarViewProps) {
+export function CalendarView({ data, odds, cold, size: outerSize, initial, now: fixedNow, timeZone, onOpenGame, gameLink, onStateChange, title, note, updatedAt, teamHref, cupHref, dayHref, seasonHref, shareHref, onNavigate, handle, pageHistory }: CalendarViewProps) {
   // The clock (moves when "today" turns over, at 06:00 local, and on waking, no minute tick); today's date and the stale stamp read it.
   // `now` (the default day, the next game, games over) is the time the widget opened.
   const clock = useClock(fixedNow, timeZone, nbaToday);
@@ -155,7 +165,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const [viewSeries] = useState(() => ({ href: (year: number, key: string) => seasonHrefRef.current?.(year, key) ?? '', open: (year: number, key: string) => viewSeriesRef.current?.(year, key) }));
   const series = useSeriesPopup(data, { gameLink, viewSeries });
   // A Slate card's game button: player props and injury links
-  const gameLinksPop = useGameLinksPopup(data, { cold });
+  const gameLinksPop = useGameLinksPopup(data, { cold, extra: gameShareLines });
   // A Cup label's group table (or the two teams' way through the Cup)
   const cupPop = useCupPopup(data, { linked: !!cupHref });
 
@@ -225,6 +235,16 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // a new view, team, span or toggle clears it; the destinations clear it on their own periods and views
   const viewKey = [state.mode, state.layout, state.teamId, state.tvOnly, state.showRest, state.teamSpan, compact].join('|');
   useEffect(() => selection.clear(), [viewKey, selection]);
+  // CK-103: a shared selection's games, outlined as the page opens (after the clear above), the first one scrolled to
+  useEffect(() => {
+    const ids = initial?.games;
+    if (!ids?.length) return;
+    selection.set(ids);
+    const id = requestAnimationFrame(() => root.current?.querySelector(ids.map((g) => `[data-game-id="${CSS.escape(g)}"]`).join(', '))?.scrollIntoView({ block: 'nearest' }));
+    return () => cancelAnimationFrame(id);
+    // the page's first render only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // CK-82: a box may start in the page's empty space around the content (the window's margins), below the header
   const onMarqueeRef = useRef(onMarquee);
   onMarqueeRef.current = onMarquee;
@@ -395,7 +415,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     },
     snap: (): ViewSnapshot => {
       const sch = scheduleApi.current!.snap();
-      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, zm: sch.zm, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, mu: matchupApi.current!.page, top: sch.top, at: lookingAt(), label: apiOf().label() };
+      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, zm: sch.zm, sf: sch.sf, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, mu: matchupApi.current!.page, top: sch.top, at: lookingAt(), label: apiOf().label() };
     },
     check: () => {
       const k = history.keys();
@@ -414,6 +434,18 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const historyRef = useRef(history);
   historyRef.current = history;
   const rendered = useCallback(() => historyRef.current.check(), []);
+  // CK-103: Share's links, read when a line is pressed (never rendered into the menus)
+  const shareHrefRef = useRef(shareHref);
+  shareHrefRef.current = shareHref;
+  const [shareLinks] = useState<ShareLinks>(() => ({
+    page: (games) => shareHrefRef.current?.(historyRef.current.snap(), games),
+    // a game's night: the league's Slate on its day, every game (no TV filter), the game outlined
+    night: (gameId, date) => {
+      const snap = historyRef.current.snap();
+      return shareHrefRef.current?.({ ...snap, state: { ...snap.state, mode: 'league', layout: 'slate', date, tvOnly: false, teamSpan: 'month' }, zm: undefined, sf: undefined }, [gameId]);
+    },
+  }));
+  const [gameShare] = useState<GameShareRender>(() => (g: { gameId: string; dateEt: string }) => <GameShare gameId={g.gameId} dateEt={g.dateEt} />);
   useEffect(() => rendered());
   // the Team List's row at the top follows the scrolling into the page's snapshot — only while the page on screen is the
   // one last told (a new list writes its store in its own effects, before the change is told)
@@ -543,6 +575,11 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     if (id && el.hasAttribute('data-select-scroller')) scrollAt.current = { id, top: el.scrollTop };
   };
 
+  // the header's Share (CK-103): the page as a link, its picture (the old "Copy as image") copied, saved or shared
+  const shareLines = (): ShareLine[] => [
+    ...(shareHref ? [{ id: 'link', text: 'Copy link', run: () => copyLink(shareLinks.page()!), testId: 'share-link' }] : []),
+    ...pictureLines((el, out) => apiOf().copy(el, out), () => apiOf().label(), () => shareLinks.page(), { copy: 'copy-view', save: 'save-view', share: 'share-system' }),
+  ];
   const shared: DestinationProps = { active: false, data, size, now, today, timeZone, compact, barShort, headRow, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, selection, jump: markJump, rendered };
 
   // The page's own controls (What, How, dates), filled by the active destination: in the header's second row, or (a
@@ -558,6 +595,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   );
 
   return (
+    <ShareContext.Provider value={shareHref ? shareLinks : undefined}>
+    <GameShareContext.Provider value={gameShare}>
     <TeamLinkContext.Provider value={teamHref ? teamLinks : undefined}>
     {/* the Cup is a desktop page: narrower, its labels stay plain */}
     <CupLinkContext.Provider value={cupHref && slateFits ? cupLinks : undefined}>
@@ -626,14 +665,14 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                 </BarInfo>
               )}
               {!note && <div className="ck-info-slot" hidden />}
-              <CopyButton label="Copy as image" copy={(button) => apiOf().copy(button)} testId="copy-view" />
+              <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={<StripSwitch />} />
             </span>
           </div>
           <div className="ck-head-row2">{headRow && controls}</div>
         </header>
         {!headRow && controls}
         {/* every destination stays mounted, so its state lasts as long as the page; only the active one renders */}
-        <ScheduleDestination {...shared} openStandings={() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(undefined))} size={scheduleSize} active={destination === 'schedule'} odds={odds} cold={cold} teamDate={initial?.teamDate} initialSnap={initial?.snap} initialZoom={initial?.zm} openTeam={openTeamStable} onTop={onTop} api={scheduleApi} />
+        <ScheduleDestination {...shared} openStandings={() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(undefined))} size={scheduleSize} active={destination === 'schedule'} odds={odds} cold={cold} teamDate={initial?.teamDate} initialSnap={initial?.snap} initialZoom={initial?.zm} initialSpots={initial?.sf} openTeam={openTeamStable} onTop={onTop} api={scheduleApi} />
         <CupDestination {...shared} active={cup} initial={initial?.cup} api={cupApi} />
         <MatchupDestination {...shared} active={matchup} initial={initial?.snap?.mu ?? initial?.mu} api={matchupApi} />
         <StandingsDestination {...shared} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} api={standingsApi} />
@@ -654,5 +693,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     </BigDayLinkContext.Provider>
     </CupLinkContext.Provider>
     </TeamLinkContext.Provider>
+    </GameShareContext.Provider>
+    </ShareContext.Provider>
   );
 }

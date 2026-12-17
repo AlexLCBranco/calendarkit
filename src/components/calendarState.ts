@@ -4,6 +4,7 @@
 import { addDays, dateFormat, hasNationalTv, isOver, teamGames, type CalendarData } from '../data/model';
 import type { StandingsSet } from './standingsSets';
 import type { ZoomSpan } from '../data/zoom';
+import type { SpotFlag } from '../data/spots';
 import type { ValueStore } from './valueStore';
 import { fmtMonth } from './widget';
 
@@ -55,6 +56,8 @@ export interface ViewSnapshot {
   scroll?: { id: string; top: number };
   /** The Team Calendar's zoomed stretch (CK-79). */
   zm?: ZoomSpan;
+  /** Spots: the count filtering the list (CK-103: it goes in a shared link). */
+  sf?: SpotFlag;
   /** The matchup page (CK-62): its game and first day on show. */
   mu?: { game: string; from: string };
   /** The date looked at (YYYY-MM-DD), for the address. */

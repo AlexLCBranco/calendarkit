@@ -1,7 +1,8 @@
 // One game. Self-contained widget: inputs are the game, a few precomputed facts and a size; it never opens URLs.
 // "Open" actions are raised through onOpenGame(gameId) and the host decides what that means.
 
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useContext, type ReactNode } from 'react';
+import { GameShareContext } from './share';
 import { SeriesChip } from '../slate/series';
 import type { Rematch, SeriesGame } from '../data/series';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
@@ -307,6 +308,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
   // live scores (CK-21): the game final once ESPN has it finished; `live` while it is being played
   const { game, live } = useLive(snapshotGame, now);
   const iconUrl = linkIcon ? gameLinkProp?.(game) : undefined;
+  const shareGame = useContext(GameShareContext);
   // the matchup is the game link only without the icon (calendar cells; week lines use MatchLink themselves)
   const gameLink = linkIcon ? undefined : gameLinkProp;
   const tip = tipoff(game, timeZone);
@@ -557,7 +559,8 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
       aria-label={dateLabel ? `${dateLabel}, ${label}` : label}
     >
       {/* first, so the season block stays the last part; positioned in the corner */}
-      {copyable && <CopyButton hover label="Copy game as image" of=".ck-card" testId="copy-game" />}
+      {/* CK-103: a row with the "↗" gets the game's Share menu in the copy button's place (its picture is one of its lines) */}
+      {copyable && (iconUrl && !cut && shareGame ? shareGame(game) : <CopyButton hover label="Copy game as image" of=".ck-card" testId="copy-game" />)}
       {run?.label && <RunLabel kind={run.kind} {...run.label} />}
       {dateLabel && <span className="ck-date">{dateLabel}</span>}
       {timeEl}

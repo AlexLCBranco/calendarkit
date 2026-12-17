@@ -23,7 +23,7 @@ const block = () => screen.getByTestId('date-block');
 /** The date block's controls, in any order: ‹, title, ›, calendar, Today. */
 const blockParts = () => [...block().querySelectorAll('.ck-period > :not(.ck-date-box), .ck-period > .ck-date-box > *')].map((e) => (e.classList.contains('ck-nav-title') ? 'title' : e.getAttribute('data-testid') ?? e.getAttribute('aria-label')?.split(' ')[0])).sort();
 /** The shell's controls every destination has: the destinations, ⓘ, Copy (CK-89: no Quick standings button). */
-const globals = () => [screen.queryAllByTestId('where-tabs').length, ...['go-anywhere', 'bar-info', 'standings-button', 'copy-view'].map((id) => screen.queryAllByTestId(id).length)];
+const globals = () => [screen.queryAllByTestId('where-tabs').length, ...['go-anywhere', 'bar-info', 'standings-button', 'share-button'].map((id) => screen.queryAllByTestId(id).length)];
 const ALL = [1, 1, 1, 0, 1];
 const where = () => within(screen.getByTestId('where-tabs')).getAllByRole('button');
 const placeOn = (name: string) => within(screen.getByTestId('where-tabs')).getByRole('button', { name }).getAttribute('aria-current') === 'page';
@@ -38,8 +38,9 @@ describe('top bar, global controls', () => {
     expect(screen.getByTestId('app-name').textContent).toBe('CalendarKit');
     expect(screen.queryByTestId('breadcrumb')).toBeNull(); // CK-48: the lit section and part say where you are
     expect(screen.queryByLabelText('Quick standings')).toBeNull();
-    const copy = screen.getByTestId('copy-view');
-    expect([copy.textContent, copy.getAttribute('title'), copy.getAttribute('aria-label')]).toEqual(['', 'Copy as image', 'Copy as image']);
+    // CK-103: Share, a labelled button opening a menu
+    const share = screen.getByTestId('share-button');
+    expect([share.textContent, share.getAttribute('title'), share.getAttribute('aria-label'), share.getAttribute('aria-haspopup')]).toEqual(['Share', 'Share', 'Share', 'menu']);
     // no standalone text in the bar: the time zone and the data stamp are in ⓘ's title, its popover (and its
     // screen-reader text)
     const info = screen.getByTestId('bar-info');

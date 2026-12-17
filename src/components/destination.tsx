@@ -10,7 +10,7 @@ import { createPortal } from 'react-dom';
 import type { CalendarData } from '../data/model';
 import { CaptureStage, CAPTURE_PAD } from './CaptureStage';
 import type { CalendarState } from './calendarState';
-import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
+import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO, type CopyOut } from './copyAsImage';
 import type { GameLink } from './GameCard';
 import { leagueListStyle } from './LeagueListView';
 import type { SelectionStore } from './selection';
@@ -66,8 +66,8 @@ export interface DestinationApi {
   lookingAt(): string;
   /** The page's name in the ← → tooltips. */
   label(): string;
-  /** "Copy as image" for the view on show. */
-  copy(button: HTMLButtonElement): Promise<HTMLCanvasElement>;
+  /** "Copy as image" for the view on show (`out`: Share's picture: kept off the clipboard, with the strip). */
+  copy(button: HTMLButtonElement, out?: CopyOut): Promise<HTMLCanvasElement>;
   /** What a marquee selection selects; none: no marquee. */
   selKind: SelectionKind | undefined;
 }
@@ -106,7 +106,7 @@ interface SelectionCaptureState {
  */
 export function useSelectionCopy(root: RefObject<HTMLDivElement | null>, selection: SelectionStore) {
   const [capture, setCapture] = useState<SelectionCaptureState>();
-  const copy = (button: HTMLButtonElement) => {
+  const copy = (button: HTMLButtonElement, out?: CopyOut) => {
     const el = root.current!;
     const cell = el.querySelector('.ck-team-grid .ck-day-cell, .ck-week-grid .ck-month-cell');
     return new Promise<HTMLCanvasElement>((resolve, reject) =>
@@ -118,7 +118,7 @@ export function useSelectionCopy(root: RefObject<HTMLDivElement | null>, selecti
         onReady: (node) => {
           // the size copied (CSS px) and the pixel ratio used: data-captured="1840x1010@4"
           button.dataset.captured = `${node.offsetWidth}x${node.offsetHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
-          copyElement(node, 1)
+          copyElement(node, 1, undefined, out)
             .then(resolve, reject)
             .finally(() => setCapture(undefined));
         },

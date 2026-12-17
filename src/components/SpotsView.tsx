@@ -5,7 +5,7 @@
 // come from src/data/spots.ts (the rules every other view uses); unusual values use the site's colours (B2B yellow,
 // stretch purple, rest teal). No score on purpose.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { addDays, dateFormat, tipoff, type CalendarData } from '../data/model';
 import { mergedDays, mergedTip, ordinal } from '../data/scheduleTags';
@@ -79,17 +79,27 @@ export interface SpotsViewProps {
   gameLink?: GameLink;
   /** An image of the page: no filters, no switch. */
   copy?: boolean;
+  /** The count filtering the list, when its owner keeps it (CK-103: it goes in a shared link); none: kept here. */
+  filter?: SpotFlag;
+  onFilter?: (f: SpotFlag | undefined) => void;
 }
 
-export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false }: SpotsViewProps) {
+export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false, filter: shownFilter, onFilter }: SpotsViewProps) {
   const rows = useMemo(() => spotRows(data, slateGames(data, date, tvOnly)), [data, date, tvOnly]);
   const unit = useDistanceUnit();
   const counts = spotCounts(rows);
-  const [filter, setFilter] = useState<SpotFlag>();
+  const [ownFilter, setOwnFilter] = useState<SpotFlag>();
+  const filter = onFilter ? shownFilter : ownFilter;
+  const setFilter = onFilter ?? setOwnFilter;
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'time', desc: false });
   const [week, setWeek] = useState(false);
-  // another day starts unfiltered
-  useEffect(() => setFilter(undefined), [date]);
+  // another day starts unfiltered (the first day keeps a shared link's filter)
+  const dayWas = useRef(date);
+  useEffect(() => {
+    if (dayWas.current === date) return;
+    dayWas.current = date;
+    setFilter(undefined);
+  }, [date, setFilter]);
   const shown = filter ? rows.filter((r) => r.flags.has(filter)) : rows;
   const games = sortSpots(shown, sort.key, sort.desc);
   const sortBy = (key: SortKey) => setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: !ASCENDING_FIRST.has(key) }));

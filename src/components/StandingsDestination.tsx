@@ -88,11 +88,11 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
     lookingAt: () => seasonDay(data, today),
     label: () => (season ? `NBA ${seasonLabel(season)}` : race ? 'Playoff race' : stSet === 'main' ? 'Standings' : `Standings · ${COLUMN_SETS[stSet].label}`),
     // the heading, both conference tables in the current column set and the legend, as on screen
-    copy: (button) => {
+    copy: (button, out) => {
       const node = root.current?.querySelector<HTMLElement>(season ? '[data-testid="nba-history"]' : '[data-testid="standings-capture"]');
       if (!node) return Promise.reject(new Error('the standings are not on screen yet'));
       button.dataset.captured = `${node.scrollWidth}x${node.scrollHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
-      return copyElement(node, 1);
+      return copyElement(node, 1, undefined, out);
     },
     selKind: undefined,
   };

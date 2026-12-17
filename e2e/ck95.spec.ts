@@ -18,7 +18,7 @@ const measure = (page: Page) =>
     clientWidth: l.clientWidth,
     rows: [...l.querySelectorAll<HTMLElement>('.ck-card')].map((c) => {
       const r = c.getBoundingClientRect();
-      const b = c.querySelector(':scope > [data-testid="copy-game"]')!.getBoundingClientRect();
+      const b = c.querySelector(':scope > [data-testid="share-game"]')!.getBoundingClientRect();
       const link = c.querySelector('[data-testid="game-link"]')?.getBoundingClientRect();
       return { id: c.dataset.gameId!, h: r.height, copyInside: b.left >= r.left - 0.5 && b.right <= r.right + 0.5, copyAfterLink: !link || b.left >= link.right - 0.5 };
     }),
@@ -40,7 +40,7 @@ for (const width of [1920, 1366]) {
     }
     // hovering a row shows its copy button and still no sideways scroll
     await list(page).locator('.ck-card').nth(1).hover();
-    await expect(list(page).locator('.ck-card').nth(1).locator('> [data-testid="copy-game"]')).toHaveCSS('opacity', '1');
+    await expect(list(page).locator('.ck-card').nth(1).locator('> [data-testid="share-game"]')).toHaveCSS('opacity', '1');
     expect(await list(page).evaluate((l) => l.scrollWidth - l.clientWidth)).toBe(0);
   });
 

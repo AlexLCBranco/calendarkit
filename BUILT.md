@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-103 — Share: one button for a link or a picture of exactly what is on screen (v1.157.0)
+  The header's Copy icon is now a "Share" button with a small menu (Copy link, Copy picture, Save picture, and "Share…" on a phone; a line says "Copied ✓" for two seconds): the link opens the same page, day and filter for anyone, every game row has the same menu beside its "↗" (a Slate card: at the bottom of its "⋯" pop-up) (link to the game's night with it outlined, its picture), a dragged selection gains "Copy link", and "Site name on pictures" adds a thin line with the site's name and address under Share's pictures (off here by default).
 - CK-101 — Slate page: Spots and the night's map in the empty space at the right (v1.156.0)
   With notes hidden, the band right of the Slate's cards shows the six Spots counts with each one's teams under it (a click outlines those games' cards, a second clears; "All Spots ›" opens Spots on that day) and, where there is room, a small map of the night's arenas with the back-to-back trips drawn.
 - CK-91 — Slate eyes with notes hidden, and watched games marked on the calendars (v1.155.0)

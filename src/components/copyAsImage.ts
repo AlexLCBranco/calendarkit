@@ -153,6 +153,50 @@ export function slackWrappingRows(node: HTMLElement): () => void {
   return () => rows.forEach((el, i) => (el.style.width = widths[i]![0]));
 }
 
+/**
+ * Where a picture goes and how it ends (CK-103, Share): `clipboard: false` keeps it off the clipboard (Save picture,
+ * the phone's share sheet take the canvas instead); `strip` adds the site's name and address in a thin line under it.
+ */
+export interface CopyOut {
+  clipboard?: boolean;
+  strip?: { name: string; address: string };
+}
+
+/** The strip's height and text size (CSS px, × the picture's pixel density). */
+export const STRIP_HEIGHT = 22;
+const STRIP_FONT = 11;
+
+/**
+ * `canvas` with a strip under it: the app's background, a faint line on top, the site's name at the left and its
+ * address at the right in muted text. `density` = the picture's pixels per CSS px, so the strip reads the same size
+ * as the picture's own text at any zoom.
+ */
+export function withStrip(canvas: HTMLCanvasElement, strip: { name: string; address: string }, density: number, background = '#0f1115'): HTMLCanvasElement {
+  const k = Math.max(1, density);
+  const h = Math.round(STRIP_HEIGHT * k);
+  const out = document.createElement('canvas');
+  out.width = canvas.width;
+  out.height = canvas.height + h;
+  const ctx = out.getContext('2d');
+  if (!ctx) throw new Error('no 2d context');
+  ctx.drawImage(canvas, 0, 0);
+  ctx.fillStyle = background;
+  ctx.fillRect(0, canvas.height, out.width, h);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.fillRect(0, canvas.height, out.width, Math.max(1, Math.round(k)));
+  ctx.font = `600 ${STRIP_FONT * k}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#8b93a1';
+  const y = canvas.height + h / 2 + k / 2;
+  const pad = 8 * k;
+  ctx.textAlign = 'left';
+  ctx.fillText(strip.name, pad, y);
+  ctx.textAlign = 'right';
+  ctx.font = `${STRIP_FONT * k}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  ctx.fillText(strip.address, out.width - pad, y);
+  return out;
+}
+
 /** Text entries put on the clipboard beside the PNG (format → text), e.g. the picture's day for the gauntlet (CK-76). */
 export type ClipboardExtras = Record<string, string>;
 
@@ -161,9 +205,13 @@ export type ClipboardExtras = Record<string, string>;
  * returns the one to copy (here: the dark background behind it). `extras` go in the same clipboard item; a browser
  * that refuses one of them still gets the picture alone (never a failed copy).
  */
-export async function copyAsImage(node: HTMLElement, options: RenderOptions, finish?: (captured: HTMLCanvasElement) => Promise<HTMLCanvasElement> | HTMLCanvasElement, extras?: ClipboardExtras): Promise<HTMLCanvasElement> {
+export async function copyAsImage(node: HTMLElement, options: RenderOptions, finish?: (captured: HTMLCanvasElement) => Promise<HTMLCanvasElement> | HTMLCanvasElement, extras?: ClipboardExtras, out?: CopyOut): Promise<HTMLCanvasElement> {
   const captured = await renderToCanvas(node, options);
-  const canvas = finish ? await finish(captured) : captured;
+  const done = finish ? await finish(captured) : captured;
+  // the picture's pixels per CSS px (the image is the node's on-screen box, or its layout box when the copy sets a zoom)
+  const drawn = options.zoom === undefined ? node.getBoundingClientRect().width : node.offsetWidth;
+  const canvas = out?.strip ? withStrip(done, out.strip, done.width / Math.max(1, drawn), appBackground(node)) : done;
+  if (out?.clipboard === false) return canvas;
   const blob = await canvasToBlob(canvas, 'image/png');
   await writePng(blob, extras);
   return canvas;
@@ -207,6 +255,6 @@ export function withBackground(captured: HTMLCanvasElement, color: string): HTML
 export const appBackground = (node: HTMLElement) => getComputedStyle(node).getPropertyValue('--ck-bg').trim() || '#0f1115';
 
 /** What every copy button does: `node` at pixelRatio 4 on the dark background, to the clipboard. */
-export function copyElement(node: HTMLElement, zoom?: number, extras?: ClipboardExtras): Promise<HTMLCanvasElement> {
-  return copyAsImage(node, { pixelRatio: COPY_PIXEL_RATIO, ...(zoom !== undefined ? { zoom } : {}) }, (c) => withBackground(c, appBackground(node)), extras);
+export function copyElement(node: HTMLElement, zoom?: number, extras?: ClipboardExtras, out?: CopyOut): Promise<HTMLCanvasElement> {
+  return copyAsImage(node, { pixelRatio: COPY_PIXEL_RATIO, ...(zoom !== undefined ? { zoom } : {}) }, (c) => withBackground(c, appBackground(node)), extras, out);
 }

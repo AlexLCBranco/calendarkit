@@ -1,6 +1,7 @@
 // Road trips and homestands in the Team views (List and Calendar), the calendar's side arrows, the tab title, and
 // team links opening the Calendar — in a real browser. Detection itself: tests/runs.test.ts.
 import { expect, test, type Page } from './fixtures';
+import { copyViewButton } from './shareMenu';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-xl', 'desktop, 1920 px'));
@@ -25,7 +26,7 @@ async function copyHolds(page: Page) {
     });
     obs.observe(document.body, { childList: true, subtree: true });
   });
-  const button = page.getByTestId('copy-view');
+  const button = await copyViewButton(page);
   await button.click();
   await expect(button).toHaveAttribute('data-state', 'copied', { timeout: 60_000 });
   return page.evaluate(() => (window as unknown as { __ckCopy?: { bands: number; labels: string[]; arrows: number } }).__ckCopy);

@@ -20,6 +20,7 @@ import { pageTitle } from './pageTitle';
 import { cupPageUrl } from './slate/cupLink';
 import type { CupFocus } from './data/cupPopup';
 import { parseZoom, zoomParam, type ZoomSpan } from './data/zoom';
+import { SPOT_FLAGS, type SpotFlag } from './data/spots';
 
 /** Shell's handling of GameCard's "open game" action: the rotationkit deep link in a new tab. */
 export function openGameInRotationkit(gameId: string, open: (url: string) => void = (url) => window.open(url, '_blank', 'noopener')) {
@@ -35,7 +36,7 @@ export const appGameLink = isGameLinkConfigured() ? (g: Parameters<typeof gameLi
  * team month grid (→ Calendar), ?view=league the day list (→ List). "Show rest days" is not in it (on at
  * every load, unchecking lasts until a reload; an old link's `rest=` is ignored).
  */
-export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string; mu?: { game: string }; zm?: ZoomSpan } {
+export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string; mu?: { game: string; from?: string }; zm?: ZoomSpan; sf?: SpotFlag; games?: string[] } {
   const p = new URLSearchParams(search);
   const cupTeam = TEAMS.find((t) => t.tricode === p.get('ct')?.toUpperCase());
   const team = TEAMS.find((t) => t.tricode === p.get('team')?.toUpperCase());
@@ -49,7 +50,11 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
     tvOnly: p.get('tv') === '1' ? true : undefined,
     teamSpan: p.get('span') === '1w' ? 1 : p.get('span') === '2w' ? 2 : undefined,
     // the matchup page (CK-62): its game; the days on show start a week before it
-    mu: view === 'matchup' && p.get('game') ? { game: p.get('game')! } : undefined,
+    mu: view === 'matchup' && p.get('game') ? { game: p.get('game')!, ...(/^\d{4}-\d{2}-\d{2}$/.test(p.get('on') ?? '') ? { from: p.get('on')! } : {}) } : undefined,
+    // Spots: the count filtering the list (a shared link, CK-103)
+    sf: view === 'league' && layout === 'spots' && SPOT_FLAGS.some((f) => f.id === p.get('sf')) ? (p.get('sf') as SpotFlag) : undefined,
+    // a shared selection (CK-103): the games outlined on the page
+    games: p.get('games')?.split(',').filter((id) => /^\w{1,20}$/.test(id)).slice(0, SHARE_GAMES_MAX) || undefined,
     // the Team Calendar's zoomed stretch (CK-79): zoom=<first day>..<last day>
     zm: view === 'team' && p.get('zoom') ? parseZoom(p.get('zoom')) : undefined,
     teamDate: /^\d{4}-\d{2}-\d{2}$/.test(p.get('on') ?? '') ? p.get('on')! : undefined,
@@ -140,6 +145,32 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
     }
   }
   return `${pathname}?${p}`;
+}
+
+/** The most games a shared selection carries (a marquee over a whole month is ~15 per team; the address stays short). */
+export const SHARE_GAMES_MAX = 60;
+
+/**
+ * CK-103: a page's address for someone else — the same view (urlOf) with the date looked at as `on=` (read once at
+ * load, so the link opens that day however far off; `date=` never is), the Spots filter (`sf=`) and, given, the games
+ * to outline (`games=`). Nothing personal: notes, marks and scenarios live in this browser only and never get in.
+ */
+export function shareUrlOf(snap: ViewSnapshot, games: readonly string[] = [], origin = window.location.origin, pathname = window.location.pathname): string {
+  const s = snap.state;
+  const p = new URL(urlOf(snap, pathname), 'http://x').searchParams;
+  p.delete('date');
+  const team = s.mode === 'team';
+  const on =
+    s.mode === 'league' ? s.date
+    : team && snap.zm ? snap.zm.from
+    : team && s.layout === 'calendar' ? (s.teamSpan === 'month' ? `${snap.teamMonth}-01` : snap.teamWeek)
+    : team ? snap.top ?? snap.at
+    : s.mode === 'matchup' ? snap.mu?.from
+    : undefined;
+  if (on) p.set('on', on);
+  if (s.mode === 'league' && s.layout === 'spots' && snap.sf) p.set('sf', snap.sf);
+  if (games.length) p.set('games', games.slice(0, SHARE_GAMES_MAX).join(','));
+  return `${origin}${pathname}?${p}`;
 }
 
 /** One history entry of ours: its place in this tab's pages, the furthest page known, every page's label, the page. */
@@ -335,6 +366,7 @@ export function App() {
             cupHref={cupLinkUrl}
             dayHref={dayLinkUrl}
             seasonHref={seasonLinkUrl}
+            shareHref={shareUrlOf}
             onNavigate={onNavigate}
             handle={view}
             pageHistory={pageHistory}

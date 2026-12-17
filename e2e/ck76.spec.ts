@@ -4,6 +4,7 @@
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
 import { destination } from './nav';
+import { copyViewButton } from './shareMenu';
 
 const DAY_TYPE = 'web application/x-gauntlet-day';
 
@@ -39,7 +40,7 @@ async function copyCup(page: Page): Promise<{ types: string[]; png: number; day?
   await page.getByRole('tablist', { name: 'Cup view' }).getByRole('tab', { name: 'Groups' }).click();
   await expect(page.getByTestId('cup-group')).toHaveCount(6);
   await page.evaluate(() => navigator.clipboard.writeText('')); // nothing left from an earlier copy
-  const button = page.getByTestId('copy-view');
+  const button = await copyViewButton(page);
   await button.click();
   await expect(button).toHaveAttribute('data-state', 'copied', { timeout: 60_000 });
   return page.evaluate(async (dayType) => {
@@ -88,7 +89,7 @@ test('other copies carry no day (the Cup schedule)', async ({ page }) => {
   await expect(page.getByTestId('cup-league').getByTestId('cup-copy')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => navigator.clipboard.writeText(''));
-  const button = page.getByTestId('copy-view');
+  const button = await copyViewButton(page);
   await button.click();
   await expect(button).toHaveAttribute('data-state', 'copied', { timeout: 60_000 });
   expect(await page.evaluate(async () => (await navigator.clipboard.read()).flatMap((i) => [...i.types]))).toEqual(['image/png']);

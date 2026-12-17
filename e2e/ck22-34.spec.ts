@@ -7,6 +7,7 @@
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
 import { nightGames, nightToCome } from './snapshot';
+import { copyViewButton } from './shareMenu';
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
@@ -101,7 +102,7 @@ test('CK-22: the countdown button does not change the header line’s height, an
         obs.observe(document.body, { childList: true, subtree: true });
       }),
   );
-  await page.getByTestId('copy-view').click();
+  await (await copyViewButton(page)).click();
   expect(await seen).toBe(false);
 });
 

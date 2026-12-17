@@ -178,7 +178,7 @@ test('keyboard: Tab reaches the "↗" link of a row, the row copy button still w
   const row = page.locator('[data-testid="team-list"] .ck-card[data-next]');
   // the copy button comes first in the row; the next Tabs stop on the row's fatigue columns, then the "↗"
   await row.hover();
-  await row.getByTestId('copy-game').focus();
+  await row.getByTestId('share-game').focus();
   let reached = false;
   for (let i = 0; i < 6 && !reached; i++) {
     await page.keyboard.press('Tab');
@@ -186,8 +186,10 @@ test('keyboard: Tab reaches the "↗" link of a row, the row copy button still w
   }
   expect(reached).toBe(true);
   await row.hover();
-  await row.getByTestId('copy-game').click();
-  await expect(row.getByTestId('copy-game')).toHaveAttribute('data-state', 'copied');
+  // CK-103: the row's Share menu, its picture
+  await row.getByTestId('share-game').click();
+  await page.getByTestId('share-game-picture').click();
+  await expect(page.getByTestId('share-game-picture')).toHaveAttribute('data-state', 'copied');
 });
 
 /** Press at the middle of `from`, drag 10 px, then to (x, y); returns the tabs the context opened meanwhile. */

@@ -12,7 +12,8 @@
 // Fatigue and records come from the whole schedule (leagueFatigue reads `data`, not the Cup games). Part of the Cup
 // view's chunk; nothing here runs until the Schedule tab is opened.
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { GameShareContext } from './share';
 import { CupLabel } from '../slate/cupLink';
 import { cupTag, finalScore, nationalTv, overtime, teamLabel, tipoff, type CalendarData } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
@@ -103,6 +104,7 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
   const tip = tipoff(g, timeZone);
   const f = fatigue.get(g.gameId);
   const url = gameLink?.(g);
+  const shareGame = useContext(GameShareContext);
   // an undecided side is plain text (no team to link to)
   const team = (t: ScheduleGame['homeTeam'], win: boolean) => !t.teamId ? <span className="ck-cg-tbd">TBD</span> : (
     <TeamLink teamId={t.teamId} className={`ck-team${r ? (win ? ' ck-win' : ' ck-loss') : ''}`}>
@@ -132,7 +134,9 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
   );
   const label = `${teamLabel(g.awayTeam)} at ${teamLabel(g.homeTeam)}, ${fmtDate(g.dateEt, { month: 'short', day: 'numeric' })}, ${r ? `final ${r.score}–${r.oppScore}${ot ? ` (${ot})` : ''}` : live ? `live ${live.away}–${live.home}` : tip.label}`;
   return (
-    <article className={`ck-cg${r ? ' ck-cg-final' : ''}${groupStart ? ' ck-cg-newgroup' : ''}`} data-game-id={g.gameId} data-tip={[rowTip(data, g, timeZone), ...(stakes.length ? [`Stakes tonight — ${stakes.join(' · ')}`] : []), ...preps].join(' · ')} aria-label={label}>
+    <article className={`ck-cg${r ? ' ck-cg-final' : ''}${groupStart ? ' ck-cg-newgroup' : ''}`} data-game-id={g.gameId} data-tip={[rowTip(data, g, timeZone), ...(stakes.length ? [`Stakes tonight — ${stakes.join(' · ')}`] : []), ...preps].join(' · ')} aria-label={label} data-share-card="">
+      {/* CK-103: the game's Share menu, on hover */}
+      {url && shareGame?.(g)}
       {by === 'group' ? <span className="ck-cg-date">{rowDate(g.dateEt)}</span> : result}
       <span className="ck-cg-match">
         <TeamLogo team={g.awayTeam} />

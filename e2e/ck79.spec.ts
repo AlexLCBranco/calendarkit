@@ -5,6 +5,7 @@
 // to month" returns to December, and "Copy as image" copies all ten cells.
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
+import { copyViewButton } from './shareMenu';
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths'));
 
@@ -132,7 +133,7 @@ test('"Copy as image" copies all ten cells', async ({ page }) => {
     }).observe(document.body, { childList: true, subtree: true });
   });
   await page.evaluate(() => navigator.clipboard.writeText(''));
-  await page.getByTestId('copy-view').click();
+  await (await copyViewButton(page)).click();
   await expect.poll(() => page.evaluate(async () => (await navigator.clipboard.read()).flatMap((i) => i.types)), { timeout: 15_000 }).toContain('image/png');
   expect(await page.evaluate(() => (window as unknown as { __zoomCells: number }).__zoomCells)).toBe(10);
 });

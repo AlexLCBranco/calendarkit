@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 import { APP, scrollAway } from './app';
 import { clearScope, destination, pickScope } from './nav';
+import { copyViewButton } from './shareMenu';
 
 const OUT = 'test-output/copy-images';
 const desktop = (name: string) => ['desktop', 'desktop-xl'].includes(name);
@@ -181,7 +182,7 @@ test.describe('Cup view', () => {
     // each slot: its top-centre (1 px inside, above its text) relative to the grid, and its colour on screen
     const slots = await page.locator('.ck-cup-slot').evaluateAll((els, g) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2 - g.x, y: r.top + 1.5 - g.y, w: e.classList.contains('ck-cup-slot-w') }; }), grid!);
     expect(slots).toHaveLength(120);
-    const button = page.getByTestId('copy-view');
+    const button = await copyViewButton(page);
     await page.evaluate(() => navigator.clipboard.writeText(''));
     await button.click();
     await expect(button).toHaveAttribute('data-state', 'copied', { timeout: 60_000 });
