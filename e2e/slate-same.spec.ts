@@ -152,6 +152,22 @@ const corners = (page: Page) =>
     });
   });
 
+/**
+ * The note heads' corner (the space label and ⇄), skipped on screen: CK-108 moved the ⇄ in from the card's edge on purpose,
+ * so the eyes under it are centred (e2e/ck108.spec.ts tests it); the box runs to the card's edge, where the reference
+ * drew it. Copies never draw the ⇄ and are compared whole. Remove this once REF is a build with CK-108.
+ */
+const heads = (page: Page) =>
+  page.locator('.ck-slate').evaluate((slate) => {
+    const o = slate.getBoundingClientRect();
+    return [...slate.querySelectorAll('[data-testid="note-head"]')].map((e) => {
+      const r = e.getBoundingClientRect();
+      const c = e.closest('.ck-slate-card')!.getBoundingClientRect();
+      const [x0, y0] = [Math.floor(r.left - o.left) - 2, Math.floor(r.top - o.top) - 2];
+      return { x: x0, y: y0, w: Math.ceil(c.right - o.left) - x0, h: Math.ceil(r.bottom - o.top) + 2 - y0 };
+    });
+  });
+
 for (const variant of ['notes', 'empty', 'hidden'] as Variant[]) {
   test(`Slate on screen and its copies = v${REF.version}, pixel for pixel (${variant === 'notes' ? 'with notes' : variant === 'empty' ? 'no notes' : 'Hide all notes'})`, async ({ browser }, info) => {
     test.setTimeout(300_000);
@@ -165,13 +181,13 @@ for (const variant of ['notes', 'empty', 'hidden'] as Variant[]) {
       const same = screens[0]!.equals(screens[1]!);
       if (!same) screens.forEach((b, k) => writeFileSync(`test-output/slate-same-${viewport.width}-${n}-${variant}-${k ? 'current' : 'ref'}.png`, b));
       expect(await logos(cur)).toEqual(await logos(old));
-      const left = same ? 0 : await diff(cur, screens[0]!.toString('base64'), screens[1]!.toString('base64'), LIVE ? await corners(cur) : []);
-      expect(left, `screen, ${n} games, ${variant}: differing pixels${LIVE ? ' outside the rounded corners' : ''}`).toBe(0);
+      const left = same ? 0 : await diff(cur, screens[0]!.toString('base64'), screens[1]!.toString('base64'), [...(LIVE ? await corners(cur) : []), ...(await heads(cur))]);
+      expect(left, `screen, ${n} games, ${variant}: differing pixels outside the note heads${LIVE ? ' and the rounded corners' : ''}`).toBe(0);
       const copies: [Awaited<ReturnType<typeof copySlate>>, Awaited<ReturnType<typeof copySlate>>] = [await copySlate(old, 'copy-view', `same-ref-${n}-${variant}-${viewport.width}`), await copySlate(cur, 'copy-view', `same-cur-${n}-${variant}-${viewport.width}`)];
       const sameCopy = copies[0].png === copies[1].png;
       expect(sameCopy || (await diff(cur, copies[0].png, copies[1].png)), `copy, ${n} games, ${variant}: differing pixels`).toBe(true);
       expect(copies[1].stage.cards.length).toBe(nights[date]!.length);
-      console.log(`[same] ${viewport.width} ${n} games ${variant}: screen ${screens[1]!.length} B identical=${same ? 'yes' : 'outside the corners (live)'}, copy ${copies[1].px.width}×${copies[1].px.height} identical=${sameCopy}`);
+      console.log(`[same] ${viewport.width} ${n} games ${variant}: screen ${screens[1]!.length} B identical=${same ? 'yes' : LIVE ? 'outside the corners and note heads (live)' : 'outside the note heads (CK-108)'}, copy ${copies[1].px.width}×${copies[1].px.height} identical=${sameCopy}`);
       await Promise.all([old.context().close(), cur.context().close()]);
     }
   });

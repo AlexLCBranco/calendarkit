@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-108 — Slate card: the ⇄ and the eyes line up
-**In short:** The two small marks at the edge of a Slate card (the ⇄ and the eyes under it) sit exactly one above the other, same size, on every card.
-**Batch:** X
-**What:** bug, from the owner 2026-12-17, with a small screenshot of a card's corner (a faint mark with the eyes under it, off to one side): "fix the alignment on these". Reproduce on the Slate page and inside the gauntlet's Slate widget (the owner works there), on a card with the eyes unmarked, marked "will watch", marked "recorded" (with the REC dot) and "watched" (with the tick): in every state the eyes are centred under the ⇄ (same centre x, 1 px tolerance), the gap between them is the same on every card, and the REC dot and the tick do not push the eyes sideways. Also check a highlighted card (a Spots click outlines it) and a card with notes shown. If the cause is the widget's scale in the gauntlet, fix it in the package here so both places get it.
-**Tests:** e2e: for the four states, the centre x of the ⇄ and of the eyes differ by at most 1 px on every card of a 9-game night; the same at widget scale 0.6 and 1.6 (the scale used by the gauntlet embed test).
-
 ### CK-109 — Spots: the stretch pop-up shows the games in its squares
 **In short:** On the Spots page, the pop-up of a stretch, road trip or homestand shows each game in its square (opponent, home or away, score or time), as the same pop-up does elsewhere.
 **Batch:** X

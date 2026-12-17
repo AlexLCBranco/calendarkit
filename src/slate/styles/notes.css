@@ -37,6 +37,9 @@
   align-items: flex-end;
   gap: 4px;
 }
+.ck-gnote-head-stack > .ck-gnote-switch {
+  --ck-eyes-inset: 0px;
+}
 .ck-gnote-slot {
   font-size: 11px;
   font-weight: 700;
@@ -48,11 +51,20 @@
   background: var(--ck-note-bg);
   border: 1px solid var(--ck-note-line);
 }
+/* The game's eyes (the marks spot, marks.css) sit under the ⇄, right-aligned on the same edge but wider: the ⇄ has a
+   fixed width and stands in from the edge so its centre is the eye pair's (the eyes' centre is 16/30 of the 40 px drawing
+   from its right end, MarksSpot.tsx Eyes `big`; the REC dot and the tick lie outside the pair). --ck-eyes-inset: the
+   drawing's distance from the edge — the spot's 2 px padding and 1 px border on the Slate page, none in the copy layout. */
 .ck-gnote-switch {
+  --ck-eyes-inset: 3px;
+  box-sizing: border-box;
+  width: 24px;
+  margin-right: calc(var(--ck-eyes-inset) + 40px * 16 / 30 - 12px);
+  text-align: center;
   font: inherit;
   font-size: 13px;
   line-height: 1;
-  padding: 2px 5px;
+  padding: 2px 0;
   color: var(--ck-text);
   background: transparent;
   border: 1px solid var(--ck-border);
