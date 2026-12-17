@@ -125,3 +125,40 @@ describe('CK-78: a strip square’s result from the team’s side', () => {
     ]);
   });
 });
+
+describe('CK-104: national TV games marked in the strip', () => {
+  // BOS: vs NYK Nov 1 (final, on NBC · Peacock), @ LAL Nov 2, vs DEN Nov 4 (NBA TV only: not national)
+  const tvWon = game({ date: '2026-11-01', home: TEAM.BOS, away: TEAM.NYK, final: [100, 110], natl: ['NBC', 'Peacock'] });
+  const plain = game({ date: '2026-11-02', home: TEAM.LAL, away: TEAM.BOS });
+  const nbaTv = game({ date: '2026-11-04', home: TEAM.BOS, away: TEAM.DEN, natl: ['NBA TV'] });
+  const open = () => {
+    render(<CalendarView data={dataOf([tvWon, plain, nbaTv])} size={{ width: 1600, height: 1000 }} now={Date.parse('2026-11-03T15:00:00Z')} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId: TEAM.BOS }} gameLink={link} />);
+    fireEvent.mouseOver(document.querySelector<HTMLElement>(`[data-game-id="${plain.gameId}"] [data-tip-days][data-tip-games]`)!);
+    return screen.getByTestId('tooltip');
+  };
+  const day = (tip: HTMLElement, date: string) => tip.querySelector<HTMLElement>(`[data-testid="tip-day"][data-date="${date}"]`)!;
+  it('the TV tag on the national TV game only; its square keeps its result', () => {
+    const tip = open();
+    expect([...tip.querySelectorAll<HTMLElement>('[data-testid="tip-tv"]')].map((t) => t.closest<HTMLElement>('[data-testid="tip-day"]')!.dataset.date)).toEqual(['2026-11-01']);
+    expect(day(tip, '2026-11-01').querySelector('.ck-tip-sq')!.getAttribute('data-result')).toBe('win');
+    expect(day(tip, '2026-11-01').querySelector('[data-testid="tip-tv"]')!.textContent).toBe('TV');
+  });
+  it('hovering the square names the broadcasters; leaving hides it; a click on the tag pins it and the pop-up', async () => {
+    const tip = open();
+    expect(screen.queryByTestId('tip-tv-text')).toBeNull();
+    fireEvent.mouseEnter(day(tip, '2026-11-01'));
+    expect(screen.getByTestId('tip-tv-text').textContent).toBe('National TV: NBC · Peacock');
+    fireEvent.mouseLeave(day(tip, '2026-11-01'));
+    expect(screen.queryByTestId('tip-tv-text')).toBeNull();
+    fireEvent.mouseEnter(day(tip, '2026-11-02'));
+    expect(screen.queryByTestId('tip-tv-text')).toBeNull(); // no TV, no line
+    fireEvent.click(screen.getByTestId('tip-tv'));
+    expect(screen.getByTestId('tip-tv-text').textContent).toBe('National TV: NBC · Peacock');
+    expect(screen.getByTestId('tooltip').dataset.pinned).toBe('true');
+    fireEvent.mouseLeave(screen.getByTestId('tooltip'));
+    await wait(STRIP_CLOSE_MS + 60);
+    expect(screen.getByTestId('tip-tv-text')).toBeTruthy(); // pinned: stays
+    fireEvent.click(screen.getByTestId('tip-tv'));
+    expect(screen.queryByTestId('tip-tv-text')).toBeNull(); // a second click unpins the line
+  });
+});

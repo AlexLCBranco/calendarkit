@@ -103,3 +103,51 @@ a.ck-tip-sq[data-result='loss']:hover {
   color: var(--ck-text);
   font-weight: 700;
 }
+/* A game on US national TV (CK-104): a small "TV" tag in its square's top-right corner, the TV badge's green (it can't
+   be read as a win's green fill: a dark tag with a green edge and letters). The square keeps its size, its result fill
+   and tonight's ring. Hovering the day or the tag shows the broadcasters above the square; a click on the tag pins it. */
+.ck-tip-day[data-tv] {
+  position: relative;
+}
+.ck-tooltip-days .ck-tip-day[data-tv] {
+  pointer-events: auto;
+}
+.ck-tip-tv {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 0 2px;
+  border: 1px solid var(--ck-tv);
+  border-radius: 3px;
+  background: #05070a;
+  color: var(--ck-tv);
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 9px;
+  letter-spacing: 0.02em;
+  cursor: help;
+  pointer-events: auto;
+}
+.ck-tip-tv[data-pinned] {
+  background: var(--ck-tv);
+  color: #05070a;
+}
+.ck-tip-tvtext {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  z-index: 1;
+  padding: 2px 6px;
+  border: 1px solid var(--ck-tv);
+  border-radius: 4px;
+  background: #05070a;
+  color: var(--ck-text);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ck-tip-tvtext-start {
+  left: 0;
+}
+.ck-tip-tvtext-end {
+  right: 0;
+}

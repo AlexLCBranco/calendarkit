@@ -7,7 +7,7 @@ import { claimPopup, onLink, pinPopup, POPUP_GRACE_MS, releasePopup } from './po
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useLive } from './live';
 import { drawScaled, popScale } from './popScale';
-import { finalScore } from '../data/model';
+import { finalScore, nationalTv } from '../data/model';
 
 /** A left edge for a box `w` px wide near `x`, kept 8 px inside the viewport. */
 export const clampX = (x: number, w: number) => Math.max(8, Math.min(x, document.documentElement.clientWidth - w - 8));
@@ -61,10 +61,15 @@ export const STRIP_CLOSE_MS = POPUP_GRACE_MS;
  * A day strip under the text, from `data-tip-days` ("YYYY-MM-DD:g|r|t" joined by spaces — a game, a rest day,
  * tonight; scheduleTags mergedDays, runs runTipDays): one square per day — a game day with the matchup ("vs LAL" /
  * "@ DEN", the opponent's logo) and a link to its page, a rest day empty with a dashed edge, tonight highlighted —
- * the day of the month under each, the month under the first and the 1st.
+ * the day of the month under each, the month under the first and the 1st. A game on US national TV gets a green "TV"
+ * tag in its square's corner (CK-104); hovering the square or the tag shows who shows it, a click on the tag pins it.
  */
-function DayStrip({ days, games }: { days: string; games?: ReadonlyMap<string, StripGame> }) {
+function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<string, StripGame>; onPin?: () => void }) {
   const cells = days.split(' ').map((d) => ({ date: d.slice(0, 10), kind: KIND[d.slice(11) as keyof typeof KIND] ?? 'rest' }));
+  // CK-104: the square whose national-TV line shows (hover / focus), and the one a click on its tag pinned
+  const [tvHover, setTvHover] = useState<string>();
+  const [tvPinned, setTvPinned] = useState<string>();
+  const tvShown = tvPinned ?? tvHover;
   return (
     <div className="ck-tip-days" data-testid="tip-days">
       {cells.map(({ date, kind }, i) => {
@@ -72,6 +77,9 @@ function DayStrip({ days, games }: { days: string; games?: ReadonlyMap<string, S
         const g = kind !== 'rest' ? games?.get(date) : undefined;
         const logo = g && teamLogo(g.opponentId);
         const result = stripResult(g);
+        const tv = g?.game ? nationalTv(g.game) : [];
+        const tvText = tv.length ? `National TV: ${tv.join(' · ')}` : undefined;
+        const tvProps = tvText ? { 'data-tv': '', onMouseEnter: () => setTvHover(date), onMouseLeave: () => setTvHover((d) => (d === date ? undefined : d)) } : {};
         const body = g ? (
           <>
             {logo && (
@@ -86,7 +94,7 @@ function DayStrip({ days, games }: { days: string; games?: ReadonlyMap<string, S
           </>
         ) : null;
         return (
-          <span key={date} className={`ck-tip-day ck-tip-${kind}`} data-date={date} data-kind={kind} data-testid="tip-day">
+          <span key={date} className={`ck-tip-day ck-tip-${kind}`} data-date={date} data-kind={kind} data-testid="tip-day" {...tvProps}>
             {g?.url ? (
               <a className="ck-tip-sq" href={g.url} target="_blank" rel="noopener noreferrer" data-result={result} title="Open on hoopsjunkie" aria-label={`${g.at === '@' ? 'at' : 'vs'} ${g.opponent}. Open on hoopsjunkie`} data-testid="tip-game">
                 {body}
@@ -95,6 +103,30 @@ function DayStrip({ days, games }: { days: string; games?: ReadonlyMap<string, S
               <i className="ck-tip-sq" data-result={result} aria-label={kind === 'rest' ? 'rest day' : g ? `${g.at === '@' ? 'at' : 'vs'} ${g.opponent}` : undefined}>
                 {body}
               </i>
+            )}
+            {tvText && (
+              <span
+                className="ck-tip-tv"
+                data-testid="tip-tv"
+                data-pinned={tvPinned === date || undefined}
+                role="button"
+                tabIndex={0}
+                aria-label={tvText}
+                onFocus={() => setTvHover(date)}
+                onBlur={() => setTvHover((d) => (d === date ? undefined : d))}
+                onClick={() => {
+                  if (tvPinned === date) return setTvPinned(undefined);
+                  setTvPinned(date);
+                  onPin?.();
+                }}
+              >
+                TV
+              </span>
+            )}
+            {tvText && tvShown === date && (
+              <span className={`ck-tip-tvtext ck-tip-tvtext-${i < cells.length / 2 ? 'start' : 'end'}`} data-testid="tip-tv-text" role="tooltip">
+                {tvText}
+              </span>
             )}
             <span className="ck-tip-num">{i === 0 || day === 1 ? `${MONTHS[Number(date.slice(5, 7)) - 1]} ${day}` : day}</span>
           </span>
@@ -122,6 +154,8 @@ export function useTooltip(games?: StripGames) {
   const shown = useRef<'plain' | 'days'>(undefined);
   /** the pinned tip's element (CK-88) */
   const pinned = useRef<Element>(undefined);
+  /** the element whose tip is shown */
+  const current = useRef<Element>(undefined);
   const [isPinned, setPinned] = useState(false);
   const [hide] = useState(() => {
     const h = () => {
@@ -150,6 +184,7 @@ export function useTooltip(games?: StripGames) {
   };
   const place = (el: Element) => {
     const r = el.getBoundingClientRect();
+    current.current = el;
     const text = el.getAttribute('data-tip')!;
     const days = el.getAttribute('data-tip-days') ?? undefined;
     const ids = el.getAttribute('data-tip-games') ?? undefined;
@@ -221,12 +256,20 @@ export function useTooltip(games?: StripGames) {
   }, [isPinned, hide]);
   useEffect(() => hide, [hide]);
   const strip = tip?.days && tip.ids && games ? games(tip.ids.split(' ')) : undefined;
+  // a pinned TV line in the strip (CK-104) pins the whole pop-up, so it stays when the pointer leaves
+  const pinShown = () => {
+    if (pinned.current || !current.current) return;
+    keep();
+    pinned.current = current.current;
+    setPinned(true);
+    pinPopup(hide, true);
+  };
   return {
     handlers: { onMouseOver: show, onFocus: show, onMouseLeave: leave, onBlur: () => (pinned.current ? undefined : hide()), onClick: click },
     node: tip && (
       <div ref={ref} className={`ck-tooltip${tip.days ? ' ck-tooltip-days' : ''}`} role="tooltip" data-testid="tooltip" data-pinned={isPinned || undefined} data-capture-exclude="true" onMouseEnter={keep} onMouseLeave={later}>
         {tip.text}
-        {tip.days && <DayStrip days={tip.days} games={strip} />}
+        {tip.days && <DayStrip key={`${tip.days} ${tip.ids}`} days={tip.days} games={strip} onPin={pinShown} />}
       </div>
     ),
   };

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-104 — Busy-stretch pop-up: national TV games marked (v1.158.0)
+  In the pop-up of a 3in4 / 4in6 / 6in9 / 7in11 stretch or a road trip, a game on US national TV has a small green "TV" tag in its square's top-right corner; hovering the square or the tag shows "National TV: NBC · Peacock", and a click on the tag pins it.
 - CK-103 — Share: one button for a link or a picture of exactly what is on screen (v1.157.0)
   The header's Copy icon is now a "Share" button with a small menu (Copy link, Copy picture, Save picture, and "Share…" on a phone; a line says "Copied ✓" for two seconds): the link opens the same page, day and filter for anyone, every game row has the same menu beside its "↗" (a Slate card: at the bottom of its "⋯" pop-up) (link to the game's night with it outlined, its picture), a dragged selection gains "Copy link", and "Site name on pictures" adds a thin line with the site's name and address under Share's pictures (off here by default).
 - CK-101 — Slate page: Spots and the night's map in the empty space at the right (v1.156.0)
