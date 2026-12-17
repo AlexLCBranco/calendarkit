@@ -11,7 +11,7 @@ import { seriesLine } from '../slate/series';
 import { rowRunMarks } from './TeamListView';
 import { currentLine, opponentSituation } from '../data/opponent';
 import { teamThreeInFour } from '../data/scheduleTags';
-import { runTip, runTipDays, teamRuns, type RunKind } from '../data/runs';
+import { runTip, runTipDays, runTipGames, teamRuns, type RunKind } from '../data/runs';
 import { meetings } from '../data/matchup';
 import { TEAM_BY_ID } from '../data/teams';
 import { LiveLabel, liveFrom, useLive } from '../slate/live';
@@ -138,7 +138,7 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
       )}
       {opp && <OpponentLine o={opp} gameId={game.gameId} final={!!result} short />}
       <NoteMark game={game} places={cardPlaces} />
-      {run && <RunLabel kind={run.run.kind} text={laneRunLabel(run.run.kind, run.index, run.run.games.length)} tip={runTip(run.run, run.index)} days={runTipDays(run.run, run.index)} games={run.run.games.map((x) => x.gameId).join(' ')} />}
+      {run && <RunLabel kind={run.run.kind} text={laneRunLabel(run.run.kind, run.index, run.run.games.length)} tip={runTip(run.run, run.index)} days={runTipDays(run.run, run.index)} games={runTipGames(run.run)} />}
     </article>
   );
 }

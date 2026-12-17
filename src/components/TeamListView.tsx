@@ -8,7 +8,7 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue } from '../data/fatigue';
 import { TEAM_BY_ID } from '../data/teams';
 import { GameCard, type GameLink, type RunMark } from './GameCard';
-import { runLabel, runOn, runTip, runTipDays, teamRuns, type Run } from '../data/runs';
+import { runLabel, runOn, runTip, runTipDays, runTipGames, teamRuns, type Run } from '../data/runs';
 import type { ValueStore } from './valueStore';
 import { fmtDate, fmtMonth as fmtMonthLong, isCompact, TEAM_LIST_MAX_WIDTH, useTeamB2B, type WidgetSize } from './widget';
 
@@ -396,7 +396,7 @@ export function rowRunMarks(rows: readonly (ScheduleGame | string)[], runs: read
     const mark: RunMark = { kind: run.kind, pos: joinedUp && joinedDown ? 'mid' : joinedUp ? 'last' : joinedDown ? 'first' : 'only' };
     if (typeof r !== 'string') {
       const index = run.games.findIndex((g) => g.gameId === r.gameId);
-      if (index >= 0) mark.label = { text: runLabel(run, index), tip: runTip(run, index), days: runTipDays(run, index), games: run.games.map((g) => g.gameId).join(' ') };
+      if (index >= 0) mark.label = { text: runLabel(run, index), tip: runTip(run, index), days: runTipDays(run, index), games: runTipGames(run) };
     }
     out.set(typeof r === 'string' ? r : r.gameId, mark);
   });

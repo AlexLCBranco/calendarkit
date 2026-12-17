@@ -9,7 +9,7 @@ import { hasNationalTv, isOver, leagueSeasonLines, opponentSecondNight, teamGame
 import { opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
 import { teamThreeInFour, type ThreeInFour } from '../data/scheduleTags';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { runLabel, runTip, runTipDays, teamRuns } from '../data/runs';
+import { runLabel, runTip, runTipDays, runTipGames, teamRuns } from '../data/runs';
 import { leagueSeries, seriesStatus, type SeriesGame } from '../data/series';
 import { TEAM_BY_ID } from '../data/teams';
 import { milesSincePrev, restPlace, restTravel, zoomDayHead, zoomDays, zoomGames, zoomRows, zoomTitle, type ZoomSpan } from '../data/zoom';
@@ -160,7 +160,7 @@ export function TeamZoomView({ data, teamId, span, size, now, today, timeZone, g
                   <span className="ck-daynum ck-zoom-day" data-testid="zoom-day">
                     {zoomDayHead(date)}
                   </span>
-                  {run && <RunLabel kind={run.run.kind} text={runLabel(run.run, run.index)} tip={runTip(run.run, run.index)} days={runTipDays(run.run, run.index)} games={run.run.games.map((x) => x.gameId).join(' ')} />}
+                  {run && <RunLabel kind={run.run.kind} text={runLabel(run.run, run.index)} tip={runTip(run.run, run.index)} days={runTipDays(run.run, run.index)} games={runTipGames(run.run)} />}
                   <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
                 </span>
                 <ZoomBody data={data} teamId={teamId} date={date} game={g} hidden={hidden} nights={nights} tif={g && tif.get(g.gameId)} now={now} timeZone={timeZone} gameLink={gameLink} />

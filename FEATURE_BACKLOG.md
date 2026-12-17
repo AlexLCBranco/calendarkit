@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-109 — Spots: the stretch pop-up shows the games in its squares
-**In short:** On the Spots page, the pop-up of a stretch, road trip or homestand shows each game in its square (opponent, home or away, score or time), as the same pop-up does elsewhere.
-**Batch:** X
-**What:** bug, from the owner 2026-12-17, with a screenshot of Spots (Wed Dec 16, the pop-up "Homestand · game 3 of 3 · Sun, Dec 13 – Wed, Dec 16" showing four squares, three filled purple and empty, one dashed for the day off): "games are not appearing in here on the new section". Claude chat's reading, to confirm by reproducing: the squares carry no game. Compare with the same pop-up on a team's calendar and on a Slate card for the same team and day; on Spots every square of a game day must show what those show (opponent with "vs"/"@", the score with W/L once played or the time before, the current game outlined), a day off stays an empty dashed square, and a click on a square opens that game (hoopsjunkie, the usual rule). Check all the pop-ups on Spots while there (B2B, 3in4 / 6in9 / 7in11, road trip, homestand, rest, miles) and fix any that differ from their twin elsewhere. If the reproduction shows something else is missing than the squares' content, fix that and say in the report what it was.
-**Tests:** e2e: on a fixed date, the homestand pop-up on Spots has the same text in each square as the homestand pop-up on that team's calendar; no game-day square is empty; a click on a square has the game's link.
-
 ### CK-110 — Team calendar: a live game shows only "LIVE" and the quarter
 **In short:** In a calendar cell a game in progress reads "LIVE Q4", with no clock, so it no longer runs over the "G1/2" chip.
 **Batch:** X

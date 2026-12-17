@@ -12,7 +12,7 @@ import { TEAM_BY_ID } from '../data/teams';
 import { CopyButton } from './CopyButton';
 import { BigDayLabel } from '../slate/bigDay';
 import { GameCard, RunLabel, type GameLink } from './GameCard';
-import { runLabel, runTip, runTipDays, teamRuns } from '../data/runs';
+import { runLabel, runTip, runTipDays, runTipGames, teamRuns } from '../data/runs';
 import { monthNav, PeriodNav } from './PeriodNav';
 import { fitZoomScale, ZoomBody, type ZoomProbe } from './TeamZoomView';
 import { fmtDate, isCompact, useTeamB2B, WEEKDAYS, type WidgetSize } from './widget';
@@ -284,7 +284,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
                   <div className="ck-zoom-in">
                     <span className="ck-zoom-dayline">
                       <span className="ck-daynum ck-zoom-day">{dayLabel(date)}</span>
-                      {run && <RunLabel kind={run.run.kind} text={runLabel(run.run, run.index)} tip={runTip(run.run, run.index)} days={runTipDays(run.run, run.index)} games={run.run.games.map((x) => x.gameId).join(' ')} />}
+                      {run && <RunLabel kind={run.run.kind} text={runLabel(run.run, run.index)} tip={runTip(run.run, run.index)} days={runTipDays(run.run, run.index)} games={runTipGames(run.run)} />}
                       <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
                     </span>
                     <ZoomBody data={data} teamId={teamId} date={date} game={g} hidden={!g && allByDate.has(date)} nights={nights} tif={g && tif.get(g.gameId)} now={now} timeZone={timeZone} gameLink={gameLink} travel />
@@ -301,7 +301,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
         })}
         {runTags.map((t) => (
           <div key={`tag${t.i}`} className={`ck-run-tag${(weekView && cells[t.i]!.endsWith('-01')) || outside(cells[t.i]!) ? ' ck-run-wide-num' : ''}${outside(cells[t.i]!) ? ' ck-run-outside' : ''}`} data-run={t.run.kind} style={place(t.i)}>
-            <RunLabel kind={t.run.kind} text={runLabel(t.run, t.index)} tip={runTip(t.run, t.index)} days={runTipDays(t.run, t.index)} games={t.run.games.map((g) => g.gameId).join(' ')} />
+            <RunLabel kind={t.run.kind} text={runLabel(t.run, t.index)} tip={runTip(t.run, t.index)} days={runTipDays(t.run, t.index)} games={runTipGames(t.run)} />
           </div>
         ))}
       </div>

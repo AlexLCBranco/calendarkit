@@ -93,6 +93,9 @@ export function runTip(run: Run, index: number): string {
   return lines.join('\n');
 }
 
+/** The run's game ids for the day strip's squares (`data-tip-games`, beside `runTipDays`; without them the squares stay empty). */
+export const runTipGames = (run: Run): string => run.games.map((g) => g.gameId).join(' ');
+
 /** The tooltip's day strip (tooltip.tsx DayStrip): every day of the run, game days filled, `index`'s game highlighted. */
 export function runTipDays(run: Run, index: number): string {
   const games = new Map(run.games.map((g, i) => [g.dateEt, i]));

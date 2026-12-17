@@ -8,9 +8,9 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { addDays, dateFormat, tipoff, type CalendarData } from '../data/model';
-import { mergedDays, mergedTip, ordinal } from '../data/scheduleTags';
+import { mergedChip, mergedDays, mergedTip, ordinal } from '../data/scheduleTags';
 import { restLines } from '../data/rest';
-import { runName, runTip, runTipDays } from '../data/runs';
+import { runName, runTip, runTipDays, runTipGames } from '../data/runs';
 import { distanceText, useDistanceUnit } from './distance';
 import { daysText, edgeText, milesFlag, SPOT_EDGE_DAYS, SPOT_FLAGS, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
 import { tzLabel } from '../data/tz';
@@ -217,21 +217,21 @@ function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolea
       </td>
       <td className="ck-spots-b2b">
         {r.b2b && (
-          <span className={`ck-spot-val ck-spot-b2b${r.b2b.night === 2 ? ' ck-spot-b2b-2' : ''}`} data-tip={f?.tip} data-testid="spot-b2b">
+          <span className={`ck-spot-val ck-spot-b2b${r.b2b.night === 2 ? ' ck-spot-b2b-2' : ''}`} data-tip={f?.tip} data-tip-days={f?.days} data-tip-games={m?.ids.join(' ')} data-testid="spot-b2b">
             {ordinal(r.b2b.night)} · {r.b2b.code}
           </span>
         )}
       </td>
       <td className="ck-spots-stretch">
         {r.stretch && m && (
-          <span className={`ck-spot-val ck-spot-stretch${r.stretch.games >= SPOT_STRETCH_GAMES ? ' ck-spot-stretch-long' : ''}`} data-tip={mergedTip(m)} data-tip-days={mergedDays(m)}>
+          <span className={`ck-spot-val ck-spot-stretch${r.stretch.games >= SPOT_STRETCH_GAMES ? ' ck-spot-stretch-long' : ''}`} data-tip={`${mergedChip(m)}: ${mergedTip(m)}`} data-tip-days={mergedDays(m)} data-tip-games={m.ids.join(' ')}>
             {r.stretch.games}in{r.stretch.days} · {ordinal(r.stretch.position)}
           </span>
         )}
       </td>
       <td className="ck-spots-run">
         {r.run && (
-          <span className={`ck-spot-val ck-spot-${r.run.run.kind}${r.run.run.kind === 'road' && r.run.index + 1 >= SPOT_ROAD_GAME ? ' ck-spot-road-long' : ''}`} data-tip={runTip(r.run.run, r.run.index)} data-tip-days={runTipDays(r.run.run, r.run.index)}>
+          <span className={`ck-spot-val ck-spot-${r.run.run.kind}${r.run.run.kind === 'road' && r.run.index + 1 >= SPOT_ROAD_GAME ? ' ck-spot-road-long' : ''}`} data-tip={runTip(r.run.run, r.run.index)} data-tip-days={runTipDays(r.run.run, r.run.index)} data-tip-games={runTipGames(r.run.run)}>
             {runName(r.run.run.kind)} {r.run.index + 1}/{r.run.run.games.length}
           </span>
         )}
