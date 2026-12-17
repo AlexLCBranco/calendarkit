@@ -22,6 +22,7 @@ import { StreakChip } from '../slate/streakPopup';
 import { ScoreLink, TeamLogo, TipTime } from '../slate/parts';
 import { B2BLabel, GameCard, OpponentLine, RunLabel, TifChip, type B2BNight, type GameLink } from './GameCard';
 import { fmtDate, useTeamB2B, type WidgetSize } from './widget';
+import { cardPlaces, NoteMark } from '../slate/NoteMark';
 
 /** The lanes' text: the largest scale (CSS zoom, 0.05 steps) at which every cell on show fits, up to this. */
 export const LANE_SCALE_MAX = 3;
@@ -136,6 +137,7 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
         </span>
       )}
       {opp && <OpponentLine o={opp} gameId={game.gameId} final={!!result} short />}
+      <NoteMark game={game} places={cardPlaces} />
       {run && <RunLabel kind={run.run.kind} text={laneRunLabel(run.run.kind, run.index, run.run.games.length)} tip={runTip(run.run, run.index)} days={runTipDays(run.run, run.index)} games={run.run.games.map((x) => x.gameId).join(' ')} />}
     </article>
   );
@@ -286,6 +288,7 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
                 rowDate={d}
                 run={run}
                 cut={cutText(data, r, line?.game) || ' '}
+                noteMark
               />
             </div>
           );

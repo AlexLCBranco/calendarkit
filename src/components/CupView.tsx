@@ -14,6 +14,8 @@ import { cupStandings, type CupSlot, type Tiebreak, type WildCardRace } from '..
 import { GroupCard, ordinal, TeamPill, WildCardPanel } from './CupGroupParts';
 import { dateFormat, type CalendarData } from '../data/model';
 import { CupSquare, cupSquareNow } from '../slate/CupSquare';
+import { useGameNote } from '../slate/NoteMark';
+import { noteTipLines, useNoteMarks } from '../slate/noteMarks';
 import { useLive } from '../slate/live';
 import type { GameLink } from '../slate/links';
 import CupSchedule, { type CupScheduleProps } from './CupSchedule';
@@ -123,7 +125,12 @@ function Slots({ slots, gameLink }: { slots: readonly CupSlot[]; gameLink?: Game
 /** A square as it stands now (CK-21): LIVE with the score so far while being played, W / L once ESPN has it final. */
 function LiveSquare({ s, url }: { s: CupSlot; url?: string }) {
   const { game, live } = useLive(s.game);
-  return <CupSquare g={cupSquareNow(s, game, live)} url={url} />;
+  const now = cupSquareNow(s, game, live);
+  // CK-106: a square has no room for the note mark, so its hover text gets the note instead
+  const note = useGameNote(game.gameId);
+  const lines = useNoteMarks() ? noteTipLines(note) : [];
+  const base = now.live?.tip ?? now.final;
+  return <CupSquare g={now} url={url} tip={lines.length ? [base, ...lines].filter(Boolean).join('\n') : undefined} />;
 }
 
 function Rules({ otPending }: { otPending: number }) {

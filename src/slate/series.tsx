@@ -18,6 +18,7 @@ import type { GameLink } from './links';
 import { useHoverPopup } from './hoverPopup';
 import { TeamLink } from './teamLink';
 import { useLive } from './live';
+import { NoteMark } from './NoteMark';
 
 const fmtDate = (date: string, opts: Intl.DateTimeFormatOptions) => dateFormat('en-US', { ...opts, timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
 const tri = (id: number) => TEAM_BY_ID.get(id)?.tricode ?? '?';
@@ -113,6 +114,8 @@ function Square({ g: snapshotGame, current, gameLink }: { g: ScheduleGame; curre
           {body}
         </span>
       )}
+      {/* the game's note mark (CK-106) in the top-left corner; "+" on hover without a note */}
+      <NoteMark game={g} add className=" ck-note-sq" />
     </div>
   );
 }

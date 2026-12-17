@@ -7,6 +7,8 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { copyElement, type CopyOut } from './copyAsImage';
+import type { ScheduleGame } from '../shared/nba-schedule/parse';
+import { NoteAddButton } from '../slate/NoteMark';
 import { canShareFiles, copyLink, pictureName, pictureOut, savePicture, setShareStrip, ShareContext, sharePicture, useShareStrip, type ShareLinks } from './share';
 
 /** How long a line says "Copied ✓" (or what went wrong). */
@@ -24,7 +26,7 @@ export interface ShareLine {
 
 type LineState = { id: string; ok: boolean } | undefined;
 
-export function ShareMenu({ label, text, testId, buttonClass, lines, footer, menuLabel }: { label: string; text?: string; testId: string; buttonClass: string; lines: ShareLine[]; footer?: ReactNode; menuLabel?: string }) {
+export function ShareMenu({ label, text, testId, buttonClass, lines, footer, menuLabel }: { label: string; text?: string; testId: string; buttonClass: string; lines: ShareLine[]; /** under the lines; a function gets the menu's close */ footer?: ReactNode | ((close: () => void) => ReactNode); menuLabel?: string }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<LineState>();
   const [at, setAt] = useState<{ top: number; right: number }>();
@@ -127,7 +129,7 @@ export function ShareMenu({ label, text, testId, buttonClass, lines, footer, men
                 </button>
               );
             })}
-            {footer}
+            {typeof footer === 'function' ? footer(() => close(false)) : footer}
           </div>,
           root,
         )}
@@ -172,12 +174,13 @@ function gameLines(gameId: string, dateEt: string, links: ShareLinks | undefined
   ];
 }
 
-/** A game's Share (CK-103): beside its "↗", on hover like the row's copy button was. */
-export function GameShare({ gameId, dateEt }: { gameId: string; dateEt: string }) {
+/** A game's Share (CK-103): beside its "↗", on hover like the row's copy button was. Its last line is the game's
+    notes (CK-106): "+ note" without one, "Notes" with one (also where the row has no room for the note mark). */
+export function GameShare({ game }: { game: ScheduleGame }) {
   const links = useContext(ShareContext);
   // the row or card the menu was opened from (the menu itself is drawn elsewhere)
-  const lines = gameLines(gameId, dateEt, links, (opener) => opener.closest<HTMLElement>('.ck-card, [data-share-card]'));
-  return <ShareMenu label="Share this game" testId="share-game" buttonClass="ck-copy ck-copy-hover ck-share-game" lines={lines} />;
+  const lines = gameLines(game.gameId, game.dateEt, links, (opener) => opener.closest<HTMLElement>('.ck-card, [data-share-card]'));
+  return <ShareMenu label="Share this game" testId="share-game" buttonClass="ck-copy ck-copy-hover ck-share-game" lines={lines} footer={(close) => <NoteAddButton game={game} className="ck-share-line ck-note-add" onOpen={close} menuItem />} />;
 }
 
 /** The same two lines as plain buttons in a pop-up (a Slate card's "⋯"): the card on screen is the picture. */

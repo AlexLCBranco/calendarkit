@@ -23,6 +23,7 @@ import type { RunKind } from '../data/runs';
 import { LiveLabel, liveFrom, useLive } from '../slate/live';
 import { atMark, MatchupAt } from '../slate/matchupLink';
 import { WatchMark } from './WatchMark';
+import { cardPlaces, NoteMark } from '../slate/NoteMark';
 
 /** A road trip / homestand game's label ("Road trip · 3/5"); its tooltip names that game's place, the dates and the cities. */
 export function RunLabel({ kind, text, tip, days, games }: { kind: RunKind; text: string; tip: string; days: string; /** the run's game ids (the strip's matchups) */ games?: string }) {
@@ -42,6 +43,8 @@ export interface B2BNight {
 export interface GameCardProps {
   /** CK-91: the game's watch mark from the Slate (small eyes in the corner, read-only), when one is set. */
   watch?: boolean;
+  /** CK-106: the game's note mark (an N with three dots; hover reads the note, a click edits it); default: with `watch`. */
+  noteMark?: boolean;
   game: ScheduleGame;
   /** Team view: show the game from this team's side ("BOS vs CHI" / "BOS @ DET"). League view: omit. */
   teamId?: number;
@@ -304,7 +307,7 @@ function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame[
   );
 }
 
-export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = false, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut, watch = false }: GameCardProps) {
+export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = false, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut, watch = false, noteMark = watch }: GameCardProps) {
   // live scores (CK-21): the game final once ESPN has it finished; `live` while it is being played
   const { game, live } = useLive(snapshotGame, now);
   const iconUrl = linkIcon ? gameLinkProp?.(game) : undefined;
@@ -540,6 +543,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
           </button>
         )}
         {watch && <WatchMark gameId={game.gameId} />}
+        {noteMark && <NoteMark game={game} places={cardPlaces} />}
       </article>
     );
   }
@@ -608,6 +612,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
         <span className="ck-season" data-tip={seasonText} data-testid="season">
           {/* CK-91: the watch mark just left of the season block (the row's right end is the streak) */}
           {watch && <WatchMark gameId={game.gameId} />}
+          {noteMark && <NoteMark game={game} places={cardPlaces} />}
           {!cut && <span className="ck-gnum">G{season.game}</span>}
           <span className="ck-record">{season.record ? `${season.record.wins}-${season.record.losses}` : ''}</span>
           <StreakChip teamId={teamId ?? 0} gameId={game.gameId} streak={teamId ? streak : undefined} />
@@ -619,6 +624,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
         </button>
       )}
       {watch && !season?.game && <WatchMark gameId={game.gameId} />}
+      {noteMark && !season?.game && <NoteMark game={game} places={cardPlaces} />}
     </article>
   );
 }

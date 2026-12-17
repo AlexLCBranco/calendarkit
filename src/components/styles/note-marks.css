@@ -1,0 +1,279 @@
+/* CK-106: a game's note mark (src/slate/NoteMark.tsx) — a small N in a soft box with three dots under it (PRE, LIVE,
+   POST; filled where that space has text). Absolutely placed: it never makes a cell, row or square bigger. The spots
+   (data-place) are tried in order by NoteMark and the first over no text wins; `none`: not drawn there. */
+.ck-note-mark,
+.ck-note-plus {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 13px;
+  padding: 1px 2px 2px;
+  border: 1px solid rgb(255 211 77 / 0.5);
+  border-radius: 4px;
+  background: rgb(38 33 16 / 0.92);
+  color: #ffd34d;
+  font: 800 8px/8px system-ui, sans-serif;
+  letter-spacing: 0;
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.ck-note-mark:hover,
+.ck-note-mark:focus-visible {
+  border-color: #ffd34d;
+  outline: none;
+}
+.ck-note-n {
+  display: block;
+}
+.ck-note-dots {
+  display: flex;
+  gap: 1px;
+}
+.ck-note-dots i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(255 211 77 / 0.25);
+}
+.ck-note-dots i[data-on] {
+  background: #ffd34d;
+}
+.ck-note-mark[data-place='none'] {
+  display: none;
+}
+
+/* game cards: a calendar cell's corners and under the card (left of the watch eyes' corner) */
+.ck-note-mark[data-place='br'] {
+  right: 3px;
+  bottom: 2px;
+}
+.ck-note-mark[data-place='br2'] {
+  right: 27px;
+  bottom: 2px;
+}
+.ck-note-mark[data-place='below-r'] {
+  top: calc(100% + 3px);
+  right: 3px;
+}
+.ck-note-mark[data-place='below-r2'] {
+  top: calc(100% + 3px);
+  right: 27px;
+}
+.ck-note-mark[data-place='bl'] {
+  left: 3px;
+  bottom: 2px;
+}
+.ck-note-mark[data-place='below-l'] {
+  top: calc(100% + 3px);
+  left: 3px;
+}
+/* list rows: the row's right end (left of the eyes), or its left end */
+.ck-note-mark[data-place='end'],
+.ck-note-mark[data-place='end2'],
+.ck-note-mark[data-place='end3'],
+.ck-note-mark[data-place='start'],
+.ck-note-mark[data-place='season'],
+.ck-note-mark[data-place='season2'],
+.ck-note-mark[data-place='spot'] {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.ck-note-mark[data-place='end'] {
+  right: 6px;
+}
+.ck-note-mark[data-place='end2'] {
+  right: 30px;
+}
+.ck-note-mark[data-place='end3'] {
+  right: 54px;
+}
+.ck-note-mark[data-place='start'] {
+  left: 3px;
+}
+/* a Cup schedule row (a subgrid row): just after the matchup, else the row's right end */
+.ck-cg:has(.ck-note-mark) {
+  position: relative;
+}
+.ck-cg-match:has(> .ck-note-mark[data-place='after']) {
+  position: relative;
+}
+.ck-note-mark[data-place='after'] {
+  top: 50%;
+  left: calc(100% + 4px);
+  transform: translateY(-50%);
+}
+/* Team List rows: left of the season block ("G27 18-8 W6"), then left of the eyes there */
+.ck-season:has(> .ck-note-mark) {
+  position: relative;
+}
+.ck-note-mark[data-place='season'] {
+  right: calc(100% + 8px);
+}
+.ck-note-mark[data-place='season2'] {
+  right: calc(100% + 34px);
+}
+/* Spots: the game's second line has an empty time cell */
+.ck-spots-time:has(> .ck-note-mark) {
+  position: relative;
+}
+.ck-note-mark[data-place='spot'] {
+  right: 4px;
+}
+.ck-note-mark[data-place='spot-top'] {
+  top: 1px;
+  right: 4px;
+}
+
+/* the pop-up squares (a stretch's days, the season series): the top-left corner (the TV tag has the top-right);
+   a game without a note shows "+" there while its square is hovered */
+.ck-tip-day {
+  position: relative;
+}
+.ck-note-sq {
+  top: 2px;
+  left: 2px;
+}
+.ck-note-plus {
+  display: none;
+  min-width: 13px;
+  padding: 1px 2px;
+  font-size: 10px;
+  line-height: 10px;
+}
+.ck-tip-day:hover > .ck-note-plus,
+.ck-series-sq:hover > .ck-note-plus,
+.ck-note-plus:focus-visible {
+  display: block;
+}
+.ck-tooltip-days .ck-note-mark,
+.ck-tooltip-days .ck-note-plus {
+  pointer-events: auto;
+}
+/* the streak pop-up's games: just past the row's end, in a right margin the pop-up gets only when a mark is in it */
+.ck-streak-game:has(> .ck-note-row) {
+  position: relative;
+}
+.ck-note-row {
+  top: 50%;
+  left: calc(100% + 5px);
+  transform: translateY(-50%);
+}
+.ck-streak-pop:has(.ck-note-row) {
+  padding-right: 26px;
+}
+
+/* The note pop-up: the game's line, then each filled space with its label and whole text, scrolling inside when long.
+   Pinned: the spaces as buttons and the texts editable (the Slate's field). Over the other pop-ups, under the style bar. */
+.ck-note-pop {
+  position: fixed;
+  z-index: 65;
+  left: 0;
+  top: 0;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(380px, calc(100vw - 16px));
+  padding: 8px 10px 10px;
+  background: var(--ck-surface);
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  color: var(--ck-text);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  cursor: auto;
+}
+.ck-note-pop-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ck-note-pop-date {
+  color: var(--ck-muted);
+  font-weight: 600;
+}
+.ck-note-pop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(50vh, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ck-note-pop-label {
+  display: block;
+  margin-bottom: 2px;
+  color: #ffd34d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.ck-note-pop-text {
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ck-note-pop .ck-gnote-rich {
+  position: static;
+  width: 100%;
+  height: auto;
+  min-height: 1.6em;
+  padding: 3px 6px;
+  border: 1px solid var(--ck-border);
+  border-radius: 4px;
+  background: var(--ck-bg);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow: visible;
+}
+.ck-note-pop .ck-gnote-rich:focus {
+  border-color: #ffd34d;
+}
+.ck-note-pop-slots {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.ck-note-pop-slotbtn {
+  padding: 2px 8px;
+  border: 1px solid var(--ck-border);
+  border-radius: 4px;
+  background: none;
+  color: var(--ck-muted);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.ck-note-pop-slotbtn[data-filled] {
+  color: #ffd34d;
+  border-color: rgb(255 211 77 / 0.5);
+}
+.ck-note-pop-slotbtn:hover,
+.ck-note-pop-slotbtn:focus-visible {
+  background: var(--ck-surface-2);
+  outline: none;
+}
+.ck-note-pop-hint {
+  margin: 0;
+  color: var(--ck-muted);
+}
+/* a game's Share menu ends with its notes line */
+.ck-share-line.ck-note-add {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  border-top: 1px solid var(--ck-border);
+  border-radius: 0 0 6px 6px;
+}

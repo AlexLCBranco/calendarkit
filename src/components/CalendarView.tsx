@@ -25,6 +25,9 @@ import { MatchupLinkContext, matchupTarget } from '../slate/matchupLink';
 import { MatchupDestination, type MatchupApi } from './MatchupDestination';
 import { cupFocusOf, cupFocusParam, type CupFocus } from '../data/cupPopup';
 import { useTooltip } from '../slate/tooltip';
+import { NotePopHost } from '../slate/NoteMark';
+import { setNoteMarks, useNoteMarks } from '../slate/noteMarks';
+import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { BAR_SHORT_BELOW, seasonDay, type CalendarHandle, type CalendarState, type CupState, type Destination, type PageHistory, type TeamLayout, type TeamTarget, type ViewSnapshot } from './calendarState';
 import { ClockProvider, useClock } from './clock';
 import { GameShare, GameShareLines, pictureLines, ShareMenu, StripSwitch, type ShareLine } from './ShareMenu';
@@ -445,7 +448,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       return shareHrefRef.current?.({ ...snap, state: { ...snap.state, mode: 'league', layout: 'slate', date, tvOnly: false, teamSpan: 'month' }, zm: undefined, sf: undefined }, [gameId]);
     },
   }));
-  const [gameShare] = useState<GameShareRender>(() => (g: { gameId: string; dateEt: string }) => <GameShare gameId={g.gameId} dateEt={g.dateEt} />);
+  const [gameShare] = useState<GameShareRender>(() => (g: ScheduleGame) => <GameShare game={g} />);
   useEffect(() => rendered());
   // the Team List's row at the top follows the scrolling into the page's snapshot — only while the page on screen is the
   // one last told (a new list writes its store in its own effects, before the change is told)
@@ -653,6 +656,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                 <span className="ck-pop-head">Options</span>
                 <div className="ck-bar-options" />
                 <DistanceSwitch />
+                <NoteMarksSwitch />
                 {slateFits && (
                   <label className="ck-check" title="Take the Cup out of the main tabs (it still opens from Go anywhere and Cup links)">
                     <input type="checkbox" aria-label="Hide the Cup tab" checked={hideCup} onChange={(e) => setHideCupTab(e.target.checked)} /> Hide the Cup tab
@@ -684,6 +688,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         {streakPop.node}
         {gameLinksPop.node}
         {cupPop.node}
+        {/* CK-106: the page's one note pop-up (the note marks' hover, pinned to edit) */}
+        <NotePopHost />
         <div ref={marquee} className="ck-marquee" aria-hidden="true" data-testid="marquee" />
         <SelectionStyle store={selection} scope=".ck-select-area" />
       </div>
@@ -695,5 +701,15 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     </TeamLinkContext.Provider>
     </GameShareContext.Provider>
     </ShareContext.Provider>
+  );
+}
+
+/** "Note marks" (CK-106): the N on every game with a note, outside the Slate. On by default; "off" is remembered. */
+function NoteMarksSwitch() {
+  const on = useNoteMarks();
+  return (
+    <label className="ck-check" title="A small N on every game you wrote a note on (hover reads it, a click edits it)">
+      <input type="checkbox" aria-label="Note marks" data-testid="note-marks-switch" checked={on} onChange={(e) => setNoteMarks(e.target.checked)} /> Note marks
+    </label>
   );
 }

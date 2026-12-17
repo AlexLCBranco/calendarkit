@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-17
+- CK-106 — A small note mark on every game that has a note, anywhere a game is shown (v1.159.0)
+  Any game you wrote a note on shows a small N with three dots (PRE, LIVE, POST) on the calendars, lists, zoom, matchup pages, pop-ups, Cup schedule and Spots; hover reads the note, a click edits it, and a game's Share menu has "+ note".
 - CK-105 — Zoom on a stretch: the date box shows the whole range (v1.158.1)
   With a stretch of a team's schedule zoomed, the date between the ‹ › arrows shows the full range ("Dec 21, 2026 – Jan 3, 2027"), no longer cut on both sides; the header line keeps its height.
 

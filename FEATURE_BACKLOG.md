@@ -6,20 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-106 — A small note mark on every game that has a note, anywhere a game is shown
-**In short:** Any game you wrote a note on gets a small "N" mark wherever that game appears (team calendar, lists, zoom, pop-ups, Spots); hover it to read your PRE / LIVE / POST notes, click to pin and edit.
-**Batch:** W
-**What:** from the owner 2026-12-17 ("i need the option of seeing my notes on whatever way a game is being displayed, could be a small n for notes ... i just want to see my notes from a game in november with the same pre live and post thing, be creative"). Today the notes (PRE / LIVE / POST, one text each per game) only show on the Slate. Build one shared mark component, used everywhere a game is drawn outside the Slate card itself:
-- Where: team Calendar cells (month, weeks), team List rows, league List rows, the zoom (CK-79), the two-schedules views (CK-62, CK-63), the season-series pop-up squares, the busy-stretch / road-trip pop-up squares, the streak pop-up's games, the Cup group squares and Cup schedule, the Spots page. If a place has no room for the mark, the game's hover there gets a "Notes" line instead; list every place handled in the report.
-- The mark: a small "N" in a soft box, shown only when the game has text in at least one of the three spaces. A game with no note shows nothing (no empty mark; cells stay clean). It never makes a cell, row or square bigger. The mark shows which spaces are filled without a hover: three tiny dots under or beside the N (PRE, LIVE, POST), a filled dot for a space with text.
-- Hover: a pop-up with the game's line on top (date, "BOS 113 @ 121 DET", score if final) and the filled spaces under it, each with its label (PRE / LIVE / POST), in that order, whole text, scrolling inside the pop-up if very long. Empty spaces are not listed.
-- Click: pins the pop-up (CK-88 rule) and the texts become editable in place, with the same save rule as the Slate (click away saves). A pinned pop-up also has the three labels as buttons so an empty space can be written there. The text is the same one the Slate and the gauntlet's Slate widget show (one store, src/components/notes.ts): an edit in one place shows in the others.
-- Adding a first note from these views: the game's existing hover / pop-up gets a small "+ note" at its end, which opens the same pinned pop-up. No always-visible "+" on games without notes.
-- A setting "Note marks: on / off", on by default, next to "Hide scores"; with "Hide scores" on, the pop-up's top line hides the score like everywhere else.
-- Speed: reading which games have notes must be one lookup built once per page, not one storage read per game; no visible slowdown on the month view or the league list.
-- Copied pictures (copy as image) do not include the marks.
-**Tests:** unit: the mark's three dots for every mix of filled spaces; a game with only blank text has no mark. e2e: write a PRE and a POST note on the Slate for one game, then the mark shows on that game in each place listed above; hover shows PRE and POST and not LIVE; click, edit POST, click away, the Slate shows the new text; "+ note" on a game without notes creates one; setting off hides every mark; a team month's cell heights are identical with and without marks.
-
 ### CK-107 — "Notes" page: every game you wrote on, in one list
 **In short:** A new "Notes" page lists every game that has a note, newest first, with the PRE / LIVE / POST text right there, so a note from a November game is two clicks away.
 **Batch:** W

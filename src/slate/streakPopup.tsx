@@ -13,6 +13,7 @@ import { useHoverPopup } from './hoverPopup';
 import { TeamLogo } from './parts';
 import { TeamLink } from './teamLink';
 import { injuryUrl } from './gameLinks';
+import { NoteMark } from './NoteMark';
 
 const fmtDay = (date: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
 
@@ -58,6 +59,8 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
               <span className="ck-streak-date">{fmtDay(s.game.dateEt)}</span>
               <span className={`ck-streak-res ck-streak-${s.win ? 'w' : 'l'}`}>{text}</span>
               {s.ot && <span className="ck-ot">{s.ot}</span>}
+              {/* the game's note mark (CK-106), just past the row's end (the pop-up's right padding widens for it) */}
+              <NoteMark game={s.game} className=" ck-note-row" />
             </>
           );
           return (

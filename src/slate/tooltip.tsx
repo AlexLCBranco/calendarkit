@@ -8,6 +8,7 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useLive } from './live';
 import { drawScaled, popScale } from './popScale';
 import { finalScore, nationalTv } from '../data/model';
+import { NoteMark } from './NoteMark';
 
 /** A left edge for a box `w` px wide near `x`, kept 8 px inside the viewport. */
 export const clampX = (x: number, w: number) => Math.max(8, Math.min(x, document.documentElement.clientWidth - w - 8));
@@ -128,6 +129,8 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
                 {tvText}
               </span>
             )}
+            {/* the game's note mark (CK-106) in the corner the TV tag leaves free; "+" on hover without a note */}
+            {g?.game && <NoteMark game={g.game} add className=" ck-note-sq" />}
             <span className="ck-tip-num">{i === 0 || day === 1 ? `${MONTHS[Number(date.slice(5, 7)) - 1]} ${day}` : day}</span>
           </span>
         );
@@ -179,8 +182,8 @@ export function useTooltip(games?: StripGames) {
   const leave = () => (pinned.current ? keep() : shown.current === 'days' ? later() : hide());
   const tipOf = (target: Element) => {
     const el = target.closest?.('[data-tip]');
-    // A streak or a series chip has its popup instead
-    return !el || target.closest?.('[data-streak], [data-series-game]') ? undefined : el;
+    // A streak, a series chip or a note mark has its popup instead
+    return !el || target.closest?.('[data-streak], [data-series-game], [data-note-mark]') ? undefined : el;
   };
   const place = (el: Element) => {
     const r = el.getBoundingClientRect();

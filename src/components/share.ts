@@ -6,6 +6,7 @@ import { PUBLIC_SITE } from '../config';
 import { SITE_NAME } from '../pageTitle';
 import { canvasToBlob, writePng, type CopyOut } from './copyAsImage';
 import { createValueStore, useValue } from './valueStore';
+import type { ScheduleGame } from '../shared/nba-schedule/parse';
 
 /** What the shell gives the Share menus under it (the header's, a game's, a selection's); none: a host without links. */
 export interface ShareLinks {
@@ -97,5 +98,5 @@ export async function sharePicture(canvas: HTMLCanvasElement, name: string, url?
 }
 
 /** Draws a game's Share button (with its menu) beside its "↗" for the game and its day; none (no host): no button. */
-export type GameShareRender = (game: { gameId: string; dateEt: string }) => ReactNode;
+export type GameShareRender = (game: ScheduleGame) => ReactNode;
 export const GameShareContext = createContext<GameShareRender | undefined>(undefined);

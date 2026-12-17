@@ -27,7 +27,7 @@ function fits(m: HTMLElement, card: HTMLElement) {
   if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) return false;
   const cell = card.closest('[role="gridcell"]') ?? card;
   for (const e of cell.querySelectorAll('*')) {
-    if (m.contains(e) || e.children.length || e.closest('.ck-copy-hover')) continue;
+    if (m.contains(e) || e.children.length || e.closest('.ck-copy-hover, .ck-note-mark')) continue;
     const q = e.getBoundingClientRect();
     if (q.width > 0 && q.left < r.right - 0.5 && q.right > r.left + 0.5 && q.top < r.bottom - 0.5 && q.bottom > r.top + 0.5) return false;
   }

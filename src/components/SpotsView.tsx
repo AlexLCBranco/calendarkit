@@ -19,6 +19,7 @@ import { TeamLogo, TipTime } from '../slate/parts';
 import { TeamLink, teamListTip } from '../slate/teamLink';
 import { StreakChip } from '../slate/streakPopup';
 import type { GameLink } from '../slate/links';
+import { NoteMark } from '../slate/NoteMark';
 
 type SortKey = 'time' | 'team' | 'opp' | 'rest' | 'b2b' | 'stretch' | 'run' | 'miles' | 'edge';
 const COLUMNS: [SortKey, string, string][] = [
@@ -151,7 +152,7 @@ export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false
             {games.map((pair) => (
               <tbody key={pair[0]!.game.gameId} className="ck-spots-game" data-game-id={pair[0]!.game.gameId}>
                 {pair.map((r, i) => (
-                  <SpotLine key={r.teamId} r={r} first={i === 0} timeZone={timeZone} url={gameLink?.(r.game)} />
+                  <SpotLine key={r.teamId} r={r} first={i === 0} last={i === pair.length - 1} timeZone={timeZone} url={gameLink?.(r.game)} />
                 ))}
               </tbody>
             ))}
@@ -162,7 +163,7 @@ export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false
   );
 }
 
-function SpotLine({ r, first, timeZone, url }: { r: SpotRow; first: boolean; timeZone?: string; url?: string }) {
+function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolean; /** the game's last line: its time cell is free for the note mark (CK-106) */ last: boolean; timeZone?: string; url?: string }) {
   const g = r.game;
   const unit = useDistanceUnit();
   const team = r.home ? g.homeTeam : g.awayTeam;
@@ -185,6 +186,7 @@ function SpotLine({ r, first, timeZone, url }: { r: SpotRow; first: boolean; tim
               <TipTime tip={tip} />
             </span>
           ))}
+        {last && <NoteMark game={g} places={['spot', 'spot-top']} />}
       </td>
       <td className="ck-spots-team">
         <span className="ck-spots-teamcell">

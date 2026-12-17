@@ -84,12 +84,13 @@ describe('top bar, global controls', () => {
     expect((pop().getByLabelText('Show rest days') as HTMLInputElement).checked).toBe(true);
     goTo('Cup');
     await screen.findByTestId('cup');
-    // CK-90: Options is on every page; where the page has no switch of its own, it holds "Hide the Cup tab" only
+    // CK-90: Options is on every page; where the page has no switch of its own, it holds the shell's own: "Note marks"
+    // (CK-106) and "Hide the Cup tab"
     expect(button().classList.contains('ck-opt-on')).toBe(false);
     expect(pop().queryByLabelText('TV games only')).toBeNull();
-    expect(pop().getAllByRole('checkbox', { hidden: true }).map((c) => c.getAttribute('aria-label'))).toEqual(['Hide the Cup tab']);
+    expect(pop().getAllByRole('checkbox', { hidden: true }).map((c) => c.getAttribute('aria-label'))).toEqual(['Note marks', 'Hide the Cup tab']);
     goTo('Standings');
-    expect(pop().getAllByRole('checkbox', { hidden: true }).map((c) => c.getAttribute('aria-label'))).toEqual(['Hide the Cup tab']);
+    expect(pop().getAllByRole('checkbox', { hidden: true }).map((c) => c.getAttribute('aria-label'))).toEqual(['Note marks', 'Hide the Cup tab']);
   });
 
   it('CK-90: "Hide the Cup tab" takes the Cup out of the main tabs, except while a Cup page is open; remembered', async () => {

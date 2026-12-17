@@ -34,6 +34,10 @@ import { rowDate, TeamListView } from './TeamListView';
 import { WeekStrip } from './WeekStrip';
 import { fmtDate, leagueZoom, plural, type WidgetSize } from './widget';
 import { LiveLabel, useLive } from '../slate/live';
+import { NoteMark } from '../slate/NoteMark';
+
+/** A Cup schedule row's note mark spots: just after the matchup (the gap before the score or the tag), else the row's right end. */
+const cupRowPlaces = ['after', 'end', 'end2', 'end3'] as const;
 
 export type CupLayout = 'group' | 'date';
 
@@ -144,6 +148,8 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
         <TeamLogo team={g.homeTeam} />
         {/* "H": the full "HOST" made a knockout row 15 px wider than its panel at 1600 × 1000 */}
         {venue?.kind === 'host' && <HostTag compact />}
+        {/* CK-106: the game's note mark where the row has room (else its Share menu's Notes line) */}
+        <NoteMark game={g} places={cupRowPlaces} />
       </span>
       {by === 'group' ? result : pill ? <CupLabel game={g} className="ck-tag ck-cup ck-cg-pill" long={`NBA Cup · ${pill}`}>{pill}</CupLabel> : venue?.kind === 'tbd' ? <VenueBadge venue={venue} /> : <span />}
       <span className="ck-cg-link">
