@@ -66,7 +66,7 @@ interface FocusPoint {
   /** The label drawn at this point: its lines and those of places merged into it (none: merged into another). */
   label?: LabelLine[];
 }
-interface FocusLine {
+export interface FocusLine {
   key: string;
   color: TeamColor;
   kind: 'prev' | 'next';
@@ -366,9 +366,13 @@ export interface TravelMapProps {
   legend: ReactNode;
   /** Shown in the panel with nothing focused. */
   idle: ReactNode;
+  /** CK-101: the map only (no panel, no legend). */
+  bare?: boolean;
+  /** CK-101: lines drawn with nothing focused (the Slate panel's back-to-back trips). */
+  dayLines?: readonly FocusLine[];
 }
 
-export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots, timeZone, testId, label, legend, idle }: TravelMapProps) {
+export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots, timeZone, testId, label, legend, idle, bare = false, dayLines }: TravelMapProps) {
   const tv = useMemo(() => (focus ? gameTravel(data, focus) : undefined), [data, focus]);
   const unit = useDistanceUnit();
   const cities = useMemo(() => cityDots(data), [data]);
@@ -414,6 +418,7 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
               );
             })}
           {layout && <LegLines lines={layout.lines} />}
+          {!layout && !!dayLines?.length && <LegLines lines={dayLines} />}
           {dots?.map((d) => {
             if (!placed(d.loc)) return null;
             const hot = d.game.gameId === focusId;
@@ -476,10 +481,14 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
           </div>
         )}
       </div>
-      <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} idle={idle} unit={unit} />
-      <div className="ck-map-legend" data-testid="map-legend" style={{ height: LEGEND_H }}>
-        {legend}
-      </div>
+      {!bare && (
+        <>
+          <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} idle={idle} unit={unit} />
+          <div className="ck-map-legend" data-testid="map-legend" style={{ height: LEGEND_H }}>
+            {legend}
+          </div>
+        </>
+      )}
     </aside>
   );
 }

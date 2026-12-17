@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- CK-101 — Slate page: Spots and the night's map in the empty space at the right (v1.156.0)
+  With notes hidden, the band right of the Slate's cards shows the six Spots counts with each one's teams under it (a click outlines those games' cards, a second clears; "All Spots ›" opens Spots on that day) and, where there is room, a small map of the night's arenas with the back-to-back trips drawn.
 - CK-91 — Slate eyes with notes hidden, and watched games marked on the calendars (v1.155.0)
   With notes hidden, every Slate card has a narrow column at its right end: the "⋯" button on top (stay away / one bet beside it when set) and the eyes under it, which open the marks menu; a game marked "watched" or "will watch" shows small eyes in its team calendar cell (month, 2 weeks, 1 week, zoom) and its Team List and League List rows, the hover saying which.
 - CK-94 — Two teams' schedules side by side: everything lines up (v1.154.0)

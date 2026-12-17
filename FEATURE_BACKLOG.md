@@ -6,17 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-101 — Slate page: use the empty space at the right
-**In short:** The empty band at the right of the Slate's three columns gets something useful instead of nothing.
-**Batch:** S
-From the owner, 2026-12-16 ("the dead space at the right side of the slate is kinda ugly … gimme some options"). The cards keep their size (owner, 2026-11-21) and the grid stays at the left (owner dislikes centred layouts, 2026-10-30). The space under the games fills when notes are shown; nothing is planned for it.
-**Unblocked (2026-12-16):** calendarkit CK-100 shipped (v1.148.0)
-**Answered (2026-12-16):** What goes in the space at the right of the Slate: A) tonight's Spots, short version (the chips with counts and the teams under each; needs CK-100), B) the map of the night's games (arenas lit, B2B travel drawn), C) both, Spots on top and the map under it, or D) leave it empty? → C, both, "for now" (the owner said the map does not make sense to him yet; he will judge it on the site).
-- The panel fills the band from the Slate's first row down, on the site's Slate page only (not the widget, not the copied image). Top: Spots, short: the same six count chips as the Spots page, each with its teams' codes under it (a chip with 0 is greyed, no teams); a click on a chip outlines that chip's cards on the Slate, a second click clears; "All Spots ›" opens the Spots page on that day. Under it: the map of the night's games, as wide as the band, the night's arenas lit and the B2B travel drawn, hover a dot for the game.
-- The band's width changes: about 360 px with notes shown, about 180 px with notes hidden once CK-91's wider cards are in. The panel must work at both. Under 170 px, or when Spots and the map together are taller than the room, the map is dropped first; under 140 px the panel is not shown.
-- The cards keep their size and place; the page gets no new scrollbar.
-**Tests:** e2e at 1920 wide: the panel fills the band, the cards' size and position match the reference; with notes hidden (narrow band) the panel still shows and nothing overlaps; a chip click outlines its cards; under 140 px the panel is not shown.
-
 ### CK-103 — Share: one button for a link or a picture of exactly what is on screen
 **In short:** A Share button on every page gives a link that opens the same view for anyone, or the view as a picture, in one click.
 **Batch:** U

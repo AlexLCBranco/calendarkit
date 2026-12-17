@@ -4,7 +4,7 @@
 // self-contained part (src/slate/, also used by the gauntlet's Slate widget); this file adds calendarkit's own frame —
 // the scroller and the notes toolbar (Switch all, Hide all notes, Export / Import).
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { TEAM_BY_ID } from '../data/teams';
 import { dateFormat } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
@@ -18,6 +18,8 @@ import type { SlateCold } from '../slate/weather';
 import { LIST_MAX_WIDTH } from './widget';
 import { firstTipText, useMinuteTick } from './clock';
 import { LivePopoutButton } from './LivePopout';
+import { SlatePanel, slatePanelParts, SLATE_PANEL_GAP } from './SlatePanel';
+import { spotRows, type SpotFlag } from '../data/spots';
 
 /** The night's first tip-off (ms), from the games with a set time; undefined when none has one. */
 export const firstTip = (games: readonly ScheduleGame[]) => {
@@ -52,13 +54,15 @@ export interface SlateViewProps {
   focusTeam?: number;
   /** Local date, for the note's "today". */
   today?: string;
+  /** CK-101: "All Spots ›" in the right-hand panel (the Spots page on this day); none: no panel. */
+  onAllSpots?: () => void;
 }
 
 /** Slate on desktop only: from the lists' column width (960 px; the grid is that wide), so not on tablets or phones. */
 export const SLATE_MIN_WIDTH = LIST_MAX_WIDTH;
 
-export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840, notes, odds, cold, hideNotes = false, onHideNotes, focusTeam, today }: SlateViewProps) {
-  const games = slateGames(data, date, tvOnly);
+export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840, notes, odds, cold, hideNotes = false, onHideNotes, focusTeam, today, onAllSpots }: SlateViewProps) {
+  const games = useMemo(() => slateGames(data, date, tvOnly), [data, date, tvOnly]);
   const focusGame = focusTeam ? games.find((g) => g.homeTeam.teamId === focusTeam || g.awayTeam.teamId === focusTeam) : undefined;
   const scroll = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -72,6 +76,22 @@ export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840
   // The marks' filter (a click on a count): the night's games with that mark only; another day starts unfiltered
   const [filter, setFilter] = useState<MarkFilter>();
   useEffect(() => setFilter(undefined), [date]);
+  // CK-101: the band right of the cards (notes hidden: fixed-width cards; notes shown, the cards fill the width: none)
+  const section = useRef<HTMLElement>(null);
+  const panelOn = !!onAllSpots && (hideNotes || !notes) && games.length > 0;
+  const band = useSlateBand(section, scroll, panelOn, games.length);
+  const parts = panelOn && band ? slatePanelParts(band.band) : 0;
+  const [outline, setOutline] = useState<SpotFlag>();
+  useEffect(() => setOutline(undefined), [date, tvOnly]);
+  const outlined = useMemo(() => {
+    if (!outline || !parts) return undefined;
+    return new Set(spotRows(data, games).filter((r) => r.flags.has(outline)).map((r) => r.game.gameId));
+  }, [outline, parts, data, games]);
+  useLayoutEffect(() => {
+    const cards = outlined ? [...(scroll.current?.querySelectorAll<HTMLElement>('.ck-slate-card') ?? [])].filter((c) => outlined.has(c.dataset.gameId ?? '')) : [];
+    cards.forEach((c) => c.classList.add('ck-slate-spot'));
+    return () => cards.forEach((c) => c.classList.remove('ck-slate-spot'));
+  }, [outlined, hideNotes, filter]);
   const only = filter && notes ? (id: string) => passes(notes.get(id).marks, filter) : undefined;
   // The night's first tip-off (the whole night, TV filter or not); the countdown ticks only until it has started
   const first = firstTip(data.byDate.get(date) ?? []);
@@ -88,18 +108,52 @@ export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840
     </>
   );
   return (
-    <section className="ck-slate" aria-label="Games of the day" data-day={date}>
+    <section className="ck-slate" aria-label="Games of the day" data-day={date} ref={section}>
       {notes ? <NotesTools notes={notes} games={games} hideNotes={hideNotes} onHideNotes={onHideNotes} extra={tip} filter={filter} onFilter={setFilter} /> : <div className="ck-slate-tools" data-capture-exclude="true">{tip}</div>}
       {tri && !focusGame && (
         <p className="ck-slate-nofocus" data-testid="slate-no-team" data-capture-exclude="true">
           {tri} doesn’t play {date === today ? 'today' : `on ${dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`))}`}
         </p>
       )}
-      <div className="ck-slate-scroll" data-testid="slate" data-select-scroller ref={scroll}>
-        <SlateDay data={data} date={date} tvOnly={tvOnly} timeZone={timeZone} gameLink={gameLink} width={width} notes={hideNotes ? undefined : notes} marksColumn={notes} odds={odds} cold={cold} gameMenu only={only} />
+      <div className="ck-slate-body">
+        <div className="ck-slate-scroll" data-testid="slate" data-select-scroller ref={scroll} style={parts && band ? { flex: 'none', width: band.cards + band.scrollbar } : undefined}>
+          <SlateDay data={data} date={date} tvOnly={tvOnly} timeZone={timeZone} gameLink={gameLink} width={width} notes={hideNotes ? undefined : notes} marksColumn={notes} odds={odds} cold={cold} gameMenu only={only} />
+        </div>
+        {!!parts && band && <SlatePanel data={data} games={games} band={band.band} width={band.band - band.scrollbar - SLATE_PANEL_GAP} room={band.room} outline={outline} onOutline={setOutline} onAllSpots={onAllSpots} timeZone={timeZone} />}
       </div>
     </section>
   );
+}
+
+/**
+ * CK-101: the band right of the cards — from the grid's tracks' right edge (the header line spans them) to the page's —,
+ * the cards' scrollbar width and the cards' visible height from their first row. Measured on every resize; undefined
+ * while off.
+ */
+function useSlateBand(section: RefObject<HTMLElement | null>, scroll: RefObject<HTMLDivElement | null>, on: boolean, n: number) {
+  const [band, setBand] = useState<{ band: number; cards: number; scrollbar: number; room: number }>();
+  useLayoutEffect(() => {
+    const sec = section.current;
+    const sc = scroll.current;
+    if (!on || !sec || !sc) return setBand(undefined);
+    const measure = () => {
+      const head = sc.querySelector<HTMLElement>('.ck-slate-header');
+      const grid = sc.querySelector<HTMLElement>('.ck-slate-grid');
+      if (!head || !grid) return setBand(undefined);
+      const left = sec.getBoundingClientRect().left;
+      // the header reaches 1 px past the last track (margin −1 px, CK-7); the grid keeps 1 px right of it
+      const cards = Math.ceil(head.getBoundingClientRect().right - left);
+      const next = { band: Math.floor(sec.clientWidth - cards), cards, scrollbar: sc.offsetWidth - sc.clientWidth, room: Math.floor(sc.clientHeight - parseFloat(getComputedStyle(grid).paddingTop)) };
+      setBand((b) => (b && b.band === next.band && b.cards === next.cards && b.scrollbar === next.scrollbar && b.room === next.room ? b : next));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return; // jsdom (unit tests): measured once
+    const ro = new ResizeObserver(measure);
+    ro.observe(sec);
+    ro.observe(sc);
+    return () => ro.disconnect();
+  }, [section, scroll, on, n]);
+  return band;
 }
 
 /**
