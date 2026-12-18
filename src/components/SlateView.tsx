@@ -17,7 +17,6 @@ import type { SlateOdds } from '../slate/odds';
 import type { SlateCold } from '../slate/weather';
 import { LIST_MAX_WIDTH } from './widget';
 import { firstTipText, useMinuteTick } from './clock';
-import { LivePopoutButton } from './LivePopout';
 import { SlatePanel, slatePanelParts, SLATE_PANEL_GAP } from './SlatePanel';
 import { spotRows, type SpotFlag } from '../data/spots';
 
@@ -104,7 +103,6 @@ export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840
           {countdown}
         </span>
       )}
-      <LivePopoutButton data={data} date={date} tvOnly={tvOnly} />
     </>
   );
   return (

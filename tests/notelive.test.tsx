@@ -25,12 +25,12 @@ describe('SlateCopy editNotes (NoteLive)', () => {
     store.set(games[0]!.gameId, { pre: 'Watch the starters' }, true);
     const live = render(<SlateCopy data={data} games={games} cols={2} cardWidth={944} timeZone="UTC" notes={store} editNotes />).container;
     const still = render(<SlateCopy data={data} games={games} cols={2} cardWidth={944} timeZone="UTC" notes={store} />).container;
-    const strip = (c: HTMLElement) => c.innerHTML.replace(/ data-editable="true"/g, '').replace(/<button[^>]*data-testid="note-switch"[^>]*>⇄<\/button>/g, '').replace(/<span class="ck-marks-anchor"><button[^>]*data-testid="marks-spot"[^>]*>.*?<\/button><\/span>/g, '').replace(/<(a|span)[^>]*data-testid="slate-countdown"[^>]*>[^<]*<\/\1>/, '').replace(/<a[^>]*data-testid="underdog-link"[^>]*>[^<]*<\/a>/, '');
+    const strip = (c: HTMLElement) => c.innerHTML.replace(/ data-editable="true"/g, '').replace(/<button[^>]*data-testid="note-switch"[^>]*>⇄<\/button>/g, '').replace(/<span class="ck-marks-anchor"><button[^>]*data-testid="marks-spot"[^>]*>.*?<\/button><\/span>/g, '').replace(/<a[^>]*data-testid="underdog-link"[^>]*>[^<]*<\/a>/, '');
     // the live copy's header also has the Underdog link (CK-73); never in images
     expect(live.querySelectorAll('[data-testid="underdog-link"]')).toHaveLength(1);
     expect(still.querySelectorAll('[data-testid="underdog-link"]')).toHaveLength(0);
-    // the live copy's header also has the countdown link (CK-22); never in images
-    expect(live.querySelectorAll('[data-testid="slate-countdown"]')).toHaveLength(1);
+    // CK-114: no Countdown button, live or in images
+    expect(live.querySelectorAll('[data-testid="slate-countdown"]')).toHaveLength(0);
     expect(still.querySelectorAll('[data-testid="slate-countdown"]')).toHaveLength(0);
     expect(strip(live)).toBe(still.innerHTML);
     expect(live.querySelectorAll('.ck-gnote-rich')).toHaveLength(0);

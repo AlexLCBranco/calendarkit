@@ -12,7 +12,6 @@ import { nbaToday, type CalendarData } from '../data/model';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';
 import type { SlateOdds } from '../slate/odds';
 import { LiveScores } from '../slate/live';
-import { LivePopoutHost } from './LivePopout';
 import type { SlateCold } from '../slate/weather';
 import { useSeriesPopup } from '../slate/series';
 import { useGameLinksPopup } from '../slate/gameLinks';
@@ -688,8 +687,6 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         <MatchupDestination {...shared} active={matchup} initial={initial?.snap?.mu ?? initial?.mu} api={matchupApi} />
         <StandingsDestination {...shared} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} api={standingsApi} />
         {updatedAt && !compact && <StaleBanner updatedAt={updatedAt} now={now} timeZone={timeZone} />}
-        {/* CK-23: the floating live scores window, kept while the page is open */}
-        <LivePopoutHost data={data} timeZone={timeZone} />
         {tooltip.node}
         {series.node}
         {streakPop.node}

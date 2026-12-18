@@ -39,36 +39,6 @@
   line-height: 18px;
   white-space: nowrap;
 }
-/* The header's "⏱ Countdown" link (halftime-timer): a quiet pill after the label, the line's height unchanged */
-.ck-slate-countdown-link {
-  display: inline-block;
-  margin-left: 10px;
-  padding: 0 7px;
-  border: 1px solid var(--ck-border);
-  border-radius: 999px;
-  color: var(--ck-muted);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16px;
-  letter-spacing: 0;
-  text-decoration: none;
-  vertical-align: top;
-  cursor: pointer;
-}
-.ck-slate-countdown-link:hover,
-.ck-slate-countdown-link:focus-visible {
-  color: var(--ck-text);
-  border-color: var(--ck-muted);
-  text-decoration: none;
-}
-.ck-slate-countdown-link.ck-disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.ck-slate-countdown-link.ck-disabled:hover {
-  color: var(--ck-muted);
-  border-color: var(--ck-border);
-}
 /* One card on its own (SlateGame): the card's box and nothing else — no neighbour to share a border with */
 .ck-slate-one > .ck-slate-card {
   margin: 0;
@@ -672,11 +642,11 @@ a.ck-streak-game:hover {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* "Underdog ↗", Underdog NBA on X (CK-54): in the Slate's header line after "⏱ Countdown" (CK-73), the same pill;
+/* "Underdog ↗", Underdog NBA on X (CK-54): in the Slate's header line after the label (CK-73), a quiet pill;
    never in a copy */
 .ck-slate-underdog {
   display: inline-block;
-  margin-left: 6px;
+  margin-left: 10px;
   padding: 0 7px;
   border: 1px solid var(--ck-border);
   border-radius: 999px;

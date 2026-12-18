@@ -146,18 +146,15 @@ unchanged). Without `gameMenu`: no button, as before (a cold game keeps its plai
 The host draws the menu: `const links = useGameLinksPopup(data, { cold })`, its `handlers` on the wrapper, `links.node`
 inside it. `SLATEKIT_API` stays 1. Try it: `/calendar/slate.html?date=2026-11-16&copy=1&menu=1`.
 
-## Countdown to the first game (v1.94.0, CK-22)
+## Countdown to the first game (v1.94.0, CK-22; removed in v1.165.0, CK-114)
 
-The header line of `SlateDay` — and of `SlateCopy` where it is shown live (`gameLink` or `editNotes` passed; never in
-an image) — has a "⏱ Countdown" link: halftime-timer in a new tab, on a timer ending at the night's first tip-off
-("First game · BOS @ DET 20:00"), or at the next game that hasn't started ("Next game · …"); with none left it is
-disabled ("No more games today"). Nothing ticks: the time is read when the link is drawn and when the pointer or the
-keyboard reaches it. A host with its own header: `<CountdownLink games timeZone />`, or `countdownTarget` /
-`countdownUrl` (src/slate/countdown.ts).
+The header's "⏱ Countdown" link is gone (kept as IDEAS.md I-18): `CountdownLink`, `countdownTarget`, `countdownUrl` and
+`HALFTIME_TIMER_URL` are no longer exported. `countdownName` (and its `CountdownTarget` type) stays only while the
+gauntlet's own Countdown button names NBA games with it; drop it once gauntlet GT-70 has shipped.
 
 ## Underdog NBA link (v1.125.0, CK-73)
 
-The same header line (wherever it has the countdown: `SlateDay`, a live `SlateCopy`; never an image) ends with
+The same header line (wherever it has its controls: `SlateDay`, a live `SlateCopy`; never an image) ends with
 "Underdog ↗", Underdog NBA on X in a new tab, once per Slate. A host with its own header (the combined NBA + football
 Slate built from `SlateGame` cards) places `<UnderdogLink />` on its NBA part. `SLATEKIT_API` stays 1 (a name added).
 

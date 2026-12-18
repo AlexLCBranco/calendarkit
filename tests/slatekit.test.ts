@@ -18,7 +18,7 @@ describe('the Slate kit', () => {
   });
 
   it('gives a night as a list and one card on its own (gauntlet GT-21), without a new API version', () => {
-    for (const name of ['slateNight', 'SlateGame', 'CountdownLink', 'countdownUrl']) expect(kit, name).toHaveProperty(name);
+    for (const name of ['slateNight', 'SlateGame', 'countdownName']) expect(kit, name).toHaveProperty(name);
   });
 
   it('is built with the app, with a manifest, React from the page, and no cache on the manifest', () => {

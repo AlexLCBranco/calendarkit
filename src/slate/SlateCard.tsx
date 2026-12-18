@@ -38,7 +38,6 @@ import { slateHeaderLabel } from './header';
 import { isCold } from '../data/cold';
 import { ColdMark, GameMenuButton } from './gameLinks';
 import type { NightCold, SlateCold } from './weather';
-import { CountdownLink } from './CountdownLink';
 import { UnderdogLink } from './UnderdogLink';
 import { MarksSpot, SideMarks } from './MarksSpot';
 
@@ -127,7 +126,7 @@ export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = f
         </p>
       )}
       <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={slateVars(cols, cup, !!markCol)}>
-        {night.games.length > 0 && <SlateHeader date={date} data={data} countdown={data.byDate.get(date) ?? NO_GAMES} timeZone={timeZone} />}
+        {night.games.length > 0 && <SlateHeader date={date} data={data} controls />}
         {games.map((g) => (
           <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(day, g)} live={gameLive(g, day)} cupNight={cup} fates={fates} chips={chips} gameMenu={gameMenu} cold={nightCold?.get(g.gameId)} markCol={markCol} />
         ))}
@@ -185,8 +184,8 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
   const zoom = slateCopyZoom(cardWidth, cup, !!notes);
   return (
     <div className="ck-slate-copy" style={{ ...varsOf(cup), ...(zoom > 1 ? { '--ck-slate-info': `${slateInfoWidth(cup) * zoom}px`, '--ck-copy-zoom': zoom } : {}), width: slateImageSize(games.length, cols, { width: cardWidth, height: 0 }).width, '--ck-slate-cols': cols, '--ck-slate-card': `${cardWidth}px`, '--ck-slate-margin': `${SLATE_COPY_MARGIN}px` } as CSSProperties} data-zoom={zoom}>
-      {/* the countdown button only where the copy layout is shown live (a host's widget), never in an image */}
-      {games[0] && <SlateHeader date={games[0].dateEt} data={data} countdown={gameLink || editNotes ? games : undefined} timeZone={timeZone} />}
+      {/* the header's controls only where the copy layout is shown live (a host's widget), never in an image */}
+      {games[0] && <SlateHeader date={games[0].dateEt} data={data} controls={!!(gameLink || editNotes)} />}
       {games.map((g) => (
         <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(odds, g)} live={gameLive(g, odds)} cupNight={cupKind(games, cupFatesNow(data), games[0] && cupStakesNow(data, games[0].dateEt))} fates={cupFatesNow(data)} chips={games[0] && cupStakesNow(data, games[0].dateEt)} copy editNotes={editNotes} gameMenu={gameMenu} cold={cold?.get(g.gameId)} />
       ))}
@@ -195,15 +194,14 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
 }
 
 /** The header line across the top of the grid ("SLATE · Wed 18-11 · NBA"), on screen, in copies and in host widgets; its
-    controls (countdown, Underdog) only where it is shown live. */
-function SlateHeader({ date, data, countdown, timeZone }: { date: string; data: CalendarData; /** The night's games for the "⏱ Countdown" button; none: no button (images) */ countdown?: readonly ScheduleGame[]; timeZone?: string }) {
+    controls (Underdog) only where it is shown live. */
+function SlateHeader({ date, data, controls }: { date: string; data: CalendarData; /** The header's controls (shown live); none in images */ controls?: boolean }) {
   return (
     <div className="ck-slate-header" data-testid="slate-header">
       <span data-testid="slate-header-label">{slateHeaderLabel(date)}</span>
       <BigDayLabel data={data} date={date} className=" ck-bigday-slate" plain />
-      {countdown && <CountdownLink games={countdown} timeZone={timeZone} />}
       {/* Underdog NBA on X (CK-73): wherever the header has its controls, never in an image */}
-      {countdown && <UnderdogLink />}
+      {controls && <UnderdogLink />}
     </div>
   );
 }

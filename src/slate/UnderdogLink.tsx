@@ -1,4 +1,4 @@
-// Underdog NBA's page on X (lineups, injury news; CK-54): once per Slate, in the Slate's header line beside "⏱ Countdown"
+// Underdog NBA's page on X (lineups, injury news; CK-54): once per Slate, in the Slate's header line after its label
 // (CK-73), so every place that shows a Slate live has it — the Slate page and a host's widget. A control, so never in a
 // copied image. A host with its own header (the gauntlet's combined Slate) places `<UnderdogLink />` on its NBA part.
 

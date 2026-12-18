@@ -67,7 +67,7 @@ measurement; open it only when a question needs the backstory.
     link (the tip stays while the pointer moves onto it); series popup squares say "BOS @ DEN" with the home logo.
 - **v1.91.0** (2026-11-20, CK-25): the shared layout of every app (backlogkit's NAV_PATTERN.md, same look as footykit
   FK-65) replaced both trial menus (rail and packed bar, the ⓘ switch and `ck:menu:v1` are gone) and the scope picker.
-  Same version: CK-23, the Slate's "⧉ Pop out live scores" (`LivePopout.tsx`: Document Picture-in-Picture, Chrome / Edge
+  Same version: CK-23, the Slate's "⧉ Pop out live scores" (removed in v1.165.0, CK-114; `LivePopout.tsx`: Document Picture-in-Picture, Chrome / Edge
   only, the button hidden elsewhere; the window belongs to the page, so another view keeps it; a countdown to the first
   tip-off, then one line per game from CK-21's live data); CK-24, past seasons in Standings (`NbaHistory.tsx`,
   `src/data/nbaHistory.ts`, data in `public/data/history/` from `scripts/make-nba-history.ts`, run once per new season:
@@ -104,7 +104,7 @@ measurement; open it only when a question needs the backstory.
   page's controls): the Slate's notes row, the League List's week strip, the Cup's nights strip and — because a busy Cup
   night's line can't fit the row — the Simulator's "Tonight in the Cup" line, now the page's first line.
 - **v1.94.0** (2026-11-21, CK-22, CK-34; docs/slate-in-gauntlet.md has both for a host):
-  - **"⏱ Countdown"** in the Slate's header line (`src/slate/countdown.ts`, `CountdownLink.tsx`): a link to halftime-timer
+  - **"⏱ Countdown"** (removed in v1.165.0, CK-114; only `countdownName` is kept for the gauntlet until its GT-70) in the Slate's header line (`src/slate/countdown.ts`, `CountdownLink.tsx`): a link to halftime-timer
     (`?end=<ISO with offset>&name=`) on a timer ending at the night's first tip-off ("First game · BOS @ DET 20:00"), or
     at the next game not started ("Next game · …"); none left: disabled, "No more games today". The whole night counts
     (TV filter or not). No timer: the time is read when drawn and when the pointer / keyboard reaches the link. In

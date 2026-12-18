@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-18
+- CK-114 — No live scores window and no Countdown button (v1.165.0)
+  The "⧉ Pop out live scores" button and the Slate's "⏱ Countdown" button are gone; the scores on the cards and lists stay.
 - CK-113 — Watch mark: "Live highlights" (v1.164.0)
   The Watch box has "Will watch live highlights" and "Watched live highlights", drawn as half-closed white eyes (outline planned, filled with the tick watched); the hover says "Live highlights: the game is on, you look up now and then".
 - CK-112 — Watch marks: every half and every quarter (v1.163.0)

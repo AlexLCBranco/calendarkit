@@ -10,7 +10,7 @@ describe('the name is "CalendarKit"', () => {
     expect(readFileSync('slate.html', 'utf8')).toContain('<title>CalendarKit — Slate part</title>');
   });
   it('no shown text writes it in small letters (addresses, files and keys keep "calendarkit")', () => {
-    for (const f of ['src/components/CalendarView.tsx', 'src/components/LivePopout.tsx', 'src/HandoffFailed.tsx']) {
+    for (const f of ['src/components/CalendarView.tsx', 'src/HandoffFailed.tsx']) {
       const shown = readFileSync(f, 'utf8')
         .split('\n')
         .filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l) && !/import |calendarkit-notes|\/calendar/.test(l));

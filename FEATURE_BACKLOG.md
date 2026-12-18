@@ -6,13 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-114 — No live scores window and no Countdown button
-**In short:** The "Pop out live scores" button and the "Countdown" button are gone from the site.
-**Batch:** A
-Owner, 2026-12-18 (screenshot of the "⧉ Pop out live scores" button): "cut the live scores thing from everything man nd keep it as an idea or something ill do it when i have more resources same for countdown".
-Remove the "Pop out live scores" button and its floating window (CK-23, `LivePopout.tsx`) and the Slate's "⏱ Countdown" link (`slate/countdown.ts`, `CountdownLink`), with their code, styles, tests and the requests only they make. No gap is left where they were. The scores shown on the cards and lists themselves are NOT part of this: they stay as they are. The Slate package keeps building for the gauntlet (which drops its own Countdown button in gauntlet GT-70); if the gauntlet still imports something removed here, keep that export until GT-70 has shipped and say so in the report. Both are kept in IDEAS.md (I-17, I-18).
-**Tests:** e2e: neither button on any screen, no gap; cards and lists still show scores; the package build and its tests pass.
-
 ### CK-115 — Weather on the travel map
 **In short:** The travel map shows each city's temperature and weather at game time, and marks snow, extreme cold or heat and a big change from one city to the next.
 **Batch:** B

@@ -11,10 +11,9 @@ export { SlateCard, SlateCopy, SlateDay, SlateGame, slateGames, type SlateDayPro
 export { slateNight, type SlateNightGame } from './night';
 // "Today" as calendarkit has it (still yesterday before 06:00 local): the day a new Slate widget starts on
 export { DAY_TURNS_AT, nbaToday } from '../data/model';
-// The header's "⏱ Countdown" link (halftime-timer), for a host with a header of its own
-export { CountdownLink } from './CountdownLink';
 export { UnderdogLink, UNDERDOG_TIP } from './UnderdogLink';
-export { countdownName, countdownTarget, countdownUrl, HALFTIME_TIMER_URL, type CountdownTarget } from './countdown';
+// The Countdown button is gone (CK-114); the gauntlet's own button still names NBA games with this until its GT-70 ships
+export { countdownName, type CountdownTarget } from './countdown';
 export { gameLinkUrl, hoopsjunkieLink, UNDERDOG_URL, type GameLink } from './links';
 // "SLATE · Wed 18-11 · NBA" — the header line's text; a combined Slate passes every sport ("NBA + Football")
 export { slateHeaderLabel } from './header';
