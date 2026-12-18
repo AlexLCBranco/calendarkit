@@ -2,6 +2,13 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-18 — Batch A: CK-114
+Built: CK-114 (v1.165.0): the "⧉ Pop out live scores" button and its window, and the Slate's "⏱ Countdown" button, are gone from every screen, the Slate part (the gauntlet's widget) included, with their code, styles and tests. The Underdog link now sits right after the Slate header's label, 10 px off as the Countdown was, so no gap. Scores on cards and lists are unchanged. The Slate page's own "First tip-off in 2h 14m" text (CK-14) is a different thing and stays.
+Kept for the gauntlet: `countdownName` is still exported, since the gauntlet's own Countdown button names NBA games with it; drop it once gauntlet GT-70 ships. Until GT-70 ships, the gauntlet's NBA Slate loses its calendarkit Countdown button as soon as it loads this kit, and its e2e `slatecountdown.e2e.ts` checks for that button.
+Tests: e2e ck114 (no button on 10 screens incl. the kit, no header gap, scores still shown); it failed on the old code. Full check: check-version, lint (leftover .claude worktree excluded), check-shared, unit 153 files / 1141 passed, build, e2e 4 shards 935 passed (3 slate-same failures were mine, fixed in a test-only commit; 1 version failure from a stale build, passed after rebuild), perf 7/7. hover-close "leave → gone within 100 ms" fails now and then by 1–5 ms; it fails as often on the v1.164.0 build, so it was there before.
+Blocked: none. Ideas added: none (I-17, I-18 were already there). Still waiting: Batch B (CK-115, weather on the travel map).
+Check by hand: nothing.
+
 ## 2026-12-18 — Batch Z: CK-112, CK-113
 Built: CK-112 (v1.163.0): the Watch box's part choice now has Whole game, 1H only, 2H only on one row and 1Q only, 2Q only, 3Q only, 4Q only on the next. Same rules as before: one part at a time, only beside a planned watch, Whole game clears it. The letters show on the card's eyes and the words in the hover ("Will watch live · 3Q only"). The box stays 236 px wide and no button's words spill out. Marks saved before (2H / 4Q) still read.
 CK-113 (v1.164.0): "Will watch live highlights" and "Watched live highlights" are a third row in the Watch box. On the card they are half-closed white eyes: an outline for planned, filled with the green tick for watched. The hover adds "Live highlights: the game is on, you look up now and then", and so do the menu buttons and the read-only eyes on calendars and lists. A part can sit beside the planned one and is cleared when it becomes watched.
