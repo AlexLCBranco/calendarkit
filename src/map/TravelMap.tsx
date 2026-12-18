@@ -20,6 +20,9 @@ import { gameTravel, tzLabel, type GameTravel, type Leg, type TeamTravel } from 
 import { around, boxOf, fitView, placeLabels, refitView, stageTransform, textWidth, toPx, WHOLE, type LabelAsk, type Rect, type View } from './view';
 import { distanceText, useDistanceUnit, type DistanceUnit } from '../components/distance';
 import { CITY_FONT, cityDots, zoneLabels, type CityDot } from './orient';
+import { legChange, marksOf, wxShort, wxTitle, wxWords, type GameWeather } from '../data/weather';
+import { COLD_ATTRIBUTION, COLD_ATTRIBUTION_URL } from '../data/cold';
+import { liveMapWeather, useMapWeather, type MapWeather } from './weather';
 import './map.css';
 
 export type Placed = Exclude<GameLocation, { kind: 'unknown' }>;
@@ -43,11 +46,13 @@ export interface LabelLine {
   text: string;
   color?: TeamColor;
   strong?: boolean;
+  /** CK-115: the weather at that game's tip-off, after the text. */
+  wx?: GameWeather;
 }
 const lineFont = (l: LabelLine) => (l.strong ? font(700, 14) : font(600, 12));
 const lineH = (l: LabelLine) => (l.strong ? 17 : 15);
 /** Size (px) of a label of these lines (map.css .ck-map-label: 2 px padding each side). */
-export const labelSize = (lines: readonly LabelLine[]) => ({ w: Math.ceil(Math.max(...lines.map((l) => textWidth(l.text, lineFont(l))))) + 4, h: lines.reduce((s, l) => s + lineH(l), 0) + 2 });
+export const labelSize = (lines: readonly LabelLine[]) => ({ w: Math.ceil(Math.max(...lines.map((l) => textWidth(l.wx ? `${l.text} ${wxShort(l.wx)}` : l.text, lineFont(l))))) + 4, h: lines.reduce((s, l) => s + lineH(l), 0) + 2 });
 const distFont = () => font(800, 14);
 const DIST_H = 22;
 
@@ -73,6 +78,8 @@ export interface FocusLine {
   from: Placed;
   to: Placed;
   miles?: number;
+  /** CK-115: the big weather change along the leg ("24° → −6°, snow"). */
+  change?: string;
 }
 export interface FocusLayout {
   view: View;
@@ -83,11 +90,13 @@ export interface FocusLayout {
   cityLabels: Map<string, Rect>;
 }
 
-function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = Infinity): { points: FocusPoint[]; lines: FocusLine[] } {
+function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = Infinity, wx?: ReadonlyMap<string, GameWeather>): { points: FocusPoint[]; lines: FocusLine[] } {
   const here = tv.loc;
   if (!placed(here)) return { points: [], lines: [] };
   const g = tv.game;
-  const self: FocusPoint = { key: placeKey(here), loc: here, isThis: true, lines: [{ text: cityLabel(here), strong: true }, { text: `${teamLabel(g.awayTeam)} @ ${teamLabel(g.homeTeam)}` }] };
+  const self: FocusPoint = { key: placeKey(here), loc: here, isThis: true, lines: [{ text: cityLabel(here), strong: true, wx: wx?.get(g.gameId) }, { text: `${teamLabel(g.awayTeam)} @ ${teamLabel(g.homeTeam)}` }] };
+  // CK-115: the games at each other place; one game (or several with the same weather): by the city's name, else by each team's line
+  const gamesAt = new Map<FocusPoint, Map<LabelLine, string>>();
   const pts = new Map([[self.key, self]]);
   const lines: FocusLine[] = [];
   for (const t of tv.teams) {
@@ -101,9 +110,19 @@ function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = 
       let p = pts.get(k);
       if (!p) pts.set(k, (p = { key: k, loc: leg.loc, isThis: false, color: c, lines: [{ text: cityLabel(leg.loc), strong: true }] }));
       else if (p.color !== c) p.color = undefined;
-      p.lines.push({ text: `${t.team} ${kind === 'prev' ? 'last' : 'next'}`, color: c });
-      lines.push({ key: `${t.team}:${kind}`, color: c, kind, from: kind === 'prev' ? leg.loc : here, to: kind === 'prev' ? here : leg.loc, miles: leg.miles });
+      const line: LabelLine = { text: `${t.team} ${kind === 'prev' ? 'last' : 'next'}`, color: c };
+      p.lines.push(line);
+      const at = gamesAt.get(p) ?? new Map<LabelLine, string>();
+      gamesAt.set(p, at.set(line, leg.game.gameId));
+      const [a, b] = kind === 'prev' ? [leg.game, g] : [g, leg.game];
+      lines.push({ key: `${t.team}:${kind}`, color: c, kind, from: kind === 'prev' ? leg.loc : here, to: kind === 'prev' ? here : leg.loc, miles: leg.miles, change: legChange(wx?.get(a.gameId), wx?.get(b.gameId)) });
     }
+  }
+  for (const [p, at] of gamesAt) {
+    const ws = [...new Set(at.values())].map((id) => wx?.get(id));
+    const same = ws.every((x) => x && x.sky === ws[0]!.sky && Math.round(x.temp) === Math.round(ws[0]!.temp) && marksOf(x).join() === marksOf(ws[0]!).join());
+    if (ws.length === 1 || same) p.lines[0]!.wx = ws[0];
+    else for (const [line, id] of at) line.wx = wx?.get(id);
   }
   const already = alreadyHereText(tv);
   if (already) {
@@ -128,6 +147,8 @@ export function alreadyHereText(tv: GameTravel): string | undefined {
 }
 
 export const milesText = (m: number | undefined, unit: DistanceUnit = 'mi') => (m === undefined ? `? ${unit}` : distanceText(m, unit));
+/** A leg's label: its miles, and the big weather change next to them (CK-115). */
+const distText = (l: FocusLine, unit: DistanceUnit) => (l.change ? `${milesText(l.miles, unit)} · ${l.change}` : milesText(l.miles, unit));
 const side = (c: TeamColor) => (c === 'a' ? 'away' : 'home');
 /** Where along a line its distance label may sit (share of the way), best first. */
 const ALONG = [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74, 0.2, 0.8, 0.15, 0.85];
@@ -142,6 +163,8 @@ export interface FocusOptions {
   unit?: DistanceUnit;
   /** The other NBA cities, drawn faint where there's room (CK-102). */
   cities?: readonly CityDot[];
+  /** CK-115: the weather by game id. */
+  wx?: ReadonlyMap<string, GameWeather>;
 }
 
 const overlapping = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -157,8 +180,8 @@ const CITY_WEIGHT = 1000;
 
 export function focusLayout(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w: number, opts: boolean | FocusOptions = {}): FocusLayout {
   const o: FocusOptions = typeof opts === 'boolean' ? { zoom: opts } : opts;
-  const { zoom = true, unit = 'mi', cities = [] } = o;
-  const { points, lines } = focusParts(tv, colorOf, w); // fresh objects: label is set below
+  const { zoom = true, unit = 'mi', cities = [], wx } = o;
+  const { points, lines } = focusParts(tv, colorOf, w, wx); // fresh objects: label is set below
   const h = (w * MAP_H) / MAP_W;
   const bounds = { x: 2, y: 2, w: w - 4, h: h - 4 };
   const at = (view: View) => {
@@ -185,7 +208,7 @@ export function focusLayout(tv: GameTravel, colorOf: (teamId: number) => TeamCol
     // then the distances: on their line, moving along it off a city label (CK-102), else just beside it
     const dists: LabelAsk[] = [];
     for (const l of lines) {
-      const tw = Math.ceil(textWidth(milesText(l.miles, unit), distFont())) + 14;
+      const tw = Math.ceil(textWidth(distText(l, unit), distFont())) + 14;
       const on = ALONG.map((t) => px(arcPoint(l.from, l.to, side(l.color), t)));
       const a = px(l.from);
       const b = px(l.to);
@@ -324,10 +347,26 @@ const Lines = ({ lines }: { lines: readonly LabelLine[] }) => (
     {lines.map((l, i) => (
       <div key={i} className={`${l.strong ? 'ck-ml-strong' : 'ck-ml'}${l.color ? ` ck-tc-${l.color}` : ''}`}>
         {l.text}
+        {l.wx && (
+          <>
+            {' '}
+            <WxText wx={l.wx} short />
+          </>
+        )}
       </div>
     ))}
   </>
 );
+
+/** CK-115: a game's weather, "−6° ❄" (map) or "−6° snow" (lines), marked strongly for snow, a storm, extreme cold or heat; feels-like in the hover. */
+export function WxText({ wx, short = false }: { wx: GameWeather; short?: boolean }) {
+  const m = marksOf(wx);
+  return (
+    <span className={`ck-wx${m.length ? ` ck-wx-strong ck-wx-${m[0]}` : ''}`} data-wx={wx.sky} data-temp={Math.round(wx.temp)} data-marks={m.join(' ') || undefined} title={wxTitle(wx)}>
+      {short ? wxShort(wx) : wxWords(wx)}
+    </span>
+  );
+}
 
 /** The travel lines (SVG in map units; widths follow the zoom in map.css). */
 const LegLines = memo(function LegLines({ lines }: { lines: readonly FocusLine[] }) {
@@ -370,17 +409,20 @@ export interface TravelMapProps {
   bare?: boolean;
   /** CK-101: lines drawn with nothing focused (the Slate panel's back-to-back trips). */
   dayLines?: readonly FocusLine[];
+  /** CK-115: the weather store (default: the page's; never on a bare map). */
+  weather?: MapWeather;
 }
 
-export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots, timeZone, testId, label, legend, idle, bare = false, dayLines }: TravelMapProps) {
+export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots, timeZone, testId, label, legend, idle, bare = false, dayLines, weather = bare ? undefined : liveMapWeather() }: TravelMapProps) {
   const tv = useMemo(() => (focus ? gameTravel(data, focus) : undefined), [data, focus]);
+  const wx = useMapWeather(weather, data, !!focus && width > 0);
   const unit = useDistanceUnit();
   const cities = useMemo(() => cityDots(data), [data]);
   const colorOf = useMemo(() => {
     const a = first ?? focus?.awayTeam.teamId;
     return (id: number): TeamColor => (id === a ? 'a' : 'b');
   }, [first, focus]);
-  const layout = useMemo(() => (tv && width > 0 ? focusLayout(tv, colorOf, width, { zoom, unit, cities }) : undefined), [tv, colorOf, width, zoom, unit, cities]);
+  const layout = useMemo(() => (tv && width > 0 ? focusLayout(tv, colorOf, width, { zoom, unit, cities, wx }) : undefined), [tv, colorOf, width, zoom, unit, cities, wx]);
   const day = useMemo(() => (dots && width > 0 ? dayLayout(dots, width) : undefined), [dots, width]);
   const view = layout?.view ?? WHOLE;
   const h = (width * MAP_H) / MAP_W;
@@ -466,11 +508,23 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
               <div key={l.key} className="ck-map-dot ck-tv-dist-at" style={anchor(at)}>
                 <span className={`ck-map-label ck-tv-dist ck-tv-dist-${l.kind} ck-tc-${l.color}`} style={{ left: r.x - q.x, top: r.y - q.y, width: r.w }} data-dist={l.key}>
                   {milesText(l.miles, unit)}
+                  {l.change && (
+                    <span className="ck-tv-change" data-testid="leg-change">
+                      {' · '}
+                      {l.change}
+                    </span>
+                  )}
                 </span>
               </div>
             );
           })}
         </div>
+        {/* CK-115: the weather's credit (as the cold mark's), in the map's corner while a game's weather shows */}
+        {tv && wx && [tv.game, ...tv.teams.flatMap((t) => [t.prev?.game, t.next?.game])].some((x) => x && wx.has(x.gameId)) && (
+          <a className="ck-wx-credit" data-testid="map-weather-credit" href={COLD_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">
+            {COLD_ATTRIBUTION}
+          </a>
+        )}
         {dots?.some((d) => !placed(d.loc)) && (
           <div className="ck-map-unknown" data-testid="map-unknown">
             {dots.filter((d) => !placed(d.loc)).map((d) => (
@@ -483,7 +537,7 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
       </div>
       {!bare && (
         <>
-          <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} idle={idle} unit={unit} />
+          <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} idle={idle} unit={unit} wx={wx} />
           <div className="ck-map-legend" data-testid="map-legend" style={{ height: LEGEND_H }}>
             {legend}
           </div>
@@ -511,7 +565,16 @@ function Opp({ g, teamId }: { g: ScheduleGame; teamId: number }) {
 const restText = (n: number) => (n === 1 ? <span className="ck-tv-b2b">B2B</span> : n === 0 ? 'same day' : `${n} days rest`);
 const placeText = (l: GameLocation) => (placed(l) ? cityLabel(l) : 'location unknown');
 
-function LegRow({ kind, t, timeZone, unit }: { kind: 'prev' | 'next'; t: TeamTravel; timeZone?: string; unit: DistanceUnit }) {
+/** CK-115: " · −6° snow" at a line's end; nothing without the weather. */
+const WxEnd = ({ wx }: { wx?: GameWeather }) =>
+  wx ? (
+    <>
+      {' · '}
+      <WxText wx={wx} />
+    </>
+  ) : null;
+
+function LegRow({ kind, t, timeZone, unit, wx }: { kind: 'prev' | 'next'; t: TeamTravel; timeZone?: string; unit: DistanceUnit; wx?: ReadonlyMap<string, GameWeather> }) {
   const leg: Leg | undefined = t[kind];
   const k = <span className="ck-tv-k">{kind === 'prev' ? 'last' : 'next'}</span>;
   if (!leg)
@@ -524,11 +587,12 @@ function LegRow({ kind, t, timeZone, unit }: { kind: 'prev' | 'next'; t: TeamTra
     <div className="ck-tv-row" data-leg={kind} data-rest={leg.rest} data-miles={leg.miles} data-tz={tzLabel(leg.tz)}>
       {k} <Opp g={leg.game} teamId={t.teamId} /> · {when(leg.game, timeZone)} · {placeText(leg.loc)} → <b className="ck-tv-mi">{milesText(leg.miles, unit)}</b>
       {leg.stays ? ' (stayed)' : ''} · {restText(leg.rest)} · TZ {tzLabel(leg.tz)}
+      <WxEnd wx={wx?.get(leg.game.gameId)} />
     </div>
   );
 }
 
-function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle, unit }: { tv?: GameTravel; colorOf: (id: number) => TeamColor; first?: number; pinned: boolean; timeZone?: string; idle: ReactNode; unit: DistanceUnit }) {
+function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle, unit, wx }: { tv?: GameTravel; colorOf: (id: number) => TeamColor; first?: number; pinned: boolean; timeZone?: string; idle: ReactNode; unit: DistanceUnit; wx?: ReadonlyMap<string, GameWeather> }) {
   if (!tv)
     return (
       <div className="ck-tv-panel ck-tv-idle" data-testid="map-panel" style={{ height: PANEL_H }}>
@@ -556,12 +620,13 @@ function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle, unit }: { tv?
             <TeamLink teamId={t.teamId}>{t.team}</TeamLink>
           </div>
           <div className="ck-tv-rows">
-            <LegRow kind="prev" t={t} timeZone={timeZone} unit={unit} />
+            <LegRow kind="prev" t={t} timeZone={timeZone} unit={unit} wx={wx} />
             <div className="ck-tv-row" data-leg="this">
               <span className="ck-tv-k">this</span> <Opp g={g} teamId={t.teamId} /> · {when(g, timeZone)} · {placeText(tv.loc)}
               {t.tif && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, t.tif.position)} ck-tv-chip`}>{t.tif.label}</span>}
+              <WxEnd wx={wx?.get(g.gameId)} />
             </div>
-            <LegRow kind="next" t={t} timeZone={timeZone} unit={unit} />
+            <LegRow kind="next" t={t} timeZone={timeZone} unit={unit} wx={wx} />
           </div>
         </div>
       ))}

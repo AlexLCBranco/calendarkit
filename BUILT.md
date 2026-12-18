@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-18
+- CK-115 — Weather on the travel map (v1.166.0)
+  Each city on the game and team travel maps shows its temperature and a small weather picture at tip-off (feels-like in the hover), each line under the map ends with it ("−6° snow"), snow, a storm, extreme cold or 35° and up are marked strongly, and a leg shows "24° → −6°, snow" next to its miles when the weather changes a lot.
 - CK-114 — No live scores window and no Countdown button (v1.165.0)
   The "⧉ Pop out live scores" button and the Slate's "⏱ Countdown" button are gone; the scores on the cards and lists stay.
 - CK-113 — Watch mark: "Live highlights" (v1.164.0)

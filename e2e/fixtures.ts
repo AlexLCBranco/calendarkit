@@ -18,7 +18,8 @@ export const NO_WEATHER = 'https://api.open-meteo.com/**';
 export const test = base.extend<{ autoHide: boolean }>({
   autoHide: [false, { option: true }],
   context: async ({ context }, use) => {
-    await context.route(NO_WEATHER, (r) => r.fulfill({ status: 404, body: '' }));
+    // an empty answer (no weather), not an error: the maps ask on every visit (CK-115) and a 404 is a console error
+    await context.route(NO_WEATHER, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await use(context);
   },
   page: async ({ page, autoHide }, use) => {

@@ -351,3 +351,67 @@
   font-weight: 600;
   color: #5d6678;
 }
+
+/* CK-115: the weather at tip-off (by the city's name, at the end of the panel's lines, next to a leg's miles); snow, a
+   storm, extreme cold or heat marked strongly */
+.ck-wx {
+  font-weight: 600;
+  color: var(--ck-muted);
+}
+.ck-tv-row .ck-wx,
+.ck-map-label .ck-wx {
+  color: #b9c2d3;
+}
+.ck-wx.ck-wx-strong {
+  font-weight: 800;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.ck-wx.ck-wx-snow,
+.ck-wx.ck-wx-cold {
+  color: #0b1624;
+  background: #9fd3ff;
+}
+.ck-wx.ck-wx-storm {
+  color: #fff;
+  background: #7b4fd6;
+}
+.ck-wx.ck-wx-heat {
+  color: #2a0d00;
+  background: #ff9a4a;
+}
+.ck-tv-change {
+  font-weight: 700;
+  color: var(--ck-text);
+}
+.ck-wx-credit {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  z-index: 5;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--ck-muted);
+  background: rgb(13 16 22 / 0.75);
+  text-decoration: none;
+}
+.ck-wx-credit:hover {
+  text-decoration: underline;
+}
+/* on the map itself a filled chip blurs at the label size: strong = bold, in the mark's colour */
+.ck-map-label .ck-wx.ck-wx-strong {
+  padding: 0;
+  background: none;
+}
+.ck-map-label .ck-wx.ck-wx-snow,
+.ck-map-label .ck-wx.ck-wx-cold {
+  color: #8fd0ff;
+}
+.ck-map-label .ck-wx.ck-wx-storm {
+  color: #c4a2ff;
+}
+.ck-map-label .ck-wx.ck-wx-heat {
+  color: #ffa25c;
+}
