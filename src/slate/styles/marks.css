@@ -165,11 +165,22 @@
 }
 .ck-marks-part {
   display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ck-marks-part-row {
+  display: flex;
   gap: 4px;
 }
 .ck-mark-part {
   flex: 1;
   justify-content: center;
+}
+/* CK-112: four quarters on one row of the box's width: a little less side padding so "4Q only" fits */
+.ck-marks-part-row .ck-mark-part {
+  padding-left: 3px;
+  padding-right: 3px;
+  white-space: nowrap;
 }
 .ck-mark-part:disabled {
   opacity: 0.4;

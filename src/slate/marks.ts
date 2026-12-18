@@ -22,7 +22,12 @@ export const MARKS: readonly MarkDef[] = [
   { id: 'will-rec', group: 'watch', label: 'Will watch recorded', recorded: true },
   { id: 'watched-live', group: 'watch', label: 'Watched live', watched: true },
   { id: 'watched-rec', group: 'watch', label: 'Watched recorded', watched: true, recorded: true },
+  // the parts: the halves (the menu's first row, after Whole game), then the quarters (its second row), CK-112
+  { id: 'part-1h', group: 'part', label: '1H only', letters: '1H' },
   { id: 'part-2h', group: 'part', label: '2H only', letters: '2H' },
+  { id: 'part-1q', group: 'part', label: '1Q only', letters: '1Q' },
+  { id: 'part-2q', group: 'part', label: '2Q only', letters: '2Q' },
+  { id: 'part-3q', group: 'part', label: '3Q only', letters: '3Q' },
   { id: 'part-4q', group: 'part', label: '4Q only', letters: '4Q' },
   { id: 'stay-away', group: 'away', label: 'Stay away' },
   { id: 'one-bet', group: 'bet', label: 'The one bet' },
@@ -47,7 +52,7 @@ export function normalizeMarks(marks: readonly string[] | undefined): string[] {
   return out.filter((m) => m.group !== 'part' || (watch && !watch.watched)).map((m) => m.id);
 }
 
-/** Can the part (2H / 4Q) be chosen: only beside a planned watch. */
+/** Can the part (a half / a quarter) be chosen: only beside a planned watch. */
 export const partAllowed = (marks: readonly string[]) => marks.some((id) => { const m = BY_ID.get(id); return m?.group === 'watch' && !m.watched; });
 
 /** One click on a mark in the menu: sets it (replacing its group's other mark) or, when set, clears it. Clearing the

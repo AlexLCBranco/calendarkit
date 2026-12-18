@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-18
+- CK-112 — Watch marks: every half and every quarter (v1.163.0)
+  A game's Watch box now offers Whole game, 1H only, 2H only on one row and 1Q only to 4Q only on the next; the pick shows as letters on the card's eyes and in the hover.
+
 ## 2026-12-17
 - CK-111 — Shift + click selects games, the same as dragging a box (v1.162.0)
   On the team calendar, Team List, League List, league week view, Slate and Cup schedule, Shift + click on a game adds it to the selection (or takes it out), with the same outline and action bar as a box, and the two mix; it never opens the game.

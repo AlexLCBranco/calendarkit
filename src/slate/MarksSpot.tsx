@@ -182,6 +182,11 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
       <span>{m.label}</span>
     </button>
   );
+  const partBtn = (m: MarkDef) => (
+    <button key={m.id} type="button" className="ck-mark-part" data-testid={`mark-${m.id}`} disabled={!canPart} aria-pressed={marks.includes(m.id)} onClick={() => set(toggleMark(marks, m.id))}>
+      {m.label}
+    </button>
+  );
   return (
     <>
       <button
@@ -204,15 +209,17 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
         <div ref={menu} className="ck-marks-menu" role="dialog" aria-label={`Marks for ${label}`} data-testid="marks-menu" data-capture-exclude="true" style={{ visibility: 'hidden', left: 0, top: 0, width: MENU_W }}>
           <div className="ck-marks-sec">Watch</div>
           <div className="ck-marks-watch">{group('watch').map(btn)}</div>
+          {/* CK-112: Whole game and the halves on one row, the quarters on the next (the box keeps its width) */}
           <div className="ck-marks-part" role="group" aria-label="Which part" data-disabled={!canPart || undefined}>
-            <button type="button" className="ck-mark-part" data-testid="mark-whole" disabled={!canPart} aria-pressed={canPart && !marks.some((id) => id.startsWith('part-'))} onClick={() => set(wholeGame(marks))}>
-              {WHOLE_GAME}
-            </button>
-            {group('part').map((m) => (
-              <button key={m.id} type="button" className="ck-mark-part" data-testid={`mark-${m.id}`} disabled={!canPart} aria-pressed={marks.includes(m.id)} onClick={() => set(toggleMark(marks, m.id))}>
-                {m.label}
+            <div className="ck-marks-part-row" data-testid="marks-part-halves">
+              <button type="button" className="ck-mark-part" data-testid="mark-whole" disabled={!canPart} aria-pressed={canPart && !marks.some((id) => id.startsWith('part-'))} onClick={() => set(wholeGame(marks))}>
+                {WHOLE_GAME}
               </button>
-            ))}
+              {group('part').filter((m) => m.letters?.endsWith('H')).map(partBtn)}
+            </div>
+            <div className="ck-marks-part-row" data-testid="marks-part-quarters">
+              {group('part').filter((m) => m.letters?.endsWith('Q')).map(partBtn)}
+            </div>
           </div>
           <div className="ck-marks-more">
             {group('away').map(btn)}

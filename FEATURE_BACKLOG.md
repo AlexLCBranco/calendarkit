@@ -6,17 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-112 — Watch marks: every half and every quarter
-**In short:** In a game's Watch box, next to "Whole game", "2H only" and "4Q only", you can also pick "1H only", "1Q only", "2Q only" and "3Q only".
-**Batch:** Z
-
-From the owner, 2026-12-18 (screenshot of the Slate's WATCH box: Will watch live / Will watch recorded / Watched live / Watched recorded, then Whole game / 2H only / 4Q only, then Stay away / The one bet): "add like 3rd quarter or 1st half 1st quarter usual stuff like that".
-
-What to build (`src/slate/marks.ts`, `MarksSpot.tsx`, `WatchMark.tsx`): four more parts in the `part` group, `1H`, `1Q`, `2Q`, `3Q`, with those letters on the eyes, same rules as today's two (one part at a time, only beside a planned watch, "Whole game" clears it). Order in the box: Whole game, 1H only, 2H only, then 1Q only, 2Q only, 3Q only, 4Q only, on rows that do not make the box wider. Marks saved before this keep working.
-
-Tests (automatic): each new part can be set and cleared, replaces another part, shows its letters on the card's eyes and its words in the hover ("Will watch live · 3Q only"); a stored `part-2h` / `part-4q` still reads; the box is no wider than before.
-**Estimate:** build ~10–15 min · suite ~5 min
-
 ### CK-113 — Watch mark: "Live highlights" (the game is on, but only half watched)
 **In short:** The Watch box gets "Will watch live highlights" and "Watched live highlights", for a game that is on the screen while you only look up now and then.
 **Batch:** Z

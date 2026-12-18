@@ -8,7 +8,7 @@ import { localNotesStore } from '../slate/notes';
 import { markDef, normalizeMarks } from '../slate/marks';
 import { Eyes, eyesState } from '../slate/MarksSpot';
 
-/** The game's watch mark, with the part (2H / 4Q) in words, or undefined when none is set. */
+/** The game's watch mark, with the part (a half / a quarter) in words, or undefined when none is set. */
 export function watchMark(marks: readonly string[] | undefined) {
   const set = normalizeMarks(marks).map((id) => markDef(id)!);
   const w = set.find((m) => m.group === 'watch');
