@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-18 — Batch Z: CK-112, CK-113
+Built: CK-112 (v1.163.0): the Watch box's part choice now has Whole game, 1H only, 2H only on one row and 1Q only, 2Q only, 3Q only, 4Q only on the next. Same rules as before: one part at a time, only beside a planned watch, Whole game clears it. The letters show on the card's eyes and the words in the hover ("Will watch live · 3Q only"). The box stays 236 px wide and no button's words spill out. Marks saved before (2H / 4Q) still read.
+CK-113 (v1.164.0): "Will watch live highlights" and "Watched live highlights" are a third row in the Watch box. On the card they are half-closed white eyes: an outline for planned, filled with the green tick for watched. The hover adds "Live highlights: the game is on, you look up now and then", and so do the menu buttons and the read-only eyes on calendars and lists. A part can sit beside the planned one and is cleared when it becomes watched.
+Different from the spec / choices made without asking: the gauntlet Slate kit gets both items only after its calendarkit pin moves (a gauntlet item). The quarter buttons have slightly less side padding so four fit in a row. The highlights pair is a third row under the four existing watch buttons, which makes the box a little taller.
+Tests: unit ck112 (6), ck113 (5); e2e ck112 (2 × 2 widths), ck113 (2 × 2 widths, pixel check against the other four states, picture in test-output/ck113). All failed on the old code. Full check: check-version, lint (.claude worktrees ignored), check-shared, unit 155 files / 1158 passed, build, e2e 4 shards 945 passed / 0 failed, perf 7/7.
+Blocked: none. Ideas added: none. Still waiting: no other batch.
+Check by hand: whether the half-closed eyes read as "half watching" to you (looks can't be automated).
+
 ## 2026-12-17 — Batch Y: CK-111
 Built: CK-111 (v1.162.0): Shift + click on a game adds it to the selection, Shift + click on a selected game takes it out, and the selection is the box's own (same outline, bar, Copy, Copy link, Zoom on these days, Ctrl+C, Esc). It works on every page that has the box: team calendar (month, 1 week, 2 weeks), Team List, League List, league week view, Slate, and the Cup schedule (league and team list). A box and Shift + clicks mix. A Shift + click never opens the game, team or link under it, opens no new window and selects no text. It is one piece of code with the box (useMarqueeSelection), so a new box action reaches both.
 Different from the spec / choices made without asking: a Shift + click on a button inside a game (eyes, ⇄, share) also selects the game instead of pressing the button; only text fields keep their own Shift + click. On the team calendar a Shift + clicked game brings its day into "Zoom on these days", as a box around it would.
