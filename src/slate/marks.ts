@@ -1,4 +1,4 @@
-// A game's marks on the Slate: watch it (planned or watched, live or recorded, the whole game or a half / quarter),
+// A game's marks on the Slate: watch it (planned or watched, live, recorded or live highlights, the whole game or a half / quarter),
 // stay away from it, the one bet on it. Saved with the game's note (notes.ts, `marks`), so they follow the game
 // wherever its note goes. MARKS is the one list: a mark is added or renamed here and nowhere else.
 
@@ -13,15 +13,24 @@ export interface MarkDef {
   /** watch: watched (filled with a tick) rather than planned (open, outlined); recorded (a small dot) rather than live */
   watched?: boolean;
   recorded?: boolean;
+  /** watch: live highlights — the game is on, you look up now and then (CK-113; half-closed eyes, live colour) */
+  highlights?: boolean;
+  /** what the mark means in plain words, added to the hover */
+  tip?: string;
   /** part: the letters drawn on the eyes */
   letters?: string;
 }
+
+/** CK-113: what live highlights means, in the hover. */
+export const HIGHLIGHTS_TIP = 'Live highlights: the game is on, you look up now and then';
 
 export const MARKS: readonly MarkDef[] = [
   { id: 'will-live', group: 'watch', label: 'Will watch live' },
   { id: 'will-rec', group: 'watch', label: 'Will watch recorded', recorded: true },
   { id: 'watched-live', group: 'watch', label: 'Watched live', watched: true },
   { id: 'watched-rec', group: 'watch', label: 'Watched recorded', watched: true, recorded: true },
+  { id: 'will-hl', group: 'watch', label: 'Will watch live highlights', highlights: true, tip: HIGHLIGHTS_TIP },
+  { id: 'watched-hl', group: 'watch', label: 'Watched live highlights', watched: true, highlights: true, tip: HIGHLIGHTS_TIP },
   // the parts: the halves (the menu's first row, after Whole game), then the quarters (its second row), CK-112
   { id: 'part-1h', group: 'part', label: '1H only', letters: '1H' },
   { id: 'part-2h', group: 'part', label: '2H only', letters: '2H' },
@@ -72,8 +81,15 @@ export const wholeGame = (marks: readonly string[] | undefined) => normalizeMark
 /** The marks in words, for the hover: "Will watch live · 2H only · Stay away" ('' with none). */
 export const markWords = (marks: readonly string[] | undefined) => normalizeMarks(marks).map((id) => BY_ID.get(id)!.label).join(' · ');
 
+/** The hover: the marks in words, then what a mark with a tip means on its own line (CK-113). */
+export function markTitle(marks: readonly string[] | undefined): string {
+  const ids = normalizeMarks(marks);
+  const tips = ids.map((id) => BY_ID.get(id)!.tip).filter(Boolean);
+  return [markWords(ids), ...tips].filter(Boolean).join('\n');
+}
+
 /** One icon of the spot: the eyes (watch, with the part's letters on them), the crossed circle, the target. */
-export type MarkIcon = { kind: 'eyes'; watched: boolean; recorded: boolean; letters?: string } | { kind: 'away' } | { kind: 'bet' } | { kind: 'more'; n: number };
+export type MarkIcon = { kind: 'eyes'; watched: boolean; recorded: boolean; highlights?: boolean; letters?: string } | { kind: 'away' } | { kind: 'bet' } | { kind: 'more'; n: number };
 
 /** The set marks as icons, in MARKS order (the part is drawn on the eyes, not as an icon of its own). */
 export function markIcons(marks: readonly string[] | undefined): MarkIcon[] {
@@ -81,7 +97,7 @@ export function markIcons(marks: readonly string[] | undefined): MarkIcon[] {
   const part = cur.find((m) => m.group === 'part');
   const out: MarkIcon[] = [];
   for (const m of cur) {
-    if (m.group === 'watch') out.push({ kind: 'eyes', watched: !!m.watched, recorded: !!m.recorded, letters: part?.letters });
+    if (m.group === 'watch') out.push({ kind: 'eyes', watched: !!m.watched, recorded: !!m.recorded, ...(m.highlights ? { highlights: true } : {}), letters: part?.letters });
     else if (m.group === 'away') out.push({ kind: 'away' });
     else if (m.group === 'bet') out.push({ kind: 'bet' });
   }

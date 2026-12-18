@@ -14,7 +14,7 @@ export function watchMark(marks: readonly string[] | undefined) {
   const w = set.find((m) => m.group === 'watch');
   if (!w) return undefined;
   const part = set.find((m) => m.group === 'part');
-  return { watched: !!w.watched, recorded: !!w.recorded, label: part ? `${w.label} · ${part.label}` : w.label };
+  return { watched: !!w.watched, recorded: !!w.recorded, ...(w.highlights ? { highlights: true } : {}), label: (part ? `${w.label} · ${part.label}` : w.label) + (w.tip ? `\n${w.tip}` : '') };
 }
 
 /** Calendar cells: the spots tried in order (CSS data-place); the first over nothing wins. None (a phone's tiny cell
@@ -62,8 +62,8 @@ export function WatchMark({ gameId }: { gameId: string }) {
   }, [on]);
   if (!w) return null;
   return (
-    <span ref={el} className="ck-watch-mark" data-testid="watch-mark" data-state={eyesState(w.watched, w.recorded)} data-tip={w.label} aria-label={w.label} role="img">
-      <Eyes watched={w.watched} recorded={w.recorded} />
+    <span ref={el} className="ck-watch-mark" data-testid="watch-mark" data-state={eyesState(w.watched, w.recorded, false, w.highlights)} data-tip={w.label} aria-label={w.label} role="img">
+      <Eyes watched={w.watched} recorded={w.recorded} highlights={w.highlights} />
     </span>
   );
 }

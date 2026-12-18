@@ -16,26 +16,49 @@ const GOLD = '#f4b740';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { popScale } from './popScale';
-import { MARKS, markIcons, markWords, partAllowed, shownIcons, toggleMark, WHOLE_GAME, wholeGame, type MarkDef, type MarkIcon } from './marks';
+import { MARKS, markIcons, markTitle, markWords, partAllowed, shownIcons, toggleMark, WHOLE_GAME, wholeGame, type MarkDef, type MarkIcon } from './marks';
 import type { GameNote, SlateNotes } from './notes';
 
 /** The cartoon eyes, one look per watch state (CK-80), each told apart at a glance at the card's size: the colour says
     how (white = live, red = recorded, with a red-ringed REC dot), the shape says when (open outlines = planned, filled
     with a green tick = watched); the part's letters ("2H" / "4Q") under them. Unset (`faint`): the planned-live look,
     drawn very faint (CSS). Our own drawing (no emoji: the same everywhere, in images too). */
-export type EyesState = 'none' | 'will-live' | 'will-rec' | 'watched-live' | 'watched-rec';
-export const eyesState = (watched: boolean, recorded: boolean, faint = false): EyesState => (faint ? 'none' : `${watched ? 'watched' : 'will'}-${recorded ? 'rec' : 'live'}`);
-export function Eyes({ watched = false, recorded = false, letters, faint = false, big = false }: { watched?: boolean; recorded?: boolean; letters?: string; faint?: boolean; /** on the card: 24 px tall (CK-72); the menu's stay 18 */ big?: boolean }) {
+export type EyesState = 'none' | 'will-live' | 'will-rec' | 'watched-live' | 'watched-rec' | 'will-hl' | 'watched-hl';
+export const eyesState = (watched: boolean, recorded: boolean, faint = false, highlights = false): EyesState =>
+  faint ? 'none' : `${watched ? 'watched' : 'will'}-${highlights ? 'hl' : recorded ? 'rec' : 'live'}`;
+
+/** CK-113 live highlights: an eye's lower part under a flat lid at LID_Y (half-closed), as one closed path. */
+const LID_Y = 7.4;
+const RX = 5.2;
+const RY = 6.6;
+function lowerEye(cx: number) {
+  const dx = RX * Math.sqrt(1 - ((LID_Y - 8) / RY) ** 2);
+  return `M${(cx - dx).toFixed(2)} ${LID_Y} A${RX} ${RY} 0 1 0 ${(cx + dx).toFixed(2)} ${LID_Y} Z`;
+}
+export function Eyes({ watched = false, recorded = false, highlights = false, letters, faint = false, big = false }: { watched?: boolean; recorded?: boolean; /** CK-113: half-closed, live colour */ highlights?: boolean; letters?: string; faint?: boolean; /** on the card: 24 px tall (CK-72); the menu's stay 18 */ big?: boolean }) {
   const c = recorded ? RED : INK;
   return (
-    <svg className={`ck-mark-eyes${faint ? ' ck-mark-faint' : ''}${watched ? ' ck-mark-watched' : ''}`} viewBox="0 0 30 18" width={big ? 40 : 30} height={big ? 24 : 18} aria-hidden="true" data-mark="eyes" data-state={eyesState(watched, recorded, faint)} data-watched={watched || undefined} data-recorded={recorded || undefined} data-letters={letters}>
-      {/* two tall eyes leaning together: planned = open outlines, the pupils glancing up and to the side; watched = filled, the pupils dark */}
-      <ellipse cx="8.5" cy="8" rx="5.2" ry="6.6" fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} />
-      <ellipse cx="19.5" cy="8" rx="5.2" ry="6.6" fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} />
-      <circle cx={watched ? 9 : 10.2} cy={watched ? 8.6 : 6.4} r="2.3" fill={watched ? DARK : c} />
-      <circle cx={watched ? 20 : 21.2} cy={watched ? 8.6 : 6.4} r="2.3" fill={watched ? DARK : c} />
-      {!watched && <circle cx="10.9" cy="5.6" r="0.7" fill={DARK} />}
-      {!watched && <circle cx="21.9" cy="5.6" r="0.7" fill={DARK} />}
+    <svg className={`ck-mark-eyes${faint ? ' ck-mark-faint' : ''}${watched ? ' ck-mark-watched' : ''}`} viewBox="0 0 30 18" width={big ? 40 : 30} height={big ? 24 : 18} aria-hidden="true" data-mark="eyes" data-state={eyesState(watched, recorded, faint, highlights)} data-watched={watched || undefined} data-recorded={recorded || undefined} data-highlights={highlights || undefined} data-letters={letters}>
+      {highlights ? (
+        <>
+          {/* CK-113 live highlights: half-closed — the lower half under a flat, thick lid, the pupils low and half hidden */}
+          <path d={lowerEye(8.5)} fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} strokeLinejoin="round" />
+          <path d={lowerEye(19.5)} fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} strokeLinejoin="round" />
+          <circle cx="8.5" cy="10.4" r="2.1" fill={watched ? DARK : c} />
+          <circle cx="19.5" cy="10.4" r="2.1" fill={watched ? DARK : c} />
+          <path d={`M2.6 ${LID_Y} H14.4 M13.6 ${LID_Y} H25.4`} stroke={c} strokeWidth="2.4" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          {/* two tall eyes leaning together: planned = open outlines, the pupils glancing up and to the side; watched = filled, the pupils dark */}
+          <ellipse cx="8.5" cy="8" rx="5.2" ry="6.6" fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} />
+          <ellipse cx="19.5" cy="8" rx="5.2" ry="6.6" fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} />
+          <circle cx={watched ? 9 : 10.2} cy={watched ? 8.6 : 6.4} r="2.3" fill={watched ? DARK : c} />
+          <circle cx={watched ? 20 : 21.2} cy={watched ? 8.6 : 6.4} r="2.3" fill={watched ? DARK : c} />
+          {!watched && <circle cx="10.9" cy="5.6" r="0.7" fill={DARK} />}
+          {!watched && <circle cx="21.9" cy="5.6" r="0.7" fill={DARK} />}
+        </>
+      )}
       {watched && <path d="M22.3 13.4 l2.8 2.8 l4.6 -5.8" fill="none" stroke={DARK} strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />}
       {watched && <path d="M22.3 13.4 l2.8 2.8 l4.6 -5.8" fill="none" stroke={GREEN} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />}
       {recorded && <circle cx="2.4" cy="14.6" r="2.6" fill={RED} stroke={INK} strokeWidth="1.1" />}
@@ -70,7 +93,7 @@ export const BetIcon = ({ size = 18 }: { size?: number }) => (
 const SMALL = 14;
 
 function Icon({ i, small }: { i: MarkIcon; small: boolean }) {
-  if (i.kind === 'eyes') return <Eyes watched={i.watched} recorded={i.recorded} letters={i.letters} big />;
+  if (i.kind === 'eyes') return <Eyes watched={i.watched} recorded={i.recorded} highlights={i.highlights} letters={i.letters} big />;
   if (i.kind === 'away') return <AwayIcon size={small ? SMALL : undefined} />;
   if (i.kind === 'bet') return <BetIcon size={small ? SMALL : undefined} />;
   return (
@@ -94,7 +117,7 @@ export function MarkIcons({ marks, small = false }: { marks?: readonly string[];
 /** The marks column's eyes (CK-91): the watch state at the card's size, the faint pair when no watch is set. */
 function ColumnEyes({ marks }: { marks: readonly string[] }) {
   const eyes = markIcons(marks).find((i) => i.kind === 'eyes');
-  return eyes?.kind === 'eyes' ? <Eyes watched={eyes.watched} recorded={eyes.recorded} letters={eyes.letters} big /> : <Eyes faint big />;
+  return eyes?.kind === 'eyes' ? <Eyes watched={eyes.watched} recorded={eyes.recorded} highlights={eyes.highlights} letters={eyes.letters} big /> : <Eyes faint big />;
 }
 
 /** The marks column's top line (CK-91): stay away and the one bet, small, when set. */
@@ -113,7 +136,7 @@ export function SideMarks({ marks }: { marks?: readonly string[] }) {
 
 /** A mark's icon in the menu. */
 function MenuIcon({ m }: { m: MarkDef }) {
-  if (m.group === 'watch') return <Eyes watched={m.watched} recorded={m.recorded} />;
+  if (m.group === 'watch') return <Eyes watched={m.watched} recorded={m.recorded} highlights={m.highlights} />;
   if (m.group === 'away') return <AwayIcon />;
   if (m.group === 'bet') return <BetIcon />;
   return null;
@@ -128,6 +151,7 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
   const menu = useRef<HTMLDivElement>(null);
   const marks = note.marks ?? [];
   const words = markWords(marks);
+  const title = markTitle(marks);
   const set = (next: string[]) => store.set(gameId, { marks: next.length ? next : undefined }, true);
   // under the spot, its right edge on the spot's, kept inside the window
   useLayoutEffect(() => {
@@ -177,7 +201,7 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
   const group = (g: MarkDef['group']) => MARKS.filter((m) => m.group === g);
   const canPart = partAllowed(marks);
   const btn = (m: MarkDef) => (
-    <button key={m.id} type="button" className="ck-mark-opt" data-testid={`mark-${m.id}`} aria-pressed={marks.includes(m.id)} onClick={() => set(toggleMark(marks, m.id))}>
+    <button key={m.id} type="button" className="ck-mark-opt" data-testid={`mark-${m.id}`} aria-pressed={marks.includes(m.id)} title={m.tip} onClick={() => set(toggleMark(marks, m.id))}>
       <MenuIcon m={m} />
       <span>{m.label}</span>
     </button>
@@ -197,7 +221,7 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
         data-capture-exclude={marks.length ? undefined : 'true'}
         data-marks={marks.join(' ') || undefined}
         data-away={marks.includes('stay-away') || undefined}
-        title={words || 'Mark this game: watch it, stay away, the one bet'}
+        title={title || 'Mark this game: watch it, stay away, the one bet'}
         aria-label={`Marks for ${label}: ${words || 'none'}`}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -235,7 +259,7 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
 export function MarksStatic({ marks }: { marks?: readonly string[] }) {
   if (!marks?.length) return null;
   return (
-    <span className="ck-marks ck-marks-static" data-testid="marks-spot" data-marks={marks.join(' ')} data-away={marks.includes('stay-away') || undefined} title={markWords(marks)}>
+    <span className="ck-marks ck-marks-static" data-testid="marks-spot" data-marks={marks.join(' ')} data-away={marks.includes('stay-away') || undefined} title={markTitle(marks)}>
       <MarkIcons marks={marks} small />
     </span>
   );

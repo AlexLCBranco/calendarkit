@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-18
+- CK-113 — Watch mark: "Live highlights" (v1.164.0)
+  The Watch box has "Will watch live highlights" and "Watched live highlights", drawn as half-closed white eyes (outline planned, filled with the tick watched); the hover says "Live highlights: the game is on, you look up now and then".
 - CK-112 — Watch marks: every half and every quarter (v1.163.0)
   A game's Watch box now offers Whole game, 1H only, 2H only on one row and 1Q only to 4Q only on the next; the pick shows as letters on the card's eyes and in the hover.
 
