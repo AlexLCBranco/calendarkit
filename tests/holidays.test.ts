@@ -58,6 +58,18 @@ describe('the season on show (2026-27 feed)', () => {
     expect(labels('2026-12-25')).toEqual(['Christmas']);
     expect(bigDayOf(data, '2026-12-25')).toEqual({ label: 'Christmas', tip: 'Christmas Day: the whole country watches these games' });
   });
+  it('Christmas Eve (CK-118): Dec 24 of both years, with the no-games sentence; not a federal holiday', () => {
+    for (const date of ['2026-12-24', '2027-12-24']) {
+      expect(data.byDate.get(date)?.length ?? 0, date).toBe(0);
+      expect(bigDayOf(data, date), date).toEqual({ label: 'Christmas Eve', tip: 'Christmas Eve: the NBA plays no games tonight, everybody is at home' });
+    }
+    expect(usHolidays(2026).some((h) => h.label === 'Christmas Eve')).toBe(false);
+  });
+  it('a game on Dec 24: the label stays, the sentence no longer says "plays no games"', () => {
+    const g = data.byDate.get('2026-12-23')![0]!;
+    const withGame = { ...data, byDate: new Map(data.byDate).set('2026-12-24', [{ ...g, dateEt: '2026-12-24' }]) };
+    expect(bigDayOf(withGame, '2026-12-24')).toEqual({ label: 'Christmas Eve', tip: 'Christmas Eve: everybody is at home' });
+  });
   it('MLK Day, Thanksgiving, the trade deadline (added by hand)', () => {
     expect(labels('2027-01-18')).toEqual(['MLK Day']);
     expect(labels('2026-11-26')).toEqual(['Thanksgiving']);

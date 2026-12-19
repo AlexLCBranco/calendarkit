@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-118 — "Christmas Eve" is marked on Dec 24
-**In short:** Dec 24 carries a "Christmas Eve" label wherever days are labelled, saying it is a day with no NBA games.
-**Batch:** A
-Owner, 2026-12-19: the empty Thu 24 column of the league week calendar "should have the christmas eve label its a day with no games". src/data/holidays.ts: add Christmas Eve (Dec 24 every year) as a date that matters, not as a federal holiday, with the sentence "Christmas Eve: the NBA plays no games tonight, everybody is at home". It shows everywhere a day's label shows (week view day head, team calendars, lists, Slate, CK-36 click to that day's Slate). If the feed ever has a game on Dec 24, the label stays and the sentence drops "plays no games". The header's countdown chip ("Christmas in 7 days") keeps counting to Christmas, never to Christmas Eve.
-**Tests:** unit: bigDayOf gives "Christmas Eve" for Dec 24 in 2026 and 2027, with the no-games sentence when the day has no games; the countdown still targets Dec 25. e2e: the Thu 24 column of the Dec 18–24, 2026 week shows the label.
-
 ### CK-119 — The game menu button is a small chevron, not three dots
 **In short:** The "⋯" button on a Slate card (the one that opens Player props and the injury links) becomes a small down arrow in a thin box; what it opens does not change.
 **Batch:** B

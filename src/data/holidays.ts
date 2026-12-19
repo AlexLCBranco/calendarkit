@@ -63,7 +63,12 @@ export const EXTRA_DAYS: Record<string, { date: string; label: string; why: stri
   ],
 };
 
+/** Dec 24: a date that matters, not a federal holiday (so not in HOLIDAYS). */
+const XMAS_EVE = 'Christmas Eve';
+
 const WHY = {
+  xmasEve: 'Christmas Eve: the NBA plays no games tonight, everybody is at home',
+  xmasEveGames: 'Christmas Eve: everybody is at home',
   opening: 'Opening night: the first games of the new season',
   xmasGames: 'Christmas Day: the whole country watches these games',
   mlkGames: 'MLK Day: a holiday for Martin Luther King Jr., with NBA games from lunch until night',
@@ -98,6 +103,7 @@ export function bigDays(data: CalendarData): Map<string, BigDay[]> {
 
   const first = data.dates[0];
   if (first) nba(first, 'Opening night', WHY.opening);
+  if (start) for (const y of [start, start + 1]) nba(`${y}-12-24`, XMAS_EVE, data.byDate.get(`${y}-12-24`)?.length ? WHY.xmasEveGames : WHY.xmasEve);
   const xmas = `${start}-12-25`;
   if (data.byDate.get(xmas)?.length) nba(xmas, 'Christmas', WHY.xmasGames);
   const mlk = nthWeekday(start + 1, 1, 1, 3);
@@ -167,11 +173,13 @@ export const NEXT_BIG_DAY_WITHIN = 14;
 /**
  * The next big day after `today` (today included) that is not among `shown`, when it is NEXT_BIG_DAY_WITHIN days or
  * fewer away: its date, label ("MLK Day", or two joined by " · ") and day count; else undefined. Only the next one.
+ * Never Christmas Eve: the count goes to Christmas (CK-118).
  */
 export function nextBigDay(data: CalendarData, today: string, shown: readonly string[]): { date: string; label: string; days: number } | undefined {
   const skip = new Set(shown);
   let best: string | undefined;
-  for (const date of bigDays(data).keys()) {
+  for (const [date, marks] of bigDays(data)) {
+    if (marks.every((d) => d.label === XMAS_EVE)) continue;
     const n = daysUntil(today, date);
     if (n < 0 || n > NEXT_BIG_DAY_WITHIN || skip.has(date)) continue;
     if (!best || date < best) best = date;

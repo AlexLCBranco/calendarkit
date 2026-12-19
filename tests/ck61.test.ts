@@ -35,6 +35,13 @@ describe('nextBigDay', () => {
     expect(nextBigDay(data, '2026-12-11', week('2026-12-11'))).toEqual({ date: '2026-12-25', label: 'Christmas', days: 14 });
   });
 
+  it('counts to Christmas, never to Christmas Eve (CK-118)', () => {
+    // Dec 15 with Dec 15–21 on screen: both Dec 24 and 25 are ahead
+    expect(nextBigDay(data, '2026-12-15', week('2026-12-15'))).toEqual({ date: '2026-12-25', label: 'Christmas', days: 10 });
+    // Christmas Eve itself, on a week further on
+    expect(nextBigDay(data, '2026-12-24', week('2026-12-26'))).toEqual({ date: '2026-12-25', label: 'Christmas', days: 1 });
+  });
+
   it('a past big day is never announced', () => {
     expect(nextBigDay(data, '2026-12-26', week('2026-12-30'))?.date).not.toBe('2026-12-25');
   });

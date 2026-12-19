@@ -123,6 +123,7 @@ export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = f
       {night.games.length === 0 && (
         <p className="ck-empty ck-no-games" data-testid="no-games" data-day={date}>
           {tvOnly ? 'No national TV games' : 'No games'} on {dateFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`))}
+          <BigDayLabel data={data} date={date} className=" ck-bigday-slate" plain />
         </p>
       )}
       <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={slateVars(cols, cup, !!markCol)}>

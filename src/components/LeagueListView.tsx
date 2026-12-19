@@ -129,7 +129,7 @@ export function LeagueListView({ data, date, onSelectDate, tvOnly, size, now, to
       )}
       <WeekStrip {...strip} selected={shown} today={today} onPick={pick} />
       <div className="ck-llist" ref={scroller} data-testid="league-list" data-select-scroller>
-        {(!day || !day.games.length) && <NoGames date={shown} today={today} tvOnly={tvOnly} />}
+        {(!day || !day.games.length) && <NoGames data={data} date={shown} today={today} tvOnly={tvOnly} />}
         {day && day.games.length > 0 && <ListDaySection key={day.date} day={day} data={data} compact={compact} fatigueSlots={size.width >= FATIGUE_SLOTS_MIN_WIDTH} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} series />}
       </div>
       {legend && <FatigueLegend component={size.width >= FATIGUE_SLOTS_MIN_WIDTH} />}
@@ -137,12 +137,13 @@ export function LeagueListView({ data, date, onSelectDate, tvOnly, size, now, to
   );
 }
 
-/** A day of the season without games (or without TV games under the filter). */
-export function NoGames({ date, today, tvOnly }: { date: string; today: string; tvOnly: boolean }) {
+/** A day of the season without games (or without TV games under the filter), with its big-day label (CK-118: "Christmas Eve"). */
+export function NoGames({ data, date, today, tvOnly }: { data: CalendarData; date: string; today: string; tvOnly: boolean }) {
   const what = tvOnly ? 'No national TV games' : 'No games';
   return (
     <p className="ck-empty ck-no-games" data-testid="no-games" data-day={date}>
       {date === today ? `${what} today` : `${what} on ${fmtDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}`}
+      <BigDayLabel data={data} date={date} className=" ck-bigday-head" />
     </p>
   );
 }
