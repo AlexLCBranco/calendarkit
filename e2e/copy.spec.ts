@@ -41,7 +41,8 @@ const MEASURE = `(root) => {
   add('score', '.ck-score, .ck-mscore:not(:empty)'); // the week view's score slots are empty before the game
   add('b2b', '.ck-b2b-label, .ck-b2b-mark, .ck-b2b-opp, .ck-fm-n2, .ck-fx-b2b:not(:empty)'); // the Fatigue component's badge
   add('b2b', '.ck-fm-n1', 1); // league views' 1st night: the yellow ring around the tricode
-  add('tif', '.ck-tif, .ck-fx-chip');
+  // not the legend's chip: html-to-image draws text at floor(size) - 0.1 px (10.56 → 9.9), so after the legend's text it sits further left
+  add('tif', '.ck-tif, .ck-fx .ck-fx-chip');
   add('leg', '.ck-fx .ck-fx-leg'); // the badges' leg dots (not the legend's: 3 px, read too faintly on Linux)
   add('tv', '.ck-tv, .ck-tv-pill, .ck-tv-name');
   add('rest', '.ck-rest-row .ck-date, .ck-rest');

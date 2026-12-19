@@ -90,6 +90,7 @@ test('League List: every final game shows "AWAY a @ h HOME", winner bold', async
 }
 
 test('Team Calendar: every team with a final game, every final cell; scale printed', async ({ page }, info) => {
+  test.setTimeout(240_000); // every final game of the season, twice: 45 s alone on Dec 19, and it grows each night
   await open(page, '?view=team&layout=calendar&team=BOS');
   const all = await finals(page);
   const scale = await page.locator('.ck-team-grid').getAttribute('data-scale');
