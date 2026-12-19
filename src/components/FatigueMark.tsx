@@ -14,16 +14,17 @@ export const FATIGUE_LEGEND_H = 22;
  * The tricode with its fatigue marks; `className` joins the mark's own (e.g. the week view's ck-mtri-text).
  * `component`: the Fatigue component is shown for this team (League List on desktop, 1-week view) — then the tricode
  * drops its plane (the component's plane means "away") and its yellow fill / outline (the badge and
- * its leg dot say it); the 3-in-4 underline and the tooltip stay.
+ * its leg dot say it); the 3-in-4 underline and the tooltip stay. `underline` false: no underline either (the league
+ * week calendar, where only the "3in4" chip says it: CK-117).
  */
-export function FatigueMark({ f, className = '', component = false, children }: { f?: TeamFatigue; className?: string; component?: boolean; children: ReactNode }) {
+export function FatigueMark({ f, className = '', component = false, underline = true, children }: { f?: TeamFatigue; className?: string; component?: boolean; underline?: boolean; children: ReactNode }) {
   if (!f) return <span className={className || undefined}>{children}</span>;
   const n2 = !component && f.nights.includes(2);
   const n1 = !component && !n2 && f.nights.includes(1);
   const plane = !component;
   return (
     <span
-      className={`ck-fm${n2 ? ' ck-fm-n2' : ''}${n1 ? ' ck-fm-n1' : ''}${f.tif ? ` ck-fm-tif ck-fm-tif-${f.tif.position}` : ''}${className ? ` ${className}` : ''}`}
+      className={`ck-fm${n2 ? ' ck-fm-n2' : ''}${n1 ? ' ck-fm-n1' : ''}${f.tif && underline ? ` ck-fm-tif ck-fm-tif-${f.tif.position}` : ''}${className ? ` ${className}` : ''}`}
       data-tif={f.tif?.position}
       data-tip={f.tip}
       data-tip-days={f.days}
@@ -41,6 +42,13 @@ export function FatigueMark({ f, className = '', component = false, children }: 
     </span>
   );
 }
+
+/** The league week calendar's legend (CK-117): only the marks its lines have. */
+export const WeekLegend = () => (
+  <div className="ck-fm-legend ck-fx-legend" data-testid="fatigue-legend">
+    <B2BBadge leg={1} /> back-to-back, 1st night (again tomorrow) · <B2BBadge leg={2} /> 2nd night (played yesterday) · <span className="ck-fx-chip">3in4</span> 3 games in 4 days
+  </div>
+);
 
 /**
  * "■ 2nd night · ▢ 1st night · ✈ changed cities · 3-in-4", each key drawn like its mark. `component`: the views with the

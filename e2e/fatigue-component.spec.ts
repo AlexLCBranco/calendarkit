@@ -120,9 +120,7 @@ for (const size of SIZES) {
           if (a!.right > h!.left - 4) bad.push(`${l.dataset.gameId} components too close`);
           const cell = l.closest('.ck-month-cell')!.getBoundingClientRect();
           if (h!.bottom > cell.bottom + 0.5 || h!.right > cell.right + 0.5) bad.push(`${l.dataset.gameId} outside its cell`);
-          for (const e of fx)
-            for (const i of [...e.querySelectorAll('.ck-fx-icon')].map((x) => x.getBoundingClientRect().left).reduce<number[][]>((p, x, k, all) => (k ? [...p, [all[k - 1]!, x]] : p), []))
-              if (!(i[0]! < i[1]!)) bad.push(`${l.dataset.gameId} icons out of order`);
+          if (l.querySelector('.ck-fx-icon, .ck-fx-rest')) bad.push(`${l.dataset.gameId} a picture or rest chip (CK-117)`);
         }
         const se = document.scrollingElement!;
         return { bad, n, widths: [...widths], scroll: se.scrollHeight - se.clientHeight, scale: document.querySelector<HTMLElement>('.ck-week-view')!.dataset.scale };
@@ -213,7 +211,8 @@ for (const size of SIZES) {
     const yellow = (sel: string) =>
       page.locator(sel).evaluateAll((els) => els.filter((e) => getComputedStyle(e).backgroundColor === 'rgb(245, 224, 66)' || (getComputedStyle(e).outlineStyle !== 'none' && getComputedStyle(e).outlineColor === 'rgb(245, 224, 66)')).length);
     const legend = page.getByTestId('fatigue-legend');
-    const FX = /^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · +home +away, earlier night first, tonight solid · 3in4 · 2nd 3 games in 4 days, tonight the 2nd · 4d since last game · 4d until next · 2d 2 days$/;
+    // the week view's legend: only what its lines draw (CK-117)
+    const FX = /^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · 3in4 3 games in 4 days$/;
     // League List (a component for each team) and the 1-week view (the component row)
     for (const search of ['?view=league&layout=list&date=2026-10-24', '?view=league&layout=calendar&date=2026-11-01']) {
       await open(page, size, search);
@@ -238,7 +237,7 @@ for (const size of SIZES) {
     expect(await page.locator('.ck-fm-n2, .ck-fm-n1').count()).toBeGreaterThan(3);
   });
 
-  test(`merged 3-in-4 chip ${size.width}×${size.height}: the season's widest ("7in11 · 2nd", BOS Feb 4, 2027) fits its slot; rows one line; compact "7in11" fits two under a line`, async ({ page }) => {
+  test(`merged 3-in-4 chip ${size.width}×${size.height}: the season's widest ("7in11 · 2nd", BOS Feb 4, 2027) fits its slot; rows one line; the week view has "3in4" only`, async ({ page }) => {
     const fit = (rowSel: string) =>
       page.evaluate((rowSel) => {
         const out: { chip: string; inside: boolean; fxW: number }[] = [];
@@ -262,10 +261,10 @@ for (const size of SIZES) {
     expect(chips.map((c) => c.chip)).toContain('7in11 · 2nd');
     for (const c of chips) expect(c.inside, c.chip).toBe(true);
     expect(new Set(chips.map((c) => c.fxW)).size).toBe(1);
-    // the week view: compact "7in11", both components under the line, apart; game text unchanged
+    // the week view: "3in4" only (CK-117), both components on / under the line, apart
     await open(page, size, '?view=league&layout=calendar&date=2027-02-04');
     chips = await fit('.ck-month-game');
-    expect(chips.map((c) => c.chip)).toContain('7in11');
+    expect([...new Set(chips.map((c) => c.chip))]).toEqual(['3in4']);
     for (const c of chips) expect(c.inside, c.chip).toBe(true);
     const row = await page.evaluate(() => {
       const bad: string[] = [];
@@ -284,9 +283,9 @@ for (const size of SIZES) {
     // so the busiest day is taller; then 1.1 at 1920 × 911 again — the one-row bar gives the week 34 px back; 1.05 since
     // every game shows its rest (2-day marks too), so nearly every line has a fatigue row
     // 1 at both sizes since CK-25: the pinned header leaves the week view 36 px less than the old one-row bar did;
-    // 1920 since CK-60: one line per game, the chips beside the teams (0.82, 9.02 px: width-bound)
+    // 1920 since CK-60: one line per game, the chips beside the teams (width-bound; 0.96 since CK-117, 0.82 before)
     const one = size.width >= 1920;
-    expect(row.scale).toBe(one ? '0.82' : '1');
-    expect(row.tri).toBe(one ? '9.02px' : '11px');
+    expect(row.scale).toBe(one ? '0.96' : '1');
+    expect(row.tri).toBe(one ? '10.56px' : '11px');
   });
 }

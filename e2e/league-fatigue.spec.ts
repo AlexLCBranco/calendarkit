@@ -84,7 +84,7 @@ for (const [name, search] of [
     // legend: visible, inside the window, under the grid / list
     const legend = page.getByTestId('fatigue-legend');
     // the view has the Fatigue component, and the legend explains it
-    await expect(legend).toHaveText(/^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · +home +away, earlier night first, tonight solid · 3in4 · 2nd 3 games in 4 days, tonight the 2nd · 4d since last game · 4d until next · 2d 2 days$/);
+    await expect(legend).toHaveText(/^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · 3in4 3 games in 4 days$/);
     // inside the window once the page rows have scrolled away (NAV_PATTERN.md)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const lb = (await legend.boundingBox())!;

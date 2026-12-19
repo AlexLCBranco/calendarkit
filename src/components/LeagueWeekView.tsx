@@ -10,9 +10,9 @@ import { finalScore, hasNationalTv, nationalTv, overtime, teamLabel, type Calend
 import { leagueWeek } from './calendarState';
 import { CopyButton } from './CopyButton';
 import { FX_COMPACT_EM, lineWidth, monthCellInner, oneLineScale, oneLineWidth, ROOMY_WIDTH, scaleLine, scaleOneLine, scoreFontFor, seasonHeights, timeGroups, weekScale } from './dayflow';
-import { hasFatigue, leagueFatigue, type TeamFatigue } from '../data/fatigue';
+import { hasLineMark, leagueFatigue, type TeamFatigue } from '../data/fatigue';
 import { Fatigue } from './Fatigue';
-import { FATIGUE_LEGEND_H, FatigueLegend, FatigueMark } from './FatigueMark';
+import { FATIGUE_LEGEND_H, FatigueMark, WeekLegend } from './FatigueMark';
 import { MatchLink, TeamLogo, type GameLink } from './GameCard';
 import { TeamLink } from '../slate/teamLink';
 import { LiveLabel, useLive } from '../slate/live';
@@ -40,7 +40,7 @@ function MonthTri({ team, fatigue, score, component }: { team: ScheduleGame['hom
   const label = teamLabel(team);
   return (
     <TeamLink teamId={team.teamId} className={`ck-mtri${score ? (score.win ? ' ck-win' : ' ck-loss') : ''}`} data-tricode={label}>
-      <FatigueMark f={fatigue} className="ck-mtri-text" component={component}>
+      <FatigueMark f={fatigue} className="ck-mtri-text" component={component} underline={false}>
         {label}
       </FatigueMark>
     </TeamLink>
@@ -50,7 +50,7 @@ function MonthTri({ team, fatigue, score, component }: { team: ScheduleGame['hom
 /** A score in its own slot (empty before the game, so the "@" stays put); `live`: a score so far (no winner yet). */
 const MonthScore = ({ score, live }: { score?: { n: number; win: boolean }; live?: number }) => <span className={`ck-mscore${score?.win ? ' ck-score-win' : ''}${live !== undefined ? ' ck-score-live' : ''}`}>{score?.n ?? live}</span>;
 
-/** A second row with each team's compact Fatigue component under its side, when either has any. */
+/** One game. Each team's marks (compact Fatigue component: B2B and "3in4" only, CK-117) when either has any; the rest is in the tricodes' tooltips. */
 export function MonthGameLine({ data, game: snapshotGame, gameLink }: { data: CalendarData; game: ScheduleGame; gameLink?: GameLink }) {
   // live scores (CK-21): final once ESPN has it finished; the score so far and LIVE while it is being played
   const { game, live } = useLive(snapshotGame);
@@ -62,7 +62,7 @@ export function MonthGameLine({ data, game: snapshotGame, gameLink }: { data: Ca
   const ot = fin && overtime(game);
   const away = fat?.get(game.awayTeam.teamId);
   const home = fat?.get(game.homeTeam.teamId);
-  const fx = hasFatigue(away) || hasFatigue(home);
+  const fx = hasLineMark(away) || hasLineMark(home);
   return (
     <li
       // national TV and Cup games are marked on the whole line (a bar at its left edge, a brighter line: week-view.css)
@@ -122,7 +122,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
   // height below the grid's top (measured; it doesn't depend on the scale, so no feedback loop).
   const fxGame = useMemo(() => {
     const fat = leagueFatigue(data);
-    return (g: ScheduleGame) => [...(fat.get(g.gameId)?.values() ?? [])].some(hasFatigue);
+    return (g: ScheduleGame) => [...(fat.get(g.gameId)?.values() ?? [])].some(hasLineMark);
   }, [data]);
   const { two: busiest, one: busiestOne } = useMemo(() => seasonHeights(data.byDate, timeZone, fxGame), [data, timeZone, fxGame]);
   const grid = useRef<HTMLDivElement>(null);
@@ -227,7 +227,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
           );
         })}
       </div>
-      <FatigueLegend component />
+      <WeekLegend />
     </section>
   );
 }

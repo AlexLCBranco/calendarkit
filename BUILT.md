@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-19
+- CK-117 — League week calendar: only B2B and 3-in-4 on a game's line (v1.168.0)
+  In Schedule › Calendar for all teams, a game's line shows only the teams, the yellow B2B mark and the 3in4 mark, with bigger team letters and logos; rest days, home or away and longer stretches are in the hover on a team.
 - CK-116 — The Slate kit lets the gauntlet make the "@" open both schedules (v1.167.0)
   Nothing changes on screen here: the Slate kit now has what the whiteboard needs so the "@" on its Slate can open the same "Both schedules" page (gauntlet GT-69 does the rest).
 

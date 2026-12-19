@@ -266,6 +266,10 @@
 .ck-week-view[data-line='one'] .ck-noscore {
   --ck-score: 0px;
 }
+/* the legend's two B2B keys at one height: on the baseline the first one's dot pushed it down, out of the line */
+.ck-week-view > .ck-fx-legend .ck-fx-b2b {
+  vertical-align: middle;
+}
 /* the legend under the grid: at the lines' size, on one line (its keys in em) */
 .ck-week-view[data-line='one'] > .ck-fm-legend {
   font-size: var(--ck-font);
@@ -273,24 +277,13 @@
   line-height: calc(var(--ck-font) * 16 / 11);
   margin-top: calc(var(--ck-font) * 6 / 11);
 }
-.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.1em;
-}
 .ck-week-view[data-line='one'] > .ck-fx-legend .ck-fx-b2b {
   height: 1.18em;
   padding: 0 0.27em;
   font-size: 0.91em;
-  vertical-align: -0.18em;
 }
-.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-chip,
-.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-rest {
+.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-chip {
   font-size: 0.82em;
-}
-.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-rest {
-  padding: 0 0.44em;
-  line-height: 1.44em;
 }
 
 /* National TV and Cup games: the whole line marked, not only the TV pill — a bar in the cell's padding at the line's

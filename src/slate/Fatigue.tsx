@@ -5,7 +5,8 @@
 // details: which leg, the other night's opponent, the 3-in-4 stretch and its days (data-tip-days, a strip).
 // A dot in the badge says which leg tonight is — beside the first B on the 1st night (they play again
 // tomorrow), beside the second B on the 2nd night (they played yesterday); it never flips with the column. The chip is
-// the merged 3-in-4 stretch: "4in6 · 2nd" (compact size: "4in6", see fatigue.css).
+// the merged 3-in-4 stretch: "4in6 · 2nd". The compact size (the league week calendar's lines) has the essentials only
+// (CK-117): the B2B badge and a "3in4" chip; nights, rest days and longer stretches ("4in6") are in its tooltip.
 // Few elements on purpose (every list row has two): a grid of at most 5 children, the icons drawn by CSS (fatigue.css).
 // A break (2+ days between game dates, rest.ts) — a teal badge with the days ("4d"): filled
 // when this game comes off the break, outlined when the break follows it; 2 days in a much quieter teal, so 3+ (abnormal
@@ -13,7 +14,7 @@
 // played Mon, Nov 4 @ PHI"). It takes no width: it sits in the B2B badge's
 // track when tonight isn't a back-to-back night, else in the 3-in-4 chip's; with both taken, a teal corner tick.
 
-import type { TeamFatigue } from '../data/fatigue';
+import { hasLineMark, plainTif, type TeamFatigue } from '../data/fatigue';
 import { mergedChip, mergedLabel, ordinal } from '../data/scheduleTags';
 import { restLines, restTier, shownGap, type RestFlag } from '../data/rest';
 
@@ -55,14 +56,16 @@ function label(team: string, f: TeamFatigue): string {
  * the tricode's mark already is one).
  */
 export function Fatigue({ f, team, size = 'full', badge = 'left', focusable = false, shortChip = false }: { f?: TeamFatigue; team: string; size?: 'full' | 'compact'; badge?: 'left' | 'right'; focusable?: boolean; shortChip?: boolean }) {
-  // `shortChip` — full size, but the chip shows the stretch only ("7in11", as compact does) and its
+  // `shortChip` — full size, but the chip shows the stretch only ("7in11") and its
   // track is narrower (the Slate's tight cards); tonight's place stays in the tooltip
   const pair = f?.pairs[0];
   const night = f?.nights[0];
-  const tick = !!f?.rest && !!pair && !!f.tif;
+  const tick = size === 'full' && !!f?.rest && !!pair && !!f.tif;
   const cls = `ck-fx ck-fx-${size}${badge === 'right' ? ' ck-fx-mirror' : ''}${shortChip && size === 'full' ? ' ck-fx-short' : ''}${tick ? ' ck-fx-has-tick' : ''}`;
-  if (!f || (!pair && !f.tif && !f.rest)) return <span className={`${cls} ck-fx-empty`} data-testid="fatigue" aria-hidden="true" />;
+  const compact = size === 'compact';
+  if (!f || (compact && !hasLineMark(f)) || (!pair && !f.tif && !f.rest)) return <span className={`${cls} ck-fx-empty`} data-testid="fatigue" aria-hidden="true" />;
   const m = f.tif?.merged;
+  const chip = compact ? plainTif(f)?.merged : m;
   return (
     <span
       className={cls}
@@ -81,12 +84,12 @@ export function Fatigue({ f, team, size = 'full', badge = 'left', focusable = fa
       {pair && night && (
         <>
           <B2BBadge leg={night} />
-          <NightIcon home={pair.code[0] === 'H'} tonight={night === 1} />
-          <NightIcon home={pair.code[1] === 'H'} tonight={night === 2} />
+          {!compact && <NightIcon home={pair.code[0] === 'H'} tonight={night === 1} />}
+          {!compact && <NightIcon home={pair.code[1] === 'H'} tonight={night === 2} />}
         </>
       )}
-      {m && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, m.position)}`}>{size === 'compact' || shortChip ? mergedLabel(m) : mergedChip(m)}</span>}
-      {f.rest && <RestChip rest={f.rest} slot={!pair ? 'b' : !m ? 'c' : 'tick'} />}
+      {chip && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, chip.position)}`}>{compact || shortChip ? mergedLabel(chip) : mergedChip(chip)}</span>}
+      {!compact && f.rest && <RestChip rest={f.rest} slot={!pair ? 'b' : !m ? 'c' : 'tick'} />}
     </span>
   );
 }

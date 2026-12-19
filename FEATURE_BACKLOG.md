@@ -6,16 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### CK-117 — League week calendar: only B2B and 3-in-4 on a game's line
-**In short:** In Schedule › Calendar for all teams, each game's line shows only the teams, the yellow B2B mark and the 3-in-4 mark; days of rest and the home and plane pictures are gone from the line.
-**Batch:** A
-Owner, 2026-12-19, on the week of Dec 18–24 ("this section of calendarkit is still trash maybe less information ... just the essentials just the b2b and the 3in4 thing no days rest and no plane/house images lets see how that looks"). It is a try: he judges it on the live site.
-- src/components/LeagueWeekView.tsx only. Kept on a line, per team: the B2B chip (1st night and 2nd night looks as today) and the 3-in-4 chip. Taken off the line: the days-of-rest chips ("2d", "3d", "4d", since last game and until next), the home and plane pictures, and the longer stretch chips ("4in6", "6in9", "7in11"). Claude chat read "the 3in4 thing" as 3-in-4 only; the report says so, so the owner can ask for the longer ones back.
-- Everything taken off stays in the line's hover, worded as today. TV, the live score, the note mark, the watch mark, selection and clicks are unchanged.
-- The legend under the calendar lists only what is still drawn.
-- Use the room: bigger team text and logos if the lines allow it without a day needing a scroll bar on the 15-game day (Dec 23) at the owner's full-size window. No other view changes (team calendar, lists, Slate keep their chips).
-**Tests:** e2e on the Dec 18–24, 2026 week: no rest chip, no home or plane picture and no 4in6/6in9/7in11 chip in the week view; B2B and 3in4 chips still there; the hover still names rest days and home/away; the legend has no line for a mark that is not drawn; the team calendar still shows its chips.
-
 ### CK-118 — "Christmas Eve" is marked on Dec 24
 **In short:** Dec 24 carries a "Christmas Eve" label wherever days are labelled, saying it is a day with no NBA games.
 **Batch:** A

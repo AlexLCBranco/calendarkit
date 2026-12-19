@@ -110,14 +110,13 @@ export function busiestDayHeight(byDate: Map<string, ScheduleGame[]>, timeZone?:
 
 // ---------------------------------------------------------------- one line per game
 
-/** Width of the compact Fatigue component in em of its font (fatigue.css, .ck-fx-compact: 2.6 + 1.15 + 1.15 + 3 + 3 × 0.15). */
-export const FX_COMPACT_EM = 8.35;
+/** Width of the compact Fatigue component in em of its font (fatigue.css, .ck-fx-compact: 2.6 + 0.15 + 2.8, the B2B badge and "3in4"). */
+export const FX_COMPACT_EM = 5.55;
 
 /**
  * One line per game, as wide as the day column: logo · gap · AWAY · fxSide · away chips · sgap · score · "@" · score ·
  * sgap · home chips · fxSide · HOME · gap · logo · pillGap · TV/OT. Every slot is reserved (an empty chip set keeps its
- * width), so the "@" is at one x down a day; 150 games of the 2026-27 season have both teams' full chip sets, so the
- * widest real line is this one. The score is at the tricodes' size (`score`: 3 tabular digits at 11 px, 21.3 px, plus
+ * width), so the "@" is at one x down a day and the widest real line is this one. The score is at the tricodes' size (`score`: 3 tabular digits at 11 px, 21.3 px, plus
  * rounding room; see scoreFontFor). Logos a little smaller than the two-row line's, since the line is width-bound.
  * `tri`: wider than the two-row line's, so the widest tricode keeps TRI_ROUNDING_ROOM at the drawn size.
  */
@@ -126,6 +125,9 @@ export const ONE_LINE: MonthLine = { ...MONTH_LINE, logo: 14, score: 22, fxSide:
 export const oneLineWidth = (L: MonthLine, scores = true) => 2 * (L.logo + L.gap + L.tri + (L.fxSide ?? 0) + FX_COMPACT_EM * L.fxFont + L.sgap + (scores ? L.score : 0)) + L.sep + L.pillGap + L.pill;
 /** Below this tricode size (px) the one-line game is too small to read: narrower windows keep the two-row line. */
 export const ONE_LINE_MIN_FONT = 8;
+/** The tricode size (px) the column's width must allow for the one-line game. Since CK-117 the line is shorter; with
+ * ONE_LINE_MIN_FONT alone, windows of 1500–1650 px would go from the two-row line's 11.5 px down to a one-line 8.5 px. */
+export const ONE_LINE_MIN_WIDTH_FONT = 9.35;
 
 /** ONE_LINE with every length times `s` (`labelLine` is a ratio: kept). */
 export const scaleOneLine = (s: number): MonthLine => Object.fromEntries(Object.entries(ONE_LINE).map(([k, v]) => [k, k === 'labelLine' ? v : v * s])) as MonthLine;
@@ -133,13 +135,14 @@ export const scaleOneLine = (s: number): MonthLine => Object.fromEntries(Object.
 /**
  * One-line scale for a day cell's inner size (px): the largest (0.01 steps, at most WEEK_SCALE_MAX) where the widest line
  * fills the cell's width (1 px kept for rounding) and the season's busiest day (`busiest`, at ONE_LINE, scale 1) fits the
- * height below the day header. Undefined when that puts the tricodes under ONE_LINE_MIN_FONT (the two-row line then).
+ * height below the day header. Undefined when that puts the tricodes under ONE_LINE_MIN_FONT, or the width alone under
+ * ONE_LINE_MIN_WIDTH_FONT (the two-row line then).
  */
 export function oneLineScale(innerWidth: number, innerHeight: number, busiest: number): number | undefined {
   const byWidth = (innerWidth - 1) / oneLineWidth(ONE_LINE);
   const byHeight = busiest > 0 ? (innerHeight - WEEK_HEAD_H) / busiest : Infinity;
   const s = Math.min(WEEK_SCALE_MAX, Math.floor(Math.min(byWidth, byHeight) * 100 + 1e-9) / 100);
-  return s * ONE_LINE.font >= ONE_LINE_MIN_FONT ? s : undefined;
+  return s * ONE_LINE.font >= ONE_LINE_MIN_FONT && (Math.floor(byWidth * 100 + 1e-9) / 100) * ONE_LINE.font >= ONE_LINE_MIN_WIDTH_FONT ? s : undefined;
 }
 
 /**

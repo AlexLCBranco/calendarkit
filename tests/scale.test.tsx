@@ -62,8 +62,8 @@ describe('oneLineScale (CK-60: one line per game)', () => {
     const s = oneLineScale(w, h, busiest)!;
     expect(oneLineWidth(scaleOneLine(s))).toBeLessThanOrEqual(w - 1);
     expect(oneLineWidth(scaleOneLine(s + 0.01))).toBeGreaterThan(w - 1);
-    // the reached size at 1920 (aim was 14 px; written here so a change shows): 0.82 × 11 px = 9.02 px (0.83 before the tricode slot kept rounding room)
-    expect(s).toBe(0.82);
+    // the reached size at 1920 (aim was 14 px; written here so a change shows): 0.96 × 11 px = 10.56 px (9.02 px before CK-117 took the rest chips and night icons off)
+    expect(s).toBe(0.96);
   });
 
   it('the widest tricode (MEM) keeps room for Linux Chrome rounding each glyph to a whole px (CI drew it 0.5+ px past its slot)', () => {
@@ -92,6 +92,10 @@ describe('oneLineScale (CK-60: one line per game)', () => {
     expect(v.getAttribute('data-scale')).toBe('1');
     expect(oneLineScale(5000, 5000, busiest)).toBe(WEEK_SCALE_MAX);
     expect(ONE_LINE_MIN_FONT).toBe(8);
+    // CK-117: the shorter line doesn't pull 1600 px windows from the two-row line (11.5 px) to a smaller one-line text …
+    expect(oneLineScale(monthCellInner(1520), 2000, busiest)).toBeUndefined();
+    // … and a short 1920 window still keeps one line (the height may go down to ONE_LINE_MIN_FONT)
+    expect(oneLineScale(w, 24 + busiest * 0.75, busiest)).toBe(0.75);
   });
 });
 

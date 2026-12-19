@@ -1,12 +1,12 @@
 // CK-60: the League Calendar draws every game as one line as wide as the day column (logo, team, its chips, score,
 // "@", score, its chips, team, logo, TV / OT), sized so the widest line fills the column and the season's busiest day
 // fits with no scroll bar. Window: 1920 × 1080 with the bookmarks bar on, a 1920 × 913 viewport.
-// The aim was 14 px letters and scores; the widest line (both teams' full chip sets, 150 games of the season) allows
+// The aim was 14 px letters and scores; the widest line (both teams' B2B and "3in4" slots) allows
 // REACHED px at that window, written here so a change shows.
 
 import { expect, test, type Page } from './fixtures';
 
-const REACHED = 9.02;
+const REACHED = 10.56; // 9.02 before CK-117 took the rest chips and the night icons off the line
 const VIEW = { width: 1920, height: 913 };
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-xl', 'the 1920 window'));
