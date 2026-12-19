@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-19
+- CK-116 — The Slate kit lets the gauntlet make the "@" open both schedules (v1.167.0)
+  Nothing changes on screen here: the Slate kit now has what the whiteboard needs so the "@" on its Slate can open the same "Both schedules" page (gauntlet GT-69 does the rest).
+
 ## 2026-12-18
 - CK-115 — Weather on the travel map (v1.166.0)
   Each city on the game and team travel maps shows its temperature and a small weather picture at tip-off (feels-like in the hover), each line under the map ends with it ("−6° snow"), snow, a storm, extreme cold or 35° and up are marked strongly, and a leg shows "24° → −6°, snow" next to its miles when the weather changes a lot.

@@ -44,6 +44,8 @@ export { stripGamesOf } from './stripGames';
 export { TeamLinkContext, teamLinkTarget, teamCalendarUrl, teamListTip, type TeamLinks, type TeamLinkView } from './teamLink';
 // The Cup label: a host provides CupLinkContext (with cupPageUrl) and renders useCupPopup's node; cupLinkTarget finds a clicked label
 export { CupLinkContext, cupLinkTarget, cupPageUrl, useCupPopup, CUP_LINK_TIP, type CupLinks } from './cupLink';
+// The "@" between the teams: a host provides MatchupLinkContext (true); matchupTarget finds a clicked one's game, matchupUrl its page
+export { MatchupLinkContext, MATCHUP_TIP, matchupTarget, matchupUrl } from './matchupLink';
 export { cupFocusOf, type CupFocus } from '../data/cupPopup';
 // The streak popup and the series popup, for a host that wants them on its cards
 export { useStreakPopup } from './streakPopup';

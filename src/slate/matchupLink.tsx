@@ -1,6 +1,6 @@
 // The "@" (or "vs") between a game's two teams opens the matchup view (CK-62): both teams' schedules over the same
-// days. Like the team links: the "@" is marked only under a `MatchupLinkContext` provider (calendarkit's CalendarView);
-// elsewhere (the gauntlet's Slate, images, tests without a host) it is the plain text it always was. The host handles
+// days. Like the team links: the "@" is marked only under a `MatchupLinkContext` provider (calendarkit's CalendarView; a
+// host outside it opens `matchupUrl`); elsewhere (images, tests without a host) it is the plain text it always was. The host handles
 // every "@" with its one capture-phase click handler (`matchupTarget`), so no listener per game.
 
 import { createContext, useContext, type ReactNode } from 'react';
@@ -45,4 +45,12 @@ export function useMatchupAtProps(gameId: string | undefined) {
 export function matchupTarget(target: EventTarget | null): string | undefined {
   const el = target instanceof Element ? target.closest<HTMLElement>(`[${MATCHUP_ATTR}]`) : null;
   return el?.dataset.matchup || undefined;
+}
+
+/**
+ * A game's matchup page, for a host outside calendarkit (the gauntlet's Slate widget): the address calendarkit's own "@"
+ * opens (App.tsx urlOf) with the default options, under `base` (calendarkit's root).
+ */
+export function matchupUrl(gameId: string, base = '/calendar/'): string {
+  return `${base}?${new URLSearchParams({ view: 'matchup', game: gameId, layout: 'calendar' })}`;
 }
