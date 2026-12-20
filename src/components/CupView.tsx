@@ -52,16 +52,28 @@ export interface CupViewProps {
   focus?: string;
 }
 
+/** CK-127: while a Cup part loads, its title and the loading line where its content will be (the sub-tabs stay above). */
+function CupPartLoading({ title, line }: { title: string; line: string }) {
+  return (
+    <section className="ck-cupview" aria-busy="true" data-testid="cup-part-loading">
+      <header className="ck-cup-head">
+        <h2 className="ck-cup-title">{title}</h2>
+      </header>
+      <p className="ck-empty">{line}</p>
+    </section>
+  );
+}
+
 export default function CupView({ data, schedule, gameLink, sim, today, history, focus, bracket }: CupViewProps) {
   if (bracket)
     return (
-      <Suspense fallback={<p className="ck-empty">Loading the bracket…</p>}>
+      <Suspense fallback={<CupPartLoading title="NBA Cup · Knockout bracket" line="Loading the bracket…" />}>
         <CupLiveBracket data={data} gameLink={gameLink} timeZone={bracket.timeZone} />
       </Suspense>
     );
   if (history)
     return (
-      <Suspense fallback={<p className="ck-empty">Loading the Cup history…</p>}>
+      <Suspense fallback={<CupPartLoading title={history.season ? `${history.season} NBA Cup` : "NBA Cup history"} line="Loading the Cup history…" />}>
         <CupHistory data={data} {...history} />
       </Suspense>
     );

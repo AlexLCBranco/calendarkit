@@ -14,14 +14,6 @@ Two sites: "private" is CalendarKit at gauntlet-home.vercel.app/calendar, "publi
 
 Rules that hold in every item below: a game is written "away @ home", never "vs" (CK-135); dates read "Sun, Dec 20" (CK-137); no "(+1)" (CK-136). An item built before those three still follows them in what it draws new.
 
-### CK-127 — Cup: the title and sub-tabs stay while a part loads
-**In short:** Opening Cup › Bracket or Cup › History for the first time no longer shows a bare page with one line; the Cup's title and sub-tabs stay and the loading line sits where the content will be.
-**Batch:** A
-**Sites:** both
-"Loading the bracket…" and "Loading the Cup history…" (`CupView.tsx`, the two Suspense fallbacks) show on an otherwise empty page; the history took a few seconds once. Seen once each.
-- While the part loads, the Cup's frame (title, sub-tabs) is on screen and the line sits inside it. Owner: yes, with CK-126.
-- Tests: with the part's load held back, the sub-tabs and the loading line are both on screen.
-
 ### CK-128 — A link to a past day opens that day
 **In short:** A copied link to an earlier day's games opens that day, not today.
 **Batch:** A

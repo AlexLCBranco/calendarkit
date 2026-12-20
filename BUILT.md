@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-20
+- CK-127 — Cup: the title and sub-tabs stay while a part loads (v1.172.0)
+  Opening Cup › Bracket or Cup › History for the first time shows the Cup's sub-tabs and the part's title, with the loading line under them, instead of one line on a bare page.
 - CK-126 — Never a blank page after a new version (v1.171.0)
   When the site was updated while you had it open, the next click on a part not opened yet reloads the page by itself (or, if that fails too, shows one line with a Reload button) instead of a blank page; pushes that only change the lists no longer redeploy the site.
 
