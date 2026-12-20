@@ -1,0 +1,17 @@
+/* CK-120: the "PRIVATE" mark, read bottom-up in the header's left margin (its 16 px padding, empty on every page):
+   quiet, always on screen with the pinned header, and it takes no room from the row. */
+.ck-private-mark {
+  position: absolute;
+  left: 3px;
+  top: 8px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 8px;
+  line-height: 9px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--ck-muted, #8b93a3);
+  opacity: 0.8;
+  pointer-events: none;
+  user-select: none;
+}

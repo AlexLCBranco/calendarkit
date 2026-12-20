@@ -1,0 +1,5 @@
+// Private code (CK-120): only src/gate.ts imports this folder (an ESLint rule, eslint.config.js). In the public build the
+// gate is swapped for src/gate.public.tsx, so nothing here reaches the public site's files.
+
+export { PRIVATE_SITE, SITE_NAME, PrivateMark } from './site';
+export { openGameHandler } from './rotationkit';

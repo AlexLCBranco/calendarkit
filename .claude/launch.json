@@ -36,6 +36,15 @@
         "--strictPort"
       ],
       "port": 4175
+    },
+    {
+      "name": "preview-public",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview:public"
+      ],
+      "port": 4181
     }
   ]
 }

@@ -9,6 +9,11 @@ on:
     branches: [main, 'claude/**']
   pull_request: {}
 
+# CK-120: public is the default; the builds here are the private site's only with its key (a repo secret, also on the
+# private Vercel project). Without it every build is the public site and the private tests fail, as they should.
+env:
+  CK_PRIVATE_SITE_KEY: ${{ secrets.CK_PRIVATE_SITE_KEY }}
+
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -52,6 +57,20 @@ jobs:
           name: screenshots-${{ strategy.job-index }}
           path: e2e/screenshots/
           if-no-files-found: ignore
+
+  # CK-120: the public build (Hoops Calendar) and its own e2e (e2e/public/, playwright.public.config.ts)
+  e2e-public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:public
 
   perf:
     runs-on: ubuntu-latest

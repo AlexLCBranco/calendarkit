@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import { CALENDARKIT_BASE } from './src/data/address';
+import { privateOnly } from './scripts/site';
 
 // gauntlet GT-5: the Slate kit (src/slate/kit.ts) as one ES module and its stylesheet in dist/slatekit/, with
 // dist/slatekit/manifest.json ({ api, version, js, css }), built after the app (`npm run build`, emptyOutDir off).
@@ -47,7 +48,8 @@ function manifest(): Plugin {
   };
 }
 
-export default defineConfig({
+// CK-120: private only; the public build never makes it (scripts/build.ts skips it, and this refuses).
+export default defineConfig(({ mode }) => (privateOnly("The Slate kit (the gauntlet's widget)", mode), {
   base: CALENDARKIT_BASE,
   plugins: [hostReact(), react({ jsxRuntime: 'automatic' }), manifest()],
   build: {
@@ -68,4 +70,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

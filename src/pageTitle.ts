@@ -5,7 +5,9 @@ import type { ViewSnapshot } from './components/calendarState';
 import { addDays } from './data/model';
 import { TEAM_BY_ID } from './data/teams';
 
-export const SITE_NAME = 'CalendarKit';
+/** The site's name (CK-120: CalendarKit on the private site, Hoops Calendar on the public one). */
+import { SITE_NAME } from './gate';
+export { SITE_NAME };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const mon = (d: string) => MONTHS[Number(d.slice(5, 7)) - 1]!;
 /** "Nov 13" */

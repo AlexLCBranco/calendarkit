@@ -4,9 +4,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { GameCard } from '../src/components/GameCard';
-import { openGameInRotationkit } from '../src/App';
-import { rotationkitUrl } from '../src/rotationkit';
-import { ROTATIONKIT_BASE_URL } from '../src/config';
+import { openGameInRotationkit, rotationkitUrl, ROTATIONKIT_BASE_URL } from '../src/private/rotationkit';
 import { game, TEAM } from './synthetic';
 
 afterEach(cleanup);

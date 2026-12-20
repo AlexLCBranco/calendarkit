@@ -1,9 +1,11 @@
 import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
+import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { CALENDARKIT_BASE } from './src/data/address';
+import { buildSite, type Site } from './scripts/site';
 
 // Site version: package.json's "version" (MAJOR.MINOR.PATCH, bumped with every app change; scripts/check-version.ts
 // enforces it in CI), shown in the page's bottom-right corner, plus the commit it was built from (Vercel and GitHub
@@ -47,18 +49,38 @@ const oddsDev: Plugin = {
   },
 };
 
-export default defineConfig({
-  // round 10: served under the gauntlet's address, gauntlet-home.vercel.app/calendar/ (src/data/address.ts)
-  base: CALENDARKIT_BASE,
-  plugins: [react(), oddsDev, { name: 'version-json', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(BUILD) }); } }],
-  define: { __APP_VERSION__: JSON.stringify(BUILD.version), __APP_COMMIT__: JSON.stringify(BUILD.commit), __BUILT_AT__: JSON.stringify(BUILD.builtAt) },
-  test: {
-    setupFiles: ['tests/setup.ts'],
-    // whole-widget renders (header, chips, a team's season) take a few seconds each under a full parallel run
-    testTimeout: 15_000,
-    projects: [
-      { extends: true, test: { name: 'unit', include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx', 'src/**/*.test.ts'], exclude: TZ_TESTS, env: { TZ: 'UTC' } } },
-      ...TIME_ZONES.map((tz) => ({ extends: true, test: { name: `tz:${tz}`, include: TZ_TESTS, env: { TZ: tz } } })),
-    ],
+// CK-120: which site this build makes (scripts/site.ts: public unless the private key is set; `--mode public` forces it).
+// The public build swaps the one gate to the private code (src/gate.ts) for its stand-ins (src/gate.public.tsx), so
+// nothing under src/private/ is in its files, and names the page Hoops Calendar. Tests (vitest) always see the real gate.
+const GATE = resolve('src/gate.ts');
+const GATE_PUBLIC = resolve('src/gate.public.tsx');
+const publicGate: Plugin = {
+  name: 'ck-public-gate',
+  enforce: 'pre',
+  async resolveId(source, importer, options) {
+    if (!/(^|\/)gate$/.test(source)) return null;
+    const r = await this.resolve(source, importer, { ...options, skipSelf: true });
+    return r && resolve(r.id) === GATE ? GATE_PUBLIC : r;
   },
+  transformIndexHtml: (html) => html.replace(/<title>CalendarKit/, '<title>Hoops Calendar'),
+};
+
+export default defineConfig(({ mode }) => {
+  const site: Site = mode === 'test' ? 'private' : buildSite(mode);
+  if (mode !== 'test') console.log(`[site] building the ${site} site (${site === 'private' ? 'CalendarKit' : 'Hoops Calendar'})`);
+  return {
+    // round 10: served under the gauntlet's address, gauntlet-home.vercel.app/calendar/ (src/data/address.ts)
+    base: CALENDARKIT_BASE,
+    plugins: [...(site === 'public' ? [publicGate] : []), react(), oddsDev, { name: 'version-json', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(BUILD) }); } }],
+    define: { __APP_VERSION__: JSON.stringify(BUILD.version), __APP_COMMIT__: JSON.stringify(BUILD.commit), __BUILT_AT__: JSON.stringify(BUILD.builtAt) },
+    test: {
+      setupFiles: ['tests/setup.ts'],
+      // whole-widget renders (header, chips, a team's season) take a few seconds each under a full parallel run
+      testTimeout: 15_000,
+      projects: [
+        { extends: true, test: { name: 'unit', include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx', 'src/**/*.test.ts'], exclude: TZ_TESTS, env: { TZ: 'UTC' } } },
+        ...TIME_ZONES.map((tz) => ({ extends: true, test: { name: `tz:${tz}`, include: TZ_TESTS, env: { TZ: tz } } })),
+      ],
+    },
+  };
 });

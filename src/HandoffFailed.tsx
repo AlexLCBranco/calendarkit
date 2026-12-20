@@ -2,6 +2,7 @@
 // redirecting and leaving them behind. The notes stay where they are; Export saves them as the notes' export file.
 
 import { exportText, OLD_ORIGIN } from './handoff';
+import { SITE_NAME } from './gate';
 
 export function HandoffFailed({ reason, target, notes }: { reason: string; target: string; notes: string }) {
   const exportNotes = () => {
@@ -17,7 +18,7 @@ export function HandoffFailed({ reason, target, notes }: { reason: string; targe
   };
   return (
     <main className="handoff" data-testid="handoff-failed">
-      <h1>CalendarKit has moved</h1>
+      <h1>{SITE_NAME} has moved</h1>
       <p>
         Its new address is <a href={target}>{new URL(target).origin}/calendar/</a>. Your Slate notes could not be moved there:{' '}
         <span data-testid="handoff-reason">{reason}</span>.

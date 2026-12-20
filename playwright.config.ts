@@ -17,6 +17,7 @@ const desktopXl = { ...devices['Desktop Chrome'], viewport: { width: 1920, heigh
 
 export default defineConfig({
   testDir: 'e2e',
+  // e2e/public/ is the public build's (CK-120: playwright.public.config.ts, npm run e2e:public)
   timeout: 60_000,
   // a run can never hang indefinitely (a perf run piped into grep once never returned); a full local run takes
   // ~5 min, CI's slower runners more — 20 min is the ceiling
@@ -31,12 +32,12 @@ export default defineConfig({
     ? { command: `npm run build && node node_modules/vite/bin/vite.js preview --port ${process.env.E2E_PORT} --strictPort`, url: `${baseURL}/calendar/`, reuseExistingServer: false, timeout: 120_000 }
     : undefined,
   projects: [
-    { name: 'desktop', testIgnore: 'perf.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },
-    { name: 'desktop-xl', testIgnore: 'perf.spec.ts', use: desktopXl },
+    { name: 'desktop', testIgnore: ['perf.spec.ts', 'public/**'], use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },
+    { name: 'desktop-xl', testIgnore: ['perf.spec.ts', 'public/**'], use: desktopXl },
     ...(narrow
       ? [
-          { name: 'tablet', testIgnore: 'perf.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } } },
-          { name: 'phone', testIgnore: 'perf.spec.ts', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
+          { name: 'tablet', testIgnore: ['perf.spec.ts', 'public/**'], use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } } },
+          { name: 'phone', testIgnore: ['perf.spec.ts', 'public/**'], use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
         ]
       : []),
     // Performance guard: after every other project, so its timings aren't skewed by tests running alongside.

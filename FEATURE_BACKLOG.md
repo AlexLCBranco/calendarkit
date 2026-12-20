@@ -16,21 +16,6 @@ Rules that hold in every item below: a game is written "away @ home", never "vs"
 
 Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendarkit following all the prevention steps on backlogkit it wont be public right away obviously but like a need a v1 for the public version"). CK-120 to CK-125, CK-130 and CK-131 are the "prevention" steps of `GO_PUBLIC.md` as the review changed them, nothing else: the public site's extra features (phone version, favourites, hide scores, settings, shortcuts, touch, time zones) are NOT in v1 and stay steps there. Nothing in these items changes what the owner sees at gauntlet-home.vercel.app/calendar, except the PRIVATE mark of CK-120. v1 keeps today's data (the daily NBA schedule copy): the BALLDONTLIE decision stays the owner's, open in `GO_PUBLIC.md`, and must be made before the address is shown to anyone. Owner's rule for anything not listed (2026-12-20): "if something gets me in trouble just leave it out of the public version".
 
-### CK-120 — One code, two sites: the "public" switch
-**In short:** The same code can now be built as the private CalendarKit or as the public Hoops Calendar; the private site gets a small "PRIVATE" mark and otherwise looks the same.
-**Batch:** B
-**Sites:** both
-`GO_PUBLIC.md` steps "one repo, two sites" and safety nets 1, 2, 6, 8 and 10. A batch of its own: by word search in `src` + `api`, ESPN is in 24 files, gauntlet in 33, Hoops Junkie in 18, moneyline in 7.
-- One build-time setting says which site is built. PUBLIC IS THE DEFAULT: the private things are in a build only when a setting that exists on the private Vercel project alone says so (a secret value, not just "true"). A forgotten or misspelt setting gives the public site. Check first how gauntlet gets this app (the `/calendar` rewrite, and the slate and slatekit builds it installs from this repo): the private site and the gauntlet's widgets must keep everything they have today.
-- The public build never produces the gauntlet's Slate widget (`vite.slate.config.ts`, `vite.slatekit.config.ts`) or the `slate.html` demo page.
-- Private code lives in its own folder (for example `src/private/`). A lint rule stops any file outside it from importing it, except through one small gate file. In the public build the gate resolves to empty stand-ins, so the private code is left out of the built files, not just hidden on screen.
-- "Rotations ↗" (rotationkit) is hidden today behind a placeholder address in `src/config.ts`; the day a real address is set it would show on both sites. It goes behind the gate now: private only.
-- Private until proven public: a new feature is private unless its spec says `**Sites:** both` or `public only`. Write this rule into CLAUDE.md.
-- The private site shows a small "PRIVATE" mark (a corner of the header, quiet, always on screen). The public site never shows it. The public site's name on screen, in the tab and on the failed-handoff page is "Hoops Calendar" (working name); the private one stays "CalendarKit".
-- `npm run build` keeps building the private site's files as today when the setting is there; add `npm run build:public` and a way to run and test the public build locally.
-- This item moves nothing else yet: CK-121 and CK-122 move the things. Ship it with the gate, the rule, the two builds and the mark.
-- Tests: unit for the switch (no setting, wrong value, right value); e2e: the private build shows the mark, the public build does not and carries the public name.
-
 ### CK-121 — Public build: the "trouble" list is out
 **In short:** Hoops Calendar has no odds, no FanDuel link, no team logos, no injuries links, no links into NBA.com and nothing built from ESPN; CalendarKit keeps them all.
 **Batch:** C

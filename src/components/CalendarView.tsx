@@ -7,6 +7,7 @@
 // host gets user intents through callbacks (onOpenGame, onStateChange, onNavigate).
 
 import { SITE_NAME } from '../pageTitle';
+import { PrivateMark } from '../gate';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { nbaToday, type CalendarData } from '../data/model';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';
@@ -638,6 +639,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
             them the open section's parts, then the page's own controls: nothing with controls sits under its line. */}
         <header className="ck-header" data-testid="top-bar" data-destination={destination}>
           {title && <h1 className="ck-title ck-sr">{title}</h1>}
+          <PrivateMark />
           <div className="ck-head-row">
             {pageHistory && <PageArrows h={pageHistory} />}
             {/* the start page: the league List on today, as a new page (← returns); a ctrl / middle click is the browser's */}

@@ -3,7 +3,7 @@
 
 import { expect, test, type Page } from './fixtures';
 import { nightToCome } from './snapshot';
-import { isRotationkitConfigured } from '../src/config';
+import { isRotationkitConfigured } from '../src/private/rotationkit';
 import { pickScope, setOption, teamBox } from './nav';
 
 function collectErrors(page: Page) {
@@ -212,4 +212,29 @@ test('live: /calendar/api/odds answers (200 for a day, 400 without a date)', asy
     expect(o.home).toBeGreaterThan(1);
   }
   expect((await request.get('/calendar/api/odds')).status()).toBe(400);
+});
+
+// CK-120: the private site wears a small "PRIVATE" mark in the header's corner, on every page, covering nothing; its
+// name is CalendarKit. (This build is private only with the private key: CI's secret, the owner's .env.local.)
+test('the private site: CalendarKit, with the PRIVATE mark in the header corner', async ({ page }) => {
+  await page.goto('/calendar/');
+  await expect(page).toHaveTitle(/— CalendarKit$/);
+  await expect(page.getByTestId('app-name')).toHaveText('CalendarKit');
+  for (const view of ['', '?view=standings', '?view=cup', '?view=league&layout=slate']) {
+    if (view) await page.goto(`/calendar/${view}`);
+    const mark = page.getByTestId('private-mark');
+    await expect(mark).toBeVisible();
+    await expect(mark).toHaveText('PRIVATE');
+    const box = (await mark.boundingBox())!;
+    const head = (await page.getByTestId('top-bar').boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(head.x);
+    expect(box.y).toBeGreaterThanOrEqual(head.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(head.y + head.height);
+    // in the header's left margin: left of everything in its rows
+    const firstLeft = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.ck-header .ck-head-row > *, .ck-header button')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.left)));
+    expect(box.x + box.width).toBeLessThanOrEqual(firstLeft);
+  }
+  // still there after scrolling (the header is pinned)
+  await page.mouse.wheel(0, 2000);
+  await expect(page.getByTestId('private-mark')).toBeInViewport();
 });

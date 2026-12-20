@@ -4,19 +4,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import raw from './fixtures/feed-2026-10-23.json';
-import { isRotationkitConfigured, ROTATIONKIT_PLACEHOLDER } from '../src/config';
+import { isRotationkitConfigured, ROTATIONKIT_PLACEHOLDER } from '../src/private/rotationkit';
 import { pickScope, scopeTeam } from './nav';
 
-// The shell reads its config through this mock so each test can pick the base URL.
+// The shell reads rotationkit (private, through src/gate.ts) through this mock so each test can pick the base URL.
 const rk = vi.hoisted(() => ({ base: '' }));
-vi.mock('../src/config', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../src/config')>();
+vi.mock('../src/private/rotationkit', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/private/rotationkit')>();
   return {
     ...real,
     get ROTATIONKIT_BASE_URL() {
       return rk.base;
     },
     isRotationkitConfigured: (base?: string) => real.isRotationkitConfigured(base ?? rk.base),
+    openGameHandler: () => (real.isRotationkitConfigured(rk.base) ? (id: string) => void window.open(real.rotationkitUrl(id, rk.base), '_blank', 'noopener') : undefined),
   };
 });
 

@@ -16,6 +16,21 @@ counts; local runs cost nothing.
   once it shows the new version. Don't open live pages in a browser to look around when a local run shows the same.
 - The odds refresh, the data-freshness workflow and the daily schedule update stay as they are.
 
+## Two sites: private until proven public (owner's rule, 2026-12-20, CK-120)
+
+One code, two sites: the private CalendarKit (gauntlet-home.vercel.app/calendar, the owner's) and the public Hoops
+Calendar. **Public is the default**: a build is private only with the private key (`CK_PRIVATE_SITE_KEY`, on the private
+Vercel project, in GitHub Actions secrets and in the owner's untracked `.env.local`; the repo holds only its hash,
+`scripts/site.ts`). Never write the key into a file, a commit or a report.
+- **Private until proven public**: a new feature is private (its code in `src/private/`, reached through `src/gate.ts`)
+  unless its spec says `**Sites:** both` or `public only`. A spec with no `**Sites:**` line is private only.
+- Only `src/gate.ts` imports `src/private/` (an ESLint rule). The public build swaps the gate for
+  `src/gate.public.tsx` (same names, empty stand-ins), so private code is left out of its files, not just hidden.
+- The public build never makes the gauntlet's Slate widget or `slate.html`. The gauntlet imports this repo's source
+  without the swap, so its widgets always get the real gate.
+- Builds: `npm run build` (`dist/`: private with the key, else public), `npm run build:public` (`dist-public/`),
+  `npm run preview:public` (port 4181), `npm run e2e:public` (`e2e/public/`, part of the full check before a push).
+
 ## Feature backlog, built list and ideas (owner's standing workflow, updated 2026-11-15)
 
 Three lists, never mixed:

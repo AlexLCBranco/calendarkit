@@ -1,5 +1,5 @@
 // Standalone app shell: loads the schedule, sizes the widget to the window, keeps view state in the URL, and
-// handles onOpenGame by opening rotationkit and gives the widgets the game-page URL rule (gameLink: hoopsjunkie). Everything else lives in the self-contained components.
+// handles onOpenGame (private: rotationkit, through src/gate.ts) and gives the widgets the game-page URL rule (gameLink: hoopsjunkie). Everything else lives in the self-contained components.
 
 import { liveOddsStore } from './slate/odds';
 import { liveColdStore } from './slate/weather';
@@ -9,23 +9,18 @@ import { isHistoryYear, isStandingsSet } from './components/StandingsDestination
 import type { StandingsSet } from './components/standingsSets';
 import { CalendarView, type CalendarHandle, type CalendarState, type CupState, type PageHistory, type PageHistoryLabels, type TeamTarget, type ViewSnapshot } from './components/CalendarView';
 import { createValueStore } from './components/valueStore';
-import { gameLinkUrl, isGameLinkConfigured, isRotationkitConfigured } from './config';
+import { gameLinkUrl, isGameLinkConfigured } from './config';
+import { openGameHandler } from './gate';
 import { BUILD_INFO } from './build-info';
 import { SiteVersion } from './SiteVersion';
 import { loadCalendarData } from './data/load';
 import type { CalendarData } from './data/model';
 import { TEAMS, TEAM_BY_ID } from './data/teams';
-import { rotationkitUrl } from './rotationkit';
 import { pageTitle } from './pageTitle';
 import { cupPageUrl } from './slate/cupLink';
 import type { CupFocus } from './data/cupPopup';
 import { parseZoom, zoomParam, type ZoomSpan } from './data/zoom';
 import { SPOT_FLAGS, type SpotFlag } from './data/spots';
-
-/** Shell's handling of GameCard's "open game" action: the rotationkit deep link in a new tab. */
-export function openGameInRotationkit(gameId: string, open: (url: string) => void = (url) => window.open(url, '_blank', 'noopener')) {
-  open(rotationkitUrl(gameId));
-}
 
 /** The widgets' game links (the matchup is an <a>): the hoopsjunkie URL rule, or none when not configured. */
 export const appGameLink = isGameLinkConfigured() ? (g: Parameters<typeof gameLinkUrl>[0]) => gameLinkUrl(g) : undefined;
@@ -337,8 +332,8 @@ export function App() {
     };
   }, []);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  // No handler while rotationkit has no URL: GameCard only offers the action when onOpenGame is given.
-  const onOpenGame = isRotationkitConfigured() ? (id: string) => openGameInRotationkit(id) : undefined;
+  // "Rotations ↗": private only (CK-120), and no handler while rotationkit has no URL (GameCard offers it only with one)
+  const onOpenGame = openGameHandler();
 
   const load = () => {
     setError(undefined);

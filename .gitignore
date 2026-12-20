@@ -7,3 +7,5 @@ e2e/screenshots/*.png
 *.log
 test-output
 *.tsbuildinfo
+.env*.local
+dist-public

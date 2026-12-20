@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-20
+- CK-120 — One code, two sites: the "public" switch (v1.174.0)
+  Your site now shows a small "PRIVATE" mark, read bottom-up in the header's left corner; the same code can also be built as the public Hoops Calendar, which never shows it.
 - CK-129 — A direct link to a past season is styled (v1.173.1)
   Opening a past season's Standings from a link shows the West and East tables side by side and styled, as when opened from This season.
 - CK-128 — A link to a past day opens that day (v1.173.0)

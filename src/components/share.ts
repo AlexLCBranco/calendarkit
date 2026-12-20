@@ -2,7 +2,7 @@
 // site's name and address on the pictures. The menus are in ShareMenu.tsx; the links are the host's (App.tsx shareUrlOf).
 
 import { createContext, type ReactNode } from 'react';
-import { PUBLIC_SITE } from '../config';
+import { PRIVATE_SITE } from '../gate';
 import { SITE_NAME } from '../pageTitle';
 import { canvasToBlob, writePng, type CopyOut } from './copyAsImage';
 import { createValueStore, useValue } from './valueStore';
@@ -20,7 +20,7 @@ export const ShareContext = createContext<ShareLinks | undefined>(undefined);
 /** The site's name and address on Share's pictures: remembered when it differs from the site's default. */
 export const SHARE_STRIP_KEY = 'ck:sharestrip:v1';
 /** Off on the owner's own site (his pictures go on the whiteboard), on for the public one. */
-export const STRIP_DEFAULT = PUBLIC_SITE;
+export const STRIP_DEFAULT = !PRIVATE_SITE;
 
 function stored(): boolean {
   try {

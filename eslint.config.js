@@ -22,6 +22,15 @@ export default defineConfig(
     },
   },
   {
+    // CK-120: private code (src/private/) is reached only through the one gate, src/gate.ts (the public build swaps the
+    // gate for its stand-ins, so the private code is left out of the public site's files). Tests may import it.
+    files: ['**/*.{ts,tsx,js,mjs}'],
+    ignores: ['src/private/**', 'src/gate.ts', 'tests/**', 'e2e/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: ['**/private', '**/private/*', '**/private/**'], message: 'Private code is reached only through src/gate.ts (CK-120).' }] }],
+    },
+  },
+  {
     // Playwright: a test that needs no fixture still destructures its first argument (async ({}, info) => …), and a
     // fixture's use() callback is not React's hook
     files: ['e2e/**'],
