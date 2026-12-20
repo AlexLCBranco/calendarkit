@@ -58,7 +58,10 @@ test('live copy: the button is where the Slate page\'s cards have it, and opens 
   await expect(pop.locator('a').nth(0)).toHaveText(/Player props/);
 });
 
-test('live copy: "❄" on a cold game\'s button is the Slate\'s rule (unit-tested); here every button reads "⋯" without weather', async ({ page }) => {
+test('live copy: "❄" on a cold game\'s button is the Slate\'s rule (unit-tested); here every button has the arrow without weather', async ({ page }) => {
   await open(page, 'copy=1&menu=1');
-  for (const b of await page.getByTestId('game-menu').all()) await expect(b).toHaveText('⋯');
+  for (const b of await page.getByTestId('game-menu').all()) {
+    await expect(b).toHaveText('');
+    await expect(b.getByTestId('game-menu-chevron')).toBeVisible();
+  }
 });

@@ -40,7 +40,7 @@ const partsOf = (page: Page) =>
       const box = c.getBoundingClientRect();
       const out: string[] = [];
       const parts = [...c.querySelectorAll<HTMLElement>('*')]
-        .filter((e) => (!e.closest('.ck-gnote') || e.classList.contains('ck-gnote')) && !e.closest('.ck-marks, .ck-marks-anchor, .ck-slate-markcol'))
+        .filter((e) => (!e.closest('.ck-gnote') || e.classList.contains('ck-gnote')) && !e.closest('.ck-marks, .ck-marks-anchor, .ck-slate-markcol, .ck-game-menu > *'))
         .map((e) => {
           const r = e.getBoundingClientRect();
           const cls = `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').trim().replace(/\s+/g, '.')}`;

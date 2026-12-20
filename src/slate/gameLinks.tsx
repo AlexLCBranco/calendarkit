@@ -65,12 +65,19 @@ export function gameLinks(away: number, home: number): { label: string; url: str
   return [{ label: 'Player props', url: PLAYER_PROPS_URL }, ...team(away), ...team(home), { label: 'Official NBA injury report', url: NBA_INJURY_REPORT_URL }];
 }
 
-/** The card's game button: a control (never in an image); it sits in the away row's empty "@" cell, so no width is added. */
-export function GameMenuButton({ gameId, label, cold }: { gameId: string; label: string; /** feels-like °C at tip-off: "❄" instead of "⋯" when it is cold (CK-16) */ cold?: number }) {
+/** The button's icon: its own element, so a host can put a count before it with CSS (`.ck-game-menu::before`). */
+const Chevron = () => (
+  <svg className="ck-game-menu-icon" data-testid="game-menu-chevron" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
+    <polyline points="1,1 5,5 9,1" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+/** The card's game button, a small down arrow in a box: a control (never in an image); it sits in the away row's empty "@" cell, so no width is added. */
+export function GameMenuButton({ gameId, label, cold }: { gameId: string; label: string; /** feels-like °C at tip-off: "❄" instead of the arrow when it is cold (CK-16) */ cold?: number }) {
   const c = isCold(cold);
   return (
     <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`Links for ${label}: player props, injuries${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!)}) · player props · injuries` : 'Player props · injuries'}>
-      {c ? '❄' : '⋯'}
+      {c ? '❄' : <Chevron />}
     </button>
   );
 }

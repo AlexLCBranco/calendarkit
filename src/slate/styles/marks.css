@@ -218,7 +218,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 0; /* with both icons the line is 4 px wider than the column: the button reaches into the gap before it */
   height: 18px;
   width: 100%;
 }

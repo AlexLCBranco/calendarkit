@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-19
+- CK-119 — The game menu button is a small chevron, not three dots (v1.170.0)
+  On a Slate card the button that opens Player props and the injury links is a small down arrow in a thin box ("❄" in the same box on a very cold night); what it opens is the same.
 - CK-118 — "Christmas Eve" is marked on Dec 24 (v1.169.0)
   Dec 24 carries a "Christmas Eve" label in the calendars, the List and the Slate; its hover says the NBA plays no games that night. The header still counts down to Christmas.
 - CK-117 — League week calendar: only B2B and 3-in-4 on a game's line (v1.168.0)

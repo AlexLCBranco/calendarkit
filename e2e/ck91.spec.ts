@@ -39,7 +39,7 @@ test.describe('Slate, notes hidden', () => {
     const [c, menu, eyes, odds] = await Promise.all([col.boundingBox(), col.getByTestId('game-menu').boundingBox(), col.getByTestId('marks-spot').boundingBox(), card.getByTestId('slate-odds').first().boundingBox()]);
     expect(c!.x).toBeGreaterThanOrEqual(odds!.x + odds!.width); // after the odds
     expect(c!.width).toBeLessThan(60);
-    expect(menu!.y).toBeLessThan(eyes!.y); // three dots on top, eyes under
+    expect(menu!.y).toBeLessThan(eyes!.y); // the game button on top, eyes under
     expect(eyes!.height).toBeGreaterThanOrEqual(24); // the note box's size (CK-72), not a small icon
     // the columns of the page: 3 at 1920, 2 at 1280; no sideways scrollbar
     expect(await page.locator('[data-testid="slate"] .ck-slate-grid').getAttribute('data-cols')).toBe(info.project.name === 'desktop-xl' ? '3' : '2');

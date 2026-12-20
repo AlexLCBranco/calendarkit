@@ -6,6 +6,7 @@ import { gameLinks, injuryUrl, NBA_INJURY_REPORT_URL, PLAYER_PROPS_URL, useGameL
 import { SlateCopy, SlateDay } from '../src/slate/SlateCard';
 import { TEAMS } from '../src/data/teams';
 import type { CalendarData } from '../src/data/model';
+import * as kit from '../src/slate/kit';
 import { data } from './feed';
 
 afterEach(cleanup);
@@ -79,5 +80,20 @@ describe('the button', () => {
     expect(markup(container)).toEqual(slate);
     fireEvent.mouseOver(buttons[0]!);
     expect(screen.getByTestId('game-links-popup').querySelectorAll('a')).toHaveLength(4);
+  });
+});
+
+// CK-119: a small down arrow in a box; for the gauntlet (GT-76) the arrow is the button's own child element
+describe('the kit\'s button', () => {
+  it('is exported with the card, has data-game-links and its name, and holds only the arrow', () => {
+    const date = [...data.byDate.keys()].sort()[12]!;
+    const g = data.byDate.get(date)![0]!;
+    const { container } = render(<kit.SlateCopy data={data} games={[g]} cols={1} cardWidth={700} timeZone="UTC" gameMenu />);
+    const b = container.querySelector('button.ck-game-menu')!;
+    expect(b.getAttribute('data-game-links')).toBe(g.gameId);
+    expect(b.getAttribute('data-testid')).toBe('game-menu');
+    expect(b.getAttribute('aria-label')).toMatch(/^Links for .+ at .+: player props, injuries$/);
+    expect(b.textContent).toBe('');
+    expect([...b.children].map((c) => c.tagName.toLowerCase())).toEqual(['svg']);
   });
 });

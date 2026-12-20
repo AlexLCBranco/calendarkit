@@ -97,7 +97,7 @@
 .ck-selbar-link:focus-visible {
   border-color: var(--ck-muted);
 }
-/* a Slate card's lines at the bottom of its "⋯" pop-up */
+/* a Slate card's lines at the bottom of its game button's pop-up */
 .ck-share-lines {
   display: flex;
   flex-direction: column;

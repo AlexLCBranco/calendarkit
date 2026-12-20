@@ -139,12 +139,17 @@ For a host that lays the cards out itself (gauntlet GT-21, the combined Slate: N
 
 ## The game button in the copy layout (v1.102.0, CK-47)
 
-`SlateCopy` takes `gameMenu` like `SlateDay` and `SlateGame`: each card gets the "⋯" button in the away row's empty "@"
+`SlateCopy` takes `gameMenu` like `SlateDay` and `SlateGame`: each card gets the game button (a small down arrow in a 22 × 20 px box since v1.170.0, CK-119) in the away row's empty "@"
 cell (inside the info block, so it is drawn at the copy's zoom with the rest of the row), "❄" instead on a game its
 `cold` map (`NightCold`: feels-like °C by game id) marks cold. The cards keep their size (`slateCopyCardWidth` is
 unchanged). Without `gameMenu`: no button, as before (a cold game keeps its plain "❄" mark); never pass it for an image.
 The host draws the menu: `const links = useGameLinksPopup(data, { cold })`, its `handlers` on the wrapper, `links.node`
 inside it. `SLATEKIT_API` stays 1. Try it: `/calendar/slate.html?date=2026-11-16&copy=1&menu=1`.
+
+A count before the arrow (gauntlet GT-76): the arrow is the button's own child (`svg.ck-game-menu-icon`), so
+`.ck-game-menu[…]::before { content: "3" }` draws the count left of it. The box grows to the left, its right edge stays
+1 px from the logo and no card, row or logo moves. It grows over the strip's first line: there is free room after
+"19:30", none after "00:30 (+1)".
 
 ## Countdown to the first game (v1.94.0, CK-22; removed in v1.165.0, CK-114)
 

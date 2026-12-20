@@ -85,10 +85,10 @@ describe('on the card', () => {
     const marked = buttons.filter((b) => b.textContent === '❄');
     expect(marked).toHaveLength(1);
     expect(marked[0]!.closest('[data-game-id]')!.getAttribute('data-game-id')).toBe(cold);
-    expect(buttons.filter((b) => b.textContent === '⋯')).toHaveLength(buttons.length - 1);
+    expect(buttons.filter((b) => b.querySelector('svg'))).toHaveLength(buttons.length - 1);
     fireEvent.mouseOver(marked[0]!);
     expect(screen.getByTestId('cold-line').textContent).toMatch(/^❄ Feels like −16 °C at tip-off in .+ · Weather data by Open-Meteo\.com$/);
-    fireEvent.mouseOver(buttons.find((b) => b.textContent === '⋯')!);
+    fireEvent.mouseOver(buttons.find((b) => b.querySelector('svg'))!);
     expect(screen.queryByTestId('cold-line')).toBeNull();
   });
   it('in a copy: the mark without a button', () => {
@@ -97,14 +97,14 @@ describe('on the card', () => {
     expect(screen.getAllByTestId('cold-mark')).toHaveLength(1);
     expect(screen.queryAllByTestId('game-menu')).toHaveLength(0);
   });
-  it('in a copy shown live with gameMenu: "❄" on the cold game\'s button, "⋯" on the others, no separate mark', () => {
+  it('in a copy shown live with gameMenu: "❄" on the cold game\'s button, the arrow on the others, no separate mark', () => {
     const cold = games.find((x) => arenaOf(x) && x.startTimeUtc)!.gameId;
     render(<SlateCopy data={data} games={games} cols={2} cardWidth={500} timeZone="UTC" gameMenu cold={new Map([[cold, -12]])} />);
     const buttons = screen.getAllByTestId('game-menu');
     expect(buttons).toHaveLength(games.length);
     const marked = buttons.filter((b) => b.textContent === '❄');
     expect(marked.map((b) => b.closest('[data-game-id]')!.getAttribute('data-game-id'))).toEqual([cold]);
-    expect(buttons.filter((b) => b.textContent === '⋯')).toHaveLength(games.length - 1);
+    expect(buttons.filter((b) => b.querySelector('svg'))).toHaveLength(games.length - 1);
     expect(screen.queryAllByTestId('cold-mark')).toHaveLength(0);
   });
   it('no store, or a night out of the forecast\'s range: no request', async () => {

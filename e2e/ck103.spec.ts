@@ -240,7 +240,7 @@ test('a selection: Copy picture stays, Copy link opens the same view with those 
   }
 });
 
-test('a Slate card: its "⋯" pop-up ends with the two Share lines; the card itself is unchanged', async ({ page }) => {
+test('a Slate card: its game button\'s pop-up ends with the two Share lines; the card itself is unchanged', async ({ page }) => {
   await page.goto(`${APP}?view=league&layout=slate&on=2026-11-25`);
   const card = page.locator('[data-testid="slate"] .ck-slate-card').nth(2);
   const id = (await card.getAttribute('data-game-id'))!;

@@ -100,11 +100,11 @@ const LIVE = !!process.env.E2E_BASE_URL;
  * The current top bar has two rows, so its Slate starts lower — and Chromium rasterizes the same card
  * up to 1 level apart (logo discs more) at another y. The screen is taken with the top bar out of the layout in both
  * builds — the header line's buttons with it (the reference v1.155.0 still has the Countdown and pop-out buttons CK-114 removed); CK-101's right-hand panel
- * (new beside the cards, tested in ck101.spec.ts) is hidden in place, so the cards are still compared pixel for pixel —
+ * (new beside the cards, tested in ck101.spec.ts) and the game button (CK-119 drew it anew, tested in ck119.spec.ts) are hidden in place, so the cards are still compared pixel for pixel —
  * (and the page's top padding the reference build has put back), so the Slate fills the same box in both; the bar is put back for the copies (their button is in it).
  */
 const shoot = async (page: Page) => {
-  const off = await page.addStyleTag({ content: '[data-testid="top-bar"], [data-testid="live-popout"], [data-testid="slate-countdown"], [data-testid="underdog-link"] { display: none !important; } [data-testid="slate-panel"] { visibility: hidden !important; } .app { padding-top: 16px !important; } .ck-root { height: calc(100vh - 32px) !important; }' });
+  const off = await page.addStyleTag({ content: '[data-testid="top-bar"], [data-testid="live-popout"], [data-testid="slate-countdown"], [data-testid="underdog-link"] { display: none !important; } [data-testid="slate-panel"], [data-testid="game-menu"] { visibility: hidden !important; } .app { padding-top: 16px !important; } .ck-root { height: calc(100vh - 32px) !important; }' });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const png = await page.locator('.ck-slate').screenshot({ animations: 'disabled', caret: 'hide', ...(LIVE ? { mask: [page.locator('.ck-slate .ck-logo-backing')], maskColor: '#ff00ff' } : {}) });
   await off.evaluate((e) => (e as Element).remove());

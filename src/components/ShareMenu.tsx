@@ -183,7 +183,7 @@ export function GameShare({ game }: { game: ScheduleGame }) {
   return <ShareMenu label="Share this game" testId="share-game" buttonClass="ck-copy ck-copy-hover ck-share-game" lines={lines} footer={(close) => <NoteAddButton game={game} className="ck-share-line ck-note-add" onOpen={close} menuItem />} />;
 }
 
-/** The same two lines as plain buttons in a pop-up (a Slate card's "⋯"): the card on screen is the picture. */
+/** The same two lines as plain buttons in a pop-up (a Slate card's game button): the card on screen is the picture. */
 export function GameShareLines({ gameId, dateEt }: { gameId: string; dateEt: string }) {
   const links = useContext(ShareContext);
   const [state, setState] = useState<LineState>();

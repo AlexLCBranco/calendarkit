@@ -121,8 +121,8 @@ export const slateInfoWidth = (cup: CupTrackKind = false) => SLATE_INFO_WIDTH + 
 /**
  * CK-91: on the site's own Slate page with notes hidden, every card gets a narrow column at its right end (after the
  * odds): the game button on top (stay away / one bet beside it when set), the eyes under it. Off in the shared Slate
- * code by default: the gauntlet widget and the copied image never have it. 46 px: the button (13) and two 14 px icons,
- * 2 px apart, on the top line; the eyes' spot (40 + padding and border) under it. SLATE_STRIP_GAP before it.
+ * code by default: the gauntlet widget and the copied image never have it. 46 px: the button (22) and two 14 px icons
+ * (4 px of the three in the gap before the column) on the top line; the eyes' spot (40 + padding and border) under it. SLATE_STRIP_GAP before it.
  */
 export const SLATE_MARK_COL = 46;
 export const slateMarkColExtra = (on: boolean) => (on ? SLATE_STRIP_GAP + SLATE_MARK_COL : 0);
