@@ -51,7 +51,7 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 ## List 2 — features and fixes for both sites
 
 Default: an item here is "private only" until the owner says it is for both (`GO_PUBLIC.md`, safety net 8).
-All of B1 to B8 and B12 to B20 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
+All of B1 to B8 and B12 to B21 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
 layouts; the mocks were shown in the 2026-12-20 chat.
 
 | # | Item | Status |
@@ -76,6 +76,7 @@ layouts; the mocks were shown in the 2026-12-20 chat.
 | B18 | A link to a past day did not open that day: `?view=league&layout=list&date=2026-12-19`, loaded fresh in Claude's browser on 2026-12-20, opened Dec 20 (the address was rewritten). Matters for Share's "Copy link" on the public site. Seen once, cause not looked for | To check |
 | B19 | All teams List: the purple line under a team's tricode (the team is in a compressed stretch: 3in4, 4in6, 6in9, 7in11) stays, but it must be explained somewhere and be clear (owner). Checked in `FatigueMark.tsx`: the wide-screen legend explains the chips, the B2B badges and the rest numbers, not the underline (only the narrow legend has a "3-in-4" key), and no legend was on screen in the owner's full-size screenshot of the list. Build: an underline entry in the wide legend, the legend visible on the list page (with the map's legend, B12), and the hover on an underlined tricode says why | Decided |
 | B20 | All teams List: records with a one-digit number ("9-18", "5-24" beside "11-16") break the column alignment (owner). Fix: fixed-width record and place columns with equal-width digits; the hyphens line up (wins right-aligned to it, losses left-aligned), the place ("9th E", "13th E") right-aligned in its own column; mirrored on the away side | Decided |
+| B21 | Clicking a team's place in the standings ("12th E", "3rd W") on a list row opens Standings with that team highlighted "like its selected" (owner). Same for "1st in the East" beside the team box on a team's pages. Claude chat read this as a request; what a click on the place does today was NOT established (nothing found by search in `GameCard.tsx` or `Standings.tsx`): the builder checks first | Decided |
 
 ## Ideas to file in `IDEAS.md` at the end
 
