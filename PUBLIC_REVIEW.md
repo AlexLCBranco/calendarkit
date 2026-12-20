@@ -37,8 +37,8 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 | P10 | The Cup trophy drawing: if it is a likeness of the real trophy, same risk as the logos | To check (Cup chat) |
 | P11 | Open-Meteo (cold-weather flag, map weather): its free tier is non-commercial with a credit line. Fine for v1; a problem the day ads are added. For `GO_PUBLIC.md`'s money notes and I-14 | To record |
 | P12 | Vercel, checked 2026-12-20 in Vercel's docs: a staged production build (`vercel --prod --skip-domain`, then `vercel promote`) and a project setting that stops auto-assigning production domains exist; whether the free plan has that setting was NOT in what was read. On the free plan a rollback goes only to the immediately previous production deploy (safety net 13) | To record in CK-125 |
-| P13 | Public build: the game menu has only the two copy entries left, so its icon becomes a share icon; the cold-weather ❄ (which replaces the arrow today) moves to the card's time rail | Waiting on the owner (Claude chat: yes) |
-| P14 | "Add to my calendar" in the game menu (the game into the visitor's Google or phone calendar, tip-off in their time zone); Claude chat's suggestion | Waiting on the owner (yes, no, or idea) |
+| P13 | Public build: the game menu has only the two copy entries left, so its icon becomes a share icon; the cold-weather ❄ (which replaces the arrow today) moves to the card's time rail | Decided (owner: yes) |
+| P14 | "Add to my calendar" in the game menu (the game into the visitor's Google or phone calendar, tip-off in their time zone); Claude chat's suggestion | Decided (owner: yes) |
 | P15 | The Underdog button: out of the public build (already in CK-122), stays on the private site and in the gauntlet's Slate. Owner: he refreshes Underdog constantly while waiting for news, it saves clicks | Decided, nothing changes |
 
 ## List 2 — features and fixes for both sites
@@ -56,7 +56,7 @@ layouts; the mocks were shown in the 2026-12-20 chat.
 | B5 | Spots page: each game's two rows in one card with the Slate's time rail; the Opp. column dropped in that view; sorted by another column, single-team rows in the same rounded style with Opp. back (how sorting behaves today was NOT checked on the live page) | Decided |
 | B6 | Spots page uses the full width (on the owner's screen the table stops at half): the cards stretch, text and chips bigger, like the Slate cards. No second thing beside the table | Decided |
 | B7 | Notes page: no more big dead space at the sides (owner: fine only "if we had ads there"); left-aligned, Slate card style, the date in the rail; layout B: the filters (teams, month, All / PRE / LIVE / POST, search) in a left column, one wide column of notes. Owner picked B but is "not particularly sold" on either; a mix (filters left, notes in two columns) was offered and not drawn | Decided: B |
-| B8 | Notes page with no notes yet: one line saying what notes are and where to write them (matters for a new visitor) | Waiting on the owner (Claude chat: yes) |
+| B8 | Notes page with no notes yet: one line saying what notes are and where to write them (matters for a new visitor) | Decided (owner: yes) |
 
 ## Ideas to file in `IDEAS.md` at the end
 
