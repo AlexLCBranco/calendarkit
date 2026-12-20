@@ -25,7 +25,8 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 - Same chat, with the owner on his own screen (screenshots): every Schedule sub-view gone through for looks as well: All teams List, one team List, All teams Calendar, one team Calendar (month, 1 week), the zoomed stretch and the two-schedules Calendar (these two also seen live at 1900 wide). Results: P16 to P19, B9 to B49. Not seen by anyone in this chat: today's 2-week team page (B39), the two-schedules List at full width (B48).
 - Third chat, 2026-12-20: the Cup tab on the live site (v1.170.0), the browser's viewport set to 1900 x 870, nine screens, each loaded once: Bracket, Groups, Schedule (League by group, League by date, Team = BOS), Simulator (Quick), History (Summary, 2025 Groups, 2025 Bracket). The Cup is over (BOS won on Dec 11), so NOT seen: anything live or "tonight" (`CupTonight`, `CupLiveBracket`, LIVE squares), the Bracket and Simulator while games are still to come, the Simulator's Detailed mode and saved scenarios, History 2024 and 2023, every hover popup, the marquee and the copy buttons. Results: P20 to P27, B51 to B62; most wait on the owner.
 - Cup tab closed 2026-12-20. Still open there: B55 (small things on Groups, never put to the owner), B58's side panel (needs a mock), B60 (the small strip, follows B53), and the To check items P25, P27, B61.
-- Next chat: the Standings tab. Open gauntlet-home.vercel.app/calendar at 1900 x 870 and start there.
+- Same chat, 2026-12-20: the Standings tab on the live site (v1.170.0) at 1900 x 870: this season with each of the six column sets (Main, Splits, Extended, Form & scoring, Schedule & B2B, Ratings), "If the season ended today", "Playoff race", and the 2025-26 past season (tables, play-in, bracket, champions list). NOT seen: an earlier date (the arrows and the date picker), any hover (tiebreakers, a series' games), Simulate in use, seasons before 2025-26, the copy button, a click on a team. Results: P28 to P31, B63 to B69; most wait on the owner.
+- Next: the owner's answers on Standings, then the last chat (what is on every page, the "last chat" items, the write-up with the receipt).
 
 ## List 1 — public version only
 
@@ -58,13 +59,17 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 | P25 | Copy as image exists on the Cup tab too (`CupDestination.tsx`: the tab's copy button, the gauntlet day text carried by the Groups picture, a selection bar with copy): out of the public build as CK-122 / P17. Whether the marquee does anything on the Cup besides copying was NOT checked: if copying is all it does, it comes out there whole | To check when specced |
 | P26 | Public build, the Groups pills: each pill is already filled with the team's colour, so a tricode badge "on its team colour" (CK-121) would be invisible on it. Proposal: in the pill, no badge, the team's name alone; the tricode badge everywhere else on the Cup. No mock shown yet Owner, 2026-12-20: "yes to all 5", no mock shown. In the public build's Groups pills: the team's name alone, no badge | Decided by the owner |
 | P27 | Simulator: saved scenarios live in the visitor's browser (fine for everyone); a comment in `src/data/scenarios.ts` mentions the gauntlet's backup: the builder checks it is not a link to gauntlet (CK-122) | To check when specced |
+| P28 | Standings' Ratings set (ORtg, DRtg, Net with league ranks) is built from `public/data/ratings.json`, written daily from ESPN's team statistics (`scripts/update-ratings.ts`); the line under the tables says so. CK-121 as written takes it out. Claude chat's proposal: the Ratings set is not in Hoops Calendar v1 (five sets left), stays on the private site. The Ratings part of P6 | Waiting on the owner |
+| P29 | Past seasons (the strip "2025-26 … 2001-02", 26 files in `public/data/history/`: final tables, play-in, playoff bracket, the champions list) are built from ESPN's feeds (`scripts/make-nba-history.ts`); a series' games link to NBA.com's scores page of that day, an inside page. CK-121 as written takes them out. Claude chat's proposal, the same as the Cup's History (P21): no season strip in Hoops Calendar v1, this season only; stays on the private site. The history part of P6 | Waiting on the owner |
+| P30 | This season's Standings need nothing from outside the schedule file: the tables in five column sets, "If the season ended today" with Simulate and saved scenarios, "Playoff race". All fine for the public build. Two notes for the builder: hover texts name sources in words ("NBA.com's vs. over .500", "as ESPN"): reword them or CK-124's scan trips on them; Standings has its own copy-as-image (`StandingsDestination.tsx`): out, as CK-122 | To record |
+| P31 | For CK-125 and P7: every deploy of the public site will blank the page of visitors who have it open (B63) until B63's fix is in. B63 goes before the public address is shown to anyone | Claude chat's, technical |
 
 ## List 2 — features and fixes for both sites
 
 Priority note (owner, 2026-12-20): the Cup is over and its tab "will barely be used at all" until the next one. Claude chat's reading: the Cup's looks items (B51 to B58, B60) go in the last batches at the write-up, after everything for Slate, Schedule and Standings; the public-version items (P20 to P27) keep their place, because the Cup tab is in the public build whether it is used or not.
 
 Default: an item here is "private only" until the owner says it is for both (`GO_PUBLIC.md`, safety net 8).
-All of B1 to B8 and B12 to B21 and B23 to B49 and B51 to B60 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
+All of B1 to B8 and B12 to B21 and B23 to B49 and B51 to B60 and B65 to B69 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
 layouts; the mocks were shown in the 2026-12-20 chat.
 
 | # | Item | Status |
@@ -131,6 +136,13 @@ layouts; the mocks were shown in the 2026-12-20 chat.
 | B60 | Cup → History, a year's Groups page: the "Knockout rounds" strip at the bottom is a tiny bracket in a half-empty box. Goes with B53 | Waiting on the owner |
 | B61 | "Loading the bracket…" and "Loading the Cup history…" show on a bare page on first open; the history took a few seconds once. Seen once each, cause not looked for | To check |
 | B62 | Good news for B35 / B46: the Cup schedule already marks tiredness on the tricode itself (2nd night filled yellow, 1st night outlined, the plane for changed cities, the underline for 3-in-4) with a one-line key under it. The builder of B35 starts from it | To record |
+| B63 | Bug, seen twice on 2026-12-20: with the site open in a tab, a new deploy makes the next click on a part not opened yet (Standings, then a past season) give a completely blank page: no top bar, no message; only a reload brings it back. The console said the code file for that part was gone (404: `Standings-….js`, `NbaHistory-….js`). The deploys were Claude chat's own pushes of this file: every push to `main`, a docs-only one too, rebuilds the site. Fix, two parts: (1) when a code file fails to load, the app reloads itself once and, if that fails too, shows a line with a Reload button, never a blank page; (2) a push that changes only `.md` files does not deploy (Vercel's "Ignored Build Step"; checked 2026-12-20 that Vercel has no built-in skip word for commit messages, only that setting). Both sites | A fix; to confirm with the owner |
+| B64 | Bug, seen both ways on 2026-12-20: a link straight to a past season (`?view=standings&season=2026`, loaded fresh) shows the two tables unstyled: cramped plain text at the left, one under the other. Opened by clicking from "This season", the same page is fine. Likely cause, not confirmed in the code: the tables' styles come with this season's code file, which a direct link never loads. Matters for Copy link | A fix; to confirm with the owner |
+| B65 | Standings, the season strip: 26 seasons as chips in one row. On the tables page it stops at 2011-12 because the column-set switch takes the right end; on "If the season ended today" and "Playoff race" it runs off the right edge ("2005-06" then cut) with nothing saying there is more. Proposal: one "Season: 2026-27 ▾" menu instead of the chips. Private site only if P29 goes as proposed | Waiting on the owner |
+| B66 | Standings, the column sets with few columns (Ratings 4, Form & scoring 6, Schedule & B2B 7) are stretched over the same width as Main's 10, so the numbers sit far apart and far from the team's name. Proposal: Ratings joins Form & scoring as one set (on the private site), and a set's columns sit close together after the team, not spread over the table's full width | Waiting on the owner |
+| B67 | Playoff race, "Next 3": the chips say "vs NOP" and "@ BKN". B10 says no "vs" anywhere. Proposal: the same rule as the teams-by-days grid (B36): a home game is the opponent alone ("NOP"), an away game "@ BKN" | Waiting on the owner |
+| B68 | Standings, what looked right at 1900 wide, nothing to change: the Main tables (dense, readable, both conferences side by side, the playoff and play-in lines), "If the season ended today" (both tables beside the bracket, the play-in explained in three lines), "Playoff race" (the strongest page of the tab). Small: the key under the tables is one long line of very small text | To record |
+| B69 | A past season's page (private site only if P29 goes as proposed): the play-in is six lines of text with wide voids, the champions list is a narrow table at the left with the rest of the row empty. Low priority | To record |
 
 ## Ideas to file in `IDEAS.md` at the end
 
@@ -224,3 +236,15 @@ Sub-tabs: Groups · Bracket · Schedule · Simulator · History (the tab opened 
 5. Schedule, Team: team picker, "All teams", the team's Cup games (round tags, TV, game number, record, streak), "No remaining Cup games": fine; "Injuries ↗" = P24, looks = B58
 6. Simulator: Quick / Detailed, "Save as…", "Reset to real results", the nights' results, six small group tables with tiebreak tags (H2H, PD), Wild card race, a clickable knockout bracket with rest and miles: fine as a feature; scenarios = P27, looks = B59
 7. History: Summary ("Who usually makes the cut", 3 editions), and per year Groups / Bracket with the rules of that year: P21; looks = B51, B53, B60
+
+## Standings: what is on the page (live site, v1.170.0, 2026-12-20, viewport 1900 x 870)
+
+Verdicts are Claude chat's reading; "fine" still rests on the NBA feed being the source.
+
+1. Season strip (This season, 2025-26 back to 2001-02): P29; looks = B65
+2. Day arrows, date picker, "Standings · Through Sat, Dec 19 · 414 games": fine (an earlier date was not opened)
+3. Column sets: Main, Splits, Extended, Form & scoring, Schedule & B2B: fine; Ratings: P28; looks = B66
+4. The two tables: seed, places moved in 7 days (▲▼), team, the set's columns, the playoff line (1 to 6) and the play-in line (7 to 10), the key under them: fine; logos become tricode badges (CK-121)
+5. "If the season ended today": both tables, the play-in and playoff bracket, Simulate, Scenarios / Save as… / Reset, "How the play-in works": fine
+6. "Playoff race": per team W-L, games ahead of or behind the top 6 and top 10 lines, games left, last 5, next 3, race games, the tiebreaker steps and today's ties in words: fine; "vs" = B67
+7. A past season: final tables, play-in results, playoff bracket with the champion and Finals MVP, "Champions and conference winners": P29; bugs = B64; looks = B69
