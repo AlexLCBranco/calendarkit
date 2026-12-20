@@ -19,7 +19,10 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 
 - Done 2026-12-20: the plan (build order, the holes below), a sweep of every outside address and data file in the
   code, and the whole Slate tab on the live site (v1.170.0): Slate, Spots, Notes.
-- Next chat: the Schedule tab. Open gauntlet-home.vercel.app/calendar and start there.
+- Done 2026-12-20 (second chat): the Schedule tab on the live site (v1.170.0), in a 1024-wide window, NOT the owner's
+  full-size one: All teams List and Calendar, one team (BOS) Calendar and List, the two-schedules page (POR @ BOS)
+  Calendar and List. Not opened: the 1w / 2w team views, a zoomed stretch, the hover popups, the date picker.
+- Next chat: the Cup tab. Open gauntlet-home.vercel.app/calendar and start there.
 
 ## List 1 — public version only
 
@@ -40,6 +43,10 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 | P13 | Public build: the game menu has only the two copy entries left, so its icon becomes a share icon; the cold-weather ❄ (which replaces the arrow today) moves to the card's time rail | Decided (owner: yes) |
 | P14 | "Add to my calendar" in the game menu (the game into the visitor's Google or phone calendar, tip-off in their time zone); Claude chat's suggestion | Decided (owner: yes) |
 | P15 | The Underdog button: out of the public build (already in CK-122), stays on the private site and in the gauntlet's Slate. Owner: he refreshes Underdog constantly while waiting for news, it saves clicks | Decided, nothing changes |
+| P16 | The "Injuries ↗" link beside the team box on a team's pages (ESPN's team injuries page). Proposal: out of the public build like the Slate menu's injuries links (P5), stays private; CK-124's blocklist gets `www.espn.com` | Waiting on the owner |
+| P17 | P1 said the marquee selection comes out. On the Schedule tab the marquee is also how "Zoom on these days" (CK-79) and "Copy link" with the games outlined (CK-103) work. Proposal: the marquee stays in the public build; only its "Copy selected games as image" button and the hover "Copy day as image" button (league list, league week, team month, zoomed stretch) come out. Changes P1 and CK-122 | Waiting on the owner |
+| P18 | "Rotations ↗" (rotationkit) is hidden today behind a placeholder address in `src/config.ts`; the day a real address is set it would show on both sites. Goes on the private list and CK-124's blocklist | Claude chat's, technical |
+| P19 | Schedule tab, nothing new to decide: every game's "↗" (Hoops Junkie; seen on the league list, team list, both two-schedules views) becomes the Google search (CK-122), and so do the season-series popup's past-season squares, which open ESPN game pages today (`src/slate/series.tsx`; closes that part of P5); live scores in the cells go with the ESPN feed (CK-121); TV badges (ABC · ESPN, NBC · Peacock) stay while the NBA feed is the source | To record |
 
 ## List 2 — features and fixes for both sites
 
@@ -57,6 +64,9 @@ layouts; the mocks were shown in the 2026-12-20 chat.
 | B6 | Spots page uses the full width (on the owner's screen the table stops at half): the cards stretch, text and chips bigger, like the Slate cards. No second thing beside the table | Decided |
 | B7 | Notes page: no more big dead space at the sides (owner: fine only "if we had ads there"); left-aligned, Slate card style, the date in the rail; layout B: the filters (teams, month, All / PRE / LIVE / POST, search) in a left column, one wide column of notes. Owner picked B but is "not particularly sold" on either; a mix (filters left, notes in two columns) was offered and not drawn | Decided: B |
 | B8 | Notes page with no notes yet: one line saying what notes are and where to write them (matters for a new visitor) | Decided (owner: yes) |
+| B9 | Two-schedules page at a 1024-wide window: in Calendar the day headers run into each other ("Wed Dec 16Thu Dec 17"); in List each row's tip-off time is covered by its Homestand / Road trip tag. Not seen at the owner's full-size window. A fix for smaller windows (a `GO_PUBLIC.md` step); the private site gains only if it also happens on his screen | To check on the owner's screen |
+| B10 | A team's List still writes "BOS vs DET" for home games; the team Calendar is "team @ team" everywhere (CK-81, owner: "vs" is confusing). Same rule on the list? | Waiting on the owner |
+| B11 | Every Schedule page has an empty band (about 45 px) between the top bar and the WHAT / HOW line. The owner's rule: the menu must not take more space | For the last chat (every page) |
 
 ## Ideas to file in `IDEAS.md` at the end
 
@@ -104,3 +114,36 @@ Spots panel (right side, only while notes are hidden)
 
 Not on screen that day, so not seen live: live scores (out anyway), final scores, the TV badge, Cup-game extras,
 the cold-weather flag, the map beside the Slate (not shown at a 1024-wide window).
+
+## Schedule: what is on the page (live site, v1.170.0, 2026-12-20, 1024-wide window)
+
+Verdicts are Claude chat's reading; "fine" still rests on the NBA feed being the source.
+
+Menu line (WHAT / HOW)
+1. All teams, the team box with the divisions panel (logos become tricode badges): fine
+2. "Injuries ↗" on a team's pages: P16
+3. "1st in the East" (to Standings): fine
+4. List / Calendar, 1w / 2w / Mo, month or day arrows, date picker, Today: fine
+
+All teams, List
+5. Week strip with game counts, "Sun, Dec 20 · 10 games": fine
+6. Each row: time, record, streak, place in the conference, rest and fatigue chips, B2B with home / plane, series chip: fine
+7. "↗" per row: Google search (P19)
+8. Hover "Copy day as image": out (P17)
+
+All teams, Calendar
+9. At this window width: a month of day cells with the number of games, Cup rounds, Christmas Eve / Christmas labels: fine. The week view with the games in it (CK-58 to CK-61, CK-117) was not on screen at this width
+
+One team, Calendar (month)
+10. Team name, record, place, month name: fine
+11. Cells: time, TV tag, series chip, score, both teams' rest / fatigue lines, Homestand n/7 and Road trip n/6 tags, Cup tags, holidays, today's outline: fine
+12. Watch marks and note marks in the cells (CK-91, CK-106): fine, kept for everyone (CK-122)
+13. Marquee: zoom and Copy link stay, copy as image out (P17)
+
+One team, List
+14. Rows with rest days, Homestand / Road trip tags, TV badge, game number, record and streak, "Load more games": fine
+15. "vs" for home games: B10
+
+Two-schedules page (Calendar and List)
+16. Both teams' two weeks side by side, the game outlined, "Record now" links: fine; the layout at this width: B9
+17. "↗" on played games: Google search (P19)
