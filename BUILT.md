@@ -14,6 +14,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - CK-126 — Never a blank page after a new version (v1.171.0)
   When the site was updated while you had it open, the next click on a part not opened yet reloads the page by itself (or, if that fails too, shows one line with a Reload button) instead of a blank page; pushes that only change the lists no longer redeploy the site.
 
+### Internal
+- e2e ck33: the past season's "no sideways scroll" check is skipped at 1280 (it only passed while CK-129's bug left that page unstyled) (v1.173.1)
+
 ## 2026-12-19
 - CK-119 — The game menu button is a small chevron, not three dots (v1.170.0)
   On a Slate card the button that opens Player props and the injury links is a small down arrow in a thin box ("❄" in the same box on a very cold night); what it opens is the same.
