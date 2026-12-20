@@ -22,7 +22,7 @@ vi.mock('../src/config', async (importOriginal) => {
 
 const { App } = await import('../src/App');
 
-// Oct 21 games are long over at this time; the app opens on that day through the e2e hook (the URL's date is ignored).
+// Oct 21 games are long over at this time; the app opens on that day through the e2e hook.
 const NOW = Date.parse('2026-10-23T15:00:00Z');
 const PAST_DAY_GAMES = (raw.leagueSchedule.gameDates as { games: { gameId: string; gameDateEst: string }[] }[])
   .flatMap((d) => d.games)
@@ -96,22 +96,25 @@ describe('App: URL state for the List | Calendar switch', () => {
     expect(screen.getByRole('region', { name: 'Celtics schedule' })).toBeTruthy();
   });
 
-  it('old ?view=league links open League → List, on today: the date in the URL is ignored (round 6)', async () => {
+  it('old ?view=league links open League → List, on the date in the URL (CK-128); with none, on today', async () => {
     await open('?view=league&date=2026-11-14');
     expect(scopeTeam() === undefined && selected('List')).toBe(true);
+    expect(screen.getByTestId('day-title').textContent).toMatch(/^Sat, Nov 14$/);
+    cleanup();
+    await open('?view=league');
     expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri, Oct 23$/); // NOW
   });
 
-  it('a bookmark with an old date opens on today, in the List and in the week view; the rest of the URL still counts', async () => {
+  it('a bookmark with a date opens on that date (CK-128, the owner’s choice), in the List and in the week view; the rest of the URL counts', async () => {
     await open('?view=league&layout=list&date=2026-10-22');
-    expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri, Oct 23$/);
+    expect(screen.getByTestId('day-title').textContent).toMatch(/^Thu, Oct 22$/);
     cleanup();
     await open('?view=league&layout=calendar&date=2026-12-01');
     fireEvent.click(screen.getByRole('tab', { name: 'List' }));
     expect(window.location.search).toMatch(/view=league&layout=list/); // the rest of the URL counted
-    expect(screen.getByTestId('day-title').textContent).toMatch(/^Fri, Oct 23$/); // today, not the URL's Dec 1
-    // The address names the day on show (today), though a load never reads it
-    expect(new URLSearchParams(window.location.search).get('date')).toBe('2026-10-23');
+    expect(screen.getByTestId('day-title').textContent).toMatch(/^Tue, Dec 1$/); // the URL's Dec 1
+    // The address names the day on show
+    expect(new URLSearchParams(window.location.search).get('date')).toBe('2026-12-01');
   });
 
   it('new links: ?view=team&layout=list and ?view=league&layout=calendar', async () => {

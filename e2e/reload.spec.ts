@@ -1,7 +1,7 @@
 // Reloading the same tab keeps the day (and the month or week) on show; a fresh visit — a new tab, a typed address, a
-// bookmark — opens on today. Uses Playwright's plain `test`, not ./fixtures (whose init script hands a URL's date to the
+// bookmark — opens on the day its address names (CK-128), or today when it names none. Uses Playwright's plain `test`, not ./fixtures (whose init script hands a URL's date to the
 // app), so these pages see exactly what a person's browser does. The kept page lives in the tab's history entry
-// (history.state), never in the address's `date=`.
+// (history.state); the address's `date=` is read only on a fresh visit.
 
 import { expect, test, type Page } from '@playwright/test';
 
@@ -15,7 +15,7 @@ async function ready(page: Page) {
   await page.waitForFunction(() => !!document.querySelector('[data-game-id]'));
 }
 
-test('League List: a reload keeps the day; a new tab, a typed address or a bookmark opens on today', async ({ page, context }) => {
+test('League List: a reload keeps the day; a new tab, a typed address or a bookmark opens on its date, or today', async ({ page, context }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/calendar/?view=league&layout=list');
   await ready(page);
@@ -37,17 +37,20 @@ test('League List: a reload keeps the day; a new tab, a typed address or a bookm
   const address = page.url(); // names Nov 16 in its date=
   expect(new URL(address).searchParams.get('date')).toBe('2026-11-16');
 
-  // a new tab with the same address (a bookmark, a pasted link): today
+  // a new tab with the same address (a bookmark, a pasted link): its day (CK-128)
   const fresh = await context.newPage();
   await fresh.clock.setFixedTime(NOW);
   await fresh.goto(address);
   await ready(fresh);
-  await expect(title(fresh)).toHaveText(/Nov(ember)? 15$/);
+  await expect(title(fresh)).toHaveText(/Nov(ember)? 16$/);
   await fresh.close();
 
-  // the same tab, an address typed in: today (another address than the one on show — the browser may treat the same
-  // address typed again as a reload)
-  await page.goto('/calendar/?view=league&date=2026-11-16&layout=list');
+  // the same tab, an address typed in: its day; with no date, today (another address than the one on show — the
+  // browser may treat the same address typed again as a reload)
+  await page.goto('/calendar/?view=league&date=2026-11-18&layout=list');
+  await ready(page);
+  await expect(title(page)).toHaveText(/Nov(ember)? 18$/);
+  await page.goto('/calendar/?view=league&layout=list');
   await ready(page);
   await expect(title(page)).toHaveText(/Nov(ember)? 15$/);
 });

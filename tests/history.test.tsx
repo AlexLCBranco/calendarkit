@@ -44,7 +44,7 @@ describe('URL ↔ state round-trips', () => {
     ['cup team', () => click('Cup list', 'Team')],
     ['standings', () => goTo('Standings')],
   ];
-  it('each view: its address read back gives the same view (date aside: a load opens on today)', async () => {
+  it('each view: its address read back gives the same view (date aside)', async () => {
     const { last } = open();
     for (const [name, go] of views) {
       go();
@@ -75,7 +75,7 @@ describe('URL ↔ state round-trips', () => {
     expect(readUrlState('?view=cup&cup=schedule&cl=team&ct=MIA').cup).toEqual({ tab: 'schedule', list: 'team', by: 'group', teamId: TEAM.MIA });
   });
 
-  it('an address opens that view (the Cup sub-view too); its date is still ignored on load (round 6)', async () => {
+  it('an address opens that view (the Cup sub-view too)', async () => {
     render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={readUrlState('?view=cup&cup=schedule&cl=league&by=date')} />);
     await screen.findByTestId('cup-league');
     expect(screen.getByTestId('cup-league').dataset.by).toBe('date');

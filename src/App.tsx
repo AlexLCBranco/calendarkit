@@ -104,17 +104,21 @@ export const cupLinkUrl = (focus: CupFocus, pathname = window.location.pathname)
  * End-to-end tests only: the day to open on, set by e2e/fixtures.ts before the page loads (`window.__ckOpenDate`), so a
  * test can start on a given day although the URL's date is ignored. Nothing in the app sets it.
  */
-/** A big-day label's link opened in a new tab (`dayLinkUrl`): the league view opens on that day. */
+/**
+ * The league views' day a link names: `on=` (a big-day label's link, `dayLinkUrl`; Share's link) or the address's own
+ * `date=` (CK-128: a copied address opens the day it showed). A visit with neither opens on today.
+ */
 const linkedDay = () => {
   const u = readUrlState();
-  return u.mode === 'league' ? u.teamDate : undefined;
+  if (u.mode !== 'league') return undefined;
+  return u.teamDate ?? (u.date && /^\d{4}-\d{2}-\d{2}$/.test(u.date) ? u.date : undefined);
 };
 
 const e2eOpenDate = () => (window as { __ckOpenDate?: unknown }).__ckOpenDate as string | undefined;
 
 /**
- * A page's address — the view, the team, the date looked at (`date=`: written for the record, never read: a fresh
- * visit opens on today, a reload keeps its page from history.state), the options, and the Cup's sub-view (`cup=`, `cl=`, `by=`, `ct=`).
+ * A page's address — the view, the team, the date looked at (`date=`: a link's league view opens on it, CK-128;
+ * a reload keeps its page from history.state), the options, and the Cup's sub-view (`cup=`, `cl=`, `by=`, `ct=`).
  */
 export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): string {
   const s = snap.state;
@@ -152,7 +156,7 @@ export const SHARE_GAMES_MAX = 60;
 
 /**
  * CK-103: a page's address for someone else — the same view (urlOf) with the date looked at as `on=` (read once at
- * load, so the link opens that day however far off; `date=` never is), the Spots filter (`sf=`) and, given, the games
+ * load, so the link opens that day however far off; a league view reads `date=` too, CK-128), the Spots filter (`sf=`) and, given, the games
  * to outline (`games=`). Nothing personal: notes, marks and scenarios live in this browser only and never get in.
  */
 export function shareUrlOf(snap: ViewSnapshot, games: readonly string[] = [], origin = window.location.origin, pathname = window.location.pathname): string {
@@ -302,8 +306,8 @@ export function App() {
   const appRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
   const size = useContentSize(appRef, widgetRef, !!data);
-  // A fresh visit (new tab, typed address, bookmark) opens on today: an address's `date=` is never read back, so a
-  // bookmark doesn't pin an old day; view, layout, team, weeks and the toggles still come from it. A reload of the same
+  // A fresh visit opens on the league day its address names (`date=` or `on=`, CK-128: the owner chose that a bookmark
+  // opens on its day too), else on today; view, layout, team, weeks and the toggles come from it as well. A reload of the same
   // tab keeps the page it showed — its day, month or week — from the tab's own history entry (history.state, which a
   // reload keeps and a new visit doesn't have), never from the address.
   const [initial] = useState(() => reloadedState(window.history.state) ?? { ...readUrlState(), date: e2eOpenDate() ?? linkedDay() });

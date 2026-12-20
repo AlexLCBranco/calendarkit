@@ -44,11 +44,14 @@ async function openSlate(page: Page, date?: string) {
 const title = (page: Page) => page.getByTestId('day-title').textContent();
 const ids = (page: Page) => page.locator('[data-testid="slate"] .ck-slate-card').evaluateAll((cs) => cs.map((c) => c.getAttribute('data-game-id')));
 
-plain('opens on today (the clock), not on a date in the URL', async ({ page }) => {
+plain('opens on today (the clock) with no date in the URL, on the URL’s date with one (CK-128)', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  await page.goto('/calendar/?view=league&layout=slate&date=2026-12-25');
+  await page.goto('/calendar/?view=league&layout=slate');
   await expect(page.getByTestId('slate')).toBeVisible();
   expect(await page.getByTestId('day-title').textContent()).toBe(titleFor(page, 'Sunday, November 15, 2026'));
+  await page.goto('/calendar/?view=league&layout=slate&date=2026-12-25');
+  await expect(page.getByTestId('slate')).toBeVisible();
+  await expect(page.getByTestId('day-title')).toHaveText(titleFor(page, 'Friday, December 25, 2026'));
   await expect(page.getByTestId('where-slate')).toHaveAttribute('aria-current', 'page');
 });
 

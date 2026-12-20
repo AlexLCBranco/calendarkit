@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-20
+- CK-128 — A link to a past day opens that day (v1.173.0)
+  A copied address of the league List, Calendar or Slate opens the day it showed, not today; a bookmark does too (your choice), and a visit with no date still opens on today.
 - CK-127 — Cup: the title and sub-tabs stay while a part loads (v1.172.0)
   Opening Cup › Bracket or Cup › History for the first time shows the Cup's sub-tabs and the part's title, with the loading line under them, instead of one line on a bare page.
 - CK-126 — Never a blank page after a new version (v1.171.0)

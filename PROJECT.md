@@ -224,8 +224,8 @@ measurement; open it only when a question needs the backstory.
   screen is live or within 15 min of tip-off and the tab is visible.
 
 ## Where things live
-- `src/App.tsx` — app shell, URL state (`?view=&layout=&team=&weeks=&span=&tv=&cup=&set=&season=…`; `date=` is written but never
-  read on load), page history, the reload keeping its page (`reloadedState`).
+- `src/App.tsx` — app shell, URL state (`?view=&layout=&team=&weeks=&span=&tv=&cup=&set=&season=…`; `date=` is written, and read on
+  load for the league views since CK-128), page history, the reload keeping its page (`reloadedState`).
 - `src/components/` — one file per view/component. `CalendarView.tsx` is the shell: the shared `CalendarState`, the
   pinned header with the controls' slots, "Go anywhere"'s entries, page history, team links, sizing,
   overlays; it re-exports the widgets (hosts and tests import from it). One component per destination, each owning its
@@ -306,7 +306,8 @@ measurement; open it only when a question needs the backstory.
 - Playoff round is read from the gameId (`playoffRound()`) until rotationkit's module provides it.
 
 **Behaviour**
-- A fresh visit (new tab, typed address, bookmark) opens on today; a URL's `date=` is never read back. A reload of
+- A fresh visit (new tab, typed address, bookmark) opens on the league day its URL names (`date=` or `on=`, CK-128,
+  the owner chose that bookmarks open on their day too), else on today. A reload of
   the same tab keeps its page (day, month / week, Team List row, scroll) from the tab's history entry (`history.state`,
   written on every change and a moment after scrolling stops); "Show rest days" still resets. Midnight with the tab
   open moves today along.

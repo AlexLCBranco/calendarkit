@@ -14,15 +14,6 @@ Two sites: "private" is CalendarKit at gauntlet-home.vercel.app/calendar, "publi
 
 Rules that hold in every item below: a game is written "away @ home", never "vs" (CK-135); dates read "Sun, Dec 20" (CK-137); no "(+1)" (CK-136). An item built before those three still follows them in what it draws new.
 
-### CK-128 — A link to a past day opens that day
-**In short:** A copied link to an earlier day's games opens that day, not today.
-**Batch:** A
-**Sites:** both
-Seen once, 2026-12-20: `?view=league&layout=list&date=2026-12-19`, loaded fresh on Dec 20, opened Dec 20 and the address was rewritten. The cause was NOT found (`App.tsx` reads `date`; a comment in `calendarState.ts` says the league views always open on today). Matters for Share's "Copy link".
-- Reproduce first. If a fresh load of a link with a past `date` already opens that day, change nothing and say so in the report.
-- Otherwise: a link with a `date` opens that date on every view that has one (league List and Calendar, the Slate); a plain visit with no `date` still opens on today.
-- Tests: e2e, a fresh load of a link to a past day shows that day's games and keeps the address.
-
 ### CK-129 — A direct link to a past season is styled
 **In short:** Opening a past season's Standings from a link shows the tables properly, not as cramped plain text.
 **Batch:** A

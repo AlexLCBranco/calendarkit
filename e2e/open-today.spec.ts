@@ -1,8 +1,8 @@
 // The page always opens on today, and follows the day's turn (06:00, CK-75) while you're on today. Uses Playwright's plain
 // `test` — not ./fixtures, whose init script hands a URL's date to the app — so these pages see exactly what a person's
 // browser does. In both zones the app is used from (America/New_York, America/Sao_Paulo), at 1920 px.
-//  - B2: an old date in the URL (a bookmark like "?view=league&layout=list&date=2026-10-22") opens on today, in the
-//    League List and the week view. (A reload of the same tab keeps its day: e2e/reload.spec.ts.)
+//  - No date in the URL opens on today, in the League List and the week view (a URL's `date=` opens that day since
+//    CK-128: e2e/ck128.spec.ts; a reload of the same tab keeps its day: e2e/reload.spec.ts).
 //  - B3: Playwright's clock crosses 06:00 local, when "today" turns over (the app's one timer fires; it has no minute tick): on today the view moves to the new
 //    day (the week view to the new week); on another day it stays. After a sleep (no timer ran), coming back to the tab
 //    (visibilitychange) moves it too.
@@ -27,9 +27,9 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
   test.describe(zone, () => {
     test.use({ timezoneId: zone });
 
-    test('an old date in the URL opens on today; a reload after moving keeps the day (List and week view)', async ({ page }) => {
+    test('no date in the URL opens on today; a reload after moving keeps the day (List and week view)', async ({ page }) => {
       await page.clock.setFixedTime(local(zone, '2026-11-15T10:00:00'));
-      await page.goto('/calendar/?view=league&layout=list&date=2026-10-22'); // Alex's bookmark, as saved
+      await page.goto('/calendar/?view=league&layout=list');
       await ready(page);
       await expect(title(page)).toHaveText('Sun, Nov 15');
       await expect(page.getByTestId('today')).toBeDisabled();
@@ -40,11 +40,8 @@ for (const zone of Object.keys(OFFSET) as Zone[]) {
       await page.reload();
       await ready(page);
       await expect(title(page)).toHaveText('Mon, Nov 16');
-      // the week view: the seven days from today, whatever the URL says
-      await page.goto('/calendar/?view=league&layout=calendar&date=2026-10-22');
-      await ready(page);
-      await expect(period(page)).toHaveText(/^Nov 15 – 21, 2026/);
-      await page.goto('/calendar/?view=league&layout=calendar&date=2027-02-01');
+      // the week view: the seven days from today
+      await page.goto('/calendar/?view=league&layout=calendar');
       await ready(page);
       await expect(period(page)).toHaveText(/^Nov 15 – 21, 2026/);
     });

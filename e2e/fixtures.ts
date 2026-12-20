@@ -1,5 +1,5 @@
-// The e2e `test`: Playwright's, with one addition. The app always opens on today and ignores a
-// `date=` in the URL (B2: a bookmark must not pin a day). Most specs still open a given day by URL, so every page here
+// The e2e `test`: Playwright's, with one addition. The app reads a URL's `date=` only in the league views (CK-128;
+// before it, never). Most specs open a given day by URL in any view, so every page here
 // gets an init script that reads `date=` from the URL it is loading and hands it to the app's test hook
 // (`window.__ckOpenDate`, App.tsx) — as if the person had picked that day. The tests of the open-on-today rule itself
 // (today.spec.ts "page load") use Playwright's plain `test`, so nothing helps them.
