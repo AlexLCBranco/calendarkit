@@ -51,7 +51,7 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 ## List 2 — features and fixes for both sites
 
 Default: an item here is "private only" until the owner says it is for both (`GO_PUBLIC.md`, safety net 8).
-All of B1 to B8 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
+All of B1 to B8 and B12 to B17 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
 layouts; the mocks were shown in the 2026-12-20 chat.
 
 | # | Item | Status |
@@ -67,6 +67,12 @@ layouts; the mocks were shown in the 2026-12-20 chat.
 | B9 | Two-schedules page at a 1024-wide window: in Calendar the day headers run into each other ("Wed Dec 16Thu Dec 17"); in List each row's tip-off time is covered by its Homestand / Road trip tag. Not seen at the owner's full-size window. A fix for smaller windows (a `GO_PUBLIC.md` step); the private site gains only if it also happens on his screen | To check on the owner's screen |
 | B10 | A team's List still writes "BOS vs DET" for home games; the team Calendar is "team @ team" everywhere (CK-81, owner: "vs" is confusing). Same rule on the list? | Waiting on the owner |
 | B11 | Every Schedule page has an empty band (about 45 px) between the top bar and the WHAT / HOW line. The owner's rule: the menu must not take more space | For the last chat (every page) |
+| B12 | All teams List: the map takes the full height of the list; the hover hint and the legend sit right under it (today the map stops at half height, the legend is stranded far below, labels pile up in the Northeast) | Decided (owner: ok) |
+| B13 | All teams List: the note mark at the end of each row is grey when the game has no note, yellow only when it has one (today yellow on every row, the same yellow as B2B). Claude chat assumed the "N" is the note mark: the builder checks | Decided (owner: ok) |
+| B14 | All teams List: the dead gap between the home team's chips and "G1/3 ↗" at the right of each row. Owner: "we gotta figure out the perfect design here". Variants shown in the 2026-12-20 chat | Waiting on the owner |
+| B15 | All teams List: each row gets the Slate's time rail (B4, style C) so List and Slate look like one site; no extra height | Decided (owner: ok) |
+| B16 | All teams List: the record brighter than the place in the conference ("12th E" dim, "10-18" bright) | Decided (owner: ok) |
+| B17 | All teams List: the selected day in the week strip is a filled background the same size as the other days, not the big outlined pill | Decided (owner: ok) |
 
 ## Ideas to file in `IDEAS.md` at the end
 
