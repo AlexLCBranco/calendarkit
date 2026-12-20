@@ -22,7 +22,9 @@ describe('the Slate kit', () => {
   });
 
   it('is built with the app, with a manifest, React from the page, and no cache on the manifest', () => {
-    expect(JSON.parse(readFileSync('package.json', 'utf8')).scripts.build).toContain('vite build --config vite.slatekit.config.ts');
+    // CK-120: npm run build runs scripts/build.ts, which builds the kit for the private site
+    expect(JSON.parse(readFileSync('package.json', 'utf8')).scripts.build).toBe('tsx scripts/build.ts');
+    expect(readFileSync('scripts/build.ts', 'utf8')).toContain("vite('--config', 'vite.slatekit.config.ts')");
     const config = readFileSync('vite.slatekit.config.ts', 'utf8');
     expect(config).toContain('globalThis.__calendarkitHost');
     expect(config).toContain("'react/jsx-runtime'");
