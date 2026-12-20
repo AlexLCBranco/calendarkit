@@ -22,7 +22,8 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 - Done 2026-12-20 (second chat): the Schedule tab on the live site (v1.170.0), in a 1024-wide window, NOT the owner's
   full-size one: All teams List and Calendar, one team (BOS) Calendar and List, the two-schedules page (POR @ BOS)
   Calendar and List. Not opened: the 1w / 2w team views, a zoomed stretch, the hover popups, the date picker.
-- Next chat: the Cup tab. Open gauntlet-home.vercel.app/calendar and start there.
+- Same chat, with the owner on his own screen (screenshots): every Schedule sub-view gone through for looks as well: All teams List, one team List, All teams Calendar, one team Calendar (month, 1 week), the zoomed stretch and the two-schedules Calendar (these two also seen live at 1900 wide). Results: P16 to P19, B9 to B49. Not seen by anyone in this chat: today's 2-week team page (B39), the two-schedules List at full width (B48).
+- Next chat: the Cup tab. Open gauntlet-home.vercel.app/calendar and start there. Look at pages at the owner's width (the browser's viewport set to about 1900 x 870): three of Claude chat's remarks made at 1024 wide were wrong on his screen.
 
 ## List 1 — public version only
 
@@ -51,7 +52,7 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 ## List 2 — features and fixes for both sites
 
 Default: an item here is "private only" until the owner says it is for both (`GO_PUBLIC.md`, safety net 8).
-All of B1 to B8 and B12 to B21 and B23 to B45 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
+All of B1 to B8 and B12 to B21 and B23 to B49 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
 layouts; the mocks were shown in the 2026-12-20 chat.
 
 | # | Item | Status |
@@ -101,6 +102,10 @@ layouts; the mocks were shown in the 2026-12-20 chat.
 | B43 | The stretch views: the space freed under the cards shows the stretch's route on the map (the travel area of B38; today the only trace is "851 mi since CLE" in one cell) | Decided |
 | B44 | The zoomed stretch shows in the "1 week · 2 weeks · Month" switch as its own entry ("Dec 20 – 30 ✕"); today "Month" stays highlighted while zoomed and the only way out is a small "Back to month" button | Decided |
 | B45 | The zoom must be findable: one line under the month ("Drag over days to zoom in"). Today it exists only as a drag nobody on the public site will guess. Related: I-7 (make clear everything is clickable). Also seen: a drag that touched 11 days said "2 games selected" and then zoomed on the 11 days: the bar should say the days it will zoom on | Decided |
+| B46 | Two-schedules page, Calendar (seen live at 1900 wide, POR @ BOS, Dec 16 to 29; owner: "yes", 2026-12-20): essentials only. Fourteen day columns leave about 125 px a day and the cells are filled as if they had three times that: chips wrap into two-line blobs, the run tag is cut to "Home · …", a cell stacks up to eight things. New, per cell: time or score, the opponent, tiredness marked on the tricode (as B35); the rest (streak, rest days, the opponent's record and chips, the run, TV) in the hover. The detail belongs to the List layout | Decided |
+| B47 | Two-schedules page: a summary line at the top for the game that was opened, plain facts for both teams side by side: "POR: 2 days rest, road game 4 of 6 · BOS: 3 days rest, home game 5 of 7" (plus B2B / stretch when there is one). The page exists to compare the two situations on that night | Decided |
+| B48 | Two-schedules page: List is the default layout (dates down the middle, each team's game on its side); Calendar stays as the second layout. The List at 1900 wide was NOT seen (Claude chat's click missed); at 1024 wide its rows had the time covered by the run tag (B9, fixed by B28's chip) | Decided |
+| B49 | Two-schedules page: the fixes decided elsewhere apply here too: no "vs" (B10), no "(+1)" (B24), the short run chip (B28 / B41), the "↗" (B37), one date format (B30) | Decided |
 
 ## Ideas to file in `IDEAS.md` at the end
 
