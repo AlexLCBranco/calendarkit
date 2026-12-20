@@ -51,7 +51,7 @@ Options, Share, the map), the items marked "last chat" below, and the final writ
 ## List 2 — features and fixes for both sites
 
 Default: an item here is "private only" until the owner says it is for both (`GO_PUBLIC.md`, safety net 8).
-All of B1 to B8 and B12 to B21 and B23 to B34 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
+All of B1 to B8 and B12 to B21 and B23 to B36 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
 layouts; the mocks were shown in the 2026-12-20 chat.
 
 | # | Item | Status |
@@ -90,6 +90,8 @@ layouts; the mocks were shown in the 2026-12-20 chat.
 | B32 | Team list map: the labels must not sit on the lines or the markers ("Boston −1°", "DET @ BOS", "BOS already here since…" on the line and the marker; "Oklahoma City" on the dashed line) | Decided |
 | B33 | One team, List: the half-empty page. The list has its own scrollbar the full height of the page while the content stops halfway with "Load more games" and nothing under it. Fix: no inner scrollbar when the content fits; the list's box ends with its content | Decided |
 | B34 | The star after the TV badge on the Christmas game (team list) is explained nowhere the owner or Claude chat could see: explain it in the hover and the legend, or drop it. What it means was NOT looked up | To check |
+| B35 | All teams Calendar (the league week view): a complete redesign (owner: "really really disgusting", "bigger team names with just the essentials so its readable"; direction A of two mocks shown 2026-12-20). Seven day columns; each game one line with the two tricodes together around the "@" (today the away team is at the left edge, the home team at the right edge, a void between); text about one and a half times today's; the tip-off time written once per group of games; no chips: tiredness on the tricode itself (2nd night of a B2B filled yellow, 1st night outlined, compressed stretch underlined, as in B19, with the key under the grid); a small "TV" at the end of a national-TV line; holidays and the "in N days" labels in the day headers as today. The essentials only: B2B and 3in4 (as CK-117). This replaces what is left of CK-58 to CK-61 and CK-117 in the backlog: check them at the write-up. The private site's dot badge (B22) has no place here: this view has no badges | Decided |
+| B36 | A second, separate view: teams by days (direction B; owner: "not as important and meaningful as A but i think it deserves its own thing on the app somehow somewhere"). One row per team, one column per day of the week, all 30 teams on one screen without scrolling; a cell is the opponent (lighter cell = home, "@ XXX" = away), an empty cell a day off; a B2B is two cells side by side (2nd night filled yellow, 1st outlined); a last column counts the team's games that week; tip-off time and the rest in the hover; a click on a cell follows the site's click rule. WHERE it lives is not decided. Claude chat's proposal: a third layout for All teams, "List · Calendar · Grid" | Decided; the place waits on the owner |
 
 ## Ideas to file in `IDEAS.md` at the end
 
