@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-20
+- CK-126 — Never a blank page after a new version (v1.171.0)
+  When the site was updated while you had it open, the next click on a part not opened yet reloads the page by itself (or, if that fails too, shows one line with a Reload button) instead of a blank page; pushes that only change the lists no longer redeploy the site.
+
 ## 2026-12-19
 - CK-119 — The game menu button is a small chevron, not three dots (v1.170.0)
   On a Slate card the button that opens Player props and the injury links is a small down arrow in a thin box ("❄" in the same box on a very cold night); what it opens is the same.

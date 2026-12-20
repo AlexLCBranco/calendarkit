@@ -6,6 +6,7 @@
 // its options (one popover) and its lines in the ⓘ popover.
 
 import { useState, type ReactNode, type RefObject } from 'react';
+import { PartBoundary } from '../lazyPart';
 import { createPortal } from 'react-dom';
 import type { CalendarData } from '../data/model';
 import { CaptureStage, CAPTURE_PAD } from './CaptureStage';
@@ -82,7 +83,8 @@ export function DestinationFrame({ slots, what, sub, date, options, info, childr
       {date && createPortal(date, slots.date)}
       {options && createPortal(options, slots.options)}
       {info && createPortal(info, slots.info)}
-      {children}
+      {/* CK-126: a part that fails to load shows one line here; the header and its rows stay */}
+      <PartBoundary>{children}</PartBoundary>
     </>
   );
 }

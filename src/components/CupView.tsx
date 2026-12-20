@@ -4,11 +4,12 @@
 // Standings | Schedule (the switch is in the top bar); the Schedule (CupSchedule.tsx) is worked out only once
 // its tab is opened.
 
-import { lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { lazyPart } from '../lazyPart';
 /** The history and its data file, their own chunk, loaded when the tab is opened. */
-const CupHistory = lazy(() => import('./CupHistory'));
+const CupHistory = lazyPart(() => import('./CupHistory'));
 /** The live knockout bracket (Cup › Bracket). */
-const CupLiveBracket = lazy(() => import('./CupLiveBracket'));
+const CupLiveBracket = lazyPart(() => import('./CupLiveBracket'));
 import { CupTonight } from './CupTonight';
 import { cupStandings, type CupSlot, type Tiebreak, type WildCardRace } from '../data/cup';
 import { GroupCard, ordinal, TeamPill, WildCardPanel } from './CupGroupParts';

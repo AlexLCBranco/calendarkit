@@ -14,16 +14,6 @@ Two sites: "private" is CalendarKit at gauntlet-home.vercel.app/calendar, "publi
 
 Rules that hold in every item below: a game is written "away @ home", never "vs" (CK-135); dates read "Sun, Dec 20" (CK-137); no "(+1)" (CK-136). An item built before those three still follows them in what it draws new.
 
-### CK-126 — Never a blank page after a new version
-**In short:** When the site is updated while you have it open, the next click reloads the page by itself instead of going blank, and pushes that only change list files no longer update the site.
-**Batch:** A
-**Sites:** both
-Seen three times on 2026-12-20: with the site open in a tab, a new deploy makes the next click on a part not opened yet (Standings, a past season) give a completely blank page: no top bar, no message; only a reload brings it back. The console said the code file for that part was gone (404 on `Standings-….js`, `NbaHistory-….js`). The deploys were docs-only pushes to `main`: every push rebuilds the site today.
-- Part 1: when a code file fails to load, the app reloads itself once; if that fails too, it shows one line with a Reload button. Never a blank page.
-- Part 2: a push that changes only `.md` files does not deploy (Vercel's "Ignored Build Step"; checked 2026-12-20 that Vercel has no built-in skip word for commit messages, only that setting). If the setting can only be changed in Vercel's dashboard, say so in the report with the exact value to paste.
-- This ships before the public address is shown to anyone (owner confirmed both parts, both sites).
-- Tests: a failed load of a lazy part triggers one reload, then the line with the button; the ignore rule skips a `.md`-only change and does not skip a change that touches anything else.
-
 ### CK-127 — Cup: the title and sub-tabs stay while a part loads
 **In short:** Opening Cup › Bracket or Cup › History for the first time no longer shows a bare page with one line; the Cup's title and sub-tabs stay and the loading line sits where the content will be.
 **Batch:** A

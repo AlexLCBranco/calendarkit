@@ -6,13 +6,14 @@
 // map is dropped when Spots and the map together are taller than the room. Site's Slate page only: not the gauntlet's
 // widget (that uses the kit's SlateDay), never in a copied image (data-capture-exclude).
 
-import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazyPart } from '../lazyPart';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { CalendarData } from '../data/model';
 import { milesFlag, SPOT_FLAGS, spotCounts, spotRows, type SpotFlag } from '../data/spots';
 import { useDistanceUnit } from './distance';
 
-const SlateMap = lazy(() => import('../map/SlateMap'));
+const SlateMap = lazyPart(() => import('../map/SlateMap'));
 
 /** Narrower band than this (CSS px): no panel. */
 export const SLATE_PANEL_MIN = 140;

@@ -1,7 +1,8 @@
 // The Schedule destination: League (List · Calendar · Slate) or Team (List · Calendar) by the "All teams" button and
 // the team box.
 
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { lazyPart } from '../lazyPart';
 import { addDays, addMonths, hasNationalTv, isOver, monthOf, nbaToday, seasonMonths, sideLabel, teamGames, weekOf, type CalendarData } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
@@ -53,9 +54,9 @@ const SLATE_PAGES: ['slate' | 'spots' | 'notes', string][] = [
   ['notes', 'Notes'],
 ];
 /** The League List's map, its own chunk (outline + styles), loaded after the list is on screen. */
-const LeagueMap = lazy(() => import('../map/LeagueMap'));
+const LeagueMap = lazyPart(() => import('../map/LeagueMap'));
 /** The Team List's map: the selected team's road trip, beside the list on desktop. */
-const TeamMap = lazy(() => import('../map/TeamMap'));
+const TeamMap = lazyPart(() => import('../map/TeamMap'));
 /** The Team List keeps its 1110 px column; the map comes where LEAGUE_MAP_MIN is left beside it (1920: ~706 px; 1280: none). */
 const teamMapFits = (width: number) => width >= TEAM_LIST_MAX_WIDTH + LEAGUE_MAP_GAP + LEAGUE_MAP_MIN;
 

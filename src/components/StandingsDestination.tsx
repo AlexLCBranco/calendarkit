@@ -1,7 +1,8 @@
 // The Standings destination: West | East side by side in one of the column sets (desktop); or a past season (CK-24):
 // its final standings, play-in and playoff bracket, picked in the What row's season strip.
 
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { lazyPart } from '../lazyPart';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
 import type { PlayoffPicks } from '../data/playoffPicture';
 import { standingsCodec } from '../data/scenarios';
@@ -15,9 +16,9 @@ import { Segmented } from './Segmented';
 import { COLUMN_SETS, SET_OPTIONS, type StandingsSet } from './standingsSets';
 
 /** The standings view, its own chunk (shared with the shell's Quick standings popup), loaded on first use. */
-const StandingsView = lazy(() => import('./Standings'));
+const StandingsView = lazyPart(() => import('./Standings'));
 /** A past season, its own chunk (and its data) loaded only when one is opened. */
-const NbaHistory = lazy(() => import('./NbaHistory'));
+const NbaHistory = lazyPart(() => import('./NbaHistory'));
 
 export interface StandingsApi extends DestinationApi {
   /** The column set on show (the address's `set=`, the page's snapshot). */

@@ -1,6 +1,7 @@
 // The Cup destination: Groups · Schedule · Simulator · History (desktop).
 
-import { lazy, Suspense, useCallback, useEffect, useState, type RefObject } from 'react';
+import { Suspense, useCallback, useEffect, useState, type RefObject } from 'react';
+import { lazyPart } from '../lazyPart';
 import { CUP_GROUP_END } from '../data/cup';
 import { GAUNTLET_DAY_TYPE, gauntletDayText } from '../data/gauntletDay';
 import { cupNights, cupStageLabel } from '../data/cupSchedule';
@@ -19,9 +20,9 @@ import { AllTeamsButton, TeamPicker } from './TeamPicker';
 import { PageRow } from './Header';
 
 /** The Cup views, their own chunk, loaded (and worked out) only when the Cup is opened. */
-const CupView = lazy(() => import('./CupView'));
+const CupView = lazyPart(() => import('./CupView'));
 /** The simulator's "Tonight in the Cup" line, beside the How switch in the page rows (the Cup's chunk). */
-const CupTonight = lazy(() => import('./CupTonight').then((m) => ({ default: m.CupTonight })));
+const CupTonight = lazyPart(() => import('./CupTonight').then((m) => ({ default: m.CupTonight })));
 
 export interface CupApi extends DestinationApi {
   /** The Cup's state, for the page's snapshot. */

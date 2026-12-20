@@ -3,6 +3,7 @@
   "framework": "vite",
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
+  "ignoreCommand": "node scripts/ignore-build.mjs",
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/calendar", "destination": "/index.html" },

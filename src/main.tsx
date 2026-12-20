@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { PartBoundary } from './lazyPart';
 import { handoff, newAddress, OLD_HOST, type Handoff } from './handoff';
 import { HandoffFailed } from './HandoffFailed';
 import './app.css';
@@ -17,5 +18,7 @@ try {
 if (step.kind === 'go') location.replace(step.to);
 else
   createRoot(document.getElementById('root')!).render(
-    <StrictMode>{step.kind === 'failed' ? <HandoffFailed reason={step.reason} target={step.target} notes={step.notes} /> : <App />}</StrictMode>,
+    <StrictMode>{step.kind === 'failed' ? <HandoffFailed reason={step.reason} target={step.target} notes={step.notes} /> : <PartBoundary>
+        <App />
+      </PartBoundary>}</StrictMode>,
   );
