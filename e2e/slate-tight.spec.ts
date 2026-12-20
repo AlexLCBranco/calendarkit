@@ -44,7 +44,7 @@ const cardsOf = (page: Page) =>
       const teams = c.querySelector('.ck-slate-teams')!;
       const stripBottom = Math.max(...[...strip.querySelectorAll('*')].map((e) => r(e).bottom), r(strip.firstElementChild!).bottom);
       const rows = [...c.querySelectorAll('.ck-slate-row')].map((row) => {
-        const parts = [...row.children].map((e) => ({ cls: e.className.split(' ')[0]!, left: r(e).left, right: r(e).right, top: r(e).top, bottom: r(e).bottom, sw: (e as HTMLElement).scrollWidth, cw: (e as HTMLElement).clientWidth }));
+        const parts = [...row.children].map((e) => ({ cls: e.className.split(' ')[0]!, left: r(e).left, right: r(e).right, top: r(e).top, bottom: r(e).bottom, sw: (e as HTMLElement).scrollWidth, cw: (e as HTMLElement).clientWidth, menu: !!e.querySelector(':scope > .ck-game-menu') }));
         return { height: r(row).height, parts };
       });
       return { id: c.dataset.gameId!, x: box.left, y: box.top, w: box.width, h: box.height, sw: c.scrollWidth, cw: c.clientWidth, sh: c.scrollHeight, ch: c.clientHeight, stripRight: r(strip).right, teamsLeft: r(teams).left, stripOver: stripBottom - r(teams).bottom, rows };
@@ -61,7 +61,8 @@ function checkRows(cards: Awaited<ReturnType<typeof cardsOf>>) {
       expect(row.height, `${c.id} row taller than its logo`).toBeLessThanOrEqual(29);
       for (let i = 0; i < row.parts.length; i++) {
         const p = row.parts[i]!;
-        expect(p.sw, `${c.id} ${p.cls} cut`).toBeLessThanOrEqual(p.cw + 1);
+        // the game button's box is wider than its "@" cell on purpose, 3 px toward the logo (CK-119; ck119.spec.ts checks it covers nothing)
+        expect(p.sw, `${c.id} ${p.cls} cut`).toBeLessThanOrEqual(p.cw + (p.menu ? 3 : 1));
         expect(p.right, `${c.id} ${p.cls} outside the card`).toBeLessThanOrEqual(c.x + c.w);
         if (i) expect(p.left, `${c.id} ${p.cls} overlaps ${row.parts[i - 1]!.cls}`).toBeGreaterThanOrEqual(row.parts[i - 1]!.right - 0.5);
       }

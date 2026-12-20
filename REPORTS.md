@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-19 — Batch B: CK-119
+Built: CK-119 (v1.170.0): the button on a Slate card that opens Player props, the injury links and the Share lines is a small down arrow in a thin 22 × 20 px box with rounded corners, instead of three dots. On a very cold night the "❄" sits in the same box. What it opens, its tooltip and the cards' sizes are the same, and it is still never in a copied picture. The gauntlet's Slate gets it from the kit.
+Choices made without asking: the box is wider than the "@" cell, so with notes shown it reaches up to the time column on its left and 1 px from the logo on its right; it covers no text, star or logo. With both "stay away" and "one bet" set (notes hidden) the three icons sit closer together, so the column didn't grow. The hover's blue line is drawn on the box's border, not around it. The border is the app's normal border colour, so it is faint, most of all on the green TV cards.
+For gauntlet GT-76: a count put before the arrow with CSS widens the box to the left over the time column's first line; there is room after "19:30", none after "00:30 (+1)". Written in docs/slate-in-gauntlet.md.
+Tests: unit game-links (the kit's card has the button with data-game-links and only the arrow in it), cold; e2e ck119 (7 × 2 widths: arrow, no dots, covers nothing, card sizes, pop-up, cold, a count). Full check: check-version, lint (leftover .claude worktrees ignored), check-shared, unit 155 files / 1164 passed, build, e2e 4 shards 956 passed / 3 failed, perf 7/7. Two of the 3 were slate-tight, which read the button's 3 px reach toward the logo as cut text: the test now allows it for that button only, and passes. The third, ck77 "month boxes keep their size", is the team calendar: it passed 3 of 3 alone on this build and on v1.169.0, a timing flake. slate-same now hides the button before comparing pixels, since it changed on purpose.
+Blocked: none. Ideas added: none. Still waiting: no other batch, the backlog is empty.
+Check by hand: whether the arrow looks right to you (looks can't be automated).
+
 ## 2026-12-19 — Batch A: CK-117, CK-118
 Built: CK-117 (v1.168.0): in Schedule › Calendar for all teams, a game's line has only the teams, the yellow B2B mark and the "3in4" mark. Rest days, the home and plane pictures, the longer stretches and the purple underline under a team's letters are gone from the line; hover a team for all of it. The legend lists only the two marks. Team letters went from 9.0 to 10.6 px and logos from 11.5 to 13.4 px at 1920 wide; the column's width is the limit (Dec 23 with 15 games has about 400 px to spare in height).
 CK-118 (v1.169.0): Dec 24 carries "Christmas Eve" in the calendars, the date picker, the List and the Slate, with the no-games sentence in the hover; the header still counts to Christmas.
