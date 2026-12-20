@@ -14,13 +14,6 @@ Two sites: "private" is CalendarKit at gauntlet-home.vercel.app/calendar, "publi
 
 Rules that hold in every item below: a game is written "away @ home", never "vs" (CK-135); dates read "Sun, Dec 20" (CK-137); no "(+1)" (CK-136). An item built before those three still follows them in what it draws new.
 
-### CK-129 — A direct link to a past season is styled
-**In short:** Opening a past season's Standings from a link shows the tables properly, not as cramped plain text.
-**Batch:** A
-**Sites:** private only
-Seen both ways on 2026-12-20: `?view=standings&season=2026` loaded fresh shows the two tables unstyled, plain text at the left, one under the other; opened by a click from "This season" the same page is fine. Likely cause, NOT confirmed in the code: the tables' styles come with this season's code file, which a direct link never loads. Private only because past seasons are out of the public build (CK-121).
-- Tests: e2e, a fresh load of a past season's link shows the styled tables.
-
 Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendarkit following all the prevention steps on backlogkit it wont be public right away obviously but like a need a v1 for the public version"). CK-120 to CK-125, CK-130 and CK-131 are the "prevention" steps of `GO_PUBLIC.md` as the review changed them, nothing else: the public site's extra features (phone version, favourites, hide scores, settings, shortcuts, touch, time zones) are NOT in v1 and stay steps there. Nothing in these items changes what the owner sees at gauntlet-home.vercel.app/calendar, except the PRIVATE mark of CK-120. v1 keeps today's data (the daily NBA schedule copy): the BALLDONTLIE decision stays the owner's, open in `GO_PUBLIC.md`, and must be made before the address is shown to anyone. Owner's rule for anything not listed (2026-12-20): "if something gets me in trouble just leave it out of the public version".
 
 ### CK-120 — One code, two sites: the "public" switch

@@ -10,6 +10,8 @@ import { TEAMS, type Team } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useHoverPopup } from '../slate/hoverPopup';
 import { TeamLogo } from './GameCard';
+// CK-129: the tables are this season's (ck-st-*): their styles come with this file too, for a direct link here
+import './styles/standings.css';
 import './styles/playoff.css';
 
 const SERIES_ATTR = 'data-hist-series';
