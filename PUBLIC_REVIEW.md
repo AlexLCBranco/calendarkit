@@ -13,34 +13,55 @@ per tab, no polling.
 
 ## Where we are
 
-- Done: the plan (build order, the holes below), a sweep of every outside address and data file in the code.
-- Slate tab → sub-tab "Slate": every control listed from the live site (v1.170.0) with a verdict (below). The
-  owner has NOT yet said which of them he wants in the public version: that is the next thing.
-- Not started: Slate → Spots, Slate → Notes, Schedule (List, Calendar, team and league, the two-schedules page),
-  Cup (every part), Standings, the map, the top bar's "Go anywhere".
+One chat per tab (owner, 2026-12-20). Order: Slate (done) → Schedule (All teams and one team, List and Calendar,
+the two-schedules page) → Cup (every part) → Standings → last chat: what is on every page (top bar, Go anywhere,
+Options, Share, the map), the items marked "last chat" below, and the final write-up with the receipt.
+
+- Done 2026-12-20: the plan (build order, the holes below), a sweep of every outside address and data file in the
+  code, and the whole Slate tab on the live site (v1.170.0): Slate, Spots, Notes.
+- Next chat: the Schedule tab. Open gauntlet-home.vercel.app/calendar and start there.
 
 ## List 1 — public version only
 
 | # | Item | Status |
 |---|---|---|
-| P1 | Share stays in the public build: Copy link, and pictures made for posting (Twitter, Reddit). Only the gauntlet-style copy (transparent, room to scribble) and the marquee selection come out. Owner 2026-12-20: sharing on Twitter or Reddit "is a little different than a copy paste thing for the gauntlet". Changes CK-122 | Decided by the owner |
+| P1 | Share stays in the public build: Copy link, and pictures made for posting (Twitter, Reddit), also per game ("Copy link to this game's night", "Copy picture of this game"). Only the gauntlet-style copy (transparent, room to scribble) and the marquee selection come out. Owner: sharing on Twitter or Reddit "is a little different than a copy paste thing for the gauntlet". Changes CK-122 | Decided by the owner |
 | P2 | Pictures for posting need a solid background; `share.ts` not read line by line. The "Site name on pictures" checkbox already exists in the Share menu | To check when specced |
 | P3 | A link preview card that shows the actual Slate when a link is posted (needs server work) | Later step for `GO_PUBLIC.md`, not v1 |
 | P4 | The public build must not produce the gauntlet's Slate widget (`vite.slate.config.ts`, `vite.slatekit.config.ts`) or the `slate.html` demo page. Adds to CK-120 | Claude chat's, technical |
-| P5 | Injuries links in a game's "⌄" menu and on team pages (ESPN team injury pages; `official.nba.com/nba-injury-report/`, an inside page) and ESPN game pages for past seasons: on no list today, and CK-124's scan would not catch them. Out, or to a Google search (Claude chat suggests Google) | Waiting on the owner |
-| P6 | Data files built from ESPN or stats.nba.com: `public/data/ratings.json` (Standings' Ratings set, ESPN), `public/data/history/` (past seasons' standings and playoff brackets from 2001-02, ESPN), the Cup history (stats.nba.com). CK-121 as written takes them out of the public build. Out, or rebuilt from a clean source later | Waiting on the owner |
-| P7 | CK-125's hole: the schedule and scores are a file inside each deploy, so "the public site changes only when the owner promotes" would freeze the scores. Proposal: a push that touches only `public/data/` goes live on the public site by itself; anything touching code waits for the promote; the blocklist scan runs on both | Waiting on the owner |
-| P8 | Batch A is too big for one session (by word search in `src` + `api`: ESPN in 24 files, gauntlet 33, Hoops Junkie 18, moneyline 7). Proposal: CK-120 alone, then CK-121 + CK-122 | Waiting on the owner |
+| P5 | Public build: the three injuries links come out of each game's "⌄" menu (both teams' ESPN injury pages, `official.nba.com/nba-injury-report/`); they stay on the private site. Owner: "take away the injuries". Still to settle in the Schedule chat: the "Injuries ↗" link on a team's pages and ESPN game pages for past seasons (on no list, and CK-124's scan would not catch `www.espn.com` links) | Decided for the Slate menu; the rest open |
+| P6 | Data files built from ESPN or stats.nba.com: `public/data/ratings.json` (Standings' Ratings set, ESPN), `public/data/history/` (past seasons' standings and playoff brackets from 2001-02, ESPN), the Cup history (stats.nba.com). CK-121 as written takes them out of the public build. Out, or rebuilt from a clean source later | Waiting on the owner (Standings / Cup chats) |
+| P7 | CK-125's hole: the schedule and scores are a file inside each deploy, so "the public site changes only when the owner promotes" would freeze the scores. Proposal: a push that touches only `public/data/` goes live on the public site by itself; anything touching code waits for the promote; the blocklist scan runs on both | Waiting on the owner (last chat) |
+| P8 | Batch A is too big for one session (by word search in `src` + `api`: ESPN in 24 files, gauntlet 33, Hoops Junkie 18, moneyline 7). Proposal: CK-120 alone, then CK-121 + CK-122 | Waiting on the owner (last chat) |
 | P9 | Where `public/data/past-seasons.json` comes from (the season-series popup's older seasons); the script's comments point to ESPN | To check |
-| P10 | The Cup trophy drawing: if it is a likeness of the real trophy, same risk as the logos | To check |
+| P10 | The Cup trophy drawing: if it is a likeness of the real trophy, same risk as the logos | To check (Cup chat) |
 | P11 | Open-Meteo (cold-weather flag, map weather): its free tier is non-commercial with a credit line. Fine for v1; a problem the day ads are added. For `GO_PUBLIC.md`'s money notes and I-14 | To record |
 | P12 | Vercel, checked 2026-12-20 in Vercel's docs: a staged production build (`vercel --prod --skip-domain`, then `vercel promote`) and a project setting that stops auto-assigning production domains exist; whether the free plan has that setting was NOT in what was read. On the free plan a rollback goes only to the immediately previous production deploy (safety net 13) | To record in CK-125 |
+| P13 | Public build: the game menu has only the two copy entries left, so its icon becomes a share icon; the cold-weather ❄ (which replaces the arrow today) moves to the card's time rail | Waiting on the owner (Claude chat: yes) |
+| P14 | "Add to my calendar" in the game menu (the game into the visitor's Google or phone calendar, tip-off in their time zone); Claude chat's suggestion | Waiting on the owner (yes, no, or idea) |
+| P15 | The Underdog button: out of the public build (already in CK-122), stays on the private site and in the gauntlet's Slate. Owner: he refreshes Underdog constantly while waiting for news, it saves clicks | Decided, nothing changes |
 
 ## List 2 — features and fixes for both sites
 
 Default: an item here is "private only" until the owner says it is for both (`GO_PUBLIC.md`, safety net 8).
+All of B1 to B8 are layout with nothing private in them: `**Sites:** both`. The owner needs visuals to decide
+layouts; the mocks were shown in the 2026-12-20 chat.
 
-Empty so far.
+| # | Item | Status |
+|---|---|---|
+| B1 | Slate page: the side Spots panel goes; the cards widen so three columns fill the screen (owner: the side panel "is ugly"). Replaces his 2026-12-16 choice for that space (CK-101: Spots + map "for now") | Decided |
+| B2 | Tonight's spots as one line above the cards (option B of three shown), each clickable to the Spots page; there with notes hidden and with notes shown; spots with a count of 0 are left out | Decided |
+| B3 | Export notes / Import notes move off the Slate's notes line into the Options menu (owner never used them; they are the notes' only backup and the way to move notes between devices) | Decided |
+| B4 | Slate page on both sites: each game a separate rounded card with a time rail on the left holding the time and the series chip (style C of three shown), two team rows, names / records / chips bigger, nothing new added in the odds' place. The gauntlet widget keeps today's tight grid "for the sake of space". The private site keeps logos and the odds column; the public one has tricode badges and no odds. With notes shown: the same card, the rail full height, the note box under the teams (two columns on the owner's screen, about 7% narrower); PRE label, ⇄, eyes, "switch all" and "Hide all notes" unchanged: the owner is fine with how the notes view works and looks. Builder: the page's card look must be split from the widget's first; `e2e/slate-same.spec.ts` (pixel pin) stays on the widget | Decided |
+| B5 | Spots page: each game's two rows in one card with the Slate's time rail; the Opp. column dropped in that view; sorted by another column, single-team rows in the same rounded style with Opp. back (how sorting behaves today was NOT checked on the live page) | Decided |
+| B6 | Spots page uses the full width (on the owner's screen the table stops at half): the cards stretch, text and chips bigger, like the Slate cards. No second thing beside the table | Decided |
+| B7 | Notes page: no more big dead space at the sides (owner: fine only "if we had ads there"); left-aligned, Slate card style, the date in the rail; layout B: the filters (teams, month, All / PRE / LIVE / POST, search) in a left column, one wide column of notes. Owner picked B but is "not particularly sold" on either; a mix (filters left, notes in two columns) was offered and not drawn | Decided: B |
+| B8 | Notes page with no notes yet: one line saying what notes are and where to write them (matters for a new visitor) | Waiting on the owner (Claude chat: yes) |
+
+## Ideas to file in `IDEAS.md` at the end
+
+- The spot in the Slate header where the Underdog button is: the owner thinks "there's potential for some links being placed there", does not know which yet [why: decision]
+- Each game's "⌄" menu on the public site: "that button has potential but i dont know what to put there in a public version" [why: decision]
 
 ## Slate → Slate: what is on the page (live site, v1.170.0, 2026-12-20)
 
