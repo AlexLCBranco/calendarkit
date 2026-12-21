@@ -12,6 +12,9 @@ import { createOddsStore, LIVE_REFRESH_MS, ODDS_REFRESH_MS, ODDS_RETRY_MS, oddsK
 import { SlateDay } from '../src/slate/SlateCard';
 import { data } from './feed';
 
+// The server function answers on the private site only (CK-121; the 404 without the key is tested in ck121.test.tsx)
+vi.mock('../src/data/siteKey', async (real) => ({ ...(await real<typeof import('../src/data/siteKey')>()), siteFor: () => 'private' }));
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();

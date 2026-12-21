@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState, type RefObject } from 'reac
 import { lazyPart } from '../lazyPart';
 import { CUP_GROUP_END } from '../data/cup';
 import { GAUNTLET_DAY_TYPE, gauntletDayText } from '../data/gauntletDay';
+import { PRIVATE_SITE } from '../gate';
 import { cupNights, cupStageLabel } from '../data/cupSchedule';
 import { TEAM_BY_ID } from '../data/teams';
 import { CUP_START, seasonDay, type CupState } from './calendarState';
@@ -40,12 +41,12 @@ export interface CupApi extends DestinationApi {
 /** Where the Cup opens: Groups during group play, the knockout Bracket once group play is over. */
 export const cupStart = (today: string): CupState => ({ ...CUP_START, tab: today > CUP_GROUP_END ? 'bracket' : 'standings' });
 
-const CUP_TABS: [CupState['tab'], string][] = [['standings', 'Groups'], ['bracket', 'Bracket'], ['schedule', 'Schedule'], ['simulator', 'Simulator'], ['history', 'History']];
+const CUP_TABS: [CupState['tab'], string][] = [['standings', 'Groups'], ['bracket', 'Bracket'], ['schedule', 'Schedule'], ['simulator', 'Simulator'], ...(PRIVATE_SITE ? [['history', 'History'] as [CupState['tab'], string]] : [])];
 /** The Cup's pages (its parts in the header, CK-48), for "Go anywhere". */
 export const cupTabs = CUP_TABS;
 /** The past Cups (History), newest first: written out, so the shell doesn't load the History's data (its own chunk);
  * a unit test keeps it equal to cupHistory.json. */
-export const CUP_SEASONS = [2025, 2024, 2023];
+export const CUP_SEASONS = PRIVATE_SITE ? [2025, 2024, 2023] : [];
 
 export function CupDestination(p: DestinationProps & { initial?: Partial<CupState>; api: RefObject<CupApi | undefined> }) {
   const { active, data, size, now, today, timeZone, compact, headRow, state, root, onOpenGame, gameLink, slots, selection, initial } = p;

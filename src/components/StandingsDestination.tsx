@@ -8,6 +8,7 @@ import type { PlayoffPicks } from '../data/playoffPicture';
 import { standingsCodec } from '../data/scenarios';
 import { NO_SIM, type SimState } from '../data/standingsSim';
 import { useScenarios } from './ScenarioBar';
+import { PRIVATE_SITE } from '../gate';
 import { seasonDay } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
 import { DestinationFrame, type DestinationApi, type DestinationProps } from './destination';
@@ -18,7 +19,7 @@ import { COLUMN_SETS, SET_OPTIONS, type StandingsSet } from './standingsSets';
 /** The standings view, its own chunk (shared with the shell's Quick standings popup), loaded on first use. */
 const StandingsView = lazyPart(() => import('./Standings'));
 /** A past season, its own chunk (and its data) loaded only when one is opened. */
-const NbaHistory = lazyPart(() => import('./NbaHistory'));
+const NbaHistory = PRIVATE_SITE ? lazyPart(() => import('./NbaHistory')) : undefined;
 
 export interface StandingsApi extends DestinationApi {
   /** The column set on show (the address's `set=`, the page's snapshot). */
@@ -31,7 +32,7 @@ export interface StandingsApi extends DestinationApi {
   showSeries(year: number, series: string): void;
 }
 
-export const isHistoryYear = (y: unknown): y is number => typeof y === 'number' && HISTORY_YEARS.includes(y);
+export const isHistoryYear = (y: unknown): y is number => PRIVATE_SITE && typeof y === 'number' && HISTORY_YEARS.includes(y);
 
 /** What: the seasons as one strip — this season, then every past one, newest first; the one on show scrolled into view. */
 function SeasonStrip({ value, onChange }: { value?: number; onChange: (y: number | undefined) => void }) {
@@ -103,7 +104,8 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
     <DestinationFrame
       slots={slots}
       what={
-        <PageRow label="What" className=" ck-prow-what ck-prow-strip">
+        // the public site has this season only (CK-121): nothing to pick
+        PRIVATE_SITE && <PageRow label="What" className=" ck-prow-what ck-prow-strip">
           <SeasonStrip value={season} onChange={setSeason} />
         </PageRow>
       }
@@ -115,7 +117,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         )
       }
     >
-      {season ? (
+      {season && NbaHistory ? (
         <Suspense fallback={<p className="ck-empty">Loading {seasonLabel(season)}…</p>}>
           <NbaHistory year={season} onSeason={setSeason} focus={focus?.year === season ? focus.series : undefined} />
         </Suspense>

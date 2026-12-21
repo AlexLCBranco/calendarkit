@@ -23,6 +23,7 @@ import { HostTag, VenueBadge } from '../slate/VenueMarker';
 import { knockoutVenue, prepFor, venueArena } from '../data/knockout';
 import { cupBoard, cupNightHeading, cupNights, cupOpeningNight, cupTeamTag, type CupNight, groupNumberLine, groupShort, nightByGroup, teamCupGames } from '../data/cupSchedule';
 import { leagueFatigue, type TeamFatigue } from '../data/fatigue';
+import { triBadge } from '../gate';
 import { GameLinkIcon, ScoreLink, TeamLogo, TipTime } from '../slate/parts';
 import { seriesLine } from '../slate/series';
 import { TeamLink } from '../slate/teamLink';
@@ -111,7 +112,7 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
   const shareGame = useContext(GameShareContext);
   // an undecided side is plain text (no team to link to)
   const team = (t: ScheduleGame['homeTeam'], win: boolean) => !t.teamId ? <span className="ck-cg-tbd">TBD</span> : (
-    <TeamLink teamId={t.teamId} className={`ck-team${r ? (win ? ' ck-win' : ' ck-loss') : ''}`}>
+    <TeamLink teamId={t.teamId} className={`ck-team${r ? (win ? ' ck-win' : ' ck-loss') : ''}`} {...triBadge(t.teamId)}>
       {f?.get(t.teamId) ? <FatigueMark f={f.get(t.teamId)}>{teamLabel(t)}</FatigueMark> : teamLabel(t)}
     </TeamLink>
   );
@@ -143,9 +144,9 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
       {url && shareGame?.(g)}
       {by === 'group' ? <span className="ck-cg-date">{rowDate(g.dateEt)}</span> : result}
       <span className="ck-cg-match">
-        <TeamLogo team={g.awayTeam} />
+        <TeamLogo team={g.awayTeam} beside />
         {team(g.awayTeam, !!r?.win)} <MatchupAt gameId={g.gameId} className="ck-vsat" neutral={g.isNeutral}>{atMark(g)}</MatchupAt> {team(g.homeTeam, !!r && !r.win)}
-        <TeamLogo team={g.homeTeam} />
+        <TeamLogo team={g.homeTeam} beside />
         {/* "H": the full "HOST" made a knockout row 15 px wider than its panel at 1600 × 1000 */}
         {venue?.kind === 'host' && <HostTag compact />}
         {/* CK-106: the game's note mark where the row has room (else its Share menu's Notes line) */}

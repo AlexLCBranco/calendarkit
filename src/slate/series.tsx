@@ -8,7 +8,8 @@
 
 import { dateFormat, finalScore, overtime, type CalendarData } from '../data/model';
 import { leagueRematches, leagueSeries, rematchesShown, seriesChip, seriesStatus, type Rematch, type SeriesGame } from '../data/series';
-import { TEAM_BY_ID, TEAMS, teamLogo } from '../data/teams';
+import { LogoImg, PRIVATE_SITE, triBadge } from '../gate';
+import { TEAM_BY_ID, TEAMS } from '../data/teams';
 import { useEffect, useState } from 'react';
 import { loadPastSeasons, pastMeetings, pastStatus, PAST_SEASONS_BACK, seasonBefore, type PastGame, type PastSeasons } from '../data/pastSeries';
 import { espnGameUrl, loadSeason, pastPlayoffs, playInLabel, playoffLine, seriesKey, type HistGame, type HistSeason, type PastPlayoffs } from '../data/nbaHistory';
@@ -76,17 +77,18 @@ function Square({ g: snapshotGame, current, gameLink }: { g: ScheduleGame; curre
   const date = fmtDate(g.dateEt, { month: 'short', day: 'numeric' });
   const where = `${tri(g.awayTeam.teamId)} @ ${tri(g.homeTeam.teamId)}`;
   const label = r ? `${date}, ${where}: ${r.win ? tri(g.awayTeam.teamId) : tri(g.homeTeam.teamId)} won ${Math.max(r.score, r.oppScore)}–${Math.min(r.score, r.oppScore)}${ot ? ` (${ot})` : ''}` : live ? `${date}, ${where}: live ${live.away}–${live.home}` : `${date}, ${where}: to come`;
-  const logo = teamLogo(g.homeTeam.teamId);
   // where it is played, as the day strips say it: the home team's logo, "BOS @ DEN"
   const body = (
     <>
       <span className="ck-series-match" data-testid="series-match">
-        {logo && (
+        {TEAM_BY_ID.has(g.homeTeam.teamId) && (
           <span className="ck-sq-logo">
-            <img src={logo} alt="" width={16} height={16} />
+            <LogoImg teamId={g.homeTeam.teamId} size={16} beside />
           </span>
         )}
-        {where}
+        <span>
+          {tri(g.awayTeam.teamId)} @ <span {...triBadge(g.homeTeam.teamId)}>{tri(g.homeTeam.teamId)}</span>
+        </span>
       </span>
       {r && <span className="ck-series-win">{r.win ? tri(g.awayTeam.teamId) : tri(g.homeTeam.teamId)}</span>}
       {r && (
@@ -127,16 +129,15 @@ function Square({ g: snapshotGame, current, gameLink }: { g: ScheduleGame; curre
 function PastSquare({ g, tag, playoff = false }: { g: PastGame; /** "G1" (a series game), "Play-in" */ tag?: string; playoff?: boolean }) {
   const [date, away, home, as, hs, ot, id] = g;
   const homeId = TEAMS.find((t) => t.tricode === home)?.id;
-  const logo = homeId ? teamLogo(homeId) : undefined;
   const day = fmtDate(date, { month: 'short', day: 'numeric', year: 'numeric' });
   return (
     <div className={`ck-series-sq ck-series-played ck-series-past${playoff ? ' ck-series-po-sq' : ''}`} data-testid={playoff ? 'series-po-square' : 'series-square'} data-date={date}>
       {tag && <span className="ck-series-po-tag">{tag}</span>}
       <a className="ck-series-pick" href={espnGameUrl(id)} target="_blank" rel="noopener noreferrer" title="Open the game on ESPN" aria-label={`${day}, ${away} @ ${home}: ${as > hs ? away : home} won ${Math.max(as, hs)}–${Math.min(as, hs)}${ot ? ` (${ot})` : ''}. Open the game on ESPN`} data-testid="series-past-link">
         <span className="ck-series-match" data-testid="series-match">
-          {logo && (
+          {homeId && (
             <span className="ck-sq-logo">
-              <img src={logo} alt="" width={16} height={16} />
+              <LogoImg teamId={homeId} size={16} />
             </span>
           )}
           {away} @ {home}
@@ -236,24 +237,24 @@ function PlayoffRows({ games, current, gameLink }: { games: ScheduleGame[]; curr
 
 function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: SeriesGame; current: string; gameLink?: GameLink; rematch?: Rematch[]; /** This season ("2026-27") */ season: string; /** This season's play-in / playoff games between the two */ playoffs: ScheduleGame[]; view?: ViewSeries }) {
   const [a, b] = s.series.teams;
-  // ◀ season ▶: 0 = this season, up to PAST_SEASONS_BACK back (loaded on the first switch)
+  // ◀ season ▶: 0 = this season, up to PAST_SEASONS_BACK back (loaded on the first switch); private only (CK-121: the
+  // older seasons are ESPN's), so on the public site `back` stays 0
   const [back, setBack] = useState(0);
   const [past, setPast] = useState<PastSeasons | 'failed'>();
   useEffect(() => {
-    if (back > 0 && !past) loadPastSeasons().then(setPast, () => setPast('failed'));
+    if (PRIVATE_SITE && back > 0 && !past) loadPastSeasons().then(setPast, () => setPast('failed'));
   }, [back, past]);
   const shown = back ? seasonBefore(season, back) : season;
   // that season's playoffs (the history file of the year it ended), loaded with the first look at it
   const endYear = Number(shown.slice(0, 4)) + 1;
   const [hist, setHist] = useState<HistSeason>();
   useEffect(() => {
-    if (!back) return;
     let live = true;
-    loadSeason(endYear).then((x) => live && setHist(x), () => {});
+    if (PRIVATE_SITE && back) loadSeason(endYear).then((x) => live && setHist(x), () => {});
     return () => void (live = false);
   }, [back, endYear]);
-  const po = back && hist?.year === endYear ? pastPlayoffs(hist, tri(a), tri(b)) : undefined;
-  const old = back && past && past !== 'failed' ? pastMeetings(past, shown, tri(a), tri(b)) : undefined;
+  const po = PRIVATE_SITE && back && hist?.year === endYear ? pastPlayoffs(hist, tri(a), tri(b)) : undefined;
+  const old = PRIVATE_SITE && back && past && past !== 'failed' ? pastMeetings(past, shown, tri(a), tri(b)) : undefined;
   const count = back ? old?.length : s.series.games.length;
   return (
     <>
@@ -262,7 +263,7 @@ function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: S
           <TeamLink teamId={a}>{tri(a)}</TeamLink> – <TeamLink teamId={b}>{tri(b)}</TeamLink>
           <span data-testid="series-count">{count === undefined ? '' : ` · ${count} meeting${count === 1 ? '' : 's'}`}</span>
         </span>
-        <span className="ck-series-seasons" role="group" aria-label="Season">
+        {PRIVATE_SITE && <span className="ck-series-seasons" role="group" aria-label="Season">
           <button type="button" className="ck-series-season-step" disabled={back >= PAST_SEASONS_BACK} onClick={() => setBack(back + 1)} aria-label="Earlier season" data-testid="series-prev-season">
             ◀
           </button>
@@ -272,9 +273,9 @@ function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: S
           <button type="button" className="ck-series-season-step" disabled={back === 0} onClick={() => setBack(back - 1)} aria-label="Later season" data-testid="series-next-season">
             ▶
           </button>
-        </span>
+        </span>}
         <span className="ck-series-status" data-testid="series-status">
-          {!back ? seriesStatus(s.series, tri) : old ? pastStatus(old, tri(a), tri(b)) : past === 'failed' ? 'Not available' : 'Loading…'}
+          {!PRIVATE_SITE || !back ? seriesStatus(s.series, tri) : old ? pastStatus(old, tri(a), tri(b)) : past === 'failed' ? 'Not available' : 'Loading…'}
         </span>
       </div>
       {!back &&
@@ -284,12 +285,12 @@ function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: S
           </div>
         ))}
       <div className="ck-series-row">
-        {!back
+        {!PRIVATE_SITE || !back
           ? s.series.games.map((g) => <Square key={g.gameId} g={g} current={g.gameId === current} gameLink={gameLink} />)
           : old?.map((g) => <PastSquare key={g[0] + g[1]} g={g} />)}
       </div>
       {!back && <PlayoffRows games={playoffs} current={current} gameLink={gameLink} />}
-      {po && hist && <PastPlayoffRows po={po} games={hist.playIn} view={view} />}
+      {PRIVATE_SITE && po && hist && <PastPlayoffRows po={po} games={hist.playIn} view={view} />}
     </>
   );
 }

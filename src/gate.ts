@@ -3,4 +3,7 @@
 // file for src/gate.public.tsx, the empty stand-ins, so the private code is left out of its files, not just hidden.
 // Private until proven public: a new feature goes behind this gate unless its spec says `**Sites:** both` or `public only`.
 
-export { PRIVATE_SITE, SITE_NAME, PrivateMark, openGameHandler } from './private';
+// A small private piece inside shared code may also sit behind `PRIVATE_SITE && …`: the public build folds the constant
+// and drops the piece from its files (e2e/public/ reads every built file for it).
+
+export { PRIVATE_SITE, SITE_NAME, PrivateMark, openGameHandler, LogoImg, triBadge } from './private';

@@ -33,7 +33,7 @@ describe('depends only on the data layer', () => {
           continue;
         }
         const base = resolve(dirname(file), spec);
-        const hit = ['', '.ts', '.tsx', '/index.ts'].map((x) => base + x).find((p) => existsSync(p) && !p.endsWith('/'));
+        const hit = ['.ts', '.tsx', '/index.ts', ''].map((x) => base + x).find((p) => existsSync(p) && !p.endsWith('/'));
         if (!hit) throw new Error(`${file}: can't resolve ${spec}`);
         if (/\.(css|json)$/.test(hit)) continue;
         walk(hit);
@@ -43,12 +43,16 @@ describe('depends only on the data layer', () => {
     return { files: [...files].map((f) => relative(resolve('.'), f).replaceAll('\\', '/')).sort(), bare: [...bare].sort() };
   }
 
+  // The gate (CK-120, CK-121) is the one way out: the Slate's logos, odds and marks differ between the two sites
   for (const entry of ['src/slate/index.ts', 'src/slate/demo.tsx']) {
-    it(`${entry}: only src/slate, src/data and src/shared; only React from outside`, () => {
+    it(`${entry}: only src/slate, src/data, src/shared and the gate; only React from outside`, () => {
       const { files, bare } = reach(entry);
-      const outside = files.filter((f) => !/^src\/(slate|data|shared)\//.test(f));
+      const outside = files.filter((f) => !/^src\/((slate|data|shared|private)\/|gate\.ts$)/.test(f));
       expect(outside).toEqual([]);
       expect(files).not.toContain('src/config.ts');
+      // src/private/ only through the gate
+      const direct = files.filter((f) => /^src\/(slate|data|shared)\//.test(f) && /from\s+'[^']*\/private/.test(readFileSync(f, 'utf8')));
+      expect(direct).toEqual([]);
       expect(bare.filter((b) => !['react', 'react-dom/client'].includes(b))).toEqual([]);
       expect(files.length).toBeGreaterThan(8);
     });

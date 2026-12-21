@@ -3,3 +3,4 @@
 
 export { PRIVATE_SITE, SITE_NAME, PrivateMark } from './site';
 export { openGameHandler } from './rotationkit';
+export { LogoImg, triBadge } from './logo';

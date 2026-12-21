@@ -6,8 +6,9 @@
 
 import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { lazyPart } from '../lazyPart';
+import { PRIVATE_SITE } from '../gate';
 /** The history and its data file, their own chunk, loaded when the tab is opened. */
-const CupHistory = lazyPart(() => import('./CupHistory'));
+const CupHistory = PRIVATE_SITE ? lazyPart(() => import('./CupHistory')) : undefined;
 /** The live knockout bracket (Cup › Bracket). */
 const CupLiveBracket = lazyPart(() => import('./CupLiveBracket'));
 import { CupTonight } from './CupTonight';
@@ -23,7 +24,7 @@ import CupSchedule, { type CupScheduleProps } from './CupSchedule';
 import CupSimulator, { type CupSimulatorProps } from './CupSimulator';
 import './styles/cup.css';
 
-export { TEAM_COLOR } from './CupGroupParts';
+export { TEAM_COLOR } from '../data/teamColors';
 
 const TIEBREAK_TEXT: Record<Tiebreak, string> = {
   h2h: 'head-to-head',
@@ -71,7 +72,7 @@ export default function CupView({ data, schedule, gameLink, sim, today, history,
         <CupLiveBracket data={data} gameLink={gameLink} timeZone={bracket.timeZone} />
       </Suspense>
     );
-  if (history)
+  if (history && CupHistory)
     return (
       <Suspense fallback={<CupPartLoading title={history.season ? `${history.season} NBA Cup` : "NBA Cup history"} line="Loading the Cup history…" />}>
         <CupHistory data={data} {...history} />

@@ -13,6 +13,7 @@ import { FX_COMPACT_EM, lineWidth, monthCellInner, oneLineScale, oneLineWidth, R
 import { hasLineMark, leagueFatigue, type TeamFatigue } from '../data/fatigue';
 import { Fatigue } from './Fatigue';
 import { FATIGUE_LEGEND_H, FatigueMark, WeekLegend } from './FatigueMark';
+import { triBadge } from '../gate';
 import { MatchLink, TeamLogo, type GameLink } from './GameCard';
 import { TeamLink } from '../slate/teamLink';
 import { LiveLabel, useLive } from '../slate/live';
@@ -39,7 +40,7 @@ export interface LeagueWeekViewProps {
 function MonthTri({ team, fatigue, score, component }: { team: ScheduleGame['homeTeam']; fatigue?: TeamFatigue; score?: { n: number; win: boolean }; component: boolean }) {
   const label = teamLabel(team);
   return (
-    <TeamLink teamId={team.teamId} className={`ck-mtri${score ? (score.win ? ' ck-win' : ' ck-loss') : ''}`} data-tricode={label}>
+    <TeamLink teamId={team.teamId} className={`ck-mtri${score ? (score.win ? ' ck-win' : ' ck-loss') : ''}`} data-tricode={label} {...triBadge(team.teamId)}>
       <FatigueMark f={fatigue} className="ck-mtri-text" component={component} underline={false}>
         {label}
       </FatigueMark>
@@ -75,13 +76,13 @@ export function MonthGameLine({ data, game: snapshotGame, gameLink }: { data: Ca
     >
       {/* logos, tricodes, scores and "@": the link to the game page (a subgrid on the line's columns) */}
       <MatchLink game={game} gameLink={gameLink} className="ck-mline">
-        <TeamLogo team={game.awayTeam} />
+        <TeamLogo team={game.awayTeam} beside />
         <MonthTri team={game.awayTeam} fatigue={away} component score={fin && { n: fin.score, win: fin.win }} />
         <MonthScore score={fin && { n: fin.score, win: fin.win }} live={live?.away} />
         <MatchupAt gameId={game.gameId} className="ck-at" neutral={game.isNeutral}>{atMark(game)}</MatchupAt>
         <MonthScore score={fin && { n: fin.oppScore, win: !fin.win }} live={live?.home} />
         <MonthTri team={game.homeTeam} fatigue={home} component score={fin && { n: fin.oppScore, win: !fin.win }} />
-        <TeamLogo team={game.homeTeam} />
+        <TeamLogo team={game.homeTeam} beside />
       </MatchLink>
       <span className="ck-tv-slot">
         {/* a game being played: the red LIVE label in the TV pill's place (the line keeps its width) */}

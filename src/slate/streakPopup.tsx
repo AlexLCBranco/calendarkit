@@ -12,6 +12,7 @@ import type { GameLink } from './links';
 import { useHoverPopup } from './hoverPopup';
 import { TeamLogo } from './parts';
 import { TeamLink } from './teamLink';
+import { PRIVATE_SITE, triBadge } from '../gate';
 import { injuryUrl } from './gameLinks';
 import { NoteMark } from './NoteMark';
 
@@ -44,7 +45,7 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
         <span className="ck-series-title">
           <TeamLink teamId={teamId}>{tri}</TeamLink> · {games.length}-game {kind === 'W' ? 'winning' : 'losing'} streak
         </span>
-        {injuryUrl(teamId) && (
+        {PRIVATE_SITE && injuryUrl(teamId) && (
           <a className="ck-pop-injuries" href={injuryUrl(teamId)} target="_blank" rel="noopener noreferrer" data-testid="popup-injuries">
             Injuries ↗
           </a>
@@ -66,8 +67,8 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
           return (
             <div key={s.game.gameId} className="ck-streak-row" data-game-id={s.game.gameId} data-testid="streak-row">
               <span className="ck-streak-at" {...neutralProps(s.game.isNeutral)}>{atMark(s.game, s.home)}</span>
-              <TeamLogo team={{ teamId: s.opponentId, teamTricode: s.opponent } as Parameters<typeof TeamLogo>[0]['team']} />
-              <TeamLink teamId={s.opponentId} className="ck-streak-opp">
+              <TeamLogo team={{ teamId: s.opponentId, teamTricode: s.opponent } as Parameters<typeof TeamLogo>[0]['team']} beside />
+              <TeamLink teamId={s.opponentId} className="ck-streak-opp" {...triBadge(s.opponentId)}>
                 {s.opponent}
               </TeamLink>
               {url ? (

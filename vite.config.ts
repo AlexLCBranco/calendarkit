@@ -1,11 +1,11 @@
 import { defineConfig } from 'vitest/config';
-import type { Plugin } from 'vite';
-import { resolve } from 'node:path';
+import { loadEnv, type Plugin } from 'vite';
+import { relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { cpSync, readFileSync } from 'node:fs';
 import { CALENDARKIT_BASE } from './src/data/address';
-import { buildSite, type Site } from './scripts/site';
+import { buildSite, PRIVATE_KEY_ENV, type Site } from './scripts/site';
 
 // Site version: package.json's "version" (MAJOR.MINOR.PATCH, bumped with every app change; scripts/check-version.ts
 // enforces it in CI), shown in the page's bottom-right corner, plus the commit it was built from (Vercel and GitHub
@@ -34,6 +34,7 @@ const oddsDev: Plugin = {
   name: 'odds-api',
   configureServer(server) {
     server.middlewares.use(ODDS_PATH, async (req, res) => {
+      process.env[PRIVATE_KEY_ENV] ??= loadEnv(server.config.mode, process.cwd(), 'CK_')[PRIVATE_KEY_ENV] ?? ''; // api/odds.ts answers the private site only
       const { GET } = await server.ssrLoadModule('/api/odds.ts');
       const r: Response = await GET(new Request(new URL(req.url ?? '', 'http://localhost' + ODDS_PATH)));
       res.statusCode = r.status;
@@ -65,13 +66,26 @@ const publicGate: Plugin = {
   transformIndexHtml: (html) => html.replace(/<title>CalendarKit/, '<title>Hoops Calendar'),
 };
 
+// CK-121: files of public/ the public build doesn't get: the team logos and everything built from ESPN.
+const PRIVATE_FILES = ['logos', 'data/ratings.json', 'data/history', 'data/past-seasons.json'];
+let outDir = 'dist';
+const publicFiles: Plugin = {
+  name: 'ck-public-files',
+  apply: 'build',
+  config: () => ({ build: { copyPublicDir: false } }),
+  configResolved: (c) => void (outDir = resolve(c.root, c.build.outDir)),
+  writeBundle() {
+    cpSync('public', outDir, { recursive: true, filter: (f) => !PRIVATE_FILES.includes(relative('public', f).replaceAll('\\', '/')) });
+  },
+};
+
 export default defineConfig(({ mode }) => {
   const site: Site = mode === 'test' ? 'private' : buildSite(mode);
   if (mode !== 'test') console.log(`[site] building the ${site} site (${site === 'private' ? 'CalendarKit' : 'Hoops Calendar'})`);
   return {
     // round 10: served under the gauntlet's address, gauntlet-home.vercel.app/calendar/ (src/data/address.ts)
     base: CALENDARKIT_BASE,
-    plugins: [...(site === 'public' ? [publicGate] : []), react(), oddsDev, { name: 'version-json', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(BUILD) }); } }],
+    plugins: [...(site === 'public' ? [publicGate, publicFiles] : []), react(), oddsDev, { name: 'version-json', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(BUILD) }); } }],
     define: { __APP_VERSION__: JSON.stringify(BUILD.version), __APP_COMMIT__: JSON.stringify(BUILD.commit), __BUILT_AT__: JSON.stringify(BUILD.builtAt) },
     test: {
       setupFiles: ['tests/setup.ts'],

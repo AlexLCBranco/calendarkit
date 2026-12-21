@@ -2,7 +2,8 @@
 
 import { atMark, neutralProps } from './matchupLink';
 import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
-import { teamLogo } from '../data/teams';
+import { LogoImg, triBadge } from '../gate';
+import { TEAM_BY_ID } from '../data/teams';
 import { claimPopup, onLink, pinPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useLive } from './live';
@@ -76,20 +77,19 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
       {cells.map(({ date, kind }, i) => {
         const day = Number(date.slice(8, 10));
         const g = kind !== 'rest' ? games?.get(date) : undefined;
-        const logo = g && teamLogo(g.opponentId);
         const result = stripResult(g);
         const tv = g?.game ? nationalTv(g.game) : [];
         const tvText = tv.length ? `National TV: ${tv.join(' · ')}` : undefined;
         const tvProps = tvText ? { 'data-tv': '', onMouseEnter: () => setTvHover(date), onMouseLeave: () => setTvHover((d) => (d === date ? undefined : d)) } : {};
         const body = g ? (
           <>
-            {logo && (
+            {TEAM_BY_ID.has(g.opponentId) && (
               <span className="ck-sq-logo">
-                <img src={logo} alt="" width={16} height={16} />
+                <LogoImg teamId={g.opponentId} size={16} beside />
               </span>
             )}
             <span className="ck-tip-match" {...neutralProps(g.game?.isNeutral)}>
-              {atMark(g.game, g.at === 'vs')} {g.opponent}
+              {atMark(g.game, g.at === 'vs')} <span {...triBadge(g.opponentId)}>{g.opponent}</span>
             </span>
             {g.game && <StripLive game={g.game} at={g.at} />}
           </>

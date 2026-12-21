@@ -6,7 +6,8 @@ import { useMemo, useState } from 'react';
 import { dateFormat } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { GamePicks } from '../data/standingsSim';
-import { TEAM_BY_ID, teamLogo } from '../data/teams';
+import { LogoImg, triBadge } from '../gate';
+import { TEAM_BY_ID } from '../data/teams';
 
 export const SIM_DAYS = 7;
 const fmtDay = (date: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
@@ -46,8 +47,8 @@ export function SimGames({ left, picks, onPick, onFill, onClear }: SimGamesProps
         title={won ? `Your pick: ${tri} wins · click to clear` : `Pick ${tri} to win`}
         onClick={() => onPick(g.gameId, teamId)}
       >
-        {teamLogo(teamId) && <img src={teamLogo(teamId)} alt="" width={16} height={16} />}
-        {tri}
+        <LogoImg teamId={teamId} size={16} beside />
+        <span {...triBadge(teamId)}>{tri}</span>
       </button>
     );
   };

@@ -11,7 +11,8 @@ import { prizeLines } from '../data/cupPrize';
 import { hostArena, prepFor } from '../data/knockout';
 import { dateFormat, type CalendarData } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { TEAM_BY_ID, teamLogo } from '../data/teams';
+import { LogoImg, triBadge } from '../gate';
+import { TEAM_BY_ID } from '../data/teams';
 import type { GameLink } from '../slate/links';
 import { TeamLink } from '../slate/teamLink';
 import { HostTag, VenueBadge, type Venue } from '../slate/VenueMarker';
@@ -102,11 +103,10 @@ export const PrizeLine = ({ text, source }: { text: string; source: string }) =>
   </p>
 );
 
-function Logo({ id, size = 22 }: { id: number; size?: number }) {
-  const src = teamLogo(id);
+function Logo({ id, size = 22, beside }: { id: number; size?: number; /** its tricode is beside it */ beside?: boolean }) {
   return (
     <TeamLink teamId={id} className="ck-logo-backing ck-kb-logo" aria-label={tri(id)}>
-      {src && <img src={src} alt="" width={size} height={size} />}
+      <LogoImg teamId={id} size={size} beside={beside} />
     </TeamLink>
   );
 }
@@ -128,8 +128,8 @@ function Match({ m, testId, mode, onPick, from, prep, venue, gameLink, depends }
     const body = (
       <>
         <span className="ck-sim-seed ck-kb-seed">{seed?.seed ?? ''}</span>
-        <Logo id={s.teamId} />
-        <span className="ck-kb-tri">{tri(s.teamId)}</span>
+        <Logo id={s.teamId} beside />
+        <span className="ck-kb-tri" {...triBadge(s.teamId)}>{tri(s.teamId)}</span>
         {m.host === s.teamId && <HostTag />}
         {seed?.wildCard && <span className="ck-cup-wc">WC</span>}
         {seed?.undecided && depends(seed.undecided)}

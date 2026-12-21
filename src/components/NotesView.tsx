@@ -12,6 +12,7 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { localNotesStore, SLOT_LABEL, SLOTS, type GameNote, type Slot } from '../slate/notes';
 import { RichField } from '../slate/RichField';
 import { segsFor, segText, styleCss, type NoteFmt, type SegStyle } from '../slate/richNote';
+import { triBadge } from '../gate';
 import { TeamLogo } from '../slate/parts';
 import { TeamLink } from '../slate/teamLink';
 import { filterNotes, groupByMonth, markHits, noteEntries, noteMonths, shownSlots, type NoteEntry, type NotesFilter } from './notesList';
@@ -130,8 +131,8 @@ function NoteBlock({ entry, slot, query, editing, onEdit, onOpenNight }: { entry
         <a className="ck-notes-date" href={href} data-testid="notes-night" title={tip} onClick={click}>
           {fmtDay(g.dateEt)}
         </a>
-        <TeamLogo team={g.awayTeam} />
-        <TeamLink teamId={g.awayTeam.teamId} className="ck-notes-tri">
+        <TeamLogo team={g.awayTeam} beside />
+        <TeamLink teamId={g.awayTeam.teamId} className="ck-notes-tri" {...triBadge(g.awayTeam.teamId)}>
           {g.awayTeam.teamTricode || 'TBD'}
         </TeamLink>
         <a className="ck-notes-at" href={href} title={tip} onClick={click}>
@@ -149,10 +150,10 @@ function NoteBlock({ entry, slot, query, editing, onEdit, onOpenNight }: { entry
             '@'
           )}
         </a>
-        <TeamLink teamId={g.homeTeam.teamId} className="ck-notes-tri">
+        <TeamLink teamId={g.homeTeam.teamId} className="ck-notes-tri" {...triBadge(g.homeTeam.teamId)}>
           {g.homeTeam.teamTricode || 'TBD'}
         </TeamLink>
-        <TeamLogo team={g.homeTeam} />
+        <TeamLogo team={g.homeTeam} beside />
       </div>
       {list.map((s) => (
         <div key={s} className="ck-notes-slot" data-testid="notes-slot" data-slot={s}>

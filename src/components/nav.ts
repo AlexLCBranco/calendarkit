@@ -2,14 +2,15 @@
 // "Go anywhere" search (entries and matching). The header only draws what these describe; the destinations fill in their
 // own parts.
 
+import { PRIVATE_SITE } from '../gate';
 import type { Destination } from './calendarState';
 
 /** CK-48: the header's main sections (top row, always all on screen): the Slate is its own section, not a Schedule view. */
 export type Section = 'slate' | Exclude<Destination, 'matchup'>;
 export const SECTIONS: [Section, string, string][] = [
-  ['slate', 'Slate', 'The night’s games as cards, with odds and notes'],
+  ['slate', 'Slate', PRIVATE_SITE ? 'The night’s games as cards, with odds and notes' : 'The night’s games as cards, with notes'],
   ['schedule', 'Schedule', 'Every game: the whole league or one team, as a list or a calendar'],
-  ['cup', 'Cup', 'The NBA Cup: groups, bracket, schedule, simulator and past Cups'],
+  ['cup', 'Cup', PRIVATE_SITE ? 'The NBA Cup: groups, bracket, schedule, simulator and past Cups' : 'The NBA Cup: groups, bracket, schedule and simulator'],
   ['standings', 'Standings', 'Both conferences side by side'],
 ];
 

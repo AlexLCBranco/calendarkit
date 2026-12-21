@@ -1,7 +1,6 @@
 // The private site's own name and mark (CK-120). The public build's stand-ins are in src/gate.public.tsx.
 
-import type { ReactNode } from 'react';
-import './private.css';
+import type { CSSProperties, ReactNode } from 'react';
 
 /** True in the private build only. */
 export const PRIVATE_SITE: boolean = true;
@@ -9,10 +8,29 @@ export const PRIVATE_SITE: boolean = true;
 /** The site's name on screen, in the tab and on the failed-handoff page. */
 export const SITE_NAME: string = 'CalendarKit';
 
+// Read bottom-up in the header's left margin (its 16 px padding, empty on every page): quiet, always on screen with the
+// pinned header, and it takes no room from the row. Inline, not a stylesheet: the gate is also read by the Slate kit and
+// by the e2e specs that import src/slate/ (Playwright can't load a .css), CK-121.
+const MARK: CSSProperties = {
+  position: 'absolute',
+  left: 3,
+  top: 8,
+  writingMode: 'vertical-rl',
+  transform: 'rotate(180deg)',
+  fontSize: 8,
+  lineHeight: '9px',
+  fontWeight: 600,
+  letterSpacing: 1.5,
+  color: 'var(--ck-muted, #8b93a3)',
+  opacity: 0.8,
+  pointerEvents: 'none',
+  userSelect: 'none',
+};
+
 /** The small "PRIVATE" mark in the header's corner: always on screen on the owner's site, never on the public one. */
 export function PrivateMark(): ReactNode {
   return (
-    <span className="ck-private-mark" data-testid="private-mark" title="The owner's private site (the public one is Hoops Calendar)">
+    <span className="ck-private-mark" style={MARK} data-testid="private-mark" title="The owner's private site (the public one is Hoops Calendar)">
       PRIVATE
     </span>
   );

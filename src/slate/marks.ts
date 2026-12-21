@@ -2,6 +2,8 @@
 // stay away from it, the one bet on it. Saved with the game's note (notes.ts, `marks`), so they follow the game
 // wherever its note goes. MARKS is the one list: a mark is added or renamed here and nowhere else.
 
+import { PRIVATE_SITE } from '../gate';
+
 /** A group's marks exclude each other (one watch state, one part); the menu shows the groups in this order. */
 export type MarkGroup = 'watch' | 'part' | 'away' | 'bet';
 
@@ -39,7 +41,8 @@ export const MARKS: readonly MarkDef[] = [
   { id: 'part-3q', group: 'part', label: '3Q only', letters: '3Q' },
   { id: 'part-4q', group: 'part', label: '4Q only', letters: '4Q' },
   { id: 'stay-away', group: 'away', label: 'Stay away' },
-  { id: 'one-bet', group: 'bet', label: 'The one bet' },
+  // private only (CK-121)
+  ...(PRIVATE_SITE ? [{ id: 'one-bet', group: 'bet', label: 'The one bet' } as const] : []),
 ];
 /** The part choice's first button: no part mark. */
 export const WHOLE_GAME = 'Whole game';
@@ -112,11 +115,11 @@ export function shownIcons(icons: readonly MarkIcon[], max = MARKS_SHOWN): MarkI
 }
 
 /** The Slate's counts and filters: games with a watch mark, stayed away from, the one bet. */
-export const MARK_FILTERS = [
+export const MARK_FILTERS: readonly { id: 'eyes' | 'away' | 'bet'; label: string; tip: string; group: MarkGroup }[] = [
   { id: 'eyes', label: 'eyes', tip: 'Games you will watch or watched', group: 'watch' },
   { id: 'away', label: 'stay away', tip: 'Games to stay away from', group: 'away' },
-  { id: 'bet', label: 'one bet', tip: 'The one bet', group: 'bet' },
-] as const satisfies readonly { id: string; label: string; tip: string; group: MarkGroup }[];
+  ...(PRIVATE_SITE ? [{ id: 'bet', label: 'one bet', tip: 'The one bet', group: 'bet' } as const] : []),
+];
 export type MarkFilter = (typeof MARK_FILTERS)[number]['id'];
 
 /** Does a game's marks pass a filter. */

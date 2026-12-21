@@ -3,17 +3,10 @@
 // comes in already worked out: the current Cup's from src/data/cup.ts, a past one's from cupHistory.json.
 
 import type { CSSProperties, ReactNode } from 'react';
-import { TEAM_BY_ID, teamLogo } from '../data/teams';
+import { LogoImg, triBadge } from '../gate';
+import { TEAM_COLOR } from '../data/teamColors';
+import { TEAM_BY_ID } from '../data/teams';
 import { TeamLink } from '../slate/teamLink';
-
-/** Pill colors: each team's main color, lifted where it is near black or too light for white text on the dark page. */
-export const TEAM_COLOR: Readonly<Record<string, string>> = {
-  ATL: '#c8102e', BOS: '#007a33', BKN: '#5a5f66', CHA: '#00788c', CHI: '#ce1141', CLE: '#860038', DAL: '#00538c',
-  DEN: '#1d4e89', DET: '#c8102e', GSW: '#1d428a', HOU: '#ce1141', IND: '#1f4f9a', LAC: '#c8102e', LAL: '#552583',
-  MEM: '#5d76a9', MIA: '#98002e', MIL: '#00471b', MIN: '#236192', NOP: '#2b4a7a', NYK: '#006bb6', OKC: '#007ac1',
-  ORL: '#0077c0', PHI: '#006bb6', PHX: '#e56020', POR: '#e03a3e', SAC: '#5a2d81', SAS: '#6b7177', TOR: '#ce1141',
-  UTA: '#4b2e83', WAS: '#e31837',
-};
 
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 export const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
@@ -50,11 +43,11 @@ export function DiffChip({ diff }: { diff: number }) {
   return <span className={`ck-cup-chip ${diff > 0 ? 'ck-cup-pos' : diff < 0 ? 'ck-cup-neg' : 'ck-cup-zero'}`}>{signed(diff)}</span>;
 }
 
-export function Logo({ teamId, size = 20 }: { teamId: number; size?: number }) {
-  const src = teamLogo(teamId);
+/** `beside`: the team's tricode is written beside it (or, on a pill in the team's color, its name). */
+export function Logo({ teamId, size = 20, beside }: { teamId: number; size?: number; beside?: boolean }) {
   return (
     <TeamLink teamId={teamId} className="ck-logo-backing" aria-label={TEAM_BY_ID.get(teamId)?.tricode}>
-      {src && <img src={src} alt="" width={size} height={size} />}
+      <LogoImg teamId={teamId} size={size} beside={beside} />
     </TeamLink>
   );
 }
@@ -76,7 +69,8 @@ export function TeamPill({ t, slots, why, done }: { t: PillLine; slots: ReactNod
         <Marker t={t} done={done} />
         {t.tied && <span className="ck-cup-tied">tied</span>}
       </span>
-      <Logo teamId={t.teamId} />
+      {/* the pill is already the team's color: on the public site the name alone, no badge */}
+      <Logo teamId={t.teamId} beside />
       <span className="ck-cup-main">
         <span className="ck-cup-namebox">
           <TeamLink teamId={t.teamId} className="ck-cup-name">
@@ -128,8 +122,8 @@ export function WildCardPanel({ races }: { races: { conference: string; teams: R
   const row = (t: RaceLine, cls: string, mark: string) => (
     <div key={t.teamId} className={`ck-cup-race-row${cls}`} data-team={t.tricode} title={t.tip}>
       <span className="ck-cup-mark">{mark}</span>
-      <Logo teamId={t.teamId} />
-      <TeamLink teamId={t.teamId} className="ck-cup-tri">
+      <Logo teamId={t.teamId} beside />
+      <TeamLink teamId={t.teamId} className="ck-cup-tri" {...triBadge(t.teamId)}>
         {t.tricode}
       </TeamLink>
       <span className="ck-cup-sub">

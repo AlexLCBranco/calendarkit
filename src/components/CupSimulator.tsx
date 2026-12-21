@@ -11,7 +11,8 @@ import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { CUP_GROUP_END, cupGroupsOf, isCountedCupGame, LAST_SEASON_WINS, realResults } from '../data/cup';
 import { computeCup, type GroupResult, type RankedLine, type Tiebreak } from '../data/cupEngine';
 import { dateFormat, finalStatusText, type CalendarData } from '../data/model';
-import { TEAM_BY_ID, teamLogo } from '../data/teams';
+import { LogoImg, triBadge } from '../gate';
+import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { GameLink } from '../slate/links';
 import { TeamLink } from '../slate/teamLink';
@@ -173,7 +174,7 @@ export default function CupSimulator({ data, gameLink, picks, onPicks, mode, onM
                     <div key={t.teamId} className={`ck-sim-race-row${i === 0 ? ' ck-sim-holder' : ''}`} data-team={t.tricode}>
                       <span className="ck-cup-mark">{i === 0 ? <span className="ck-cup-wc">WC</span> : ''}</span>
                       <Logo id={t.teamId} />
-                      <TeamLink teamId={t.teamId} className="ck-sim-tri">
+                      <TeamLink teamId={t.teamId} className="ck-sim-tri" {...triBadge(t.teamId)}>
                         {t.tricode}
                       </TeamLink>
                       <span className="ck-sim-sub">2nd, {t.group.replace(' Group ', ' ')}</span>
@@ -196,10 +197,9 @@ export default function CupSimulator({ data, gameLink, picks, onPicks, mode, onM
 }
 
 function Logo({ id }: { id: number }) {
-  const src = teamLogo(id);
   return (
     <TeamLink teamId={id} className="ck-logo-backing" aria-label={tri(id)}>
-      {src && <img src={src} alt="" width={16} height={16} />}
+      <LogoImg teamId={id} size={16} beside />
     </TeamLink>
   );
 }
@@ -246,7 +246,7 @@ function SimTable({ name, teams, wc }: { name: string; teams: RankedLine[]; wc?:
             {i === 0 ? <span className="ck-cup-star">★</span> : t.teamId === wc ? <span className="ck-cup-wc">WC</span> : t.rank}
           </span>
           <Logo id={t.teamId} />
-          <TeamLink teamId={t.teamId} className="ck-sim-tri">
+          <TeamLink teamId={t.teamId} className="ck-sim-tri" {...triBadge(t.teamId)}>
             {t.tricode}
           </TeamLink>
           <span className="ck-sim-extra">{t.undecided ? <Depends u={t.undecided} /> : t.tiebreak && i <= 1 ? <span className="ck-sim-tbtag">{TB_SHORT[t.tiebreak]}</span> : t.tied ? <span className="ck-sim-tbtag">tied</span> : null}</span>

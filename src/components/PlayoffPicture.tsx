@@ -6,7 +6,8 @@
 import type { ReactNode } from 'react';
 import { pickWinner, playoffPicture, type PlayoffKey, type PlayoffMatch, type PlayoffPicks, type PlayoffSide } from '../data/playoffPicture';
 import type { Standings } from '../data/standings';
-import { TEAM_BY_ID, teamLogo, type Conference } from '../data/teams';
+import { LogoImg, triBadge } from '../gate';
+import { TEAM_BY_ID, type Conference } from '../data/teams';
 import './styles/playoff.css';
 
 export interface PlayoffPictureProps {
@@ -82,7 +83,7 @@ export default function PlayoffPicture({ standings, picks, onPicks, scenarios, s
                   <span aria-hidden="true">🏆</span>
                   {champTeam ? (
                     <>
-                      <img src={teamLogo(champTeam.id)} alt="" width={30} height={30} />
+                      <LogoImg teamId={champTeam.id} size={30} />
                       <span className="ck-po-champ-name">
                         <span className="ck-po-champ-city">{champTeam.city}</span>
                         {champTeam.name}
@@ -125,12 +126,11 @@ function Match({ m, wait, label, onPick }: { m: PlayoffMatch; wait: [string, str
       );
     const won = m.winner === s.teamId;
     const lost = m.winner !== undefined && !won;
-    const logo = teamLogo(s.teamId);
     const body = (
       <>
         <span className="ck-po-seed">{s.seed}</span>
-        {logo && <img src={logo} alt="" width={20} height={20} />}
-        <span className="ck-po-tri">{s.tricode}</span>
+        <LogoImg teamId={s.teamId} size={20} beside />
+        <span className="ck-po-tri" {...triBadge(s.teamId)}>{s.tricode}</span>
         {m.home === s.teamId && (
           <span className="ck-po-home" title="Home court" data-testid="po-home">
             H

@@ -4,6 +4,7 @@
 // page's own controls at the right. It never changes height and stays at the top while the page scrolls.
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { PRIVATE_SITE } from '../gate';
 import { searchFind, SECTIONS, type SearchEntry, type Section } from './nav';
 
 export const CalendarIcon = () => (
@@ -93,7 +94,7 @@ export function GoAnywhere({ entries }: { entries: () => SearchEntry[] }) {
             <input
               autoFocus
               className="ck-go-input"
-              placeholder='Type a team, a view, "cup 2023"…'
+              placeholder={PRIVATE_SITE ? 'Type a team, a view, "cup 2023"…' : 'Type a team, a view, "cup bracket"…'}
               value={q}
               spellCheck={false}
               autoComplete="off"

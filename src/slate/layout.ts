@@ -5,6 +5,7 @@
  * divider line splits them (a "gap" of −1: each card starts on the last pixel of the one before). Was 120 px, then
  * 24 px between copied cards and 12 px on screen.
  */
+import { PRIVATE_SITE } from '../gate';
 export const SLATE_SHARED_BORDER = -1;
 /** Between the cards of a copied slate: the shared border (CK-7). */
 export const SLATE_COPY_GAP = SLATE_SHARED_BORDER;
@@ -66,7 +67,7 @@ export const SLATE_STRIP_GAP = 6;
 /** The name's and the score's parts of the `name` track, 4 px apart (.ck-slate-namecell). */
 export const SLATE_NAME = 110;
 export const SLATE_SCORE = 35;
-export const SLATE_ROW_TRACKS = { at: 13, logo: 28, name: SLATE_NAME + 4 + SLATE_SCORE, rec: 39, streak: 28, fx: 102, odds: 34 } as const;
+export const SLATE_ROW_TRACKS = { at: 13, logo: 28, name: SLATE_NAME + 4 + SLATE_SCORE, rec: 39, streak: 28, fx: 102, odds: PRIVATE_SITE ? 34 : 0 } as const; // the public site has no odds (CK-121)
 export const SLATE_ROW_GAP = 4;
 const trackSum = (t: Record<string, number>) => Object.values(t).reduce((a, b) => a + b, 0) + (Object.keys(t).length - 1) * SLATE_ROW_GAP;
 /** The info block's width: strip, its gap, the team rows. */

@@ -10,7 +10,7 @@ import type { StandingsSet } from './components/standingsSets';
 import { CalendarView, type CalendarHandle, type CalendarState, type CupState, type PageHistory, type PageHistoryLabels, type TeamTarget, type ViewSnapshot } from './components/CalendarView';
 import { createValueStore } from './components/valueStore';
 import { gameLinkUrl, isGameLinkConfigured } from './config';
-import { openGameHandler } from './gate';
+import { openGameHandler, PRIVATE_SITE } from './gate';
 import { BUILD_INFO } from './build-info';
 import { SiteVersion } from './SiteVersion';
 import { loadCalendarData } from './data/load';
@@ -61,7 +61,7 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
     ss: view === 'standings' ? p.get('series') ?? undefined : undefined,
     // The Cup's sub-view
     // no (or an unknown) cup=: where the Cup opens (Groups, or the Bracket once group play is over: CupDestination)
-    cup: view === 'cup' ? { ...(['standings', 'bracket', 'schedule', 'simulator', 'history'].includes(p.get('cup') ?? '') ? { tab: p.get('cup') as CupState['tab'] } : {}), hs: /^\d{4}$/.test(p.get('hs') ?? '') ? Number(p.get('hs')) : undefined, hv: /^\d{4}$/.test(p.get('hs') ?? '') && p.get('hv') === 'bracket' ? 'bracket' : undefined, list: p.get('cl') === 'team' ? 'team' : 'league', by: p.get('by') === 'date' ? 'date' : 'group', teamId: cupTeam?.id, focus: p.get('cg') ?? undefined } : undefined,
+    cup: view === 'cup' ? { ...(['standings', 'bracket', 'schedule', 'simulator', ...(PRIVATE_SITE ? ['history'] : [])].includes(p.get('cup') ?? '') ? { tab: p.get('cup') as CupState['tab'] } : {}), hs: /^\d{4}$/.test(p.get('hs') ?? '') ? Number(p.get('hs')) : undefined, hv: /^\d{4}$/.test(p.get('hs') ?? '') && p.get('hv') === 'bracket' ? 'bracket' : undefined, list: p.get('cl') === 'team' ? 'team' : 'league', by: p.get('by') === 'date' ? 'date' : 'group', teamId: cupTeam?.id, focus: p.get('cg') ?? undefined } : undefined,
   };
 }
 
@@ -355,7 +355,7 @@ export function App() {
       <div ref={widgetRef}>
         {data && (
           <CalendarView
-            odds={liveOddsStore()}
+            odds={PRIVATE_SITE ? liveOddsStore() : undefined}
             cold={liveColdStore()}
             data={data}
             size={size}

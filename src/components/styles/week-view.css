@@ -99,8 +99,8 @@
   display: grid;
   /* logo | gap | AWAY | sgap | score | "@" | score | sgap | HOME | gap | logo | gap | TV — every column at one x */
   grid-template-columns:
-    var(--ck-logo) var(--ck-gap) var(--ck-tri) var(--ck-sgap) var(--ck-score) var(--ck-sep) var(--ck-score)
-    var(--ck-sgap) var(--ck-tri) var(--ck-gap) var(--ck-logo) var(--ck-pill-gap) var(--ck-pill);
+    var(--ck-logo-w, var(--ck-logo)) var(--ck-gap) var(--ck-tri) var(--ck-sgap) var(--ck-score) var(--ck-sep) var(--ck-score)
+    var(--ck-sgap) var(--ck-tri) var(--ck-gap) var(--ck-logo-w, var(--ck-logo)) var(--ck-pill-gap) var(--ck-pill);
   align-items: center;
   height: var(--ck-logo);
   font-size: var(--ck-font);
@@ -234,9 +234,9 @@
 .ck-week-view[data-line='one'] .ck-month-game,
 .ck-week-view[data-line='one'] .ck-month-game.ck-month-fx {
   grid-template-columns:
-    var(--ck-logo) var(--ck-gap) var(--ck-tri) var(--ck-fx-side) var(--ck-fx-w) var(--ck-sgap) var(--ck-score)
+    var(--ck-logo-w, var(--ck-logo)) var(--ck-gap) var(--ck-tri) var(--ck-fx-side) var(--ck-fx-w) var(--ck-sgap) var(--ck-score)
     var(--ck-sep) var(--ck-score) var(--ck-sgap) var(--ck-fx-w) var(--ck-fx-side) var(--ck-tri) var(--ck-gap)
-    var(--ck-logo) var(--ck-pill-gap) var(--ck-pill);
+    var(--ck-logo-w, var(--ck-logo)) var(--ck-pill-gap) var(--ck-pill);
   grid-template-rows: var(--ck-logo);
   row-gap: 0;
   height: var(--ck-logo);

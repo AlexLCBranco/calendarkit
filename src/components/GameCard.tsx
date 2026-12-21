@@ -10,6 +10,7 @@ import type { ConfPosition } from '../data/standings';
 import { finalScore, isOver, markers, nationalTv, slateMarkerText, overtime, perspective, teamLabel, tipoff, type B2BPair, type SeasonLine, type TeamRecord } from '../data/model';
 import { mergedChip, mergedDays, mergedLabel, mergedTip, type ThreeInFour } from '../data/scheduleTags';
 import type { OpponentSituation } from '../data/opponent';
+import { triBadge } from '../gate';
 import { GameLinkIcon, seasonTip, TeamLogo, TipTime } from '../slate/parts';
 import { TeamLink, teamListTip } from '../slate/teamLink';
 import { CupLabel } from '../slate/cupLink';
@@ -388,12 +389,14 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
   // month cells: the opponent's record is no longer printed; it is the hover text of the matchup and of its tricode
   const oppRecord = mc ? opp?.record : undefined;
   const oppRec = oppRecord ? `${opp!.tricode} record: ${oppRecord.wins}-${oppRecord.losses}` : undefined;
+  // the public site's tricode badge, where the private one has a logo beside the tricode
+  const badge = (t: ScheduleGame['homeTeam']) => (logos ? triBadge(t.teamId) : {});
   const matchup =
     side && !teamFirst ? (
       <span className="ck-matchup">
         <MatchLink game={game} gameLink={gameLink} className="ck-side">
-          <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game, side.home)}</MatchupAt> {logos && <TeamLogo team={side.opponent} />}
-          <TeamLink teamId={side.opponent.teamId} className={`ck-team ck-opp${loss(false)}`}>
+          <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game, side.home)}</MatchupAt> {logos && <TeamLogo team={side.opponent} beside />}
+          <TeamLink teamId={side.opponent.teamId} className={`ck-team ck-opp${loss(false)}`} {...badge(side.opponent)}>
             {teamLabel(side.opponent)}
             {oppDot && <B2BDot tip={oppDot} />}
           </TeamLink>
@@ -414,8 +417,8 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
         {(records || fx) && ' '}
         <MatchLink game={game} gameLink={gameLink} className="ck-teams" title={oppRec}>
           <span className="ck-side">
-            {logos && <TeamLogo team={first} />}
-            <TeamLink teamId={first.teamId} className={`ck-team${teamCls(!swap)}${loss(!swap)}`} title={swap ? oppRec : undefined} data-opp-rec={swap && oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined}>
+            {logos && <TeamLogo team={first} beside />}
+            <TeamLink teamId={first.teamId} className={`ck-team${teamCls(!swap)}${loss(!swap)}`} title={swap ? oppRec : undefined} data-opp-rec={swap && oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined} {...badge(first)}>
               {fatigue ? <FatigueMark f={fatigue.get(first.teamId)} component={fx}>{teamLabel(first)}</FatigueMark> : teamLabel(first)}
               {swap && oppDot && <B2BDot tip={oppDot} />}
             </TeamLink>
@@ -426,11 +429,11 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
             <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game, !awayHome && !!side?.home)}</MatchupAt>{' '}
             {score(secondScore, secondWon)}
             {(shown || scoreSlots) && ' '}
-            <TeamLink teamId={second.teamId} className={`ck-team${teamCls(swap)}${loss(swap)}`} title={swap ? undefined : oppRec} data-opp-rec={!swap && oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined}>
+            <TeamLink teamId={second.teamId} className={`ck-team${teamCls(swap)}${loss(swap)}`} title={swap ? undefined : oppRec} data-opp-rec={!swap && oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined} {...badge(second)}>
               {fatigue ? <FatigueMark f={fatigue.get(second.teamId)} component={fx}>{teamLabel(second)}</FatigueMark> : teamLabel(second)}
               {side && !swap && oppDot && <B2BDot tip={oppDot} />}
             </TeamLink>{' '}
-            {logos && <TeamLogo team={second} />}
+            {logos && <TeamLogo team={second} beside />}
           </span>
         </MatchLink>
         {(records || fx) && ' '}

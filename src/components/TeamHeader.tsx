@@ -3,17 +3,17 @@
 
 import type { CSSProperties } from 'react';
 import type { ConfPosition } from '../data/standings';
-import { TEAM_BY_ID, teamLogo } from '../data/teams';
+import { LogoImg } from '../gate';
+import { TEAM_BY_ID } from '../data/teams';
 import { fullName } from './widget';
 import { TeamLink } from '../slate/teamLink';
 import { InjuriesLink } from './TeamPicker';
 
 /** Big team logo on its light disc (a team link when `link`). */
 function BigLogo({ teamId, px, link }: { teamId: number; px: number; link: boolean }) {
-  const src = teamLogo(teamId);
   return (
     <TeamLink teamId={link ? teamId : 0} className="ck-logo-backing" style={{ '--ck-logo': `${px}px` } as CSSProperties} aria-label={link ? TEAM_BY_ID.get(teamId)?.tricode : undefined}>
-      {src && <img src={src} alt="" width={px} height={px} />}
+      <LogoImg teamId={teamId} size={px} />
     </TeamLink>
   );
 }

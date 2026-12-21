@@ -1,0 +1,82 @@
+/* The public site only (CK-121): tricode badges where the private site has team logos. */
+.ck-root .ck-logo-backing {
+  width: auto;
+  min-width: 0;
+}
+/* a logo beside its tricode: the tricode is the badge, the logo's slot is empty and takes no room */
+.ck-root .ck-logo-backing:empty,
+.ck-root .ck-logo-empty,
+.ck-root .ck-sq-logo:empty {
+  width: 0;
+  height: 0;
+  margin: 0;
+}
+.ck-root .ck-sq-logo:empty {
+  display: none;
+}
+.ck-badge {
+  display: block;
+  flex: none;
+}
+.ck-root [data-tri-badge] {
+  color: var(--ck-badge-fg);
+  background: var(--ck-badge-bg);
+  border-radius: 3px;
+  padding: 0 3px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  font-weight: 800;
+}
+/* a beaten team's badge steps back as its tricode did */
+.ck-root .ck-loss[data-tri-badge],
+.ck-root .ck-loss [data-tri-badge],
+.ck-root .ck-kb-lost [data-tri-badge],
+.ck-root .ck-lb-lost [data-tri-badge],
+.ck-root .ck-po-lost [data-tri-badge] {
+  opacity: 0.62;
+}
+/* the league's week calendar: no logo column, its room goes to the tricodes */
+.ck-root .ck-week-view {
+  --ck-logo-w: 0px;
+}
+/* fixed-width tricode columns: the badge's padding fits inside the column the plain tricode had */
+.ck-root .ck-week-view .ck-mtri[data-tri-badge],
+.ck-root .ck-league .ck-team[data-tri-badge] {
+  padding: 0;
+  text-align: center;
+  font-size: 0.92em;
+}
+/* rows with a fixed logo track: the badge takes the logo's and the tricode's room (a filled Cup pill: the name alone) */
+.ck-root .ck-cup-pill {
+  grid-template-columns: 26px 0 minmax(0, 1fr) 18px 18px 42px;
+}
+.ck-root .ck-cup-race-row {
+  grid-template-columns: 24px 0 40px max-content 30px 46px;
+}
+.ck-root .ck-sim-trow:not(.ck-sim-thead) {
+  grid-template-columns: 22px 0 38px minmax(0, 1fr) 30px 40px;
+}
+.ck-root .ck-streak-rows {
+  grid-template-columns: auto 0 auto auto;
+}
+.ck-root .ck-cup-race-row [data-tri-badge],
+.ck-root .ck-sim-tri[data-tri-badge],
+.ck-root .ck-streak-opp[data-tri-badge] {
+  text-align: center;
+}
+.ck-root .ck-sim-race-row {
+  grid-template-columns: 26px 0 38px auto 30px 40px minmax(0, 1fr);
+}
+.ck-root .ck-lb-tri[data-tri-badge] {
+  justify-self: start;
+  align-self: flex-start;
+  width: fit-content;
+}
+.ck-root .ck-cg-match .ck-team[data-tri-badge] {
+  text-align: center;
+}
+/* the game rows' fixed tricode slots (home side text-aligned to the score): a badge is centred in its slot */
+.ck-root .ck-slots .ck-side .ck-team[data-tri-badge],
+.ck-root .ck-slots .ck-side + .ck-side .ck-team[data-tri-badge] {
+  text-align: center;
+  justify-content: center;
+}

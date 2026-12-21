@@ -6,6 +6,7 @@
 // once the game ends, not only the morning after with the daily snapshot. And the games being played with their score,
 // period and clock (`inPlay`, CK-21: live scores everywhere a matchup shows), cached 1 minute while a game is on.
 
+import { PRIVATE_KEY_ENV, siteFor } from '../src/data/siteKey.js';
 import { anyLive, dayFinals, dayInPlay, dayOdds, espnDate, oddsCacheSeconds, type EspnEvent } from '../src/data/odds.js';
 
 const BASE = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
@@ -27,6 +28,8 @@ async function summaryOnce(id: string) {
 }
 
 export async function GET(request: Request): Promise<Response> {
+  // CK-121: ESPN's feeds are the private site's only; the public site's project has no key, so its function gives nothing
+  if (siteFor(process.env[PRIVATE_KEY_ENV]) !== 'private') return Response.json({ error: 'not found' }, { status: 404 });
   const date = new URL(request.url).searchParams.get('date');
   const day = espnDate(date);
   if (!day) return Response.json({ error: 'date=YYYY-MM-DD' }, { status: 400 });

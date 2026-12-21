@@ -19,6 +19,7 @@ import { atMark, MatchupAt } from '../slate/matchupLink';
 import { TeamLink } from '../slate/teamLink';
 import { CupLabel } from '../slate/cupLink';
 import { StreakChip } from '../slate/streakPopup';
+import { triBadge } from '../gate';
 import { ScoreLink, TeamLogo, TipTime } from '../slate/parts';
 import { B2BLabel, GameCard, OpponentLine, RunLabel, TifChip, type B2BNight, type GameLink } from './GameCard';
 import { fmtDate, useTeamB2B, type WidgetSize } from './widget';
@@ -119,8 +120,8 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
         <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>
           {atMark(game, side.home)}
         </MatchupAt>
-        <TeamLogo team={side.opponent} />
-        <TeamLink teamId={side.opponent.teamId} className="ck-team ck-opp" data-testid="lane-opp">
+        <TeamLogo team={side.opponent} beside />
+        <TeamLink teamId={side.opponent.teamId} className="ck-team ck-opp" data-testid="lane-opp" {...triBadge(side.opponent.teamId)}>
           {teamLabel(side.opponent)}
         </TeamLink>
       </span>

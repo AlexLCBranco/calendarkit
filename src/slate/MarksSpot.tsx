@@ -15,6 +15,7 @@ const GREEN = '#3ecf8e';
 const GOLD = '#f4b740';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { PRIVATE_SITE } from '../gate';
 import { popScale } from './popScale';
 import { MARKS, markIcons, markTitle, markWords, partAllowed, shownIcons, toggleMark, WHOLE_GAME, wholeGame, type MarkDef, type MarkIcon } from './marks';
 import type { GameNote, SlateNotes } from './notes';
@@ -126,7 +127,7 @@ export function SideMarks({ marks }: { marks?: readonly string[] }) {
   return (
     <>
       {icons.map((i) => (
-        <span key={i.kind} className="ck-markcol-icon" data-testid={`markcol-${i.kind}`} title={i.kind === 'away' ? 'Stay away' : 'The one bet'}>
+        <span key={i.kind} className="ck-markcol-icon" data-testid={`markcol-${i.kind}`} title={!PRIVATE_SITE || i.kind === 'away' ? 'Stay away' : 'The one bet'}>
           {i.kind === 'away' ? <AwayIcon size={SMALL} /> : <BetIcon size={SMALL} />}
         </span>
       ))}
@@ -221,7 +222,7 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
         data-capture-exclude={marks.length ? undefined : 'true'}
         data-marks={marks.join(' ') || undefined}
         data-away={marks.includes('stay-away') || undefined}
-        title={title || 'Mark this game: watch it, stay away, the one bet'}
+        title={title || (PRIVATE_SITE ? 'Mark this game: watch it, stay away, the one bet' : 'Mark this game: watch it, stay away')}
         aria-label={`Marks for ${label}: ${words || 'none'}`}
         aria-haspopup="dialog"
         aria-expanded={open}

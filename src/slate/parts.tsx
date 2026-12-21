@@ -4,7 +4,8 @@
 import type { ReactNode } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { SeasonLine, Tipoff } from '../data/model';
-import { teamLogo } from '../data/teams';
+import { LogoImg } from '../gate';
+import { TEAM_BY_ID } from '../data/teams';
 import { TeamLink } from './teamLink';
 
 /**
@@ -15,11 +16,10 @@ export const seasonTip = ({ game, record, streak, after }: SeasonLine) =>
   game ? `Game ${game}${record ? `, record ${record.wins}-${record.losses} ${after ? 'after it' : 'going in'}` : ''}${streak ? `, on a ${streak.n}-game ${streak.kind === 'W' ? 'winning' : 'losing'} streak` : ''}` : '';
 
 /** Team logo on its light disc (a team link); an undecided team gets an empty slot of the same size. */
-export function TeamLogo({ team, link = true }: { team: ScheduleGame['homeTeam']; /** false: never a link (the team picker) */ link?: boolean }) {
-  const src = teamLogo(team.teamId);
-  return src ? (
+export function TeamLogo({ team, link = true, beside }: { team: ScheduleGame['homeTeam']; /** false: never a link (the team picker) */ link?: boolean; /** its tricode is written right beside it (LogoImg) */ beside?: boolean }) {
+  return TEAM_BY_ID.has(team.teamId) ? (
     <TeamLink teamId={link ? team.teamId : 0} className="ck-logo-backing" aria-label={team.teamTricode || undefined}>
-      <img src={src} alt="" width={16} height={16} />
+      <LogoImg teamId={team.teamId} size={16} beside={beside} />
     </TeamLink>
   ) : (
     <span className="ck-logo-empty" aria-hidden="true" />

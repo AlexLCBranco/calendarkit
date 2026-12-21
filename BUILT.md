@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-20
+- CK-121 — Public build: the "trouble" list is out (v1.175.0)
+  Hoops Calendar has no odds, FanDuel, injuries, NBA.com links or ESPN data, and shows tricode badges in team colours instead of logos; your private site keeps all of it.
 - CK-120 — One code, two sites: the "public" switch (v1.174.0)
   Your site now shows a small "PRIVATE" mark, read bottom-up in the header's left corner; the same code can also be built as the public Hoops Calendar, which never shows it.
 - CK-129 — A direct link to a past season is styled (v1.173.1)

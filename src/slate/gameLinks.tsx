@@ -6,6 +6,7 @@
 // which nothing in the schedule gives, so "Player props" is FanDuel's NBA player-props tab.
 
 import type { ReactNode } from 'react';
+import { PRIVATE_SITE } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import type { CalendarData } from '../data/model';
 import { useHoverPopup } from './hoverPopup';
@@ -76,7 +77,7 @@ const Chevron = () => (
 export function GameMenuButton({ gameId, label, cold }: { gameId: string; label: string; /** feels-like °C at tip-off: "❄" instead of the arrow when it is cold (CK-16) */ cold?: number }) {
   const c = isCold(cold);
   return (
-    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`Links for ${label}: player props, injuries${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!)}) · player props · injuries` : 'Player props · injuries'}>
+    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE ? `Links for ${label}: player props, injuries` : `Share ${label}`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!)})${PRIVATE_SITE ? ' · player props · injuries' : ' · share this game'}` : PRIVATE_SITE ? 'Player props · injuries' : 'Share this game'}>
       {c ? '❄' : <Chevron />}
     </button>
   );
@@ -117,7 +118,8 @@ export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?:
               </a>
             </div>
           )}
-          <ul className="ck-game-links">
+          {/* links that are not the public site's: betting, injuries (CK-121) */}
+          {PRIVATE_SITE && <ul className="ck-game-links">
             {gameLinks(g.awayTeam.teamId, g.homeTeam.teamId).map((l) => (
               <li key={l.label}>
                 <OutLink url={l.url} className="ck-game-link">
@@ -125,7 +127,7 @@ export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?:
                 </OutLink>
               </li>
             ))}
-          </ul>
+          </ul>}
           {opts.extra?.(g)}
         </>
       );

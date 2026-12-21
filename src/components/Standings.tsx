@@ -21,7 +21,8 @@ import { leagueRatings, loadRatings, type RatingsFile, type TeamRating } from '.
 import { ordinal } from '../data/scheduleTags';
 import { useHoverPopup } from '../slate/hoverPopup';
 import type { GameLink } from '../slate/links';
-import { TEAM_BY_ID, teamLogo } from '../data/teams';
+import { LogoImg, PRIVATE_SITE } from '../gate';
+import { TEAM_BY_ID } from '../data/teams';
 import { TeamLink } from '../slate/teamLink';
 import { COLUMN_SETS, type StandingsSet } from './standingsSets';
 import './styles/standings.css';
@@ -87,11 +88,11 @@ const COLUMNS: Column[] = [
   rec('road', 'Road', 'Splits', 'Road record', (t) => t.road),
   rec('conf', 'Conf', 'Splits', 'Conference record', (t) => t.conf),
   rec('div', 'Div', 'Splits', 'Division record', (t) => t.div),
-  rec('over500', '.500+', 'Games', 'vs teams at .500 or better going into the game (NBA.com’s “vs. over .500”)', (t) => t.over500),
+  rec('over500', '.500+', 'Games', 'vs teams at .500 or better going into the game', (t) => t.over500),
   rec('close', 'Close', 'Games', 'Games decided by 5 points or fewer', (t) => t.close),
   rec('ot', 'OT', 'Games', 'Overtime games', (t) => t.ot),
-  rec('close3', '3-pt', 'Games', 'Games decided by 3 points or fewer — on the final score, overtime included (as ESPN)', (t) => t.close3),
-  rec('ten', '10-pt', 'Games', 'Games decided by 10 points or more — on the final score, overtime included (as ESPN)', (t) => t.ten),
+  rec('close3', '3-pt', 'Games', 'Games decided by 3 points or fewer — on the final score, overtime included', (t) => t.close3),
+  rec('ten', '10-pt', 'Games', 'Games decided by 10 points or more — on the final score, overtime included', (t) => t.ten),
   rec('under500', '<.500', 'Games', 'vs teams below .500 going into the game (the rest of the games after “.500+”)', (t) => t.under500),
   rec('l10', 'L10', 'Form', 'Last 10 games', (t) => t.last10),
   {
@@ -108,9 +109,13 @@ const COLUMNS: Column[] = [
   num('leftB2b', 'B2B', 'Remaining', 'Back-to-backs left (2nd night still to come)', (t) => t.left.b2b, { asc: true }),
   rec('b2b1', '1st', 'B2B legs', 'Record on the 1st night of back-to-backs', (t) => t.b2bFirst),
   rec('b2b2', '2nd', 'B2B legs', 'Record on the 2nd night of back-to-backs', (t) => t.b2bSecond),
-  rating('ortg', 'ORtg', 'Offensive rating: points scored per 100 possessions'),
-  rating('drtg', 'DRtg', 'Defensive rating: points allowed per 100 possessions (lower is better)', true),
-  rating('net', 'Net', 'Net rating: ORtg − DRtg'),
+  ...(PRIVATE_SITE
+    ? [
+        rating('ortg', 'ORtg', 'Offensive rating: points scored per 100 possessions'),
+        rating('drtg', 'DRtg', 'Defensive rating: points allowed per 100 possessions (lower is better)', true),
+        rating('net', 'Net', 'Net rating: ORtg − DRtg'),
+      ]
+    : []),
 ];
 const COLUMN_BY_KEY = new Map(COLUMNS.map((c) => [c.key, c]));
 
@@ -125,10 +130,9 @@ type Sort = { key: string; asc: boolean };
 const SEED_SORT: Sort = { key: 'seed', asc: true };
 
 function Logo({ teamId }: { teamId: number }) {
-  const src = teamLogo(teamId);
   return (
     <TeamLink teamId={teamId} className="ck-logo-backing ck-st-logo" aria-label={TEAM_BY_ID.get(teamId)?.tricode}>
-      {src && <img src={src} alt="" width={20} height={20} />}
+      <LogoImg teamId={teamId} size={20} />
     </TeamLink>
   );
 }
@@ -238,9 +242,9 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
   // ratings.json (CK-19), fetched the first time the Ratings set is shown
   const [ratingsFile, setRatingsFile] = useState<RatingsFile>();
   useEffect(() => {
-    if (set === 'ratings' && !ratingsFile) loadRatings().then(setRatingsFile, () => {});
+    if (PRIVATE_SITE && set === 'ratings' && !ratingsFile) loadRatings().then(setRatingsFile, () => {});
   }, [set, ratingsFile]);
-  const ratings = useMemo(() => (ratingsFile ? leagueRatings(data, ratingsFile) : undefined), [data, ratingsFile]);
+  const ratings = useMemo(() => (PRIVATE_SITE && ratingsFile ? leagueRatings(data, ratingsFile) : undefined), [data, ratingsFile]);
   // a sort by a column the new set doesn't show goes back to seeds
   useEffect(() => setSort((cur) => (cur.key === 'seed' || COLUMN_SETS[set].keys.includes(cur.key) ? cur : SEED_SORT)), [set]);
   const lines = sort.key === 'seed' && sort.asc;
@@ -554,8 +558,8 @@ function Legend({ ratings, past }: { ratings: boolean; past: boolean }) {
       <span className="ck-st-key ck-st-key-playoffs" /> Playoffs (1–6) <span className="ck-st-key ck-st-key-playin" /> Play-in (7–10) ·{' '}
       x playoffs · pi play-in · o eliminated · w / e conference · a c se nw p sw division · Underlined seed: tied, hover for the tiebreakers (NBA
       rules, L.2) · ▲ ▼ places moved in {MOVE_DAYS} days · Cup games count, the Cup Championship doesn’t
-      {ratings && ' · Ratings: points per 100 possessions, possessions from ESPN’s team statistics (updated daily); small text: league rank'}
-      {ratings && past && ' · Ratings are today’s, on every date'}
+      {PRIVATE_SITE && ratings && ' · Ratings: points per 100 possessions, possessions from ESPN’s team statistics (updated daily); small text: league rank'}
+      {PRIVATE_SITE && ratings && past && ' · Ratings are today’s, on every date'}
     </p>
   );
 }

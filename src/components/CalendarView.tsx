@@ -7,7 +7,7 @@
 // host gets user intents through callbacks (onOpenGame, onStateChange, onNavigate).
 
 import { SITE_NAME } from '../pageTitle';
-import { PrivateMark } from '../gate';
+import { PRIVATE_SITE, PrivateMark } from '../gate';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { nbaToday, type CalendarData } from '../data/model';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';
@@ -499,7 +499,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     const go = (fn: () => void) => () => {
       fn();
     };
-    const out: SearchEntry[] = SECTIONS.filter(([d]) => shown.current.slateFits || d === 'schedule').map(([d, label, tip]) => entry(label, 'Section', tip + (d === 'slate' ? ' cards notes odds' : ''), go(() => goSectionRef.current(d)), 0));
+    const out: SearchEntry[] = SECTIONS.filter(([d]) => shown.current.slateFits || d === 'schedule').map(([d, label, tip]) => entry(label, 'Section', tip + (d === 'slate' ? (PRIVATE_SITE ? ' cards notes odds' : ' cards notes') : ''), go(() => goSectionRef.current(d)), 0));
     for (const [layout, label] of [['list', 'List'], ['calendar', 'Calendar']] as const) out.push(entry(`All teams · ${label}`, 'Schedule', 'league every team', go(() => update({ mode: 'league', layout })), 1));
     for (const t of TEAMS) {
       const words = `${t.tricode} ${t.conference} ${t.division}`;
@@ -511,7 +511,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       for (const [tab, label] of cupTabs) out.push(entry(`NBA Cup · ${label}`, 'Cup', 'in-season tournament', go(() => (update({ mode: 'cup' }), cupApi.current!.go({ tab }))), 1));
       for (const y of CUP_SEASONS) out.push(entry(`NBA Cup ${y}`, 'Cup history', 'past cups champion', go(() => (update({ mode: 'cup' }), cupApi.current!.go({ tab: 'history', hs: y }))), 2));
       for (const [set, label] of SET_OPTIONS) out.push(entry(`Standings · ${label}`, 'Standings', 'table columns', go(() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(undefined), standingsApi.current!.setSet(set))), 2));
-      for (const y of HISTORY_YEARS) out.push(entry(`NBA ${seasonLabel(y)}`, 'Past season', `${y} standings playoffs bracket champions history`, go(() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(y))), 2));
+      if (PRIVATE_SITE) for (const y of HISTORY_YEARS) out.push(entry(`NBA ${seasonLabel(y)}`, 'Past season', `${y} standings playoffs bracket champions history`, go(() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(y))), 2));
     }
     return out;
   }, [update]);

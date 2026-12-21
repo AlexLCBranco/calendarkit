@@ -17,7 +17,9 @@ import type { GameLink } from '../slate/links';
 import { LiveLabel, useLive } from '../slate/live';
 import { TeamLink } from '../slate/teamLink';
 import { HostTag } from '../slate/VenueMarker';
-import { Logo, signed, TEAM_COLOR } from './CupGroupParts';
+import { triBadge } from '../gate';
+import { TEAM_COLOR } from '../data/teamColors';
+import { Logo, signed } from './CupGroupParts';
 import { PrizeLine } from './CupBracket';
 import { useFillWindow } from './useFillWindow';
 import './styles/bracket.css';
@@ -219,9 +221,9 @@ function Match({ m, live, now, next, from, gameLink, timeZone }: { m: LiveMatch;
         <span className="ck-lb-seed" title={s.seed ? `Seed ${s.seed.seed} in the ${TEAM_BY_ID.get(s.teamId)?.conference}` : undefined}>
           {s.seed?.seed ?? ''}
         </span>
-        <Logo teamId={s.teamId} size={40} />
+        <Logo teamId={s.teamId} size={40} beside />
         <span className="ck-lb-name">
-          <TeamLink teamId={s.teamId} className="ck-lb-tri">
+          <TeamLink teamId={s.teamId} className="ck-lb-tri" {...triBadge(s.teamId)}>
             {tri(s.teamId)}
           </TeamLink>
           {s.line && (

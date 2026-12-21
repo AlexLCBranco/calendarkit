@@ -15,6 +15,7 @@ import { distanceText, useDistanceUnit } from './distance';
 import { daysText, edgeText, milesFlag, SPOT_EDGE_DAYS, SPOT_FLAGS, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
 import { tzLabel } from '../data/tz';
 import { slateGames } from '../slate/SlateCard';
+import { triBadge } from '../gate';
 import { TeamLogo, TipTime } from '../slate/parts';
 import { TeamLink, teamListTip } from '../slate/teamLink';
 import { StreakChip } from '../slate/streakPopup';
@@ -190,8 +191,8 @@ function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolea
       </td>
       <td className="ck-spots-team">
         <span className="ck-spots-teamcell">
-        <TeamLogo team={team} />
-        <TeamLink teamId={r.teamId} className="ck-spots-tri" data-testid="spot-team">
+        <TeamLogo team={team} beside />
+        <TeamLink teamId={r.teamId} className="ck-spots-tri" data-testid="spot-team" {...triBadge(r.teamId)}>
           {r.tricode}
         </TeamLink>
         {rec && (

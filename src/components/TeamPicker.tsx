@@ -6,6 +6,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { DIVISIONS, TEAMS, TEAM_BY_ID, type Team } from '../data/teams';
 import { injuryUrl } from '../slate/gameLinks';
+import { PRIVATE_SITE } from '../gate';
 import { TeamLogo } from './GameCard';
 import { clampX, fullName } from './widget';
 
@@ -191,6 +192,7 @@ export function AllTeamsButton({ on, onClick }: { on: boolean; onClick: () => vo
 
 /** The team's ESPN injury page, small and muted after the team box (team pages only). */
 export function InjuriesLink({ teamId }: { teamId: number }) {
+  if (!PRIVATE_SITE) return null; // none on the public site (CK-121)
   const url = injuryUrl(teamId);
   if (!url) return null;
   return (

@@ -8,7 +8,8 @@ import type { ReactNode } from 'react';
 import { dateFormat, finalScore, overtime, tipoff } from '../data/model';
 import { gapText, LINE_SEED, LINE_TEXT, playoffRace, RACE_GAP, RACE_LAST, RACE_LINES, RACE_NEXT, tieExample, TIE_DRAW, TIE_MANY, TIE_STEPS, type RaceLine, type RaceTeam } from '../data/playoffRace';
 import { fmtRec, type SeededTeam, type Standings } from '../data/standings';
-import { TEAM_BY_ID, teamLogo, type Conference } from '../data/teams';
+import { LogoImg, triBadge } from '../gate';
+import { TEAM_BY_ID, type Conference } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useHoverPopup } from '../slate/hoverPopup';
 import type { GameLink } from '../slate/links';
@@ -198,13 +199,12 @@ function Next({ g, teamId, race, gameLink, timeZone }: { g: ScheduleGame; teamId
   const oppId = home ? g.awayTeam.teamId : g.homeTeam.teamId;
   const opp = TEAM_BY_ID.get(oppId)?.tricode ?? '';
   const at = atMark(g, home);
-  const logo = teamLogo(oppId);
   const title = `${day(g.dateEt)} · ${at} ${opp} · ${tipoff(g, timeZone).label}${race ? ' · a race game: counts double' : ''}`;
   const body = (
     <>
       <span className="ck-race-at" {...neutralProps(g.isNeutral)}>{at}</span>
-      {logo && <img src={logo} alt="" width={14} height={14} />}
-      {opp}
+      <LogoImg teamId={oppId} size={14} beside />
+      <span {...triBadge(oppId)}>{opp}</span>
     </>
   );
   const cls = `ck-race-next${race ? ' ck-race-next-race' : ''}`;
