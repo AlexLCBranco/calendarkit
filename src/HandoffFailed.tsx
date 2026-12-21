@@ -23,7 +23,7 @@ export function HandoffFailed({ reason, target, notes }: { reason: string; targe
         Its new address is <a href={target}>{new URL(target).origin}/calendar/</a>. Your Slate notes could not be moved there:{' '}
         <span data-testid="handoff-reason">{reason}</span>.
       </p>
-      <p>They are still here, in this browser. Export them, then use Import notes in the Slate at the new address.</p>
+      <p>They are still here, in this browser. Export them, then use Options › Import notes at the new address.</p>
       <p className="handoff-actions">
         <button type="button" onClick={exportNotes} data-testid="handoff-export">
           Export notes

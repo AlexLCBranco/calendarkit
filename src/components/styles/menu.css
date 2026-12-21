@@ -74,6 +74,25 @@
   font-size: 13px;
   color: var(--ck-text);
 }
+/* CK-134: Export / Import notes, what happened under them; a long reason wraps, never widening the popover */
+.ck-notes-backup .ck-tool {
+  flex: none;
+  white-space: nowrap;
+}
+.ck-notes-backup-msg {
+  display: block;
+  width: 0;
+  min-width: 100%;
+  margin-top: 6px;
+  color: var(--ck-muted);
+  overflow-wrap: anywhere;
+}
+.ck-notes-backup-msg:empty {
+  display: none;
+}
+.ck-notes-backup-msg.ck-error {
+  color: var(--ck-playoffs);
+}
 .ck-pop .ck-check input {
   margin: 0;
 }

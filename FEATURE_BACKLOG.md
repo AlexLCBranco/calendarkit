@@ -18,13 +18,6 @@ Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendar
 
 Every page: the top bar.
 
-### CK-134 — Export / Import notes move into Options
-**In short:** "Export notes" and "Import notes" leave the Slate's notes line and sit in the Options menu.
-**Batch:** F
-**Sites:** both
-The owner never used them; they are the notes' only backup and the way to move notes between devices, so they stay, out of the way.
-- Tests: e2e: both entries are in Options and still export and import; neither is on the Slate's notes line.
-
 Rules for the whole site.
 
 ### CK-135 — Always "away @ home": no "vs" anywhere

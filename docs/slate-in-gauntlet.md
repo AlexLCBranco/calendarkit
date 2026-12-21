@@ -57,8 +57,8 @@ or `[text, { c?: "white"|"red"|"yellow"|"green"|"blue"|"grey", b?, i?, u?, s?, h
 only while its texts put together are exactly that slot's text — a writer that changes the text without it makes the slot
 plain again, never wrongly styled; the note field is an editable box, `RichField`, in NoteBox and NoteLive); a game whose note is empty, on PRE and without marks is removed; the key is removed when no note is left. A save writes only the games
 changed in that tab onto what is stored then (another tab's notes on other games survive); last edit wins; a tab's own
-unsaved typing is never replaced by another tab's save. Notes live in that browser on that PC only (Export / Import in
-calendarkit's Slate toolbar is the backup).
+unsaved typing is never replaced by another tab's save. Notes live in that browser on that PC only (Options › Export / Import notes in
+calendarkit is the backup).
 
 **What it renders:** `<SlateDay>` = "No games." on an empty day, else `<div class="ck-slate-grid">` of
 `<article class="ck-slate-card" data-game-id>` in tip-off order. Card: a narrow strip on the left (start time or

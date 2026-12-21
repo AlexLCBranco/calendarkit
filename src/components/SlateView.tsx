@@ -2,16 +2,15 @@
 // image and pasted onto the gauntlet whiteboard. The day changes only with ← / → (top bar or keyboard, CalendarView); the
 // cards scroll inside the view when they don't fit. The cards, their note boxes and the grid are the Slate's
 // self-contained part (src/slate/, also used by the gauntlet's Slate widget); this file adds calendarkit's own frame —
-// the scroller and the notes toolbar (Switch all, Hide all notes, Export / Import).
+// the scroller and the notes toolbar (Switch all, Hide all notes; Export / Import are in Options, NotesBackup.tsx).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
-import { PRIVATE_SITE } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import { dateFormat } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { CalendarData } from '../data/model';
 import type { GameLink } from '../slate/links';
-import { exportFile, parseExport, SLOT_LABEL, SLOTS, type NotesStore, type Slot } from '../slate/notes';
+import { SLOT_LABEL, SLOTS, type NotesStore, type Slot } from '../slate/notes';
 import { SlateDay, slateGames } from '../slate/SlateCard';
 import { markCounts, MARK_FILTERS, passes, type MarkFilter } from '../slate/marks';
 import type { SlateOdds } from '../slate/odds';
@@ -157,31 +156,10 @@ function useSlateBand(section: RefObject<HTMLElement | null>, scroll: RefObject<
 
 /**
  * The Slate's notes toolbar (above the cards, never copied): every card of the day onto one slot ("Switch all", saved like
- * a card's own switch), "Hide all notes" (a view toggle, not remembered), Export (a JSON file of every note) and Import
- * (merges such a file: per slot the file's text wins; tells how many games came in, or why nothing changed).
+ * a card's own switch) and "Hide all notes" (a view toggle, not remembered).
  */
 function NotesTools({ notes, games, hideNotes, onHideNotes, extra, filter, onFilter }: { notes: NotesStore; games: ScheduleGame[]; hideNotes: boolean; onHideNotes?: (hide: boolean) => void; /** The page's first tip-off countdown, after the toggle */ extra?: ReactNode; filter?: MarkFilter; onFilter: (f: MarkFilter | undefined) => void }) {
-  const [message, setMessage] = useState<{ text: string; error?: boolean }>();
   const bar = useRef<HTMLDivElement>(null);
-  const file = useRef<HTMLInputElement>(null);
-  const exportNotes = () => {
-    notes.flush();
-    const blob = new Blob([exportFile(notes.all())], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${PRIVATE_SITE ? 'calendarkit' : 'hoops-calendar'}-notes-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    setMessage({ text: `Exported notes for ${Object.keys(notes.all()).length} games.` });
-  };
-  const importNotes = async (f: File) => {
-    try {
-      const n = notes.importNotes(parseExport(await f.text()));
-      setMessage({ text: `Imported notes for ${n} game${n === 1 ? '' : 's'}.` });
-    } catch (e) {
-      setMessage({ text: `Not imported: ${(e as Error).message}. Nothing was changed.`, error: true });
-    }
-  };
   return (
     <div className="ck-slate-tools" data-testid="notes-tools" data-capture-exclude="true" ref={bar}>
       <span className="ck-slate-tools-label">Notes</span>
@@ -198,29 +176,6 @@ function NotesTools({ notes, games, hideNotes, onHideNotes, extra, filter, onFil
       </button>
       {extra}
       <MarkCounts notes={notes} games={games} filter={filter} onFilter={onFilter} bar={bar} />
-      <span className="ck-slate-tools-end">
-        <button type="button" className="ck-tool" onClick={exportNotes} data-testid="notes-export">
-          Export notes
-        </button>
-        <button type="button" className="ck-tool" onClick={() => file.current?.click()} data-testid="notes-import">
-          Import notes
-        </button>
-        <input
-          ref={file}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          data-testid="notes-file"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = '';
-            if (f) void importNotes(f);
-          }}
-        />
-        <span className={`ck-slate-tools-msg${message?.error ? ' ck-error' : ''}`} role="status" data-testid="notes-message">
-          {message?.text ?? ''}
-        </span>
-      </span>
     </div>
   );
 }

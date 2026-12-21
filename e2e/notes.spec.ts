@@ -297,7 +297,16 @@ test('export → clear → import: the same notes and slots; merge rule; a malfo
   await card(page, 1).getByTestId('note-text').fill('B pre');
   await saved(page, ids[1]!, { pre: 'B pre' });
   const all = await stored(page);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('notes-export').click()]);
+  // CK-134: both are in Options, neither on the notes line
+  await expect(page.getByTestId('notes-tools')).not.toContainText(/export|import/i);
+  const options = page.getByTestId('options-button-pop');
+  await page.getByTestId('options-button').click();
+  await expect(options.getByRole('button', { name: 'Import notes' })).toBeVisible();
+  // each label on one line, inside its button
+  expect(await options.locator('.ck-notes-backup button').evaluateAll((bs) => bs.map((b) => b.scrollHeight <= b.clientHeight && b.scrollWidth <= b.clientWidth))).toEqual([true, true]);
+  const [download] = await Promise.all([page.waitForEvent('download'), options.getByRole('button', { name: 'Export notes' }).click()]);
+  await expect(page.getByTestId('notes-message')).toHaveText('Exported notes for 2 games.');
+  await page.keyboard.press('Escape');
   const path = info.outputPath('notes.json');
   await download.saveAs(path);
   const file = JSON.parse(readFileSync(path, 'utf8'));
@@ -309,8 +318,13 @@ test('export → clear → import: the same notes and slots; merge rule; a malfo
   await expect(page.getByTestId('slate')).toBeVisible();
   await setNotes(page, true);
   await expect(card(page, 0).getByTestId('note-text')).toHaveText('');
-  await page.getByTestId('notes-file').setInputFiles(path);
+  // the Import button opens the file picker; Options opened again has no old message
+  await page.getByTestId('options-button').click();
+  await expect(page.getByTestId('notes-message')).toHaveText('');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), options.getByRole('button', { name: 'Import notes' }).click()]);
+  await chooser.setFiles(path);
   await expect(page.getByTestId('notes-message')).toHaveText('Imported notes for 2 games.');
+  await page.keyboard.press('Escape');
   expect(await stored(page)).toEqual(all);
   await expect(card(page, 0).getByTestId('note-slot')).toHaveText('LIVE');
   await expect(card(page, 0).getByTestId('note-text')).toHaveText('A live');

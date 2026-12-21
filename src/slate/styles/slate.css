@@ -230,7 +230,7 @@
   align-items: stretch;
 }
 
-/* the notes toolbar above the cards: Switch all, Hide all notes, Export / Import; never in a copy */
+/* the notes toolbar above the cards: Switch all, Hide all notes; never in a copy */
 .ck-slate-tools {
   display: flex;
   align-items: center;
@@ -248,12 +248,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.ck-slate-tools-end {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
 }
 .ck-tool {
   height: 28px;
@@ -277,12 +271,6 @@
 }
 .ck-tool[aria-pressed='true'] {
   border-color: var(--ck-accent);
-}
-.ck-slate-tools-msg {
-  min-width: 0;
-}
-.ck-slate-tools-msg.ck-error {
-  color: var(--ck-playoffs);
 }
 /* The Slate's part in a host page (the gauntlet's Slate widget, slate.html): the cards on nothing — no page
    background behind or between them, only the cards are opaque (as in the copies) */

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-21
+- CK-134 — Export / Import notes move into Options (v1.184.0)
+  The two buttons are in the Options menu on every page, with what happened written under them; the Slate's notes line no longer has them. On both sites.
 - CK-133 — Go anywhere: examples before typing, teams say Calendar or List (v1.183.0)
   The search box opens with one line, "Try: celtics, standings, cup bracket, notes", instead of the four tabs; a team gives "Boston Celtics · Calendar" and "Boston Celtics · List". On both sites.
 - On a small window the week's date no longer covers the "MLK Day in 12 days" note (v1.182.1)

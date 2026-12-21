@@ -45,6 +45,7 @@ import { SLATE_MIN_WIDTH } from './SlateView';
 import { StandingsDestination, type StandingsApi } from './StandingsDestination';
 import { GoAnywhere, OptionsIcon, Sections } from './Header';
 import { PopoverButton } from './Popover';
+import { NotesBackup } from './NotesBackup';
 import { sectionsShown, setHideCupTab, useHideCupTab } from './cupTab';
 import { entry, SECTIONS, teamEntries, type SearchEntry, type Section } from './nav';
 import { cupTabs, CUP_SEASONS } from './CupDestination';
@@ -669,6 +670,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                     <input type="checkbox" aria-label="Hide the Cup tab" checked={hideCup} onChange={(e) => setHideCupTab(e.target.checked)} /> Hide the Cup tab
                   </label>
                 )}
+                {slateFits && <NotesBackup />}
               </PopoverButton>
               <KeyButton store={pageKey} data={data} today={today} />
               <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={PRIVATE_SITE && <StripSwitch />} />

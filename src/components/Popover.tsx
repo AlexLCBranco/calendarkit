@@ -1,6 +1,9 @@
 // A button of the top bar with a popover under it (Options, Key).
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react';
+
+/** Whether the popover around a component is open (its content stays mounted while closed). */
+export const PopoverOpen = createContext(false);
 
 /**
  * An icon button with a popover under it. The popover stays in the page while closed (hidden), so what is in it — the
@@ -29,7 +32,7 @@ export function PopoverButton({ label, testId, icon, className = '', buttonClass
         {text && <span className="ck-btn-text">{label}</span>}
       </button>
       <div className={`ck-pop${popClass}`} role="dialog" aria-label={label} hidden={!open} data-testid={`${testId}-pop`}>
-        {(!onlyOpen || open) && children}
+        <PopoverOpen.Provider value={open}>{(!onlyOpen || open) && children}</PopoverOpen.Provider>
       </div>
     </span>
   );
