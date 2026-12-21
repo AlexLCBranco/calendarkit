@@ -562,7 +562,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     const what = row.querySelector('.ck-bar-what')?.getBoundingClientRect();
     const end = row.querySelector('.ck-bar-sub')?.getBoundingClientRect();
     const half = (box?.width ?? 0) / 2;
-    const left = (what?.right ?? b.left) - b.left;
+    const note = row.querySelector('.ck-next-bigday')?.getBoundingClientRect(); // the next big day, right after the team's zone
+    const left = Math.max(what?.right ?? b.left, note?.right ?? b.left) - b.left;
     const right = end && end.width ? end.left - b.left : b.width;
     const fits = left + ZONE_GAP <= mid - half && mid + half + (today ? DATE_GAP + today.width : 0) + ZONE_GAP <= right;
     row.dataset.centre = fits ? 'on' : 'off';

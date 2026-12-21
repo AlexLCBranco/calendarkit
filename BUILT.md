@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-21
+- On a small window the week's date no longer covers the "MLK Day in 12 days" note (v1.182.1)
 - CK-132 — Top bar: "Options" and "Key" with words; time zone and data time on a bottom line (v1.182.0)
   The two small buttons now say Options and Key; Key explains the chips and marks of the page you are on, the star included, and the time zone, "Data updated" (orange when old) and the version share one thin line at the bottom of every page, on both sites.
 - CK-125 — Hoops Calendar gets its own address (v1.181.0)
