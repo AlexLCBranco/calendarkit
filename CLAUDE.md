@@ -30,6 +30,10 @@ Vercel project, in GitHub Actions secrets and in the owner's untracked `.env.loc
   without the swap, so its widgets always get the real gate.
 - Builds: `npm run build` (`dist/`: private with the key, else public), `npm run build:public` (`dist-public/`),
   `npm run preview:public` (port 4181), `npm run e2e:public` (`e2e/public/`, part of the full check before a push).
+- The public site (https://hoops-calendar.vercel.app, Vercel project `hoops-calendar`, no private key there) is built only
+  from the `public-release` branch (CK-125). Pushing `main` never changes it. Publish only when the owner says so
+  ("publish Hoops Calendar"): `gh workflow run publish-public.yml` (`-f commit=<sha>` for an older version). Never push or
+  merge to that branch by hand; the daily data job adds the scores to it. Its address goes to no one until he launches.
 - Every public build scans its own files (`scripts/scan-public.ts`) for `scripts/public-blocklist.ts` and fails on a hit
   (CK-124). Take the private thing out; only a word that must appear gets an exact text in `allow`. A new private
   source, link or name goes on the list.

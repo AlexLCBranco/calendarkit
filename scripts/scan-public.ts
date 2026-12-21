@@ -39,17 +39,14 @@ export function scanText(text: string, file: string, list: Blocked[]): Hit[] {
   );
 }
 
+/** Every blocked thing in one file: its path, then its text. */
+export const scanFile = (file: string, text: string, list: Blocked[] = BLOCKLIST): Hit[] => [...list.filter((b) => b.file?.test(file)).map(({ what, why }) => ({ file, what, why })), ...scanText(text, file, list)];
+
 export function scanPublic(dir: string): Hit[] {
   if (!existsSync(join(dir, 'index.html'))) throw new Error(`${dir} is not a built site`);
   const list = [...BLOCKLIST, privateFiles()];
-  return walk(dir).flatMap((path) => {
-    const file = relative(dir, path).replaceAll('\\', '/');
-    return [
-      ...list.filter((b) => b.file?.test(file)).map(({ what, why }) => ({ file, what, why })),
-      // every file, whatever it is called; a font's bytes simply hold none of it
-      ...scanText(readFileSync(path, 'utf8'), file, list),
-    ];
-  });
+  // every file, whatever it is called; a font's bytes simply hold none of it
+  return walk(dir).flatMap((path) => scanFile(relative(dir, path).replaceAll('\\', '/'), readFileSync(path, 'utf8'), list));
 }
 
 /** Prints the hits; false when there are any. */

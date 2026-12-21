@@ -16,21 +16,6 @@ Rules that hold in every item below: a game is written "away @ home", never "vs"
 
 Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendarkit following all the prevention steps on backlogkit it wont be public right away obviously but like a need a v1 for the public version"). CK-120 to CK-125, CK-130 and CK-131 are the "prevention" steps of `GO_PUBLIC.md` as the review changed them, nothing else: the public site's extra features (phone version, favourites, hide scores, settings, shortcuts, touch, time zones) are NOT in v1 and stay steps there. Nothing in these items changes what the owner sees at gauntlet-home.vercel.app/calendar, except the PRIVATE mark of CK-120. v1 keeps today's data (the daily NBA schedule copy): the BALLDONTLIE decision stays the owner's, open in `GO_PUBLIC.md`, and must be made before the address is shown to anyone. Owner's rule for anything not listed (2026-12-20): "if something gets me in trouble just leave it out of the public version".
 
-### CK-125 — Hoops Calendar gets its own address (not announced)
-**In short:** The public version is live at its own address for the owner to look at; its code changes only when he says so, and its scores update daily by themselves.
-**Batch:** E
-**Sites:** public only
-Blocked: waits for calendarkit CK-126, calendarkit CK-124
-`GO_PUBLIC.md` safety nets 5, 7 and 9. This is v1 for the owner's eyes: the address is given to no one, and the site is `noindex` (CK-123). CK-126 comes first because every deploy would blank the page of a visitor who has it open.
-- A second Vercel project built from this same repo with `build:public`, at `hoops-calendar.vercel.app` if that name is free (a domain is the owner's step, later). No new repo and no copy of the code. The private setting of CK-120 is NOT on this project, and the public address is attached to this project only; `/calendar` on gauntlet keeps pointing at the private one. If the project can only be created by the owner in Vercel's dashboard, stop and write the exact steps in the report.
-- Publishing is a deliberate act: a push updates the private site by itself as today; the public site's live version changes only when the owner promotes a preview he has looked at. Checked 2026-12-20 in Vercel's docs: a staged production build (`vercel --prod --skip-domain`, then `vercel promote`) and a project setting that stops auto-assigning production domains exist; whether the free plan has that setting was NOT in what was read: check it first. If it does not, stop before creating anything and write the options in the report (for example: the public project builds only from a `public-release` branch that is moved by hand).
-- The exception (owner: yes): the schedule and scores are a file inside each deploy, so without one the public site's scores would freeze between promotes. A push that touches only `public/data/` goes live on the public site by itself, after CK-124's scan; anything that touches code waits for the promote.
-- Rollback: on the free plan a rollback goes only to the immediately previous production deploy (safety net 13); say in the report how it is done.
-- Vercel budget: the public project must not rebuild on pushes that only touch list files (CK-126's rule on this project too), and the daily data update must not cost two full deploys a day if one can serve both; say in the report what a day costs in deploys and requests.
-- One live check after each public deploy, inside the Vercel budget: the page loads, the version matches, CK-124's blocklist words are not in the page.
-- The stale-data banner and the data-freshness job work on the public build too (`GO_PUBLIC.md` step "test the stale-data banner"): test both there and fix the wording if it names private things.
-- When this ships: tick the steps it closes in `GO_PUBLIC.md` and write the address there.
-
 Every page: the top bar.
 
 ### CK-132 — Top bar: "Options" and "Key" with words; time zone and data time on a bottom line

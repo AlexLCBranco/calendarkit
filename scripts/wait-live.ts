@@ -1,7 +1,7 @@
 // CI: waits until the live site serves this commit's build — /calendar/version.json at the gauntlet's
 // address naming the commit — so the live check that follows tests what was just pushed. Polls every 30 s at most
-// (Vercel requests are a budget, CLAUDE.md) and stops as soon as it matches; ~10 min at most, exits 1 then.
-// Usage: npx tsx scripts/wait-live.ts <commit sha> [site]
+// (Vercel requests are a budget, CLAUDE.md) and stops as soon as it matches; ~10 min at most (or the minutes given), exits 1 then.
+// Usage: npx tsx scripts/wait-live.ts <commit sha> [site] [minutes]
 
 import { pathToFileURL } from 'node:url';
 
@@ -11,10 +11,11 @@ export const POLL_MS = 30_000;
 export const MAX_ATTEMPTS = 20;
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const [sha, site = 'https://gauntlet-home.vercel.app'] = process.argv.slice(2);
+  const [sha, site = 'https://gauntlet-home.vercel.app', minutes] = process.argv.slice(2);
+  const attempts = minutes ? Math.ceil((Number(minutes) * 60_000) / POLL_MS) : MAX_ATTEMPTS;
   if (!sha) throw new Error('usage: wait-live.ts <commit sha> [site]');
   const want = sha.slice(0, 7);
-  for (let i = 1; i <= MAX_ATTEMPTS; i++) {
+  for (let i = 1; i <= attempts; i++) {
     let live: string;
     try {
       const res = await fetch(`${site}/calendar/version.json?wait=${Date.now()}`, { headers: { 'cache-control': 'no-cache' } });
@@ -26,9 +27,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       console.log(`${site}/calendar/ serves ${want} (attempt ${i})`);
       process.exit(0);
     }
-    console.log(`attempt ${i}/${MAX_ATTEMPTS}: live ${live}, waiting for ${want}`);
-    if (i < MAX_ATTEMPTS) await new Promise((r) => setTimeout(r, POLL_MS));
+    console.log(`attempt ${i}/${attempts}: live ${live}, waiting for ${want}`);
+    if (i < attempts) await new Promise((r) => setTimeout(r, POLL_MS));
   }
-  console.error(`::error::${site}/calendar/ did not serve ${want} within ${(MAX_ATTEMPTS * POLL_MS) / 60_000} minutes`);
+  console.error(`::error::${site}/calendar/ did not serve ${want} within ${(attempts * POLL_MS) / 60_000} minutes`);
   process.exit(1);
 }

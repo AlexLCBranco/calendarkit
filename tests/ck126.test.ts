@@ -57,7 +57,7 @@ describe('ignore build step', () => {
     git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', file);
     return git('rev-parse', 'HEAD');
   };
-  const run = (prev?: string) => spawnSync(process.execPath, [resolve('scripts/ignore-build.mjs')], { cwd: dir, env: { ...process.env, VERCEL_GIT_PREVIOUS_SHA: prev ?? '' }, encoding: 'utf8' }).status;
+  const run = (prev?: string) => spawnSync(process.execPath, [resolve('scripts/ignore-build.mjs')], { cwd: dir, env: { ...process.env, VERCEL_GIT_COMMIT_REF: '', VERCEL_GIT_PREVIOUS_SHA: prev ?? '' }, encoding: 'utf8' }).status;
 
   it('in a real repo: skips a Markdown-only push, builds a code change, a code + docs push, or with no last deploy', () => {
     git('init', '-q');
