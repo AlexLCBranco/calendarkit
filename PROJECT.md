@@ -301,7 +301,7 @@ measurement; open it only when a question needs the backstory.
   - Scores: the daily job's `public` job copies only the two daily data files to the branch.
   - After each deploy: `wait-live.ts` (the commit is live), then `check-public.ts` (one page load: starts, right version,
     noindex, blocklist). `data-freshness.yml` watches both sites.
-  - Back to an older version: publish an older commit (keeps today's scores). Faster: Instant Rollback in Vercel, to the
+  - Back to an older version: publish an older commit, v1.181.0 or newer (keeps today's scores). Faster: Instant Rollback in Vercel, to the
     previous deploy only (free plan); Vercel then stops putting new deploys live, daily scores included, until a
     deployment is promoted there.
   - `scripts/ignore-build.mjs` decides which project builds which push.
