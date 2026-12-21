@@ -255,6 +255,8 @@ measurement; open it only when a question needs the backstory.
   `npm run e2e:public` (its own specs, `e2e/public/`). The private key for local builds lives in `.env.local` (git-ignored).
   CK-121: logos go through the gate (`LogoImg`, `triBadge`: tricode badges in `src/public/`); `api/odds.ts` answers 404 without the key.
   CK-122: a game's link and its hover words go through the gate (`appGameLink`, `GAME_LINK_TIP`…: hoopsjunkie / a Google search).
+  CK-123: the bottom line (`SiteFooter`, `PAGE_FOOT`) and its settings are in `src/public/`. CK-131: the B2B badge differs per site (`B2BBadge`).
+  CK-124: every public build scans its files (`scripts/scan-public.ts`, `scripts/public-blocklist.ts`) and fails on a hit.
 - **Unit**: `npm test` (Vitest, jsdom; `*.tz.test.*` run under America/New_York and America/Sao_Paulo).
 - **Lint**: `npm run lint` (ESLint flat config, typescript-eslint + react-hooks).
 - **E2E**: `npm run e2e:all` — builds once, serves on a free port, runs the desktop groups (desktop-xl and desktop,
