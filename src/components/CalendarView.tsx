@@ -677,7 +677,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                 </BarInfo>
               )}
               {!note && <div className="ck-info-slot" hidden />}
-              <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={<StripSwitch />} />
+              <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={PRIVATE_SITE && <StripSwitch />} />
             </span>
           </div>
           <div className="ck-head-row2">{headRow && controls}</div>

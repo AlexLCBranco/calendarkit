@@ -7,6 +7,7 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue } from '../data/fatigue';
 import { addDays, finalScore, hasNationalTv, leagueRecords, leagueSeasonLines, nbaToday, weekOf, type CalendarData, type SeasonLine, type TeamRecord } from '../data/model';
 import { CopyButton } from './CopyButton';
+import { PRIVATE_SITE } from '../gate';
 import { GameCard, type GameLink } from './GameCard';
 import { PeriodNav } from './PeriodNav';
 import { WeekStrip } from './WeekStrip';
@@ -170,7 +171,7 @@ export const ListDaySection = memo(function ListDaySection({ day, data, compact,
         {head}
         <BigDayLabel data={data} date={day.date} className=" ck-bigday-head" />
       </h3>
-      <CopyButton hover label="Copy day as image" of=".ck-lday" testId="copy-day" />
+      {PRIVATE_SITE && <CopyButton hover label="Copy day as image" of=".ck-lday" testId="copy-day" />}
       <div className="ck-daylist">
         {day.games.map((g) => (
           <GameCard key={g.gameId} watch game={g} fatigue={fatigue.get(g.gameId)} fatigueSlots={fatigueSlots} scoreSlots={scoreSlots} now={now} timeZone={timeZone} size={compact ? 'compact' : 'regular'} onOpenGame={onOpenGame} logos scores={!compact} oneLine={!compact} records={records && (records.get(g.gameId) ?? NO_RECORDS)} positions={positions} lines={lines && (lines.get(g.gameId) ?? NO_LINES)} gameLink={gameLink} linkIcon bigDay={<BigDayMark data={data} date={g.dateEt} />} cupTag={cupTag?.(g)} series={series ? leagueSeries(data).get(g.gameId) : undefined} rematch={series ? leagueRematches(data).get(g.gameId) : undefined} copyable />

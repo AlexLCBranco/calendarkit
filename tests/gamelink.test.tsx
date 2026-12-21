@@ -7,9 +7,9 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { appGameLink } from '../src/App';
+import { appGameLink } from '../src/gate';
 import { CalendarView } from '../src/components/CalendarView';
-import { gameLinkUrl, HOOPSJUNKIE_BASE_URL, isGameLinkConfigured } from '../src/config';
+import { gameLinkUrl, HOOPSJUNKIE_BASE_URL, isGameLinkConfigured } from '../src/slate/links';
 import { dataOf, game, TEAM } from './synthetic';
 
 afterEach(() => {

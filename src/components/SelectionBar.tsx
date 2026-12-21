@@ -1,13 +1,14 @@
 // The floating bar for a marquee selection (Boardkit's SelectionBar, trimmed to what a read-only schedule needs):
 // "N games selected", Copy (the CopyButton's ⧉ → ✓ / !) and ✕. The bar itself renders only while something is
 // selected, so it costs nothing otherwise. Also the selection's highlight: one generated <style> rule, so selecting
-// re-renders no game card.
+// re-renders no game card. The public site's bar has no picture button (CK-122): Copy link and the zoom only.
 
 import { useContext, useEffect, useRef, useState } from 'react';
 import type { CopyOut } from './copyAsImage';
 import { copyLink, pictureOut, ShareContext } from './share';
 import { SHARE_FEEDBACK_MS } from './ShareMenu';
 import { CopyButton } from './CopyButton';
+import { PRIVATE_SITE } from '../gate';
 import { useSelection, useSelectionDays, type SelectionStore } from './selection';
 import { spanLength, spanOf, ZOOM_MAX_DAYS, type ZoomSpan } from '../data/zoom';
 import { plural } from './widget';
@@ -35,7 +36,7 @@ function Bar({ n, store, copy, span, zoom }: { n: number; store: SelectionStore;
       const el = document.activeElement;
       if (el instanceof HTMLElement && el.closest('input, textarea, select, [contenteditable="true"], [role="listbox"]')) return;
       if (e.key === 'Escape') store.clear();
-      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'c' && !window.getSelection()?.toString()) {
+      else if (PRIVATE_SITE && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'c' && !window.getSelection()?.toString()) {
         e.preventDefault();
         ref.current?.querySelector<HTMLButtonElement>('[data-testid="copy-selection"]')?.click();
       }
@@ -48,7 +49,7 @@ function Bar({ n, store, copy, span, zoom }: { n: number; store: SelectionStore;
       <span className="ck-selbar-count" data-testid="selection-count">
         {n ? `${plural(n)} selected` : `${len} days`}
       </span>
-      {n > 0 && <CopyButton label="Copy selected games as image" copy={(b) => copy(b, pictureOut(true))} testId="copy-selection" />}
+      {PRIVATE_SITE && n > 0 && <CopyButton label="Copy selected games as image" copy={(b) => copy(b, pictureOut(true))} testId="copy-selection" />}
       {n > 0 && <SelectionLink store={store} />}
       {span && zoom && (
         <button

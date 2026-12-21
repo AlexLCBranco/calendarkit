@@ -19,7 +19,7 @@ export const ShareContext = createContext<ShareLinks | undefined>(undefined);
 
 /** The site's name and address on Share's pictures: remembered when it differs from the site's default. */
 export const SHARE_STRIP_KEY = 'ck:sharestrip:v1';
-/** Off on the owner's own site (his pictures go on the whiteboard), on for the public one. */
+/** Off on the owner's own site (his pictures go on the whiteboard); the public one always has it, with no switch (CK-122). */
 export const STRIP_DEFAULT = !PRIVATE_SITE;
 
 function stored(): boolean {
@@ -45,17 +45,17 @@ export function setShareStrip(on: boolean) {
 
 export const useShareStrip = () => useValue(shareStrip);
 
-/** "gauntlet-home.vercel.app/calendar": the address a picture leads back to. */
+/** The site's own address without "https://" ("host/calendar"): the address a picture leads back to. */
 export const siteAddress = (loc: Pick<Location, 'host' | 'pathname'> = window.location) => `${loc.host}${loc.pathname.replace(/\/(index\.html)?$/, '')}`;
 
 /** How a Share picture ends: the strip when the setting is on; off the clipboard unless it is copied. */
-export const pictureOut = (clipboard: boolean): CopyOut => ({ clipboard, ...(shareStrip.get() ? { strip: { name: SITE_NAME, address: siteAddress() } } : {}) });
+export const pictureOut = (clipboard: boolean): CopyOut => ({ clipboard, ...(!PRIVATE_SITE || shareStrip.get() ? { strip: { name: SITE_NAME, address: siteAddress() } } : {}) });
 
 /** A picture's file name: "calendarkit-<what>-<YYYY-MM-DD>.png". */
 export function pictureName(what: string, now = new Date()): string {
   const slug = what.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
   const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  return `${SITE_NAME.toLowerCase()}${slug ? `-${slug}` : ''}-${day}.png`;
+  return `${SITE_NAME.toLowerCase().replaceAll(' ', '-')}${slug ? `-${slug}` : ''}-${day}.png`;
 }
 
 export async function copyLink(url: string): Promise<void> {

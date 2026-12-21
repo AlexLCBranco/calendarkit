@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { CUP_GROUP_END, cupGroupsOf, isCountedCupGame, LAST_SEASON_WINS, realResults } from '../data/cup';
 import { computeCup, type GroupResult, type RankedLine, type Tiebreak } from '../data/cupEngine';
 import { dateFormat, finalStatusText, type CalendarData } from '../data/model';
-import { LogoImg, triBadge } from '../gate';
+import { GAME_LINK_TIP, LogoImg, triBadge } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { GameLink } from '../slate/links';
@@ -267,7 +267,7 @@ function SimGame({ g, real, pick, mode, needsMargin, url, onPick }: { g: Schedul
   if (real) {
     const winner = h.score > a.score ? h.teamId : a.teamId;
     return (
-      <a className="ck-sim-game ck-sim-real" href={url} target="_blank" rel="noopener noreferrer" data-game-id={g.gameId} data-testid="sim-game" title={`${a.teamTricode} ${a.score} @ ${h.teamTricode} ${h.score} · ${finalStatusText(g.statusText)} — open on hoopsjunkie`}>
+      <a className="ck-sim-game ck-sim-real" href={url} target="_blank" rel="noopener noreferrer" data-game-id={g.gameId} data-testid="sim-game" title={`${a.teamTricode} ${a.score} @ ${h.teamTricode} ${h.score} · ${finalStatusText(g.statusText)} — ${GAME_LINK_TIP.toLowerCase().replace('google', 'Google')}`}>
         <span className={winner === a.teamId ? 'ck-sim-won' : 'ck-sim-lost'}>
           {a.teamTricode} {a.score}
         </span>
@@ -319,7 +319,7 @@ function SimGame({ g, real, pick, mode, needsMargin, url, onPick }: { g: Schedul
         </button>
       )}
       {url && (
-        <a className="ck-slate-link" href={url} target="_blank" rel="noopener noreferrer" title="Open on hoopsjunkie" aria-label="Open on hoopsjunkie">
+        <a className="ck-slate-link" href={url} target="_blank" rel="noopener noreferrer" title={GAME_LINK_TIP} aria-label={GAME_LINK_TIP}>
           ↗
         </a>
       )}

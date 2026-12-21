@@ -3,4 +3,5 @@
 
 export { PRIVATE_SITE, SITE_NAME, PrivateMark } from './site';
 export { openGameHandler } from './rotationkit';
+export { appGameLink, GAME_LINK_TIP, MATCHUP_TIP, SCORE_TIP } from './gameLink';
 export { LogoImg, triBadge } from './logo';

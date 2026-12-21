@@ -7,7 +7,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CalendarView } from '../src/components/CalendarView';
 import { SlateView } from '../src/components/SlateView';
-import { gameLinkUrl } from '../src/config';
+import { gameLinkUrl } from '../src/slate/links';
 import { nationalTv } from '../src/data/model';
 import type { ScheduleGame } from '../src/shared/nba-schedule/parse';
 import { dataOf, game, TEAM } from './synthetic';

@@ -13,7 +13,7 @@ import { FX_COMPACT_EM, lineWidth, monthCellInner, oneLineScale, oneLineWidth, R
 import { hasLineMark, leagueFatigue, type TeamFatigue } from '../data/fatigue';
 import { Fatigue } from './Fatigue';
 import { FATIGUE_LEGEND_H, FatigueMark, WeekLegend } from './FatigueMark';
-import { triBadge } from '../gate';
+import { PRIVATE_SITE, triBadge } from '../gate';
 import { MatchLink, TeamLogo, type GameLink } from './GameCard';
 import { TeamLink } from '../slate/teamLink';
 import { LiveLabel, useLive } from '../slate/live';
@@ -206,7 +206,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
               </button>
               <BigDayLabel data={data} date={date} className=" ck-bigday-wday" count={today ? countdown(today, date) : undefined} />
               </div>
-              {games.length > 0 && <CopyButton hover label="Copy day as image" of=".ck-month-cell" testId="copy-day" />}
+              {games.length > 0 && PRIVATE_SITE && <CopyButton hover label="Copy day as image" of=".ck-month-cell" testId="copy-day" />}
               {games.length > 0 && measured && (
                 // no score slots on a day without a score yet (no final game, and the day still to come)
                 <div className={`ck-month-day${scoreDay(games, date, today) ? '' : ' ck-noscore'}`} style={{ gridTemplateColumns: 'var(--ck-line)' }}>

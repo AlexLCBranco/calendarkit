@@ -10,7 +10,7 @@ import type { ConfPosition } from '../data/standings';
 import { finalScore, isOver, markers, nationalTv, slateMarkerText, overtime, perspective, teamLabel, tipoff, type B2BPair, type SeasonLine, type TeamRecord } from '../data/model';
 import { mergedChip, mergedDays, mergedLabel, mergedTip, type ThreeInFour } from '../data/scheduleTags';
 import type { OpponentSituation } from '../data/opponent';
-import { triBadge } from '../gate';
+import { MATCHUP_TIP, PRIVATE_SITE, triBadge } from '../gate';
 import { GameLinkIcon, seasonTip, TeamLogo, TipTime } from '../slate/parts';
 import { TeamLink, teamListTip } from '../slate/teamLink';
 import { CupLabel } from '../slate/cupLink';
@@ -184,7 +184,7 @@ import type { GameLink } from '../slate/links';
 export function MatchLink({ game, gameLink, className, title, children }: { game: ScheduleGame; gameLink?: GameLink; className: string; /** instead of the game page's hint */ title?: string; children: ReactNode }) {
   const url = gameLink?.(game);
   return url ? (
-    <a className={`${className} ck-mlink`} href={url} target="_blank" rel="noopener noreferrer" draggable={false} title={title ?? 'Game page: injury report, win probability, box score'} data-testid="game-link" onClick={(e) => e.stopPropagation()}>
+    <a className={`${className} ck-mlink`} href={url} target="_blank" rel="noopener noreferrer" draggable={false} title={title ?? MATCHUP_TIP} data-testid="game-link" onClick={(e) => e.stopPropagation()}>
       {children}
     </a>
   ) : (
@@ -568,7 +568,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
     >
       {/* first, so the season block stays the last part; positioned in the corner */}
       {/* CK-103: a row with the "↗" gets the game's Share menu in the copy button's place (its picture is one of its lines) */}
-      {copyable && (iconUrl && !cut && shareGame ? shareGame(game) : <CopyButton hover label="Copy game as image" of=".ck-card" testId="copy-game" />)}
+      {copyable && (iconUrl && !cut && shareGame ? shareGame(game) : PRIVATE_SITE && <CopyButton hover label="Copy game as image" of=".ck-card" testId="copy-game" />)}
       {run?.label && <RunLabel kind={run.kind} {...run.label} />}
       {dateLabel && <span className="ck-date">{dateLabel}</span>}
       {timeEl}

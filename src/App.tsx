@@ -1,5 +1,5 @@
 // Standalone app shell: loads the schedule, sizes the widget to the window, keeps view state in the URL, and
-// handles onOpenGame (private: rotationkit, through src/gate.ts) and gives the widgets the game-page URL rule (gameLink: hoopsjunkie). Everything else lives in the self-contained components.
+// handles onOpenGame (private: rotationkit, through src/gate.ts) and gives the widgets the game-page URL rule (gameLink: private hoopsjunkie, public a Google search). Everything else lives in the self-contained components.
 
 import { liveOddsStore } from './slate/odds';
 import { liveColdStore } from './slate/weather';
@@ -9,8 +9,7 @@ import { isHistoryYear, isStandingsSet } from './components/StandingsDestination
 import type { StandingsSet } from './components/standingsSets';
 import { CalendarView, type CalendarHandle, type CalendarState, type CupState, type PageHistory, type PageHistoryLabels, type TeamTarget, type ViewSnapshot } from './components/CalendarView';
 import { createValueStore } from './components/valueStore';
-import { gameLinkUrl, isGameLinkConfigured } from './config';
-import { openGameHandler, PRIVATE_SITE } from './gate';
+import { appGameLink, openGameHandler, PRIVATE_SITE } from './gate';
 import { BUILD_INFO } from './build-info';
 import { SiteVersion } from './SiteVersion';
 import { loadCalendarData } from './data/load';
@@ -21,9 +20,6 @@ import { cupPageUrl } from './slate/cupLink';
 import type { CupFocus } from './data/cupPopup';
 import { parseZoom, zoomParam, type ZoomSpan } from './data/zoom';
 import { SPOT_FLAGS, type SpotFlag } from './data/spots';
-
-/** The widgets' game links (the matchup is an <a>): the hoopsjunkie URL rule, or none when not configured. */
-export const appGameLink = isGameLinkConfigured() ? (g: Parameters<typeof gameLinkUrl>[0]) => gameLinkUrl(g) : undefined;
 
 /**
  * URL: ?view=league|team|cup|standings&layout=list|calendar|slate&team=&span=1w|2w&tv=1&set=<standings columns> (no date; span: Team → Calendar

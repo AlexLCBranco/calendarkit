@@ -11,7 +11,7 @@ import { prizeLines } from '../data/cupPrize';
 import { hostArena, prepFor } from '../data/knockout';
 import { dateFormat, type CalendarData } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { LogoImg, triBadge } from '../gate';
+import { GAME_LINK_TIP, LogoImg, triBadge } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import type { GameLink } from '../slate/links';
 import { TeamLink } from '../slate/teamLink';
@@ -160,7 +160,7 @@ function Match({ m, testId, mode, onPick, from, prep, venue, gameLink, depends }
       <div className="ck-kb-meta">
         {venue && <VenueBadge venue={venue} compact />}
         {m.real && url && (
-          <a className="ck-kb-link" href={url} target="_blank" rel="noopener noreferrer" title="Open on hoopsjunkie">
+          <a className="ck-kb-link" href={url} target="_blank" rel="noopener noreferrer" title={GAME_LINK_TIP}>
             Final ↗
           </a>
         )}

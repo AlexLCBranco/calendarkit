@@ -8,7 +8,7 @@
 
 import { dateFormat, finalScore, overtime, type CalendarData } from '../data/model';
 import { leagueRematches, leagueSeries, rematchesShown, seriesChip, seriesStatus, type Rematch, type SeriesGame } from '../data/series';
-import { LogoImg, PRIVATE_SITE, triBadge } from '../gate';
+import { GAME_LINK_TIP, LogoImg, PRIVATE_SITE, triBadge } from '../gate';
 import { TEAM_BY_ID, TEAMS } from '../data/teams';
 import { useEffect, useState } from 'react';
 import { loadPastSeasons, pastMeetings, pastStatus, PAST_SEASONS_BACK, seasonBefore, type PastGame, type PastSeasons } from '../data/pastSeries';
@@ -108,7 +108,7 @@ function Square({ g: snapshotGame, current, gameLink }: { g: ScheduleGame; curre
   return (
     <div className={`ck-series-sq${r ? ' ck-series-played' : ' ck-series-next'}${current ? ' ck-series-current' : ''}`} data-game-id={g.gameId} data-testid="series-square">
       {url ? (
-        <a className="ck-series-pick" href={url} target="_blank" rel="noopener noreferrer" title="Open on hoopsjunkie" aria-label={`${label}. Open on hoopsjunkie`} data-testid="series-link">
+        <a className="ck-series-pick" href={url} target="_blank" rel="noopener noreferrer" title={GAME_LINK_TIP} aria-label={`${label}. ${GAME_LINK_TIP}`} data-testid="series-link">
           {body}
         </a>
       ) : (

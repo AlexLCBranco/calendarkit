@@ -17,6 +17,7 @@ import { BigDayLabel } from '../slate/bigDay';
 import { SeriesChip } from '../slate/series';
 import { StreakChip } from '../slate/streakPopup';
 import { CopyButton } from './CopyButton';
+import { PRIVATE_SITE } from '../gate';
 import { distanceText, useDistanceUnit } from './distance';
 import { GameCard, RunLabel, type B2BNight, type GameLink } from './GameCard';
 import { fmtDate, useTeamB2B, type WidgetSize } from './widget';
@@ -165,7 +166,7 @@ export function TeamZoomView({ data, teamId, span, size, now, today, timeZone, g
                 </span>
                 <ZoomBody data={data} teamId={teamId} date={date} game={g} hidden={hidden} nights={nights} tif={g && tif.get(g.gameId)} now={now} timeZone={timeZone} gameLink={gameLink} />
               </div>
-              {g && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
+              {g && PRIVATE_SITE && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
             </div>
           );
         })}

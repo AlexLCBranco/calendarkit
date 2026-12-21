@@ -97,7 +97,7 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
       if (!node) return Promise.reject(new Error('the Cup standings are not on screen yet'));
       button.dataset.captured = `${node.offsetWidth}x${node.offsetHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
       // CK-76: the Groups tables carry their day for the gauntlet: the "Through" day, or the day shown before any group game
-      const extras = cupView.tab === 'standings' ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(node.dataset.through || seasonDay(data, today), 'cup') } : undefined;
+      const extras = PRIVATE_SITE && cupView.tab === 'standings' ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(node.dataset.through || seasonDay(data, today), 'cup') } : undefined;
       return copyElement(node, cupSchedule ? undefined : 1, extras, out);
     },
     selKind,
@@ -150,7 +150,7 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
         <CupView data={data} today={today} gameLink={gameLink} focus={cupView.focus} bracket={cupBracket ? { timeZone } : undefined} history={cupHist ? { season: cupView.hs, view: cupView.hv ?? 'groups', onSeason: (hs) => setCupView((v) => ({ ...v, hs, hv: hs ? v.hv : undefined })), onView: (view) => setCupView((v) => ({ ...v, hv: view === 'bracket' ? 'bracket' : undefined })) } : undefined} sim={cupSim ? { picks: simPicks, onPicks: setSimPicks, mode: simMode, onMode: setSimMode, bracket: koPicks, onBracket: setKoPicks, scenarios: simScenarios } : undefined} schedule={cupSchedule ? { list: cupView.list, by: cupView.by, teamId: cupView.teamId, size, now, today, timeZone, onOpenGame, gameLink, onNight: onCupNight } : undefined} />
       </Suspense>
       {selKind && <SelectionBar store={selection} copy={copySelection} />}
-      {selCapture && selKind && <SelectionCopyStage capture={selCapture} kind={selKind} list team={cupTeam} teamId={selTeamId} cup p={p} />}
+      {PRIVATE_SITE && selCapture && selKind && <SelectionCopyStage capture={selCapture} kind={selKind} list team={cupTeam} teamId={selTeamId} cup p={p} />}
     </DestinationFrame>
   );
 }

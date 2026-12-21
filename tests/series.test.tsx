@@ -7,7 +7,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarView } from '../src/components/CalendarView';
-import { gameLinkUrl } from '../src/config';
+import { gameLinkUrl } from '../src/slate/links';
 import { leagueSeries, seriesChip, seriesStatus } from '../src/data/series';
 import { TEAM_BY_ID } from '../src/data/teams';
 import { SlateDay } from '../src/slate/SlateCard';

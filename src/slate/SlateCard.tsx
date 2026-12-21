@@ -202,8 +202,8 @@ function SlateHeader({ date, data, controls }: { date: string; data: CalendarDat
     <div className="ck-slate-header" data-testid="slate-header">
       <span data-testid="slate-header-label">{slateHeaderLabel(date)}</span>
       <BigDayLabel data={data} date={date} className=" ck-bigday-slate" plain />
-      {/* Underdog NBA on X (CK-73): wherever the header has its controls, never in an image */}
-      {controls && <UnderdogLink />}
+      {/* Underdog NBA on X (CK-73): wherever the header has its controls, never in an image; private only (CK-122) */}
+      {PRIVATE_SITE && controls && <UnderdogLink />}
     </div>
   );
 }
@@ -279,6 +279,8 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
             {url && (
               <GameLinkIcon url={url} />
             )}
+            {/* the public site's game button is a share icon: the cold mark sits here, by the time (CK-122) */}
+            {!PRIVATE_SITE && <ColdMark cold={cold} />}
             <SeriesChip s={leagueSeries(data).get(game.gameId)} gameId={game.gameId} rematch={leagueRematches(data).get(game.gameId)} />
             {tv.length > 0 && (
               <span className="ck-slate-tv-pill" data-tip={tv.join(' · ')} aria-label={`National TV: ${tv.join(', ')}`} title={tv.join(' · ')} data-testid="tv-badge">
@@ -302,11 +304,11 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
           <BigDayMark data={data} date={game.dateEt} />
         </div>
         <div className="ck-slate-teams">
-          <TeamRow menu={gameMenu && !markCol ? `${away} at ${home}` : undefined} cold={markCol ? undefined : cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
+          <TeamRow menu={gameMenu && !markCol ? `${away} at ${home}` : undefined} cold={markCol || !PRIVATE_SITE ? undefined : cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
           <TeamRow cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.homeTeam} gameId={game.gameId} f={fx?.get(game.homeTeam.teamId)} line={lines?.get(game.homeTeam.teamId)} url={url} score={result ? { n: result.oppScore, win: !result.win } : live && { n: live.home, win: false, live: true }} odds={odds?.home} provider={odds?.provider} home neutral={game.isNeutral} />
         </div>
       </div>
-      {markCol && <MarkColumn store={markCol} gameId={game.gameId} label={`${away} at ${home}`} menu={gameMenu} cold={cold} />}
+      {markCol && <MarkColumn store={markCol} gameId={game.gameId} label={`${away} at ${home}`} menu={gameMenu} cold={PRIVATE_SITE ? cold : undefined} />}
       {notes && (copy ? editNotes ? <NoteLive store={notes} gameId={game.gameId} label={`${away} at ${home}`} /> : <NoteCopy note={notes.get(game.gameId)} /> : <NoteBox store={notes} gameId={game.gameId} label={`${away} at ${home}`} />)}
     </article>
   );

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-20
+- CK-122 — Public build: the "personal" list is out, and game links go to Google (v1.176.0)
+  On Hoops Calendar a game opens a Google search for it, Share always puts the site's name on pictures, and Underdog, Hoops Junkie, "stay away" and the copy-as-image buttons are gone; your private site keeps all of it.
 - CK-121 — Public build: the "trouble" list is out (v1.175.0)
   Hoops Calendar has no odds, FanDuel, injuries, NBA.com links or ESPN data, and shows tricode badges in team colours instead of logos; your private site keeps all of it.
 - CK-120 — One code, two sites: the "public" switch (v1.174.0)

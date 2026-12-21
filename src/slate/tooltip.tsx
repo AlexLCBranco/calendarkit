@@ -2,7 +2,7 @@
 
 import { atMark, neutralProps } from './matchupLink';
 import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
-import { LogoImg, triBadge } from '../gate';
+import { GAME_LINK_TIP, LogoImg, triBadge } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import { claimPopup, onLink, pinPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
@@ -97,7 +97,7 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
         return (
           <span key={date} className={`ck-tip-day ck-tip-${kind}`} data-date={date} data-kind={kind} data-testid="tip-day" {...tvProps}>
             {g?.url ? (
-              <a className="ck-tip-sq" href={g.url} target="_blank" rel="noopener noreferrer" data-result={result} title="Open on hoopsjunkie" aria-label={`${g.at === '@' ? 'at' : 'vs'} ${g.opponent}. Open on hoopsjunkie`} data-testid="tip-game">
+              <a className="ck-tip-sq" href={g.url} target="_blank" rel="noopener noreferrer" data-result={result} title={GAME_LINK_TIP} aria-label={`${g.at === '@' ? 'at' : 'vs'} ${g.opponent}. ${GAME_LINK_TIP}`} data-testid="tip-game">
                 {body}
               </a>
             ) : (

@@ -95,8 +95,9 @@ const SMALL = 14;
 
 function Icon({ i, small }: { i: MarkIcon; small: boolean }) {
   if (i.kind === 'eyes') return <Eyes watched={i.watched} recorded={i.recorded} highlights={i.highlights} letters={i.letters} big />;
-  if (i.kind === 'away') return <AwayIcon size={small ? SMALL : undefined} />;
-  if (i.kind === 'bet') return <BetIcon size={small ? SMALL : undefined} />;
+  if (PRIVATE_SITE && i.kind === 'away') return <AwayIcon size={small ? SMALL : undefined} />;
+  if (PRIVATE_SITE && i.kind === 'bet') return <BetIcon size={small ? SMALL : undefined} />;
+  if (i.kind !== 'more') return null;
   return (
     <span className="ck-mark-more" data-mark="more">
       +{i.n}
@@ -123,11 +124,12 @@ function ColumnEyes({ marks }: { marks: readonly string[] }) {
 
 /** The marks column's top line (CK-91): stay away and the one bet, small, when set. */
 export function SideMarks({ marks }: { marks?: readonly string[] }) {
+  if (!PRIVATE_SITE) return null; // neither mark on the public site (CK-122)
   const icons = markIcons(marks).filter((i) => i.kind === 'away' || i.kind === 'bet');
   return (
     <>
       {icons.map((i) => (
-        <span key={i.kind} className="ck-markcol-icon" data-testid={`markcol-${i.kind}`} title={!PRIVATE_SITE || i.kind === 'away' ? 'Stay away' : 'The one bet'}>
+        <span key={i.kind} className="ck-markcol-icon" data-testid={`markcol-${i.kind}`} title={i.kind === 'away' ? 'Stay away' : 'The one bet'}>
           {i.kind === 'away' ? <AwayIcon size={SMALL} /> : <BetIcon size={SMALL} />}
         </span>
       ))}
@@ -138,8 +140,8 @@ export function SideMarks({ marks }: { marks?: readonly string[] }) {
 /** A mark's icon in the menu. */
 function MenuIcon({ m }: { m: MarkDef }) {
   if (m.group === 'watch') return <Eyes watched={m.watched} recorded={m.recorded} highlights={m.highlights} />;
-  if (m.group === 'away') return <AwayIcon />;
-  if (m.group === 'bet') return <BetIcon />;
+  if (PRIVATE_SITE && m.group === 'away') return <AwayIcon />;
+  if (PRIVATE_SITE && m.group === 'bet') return <BetIcon />;
   return null;
 }
 
@@ -221,8 +223,8 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
         data-testid="marks-spot"
         data-capture-exclude={marks.length ? undefined : 'true'}
         data-marks={marks.join(' ') || undefined}
-        data-away={marks.includes('stay-away') || undefined}
-        title={title || (PRIVATE_SITE ? 'Mark this game: watch it, stay away, the one bet' : 'Mark this game: watch it, stay away')}
+        data-away={(PRIVATE_SITE && marks.includes('stay-away')) || undefined}
+        title={title || (PRIVATE_SITE ? 'Mark this game: watch it, stay away, the one bet' : 'Mark this game: watch it')}
         aria-label={`Marks for ${label}: ${words || 'none'}`}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -246,10 +248,12 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
               {group('part').filter((m) => m.letters?.endsWith('Q')).map(partBtn)}
             </div>
           </div>
-          <div className="ck-marks-more">
-            {group('away').map(btn)}
-            {group('bet').map(btn)}
-          </div>
+          {PRIVATE_SITE && (
+            <div className="ck-marks-more">
+              {group('away').map(btn)}
+              {group('bet').map(btn)}
+            </div>
+          )}
         </div>
       )}
     </>
@@ -260,7 +264,7 @@ export function MarksSpot({ store, gameId, note, label, stacked = false, eyesOnl
 export function MarksStatic({ marks }: { marks?: readonly string[] }) {
   if (!marks?.length) return null;
   return (
-    <span className="ck-marks ck-marks-static" data-testid="marks-spot" data-marks={marks.join(' ')} data-away={marks.includes('stay-away') || undefined} title={markTitle(marks)}>
+    <span className="ck-marks ck-marks-static" data-testid="marks-spot" data-marks={marks.join(' ')} data-away={(PRIVATE_SITE && marks.includes('stay-away')) || undefined} title={markTitle(marks)}>
       <MarkIcons marks={marks} small />
     </span>
   );

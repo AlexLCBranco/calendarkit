@@ -12,7 +12,7 @@ import type { GameLink } from './links';
 import { useHoverPopup } from './hoverPopup';
 import { TeamLogo } from './parts';
 import { TeamLink } from './teamLink';
-import { PRIVATE_SITE, triBadge } from '../gate';
+import { GAME_LINK_TIP, PRIVATE_SITE, triBadge } from '../gate';
 import { injuryUrl } from './gameLinks';
 import { NoteMark } from './NoteMark';
 
@@ -72,7 +72,7 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
                 {s.opponent}
               </TeamLink>
               {url ? (
-                <a className="ck-streak-game" href={url} target="_blank" rel="noopener noreferrer" title="Open on hoopsjunkie">
+                <a className="ck-streak-game" href={url} target="_blank" rel="noopener noreferrer" title={GAME_LINK_TIP}>
                   {game}
                 </a>
               ) : (

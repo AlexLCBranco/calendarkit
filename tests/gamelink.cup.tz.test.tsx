@@ -9,7 +9,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { appGameLink } from '../src/App';
+import { appGameLink } from '../src/gate';
 import { CalendarView } from '../src/components/CalendarView';
 import { buildCalendarData, localDate } from '../src/data/model';
 import { parseSchedule } from '../src/shared/nba-schedule/parse';

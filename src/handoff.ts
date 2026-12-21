@@ -14,9 +14,9 @@
 
 import { exportFile, mergeNotes, NOTES_KEY, parseNotes, type NotesMap } from './slate/notes';
 
-export const OLD_ORIGIN = 'https://calendarkit-brown.vercel.app';
+export const OLD_HOST = 'calendarkit-brown.vercel.app';
+export const OLD_ORIGIN = `https://${OLD_HOST}`;
 export const NEW_ORIGIN = 'https://gauntlet-home.vercel.app';
-export const OLD_HOST = new URL(OLD_ORIGIN).hostname;
 /** On the old origin: the notes went over (never handed off again: the new side may have changed them since). */
 export const HANDED_OFF_KEY = 'ck:notes:handoff:v1';
 /** On the old origin, this tab only: the hand-off under way (its nonce, and where to go once it is done). */

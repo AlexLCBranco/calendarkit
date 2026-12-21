@@ -73,12 +73,19 @@ const Chevron = () => (
   </svg>
 );
 
-/** The card's game button, a small down arrow in a box: a control (never in an image); it sits in the away row's empty "@" cell, so no width is added. */
+/** The public site's icon (CK-122): the pop-up holds only the game's Share lines. */
+const ShareIcon = () => (
+  <svg className="ck-game-menu-icon" data-testid="game-menu-share" width="12" height="13" viewBox="0 0 12 13" aria-hidden="true">
+    <path d="M6 8.2V1.2M3.2 3.8L6 1L8.8 3.8M3 6H1.2V12H10.8V6H9" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+/** The card's game button (public: the share icon), a small down arrow in a box: a control (never in an image); it sits in the away row's empty "@" cell, so no width is added. */
 export function GameMenuButton({ gameId, label, cold }: { gameId: string; label: string; /** feels-like °C at tip-off: "❄" instead of the arrow when it is cold (CK-16) */ cold?: number }) {
   const c = isCold(cold);
   return (
     <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE ? `Links for ${label}: player props, injuries` : `Share ${label}`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!)})${PRIVATE_SITE ? ' · player props · injuries' : ' · share this game'}` : PRIVATE_SITE ? 'Player props · injuries' : 'Share this game'}>
-      {c ? '❄' : <Chevron />}
+      {c ? '❄' : PRIVATE_SITE ? <Chevron /> : <ShareIcon />}
     </button>
   );
 }

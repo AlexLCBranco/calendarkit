@@ -27,6 +27,7 @@ import { monthNav, PeriodNav, type PeriodNavProps } from './PeriodNav';
 import { Segmented } from './Segmented';
 import { SelectionBar } from './SelectionBar';
 import type { SelectionKind } from './SelectionCapture';
+import { PRIVATE_SITE } from '../gate';
 import { SlateCopy, slateGames, SlateView, SLATE_MIN_WIDTH } from './SlateView';
 import { SpotsView } from './SpotsView';
 import { NotesView } from './NotesView';
@@ -715,7 +716,7 @@ export function ScheduleDestination(p: ScheduleProps) {
           <SlateCopy data={data} games={slateCapture.games} cols={slateCapture.cols} cardWidth={slateCapture.card.width} timeZone={timeZone} notes={hideNotes ? undefined : notes} odds={odds?.get(slateCapture.games[0]!.dateEt)} cold={cold?.get(slateCapture.games[0]!.dateEt)} />
         </CaptureStage>
       )}
-      {selCapture && selKind && selKind !== 'league-slate' && <SelectionCopyStage capture={selCapture} kind={selKind} list={list && !zoomOn} team={team} teamId={state.teamId} period={nav?.title} p={p} />}
+      {PRIVATE_SITE && selCapture && selKind && selKind !== 'league-slate' && <SelectionCopyStage capture={selCapture} kind={selKind} list={list && !zoomOn} team={team} teamId={state.teamId} period={nav?.title} p={p} />}
       {capture && (
         <CaptureStage onReady={capture} width={(list && !zoomOn ? (team ? Math.min(size.width, TEAM_LIST_MAX_WIDTH) : listWidth) : size.width) + 2 * CAPTURE_PAD} className={`${compact ? ' ck-compact' : ''}${list && !zoomOn ? ' ck-root-fill' : ' ck-root-grow'}`} minHeight={(list && !zoomOn) || compact ? undefined : size.height}>
           <div className="ck-capture-head">
