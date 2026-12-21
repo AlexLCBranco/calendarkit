@@ -31,6 +31,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    outputs:
+      committed: ${{ steps.commit.outputs.committed }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -70,3 +72,51 @@ jobs:
         env:
           # optional (v1.40.0): a Vercel Deploy Hook, called once if the new snapshot isn't live after 10 minutes
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+
+  # CK-125: the same snapshot on the public site (Hoops Calendar), on top of the code it already runs: only the data
+  # files reach the public-release branch here, never code that waits on main to be published. A failure of the private
+  # site's own check above doesn't hold it back.
+  public:
+    needs: update
+    if: always() && needs.update.outputs.committed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    concurrency:
+      group: public-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: public-release
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Take the snapshot from main
+        run: |
+          git fetch --depth=1 origin main
+          git checkout FETCH_HEAD -- public/data/schedule.json public/data/ratings.json
+      # the published code's own tests, with the new data
+      - run: npm test
+      - name: Commit to public-release
+        id: commit
+        env:
+          GIT_AUTHOR_NAME: ${{ vars.DATA_COMMIT_NAME || 'github-actions[bot]' }}
+          GIT_AUTHOR_EMAIL: ${{ vars.DATA_COMMIT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}
+          GIT_COMMITTER_NAME: ${{ vars.DATA_COMMIT_NAME || 'github-actions[bot]' }}
+          GIT_COMMITTER_EMAIL: ${{ vars.DATA_COMMIT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}
+        run: |
+          if git diff --cached --quiet; then
+            echo "The public site has this snapshot already."
+          else
+            git commit -m "data: schedule snapshot $(date -u +%Y-%m-%d)"
+            git push origin HEAD:public-release
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check the public site
+        if: steps.commit.outputs.sha != ''
+        run: |
+          npx tsx scripts/wait-live.ts ${{ steps.commit.outputs.sha }} https://hoops-calendar.vercel.app 30
+          npx playwright install --with-deps chromium
+          npx tsx scripts/check-public.ts

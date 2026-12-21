@@ -1,0 +1,50 @@
+# CK-125: puts Hoops Calendar's code live, on purpose only: GitHub → Actions → "Publish Hoops Calendar" → Run workflow.
+# Moves the public-release branch (the only one the public site is built from) to the chosen commit of main, with
+# main's latest data; Vercel builds it, scans it (CK-124) and puts it live, then one live check runs.
+# An older commit goes back to that version, with today's scores.
+name: Publish Hoops Calendar
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit of main to publish (empty: the latest)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: public-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Move public-release
+        id: publish
+        env:
+          COMMIT: ${{ inputs.commit }}
+          GIT_AUTHOR_NAME: 'github-actions[bot]'
+          GIT_AUTHOR_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com'
+          GIT_COMMITTER_NAME: 'github-actions[bot]'
+          GIT_COMMITTER_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com'
+        run: npx tsx scripts/publish-public.ts "$COMMIT"
+      - name: Check the public site
+        if: steps.publish.outputs.sha != ''
+        run: |
+          npx tsx scripts/wait-live.ts ${{ steps.publish.outputs.sha }} https://hoops-calendar.vercel.app 30
+          npx playwright install --with-deps chromium
+          npx tsx scripts/check-public.ts

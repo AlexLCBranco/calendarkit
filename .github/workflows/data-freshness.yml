@@ -22,3 +22,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsx scripts/check-live-data.ts
+      # CK-125: the public site too, whatever the private one's check said
+      - if: always()
+        run: npx tsx scripts/check-live-data.ts https://hoops-calendar.vercel.app/calendar/data/schedule.json

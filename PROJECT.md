@@ -291,6 +291,20 @@ measurement; open it only when a question needs the backstory.
   committed one (optional Vercel deploy hook after 10 min). `data-freshness.yml` (every 4 h) alarms when the live data
   is > 1 day behind or the snapshot > 2 days old. Bot commits run no CI (GITHUB_TOKEN pushes trigger nothing); the job's
   own `npm test` is their test run.
+- **Hoops Calendar** (the public site, CK-125): Vercel project `hoops-calendar`, same repo, production branch
+  `public-release`, https://hoops-calendar.vercel.app. Why a branch and not Vercel's Promote button (owner's pick,
+  2026-12-21): Vercel builds whole commits of `main`, so a scores update would have carried unapproved code, or needed a
+  Vercel token in GitHub.
+  - Publish: GitHub → Actions → "Publish Hoops Calendar" (`publish-public.yml`, `scripts/publish-public.ts`): the chosen
+    commit of `main` with `main`'s latest data goes on top of the branch. A push of code to `main` makes a preview in that
+    Vercel project (behind the owner's Vercel login) to look at first.
+  - Scores: the daily job's `public` job copies only the two daily data files to the branch.
+  - After each deploy: `wait-live.ts` (the commit is live), then `check-public.ts` (one page load: starts, right version,
+    noindex, blocklist). `data-freshness.yml` watches both sites.
+  - Back to an older version: publish an older commit (keeps today's scores). Faster: Instant Rollback in Vercel, to the
+    previous deploy only (free plan); Vercel then stops putting new deploys live, daily scores included, until a
+    deployment is promoted there.
+  - `scripts/ignore-build.mjs` decides which project builds which push.
 
 ## Decisions still in force
 **Data and rules**

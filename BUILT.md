@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-21
+- CK-125 — Hoops Calendar gets its own address (v1.181.0)
+  The public version is at hoops-calendar.vercel.app, given to no one and kept out of search engines; its scores update by themselves every day, and its code changes only when you publish it ("Publish Hoops Calendar" on GitHub, or tell Claude Code).
+
 ## 2026-12-20
 - CK-124 — Public build checks itself before it can go out (v1.180.0)
   Nothing changes on your site. The public build now reads all its own files and fails if it finds anything private; the first run took out a few leftovers (rotationkit wording, unused styles, a "calendarkit-notes" file name).
