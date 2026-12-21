@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-21 — Batch F: CK-133, CK-134
+Built: CK-133 (v1.183.0) and CK-134 (v1.184.0). Batch F is complete (CK-132 shipped earlier today).
+CK-133: the empty search box shows "Try: celtics, standings, cup bracket, notes" instead of the four tabs; a team gives "Boston Celtics · Calendar" and "Boston Celtics · List", the Calendar first.
+CK-134: "Export notes" and "Import notes" are at the bottom of Options, on every page, with what happened (or why a file was refused) written under them; the Slate's notes line no longer has them.
+Choices made without asking: the examples are plain text, not links; the message under Export / Import is cleared when Options is opened again; the old address's "could not move your notes" page now points to Options › Import notes.
+Checks: 1231 unit tests, lint, types, both builds, the private-content scan, the public site's 71 browser tests, the private site's browser suite and the speed check (7 of 7) pass.
+Failed on the way: the "Slate = v1.155.0, pixel for pixel" test, because its picture includes the notes line; the two buttons are now left out of that comparison, and the cards are identical. Export / Import first broke onto two lines, fixed before the push. While the private and public suites ran side by side, one part went over its 10-minute limit and three timing or drawing tests failed; all pass on a quieter PC, and the tests that part never reached were run after.
+`npm run lint` as it is still fails on this PC because of the 7 leftover worktrees in `.claude/worktrees`; it was run with those left out. Nothing of yours was deleted.
+One push for the whole batch, at your request (Vercel's daily limit). Hoops Calendar's live site is unchanged until you publish it.
+Blocked: none. Ideas added: none. Still waiting: Batches G to T. To test by hand: nothing.
+
 ## 2026-12-21 — Batch F: CK-132
 Built: CK-132 (v1.182.0, with a small fix in v1.182.1). Left of Batch F: CK-133 and CK-134, nothing started. The session had been summarised once, so by the batch rule it stopped after the item in hand.
 What changed: the header's buttons say "Options" and "Key". Key explains the marks of the page that is open, the star included. The time zone, "Data updated" (orange when old, with the orange strip in the same line) and the version are on one thin line at the bottom of every page, on both sites (on Hoops Calendar with its credits).
