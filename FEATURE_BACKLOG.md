@@ -16,16 +16,6 @@ Rules that hold in every item below: a game is written "away @ home", never "vs"
 
 Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendarkit following all the prevention steps on backlogkit it wont be public right away obviously but like a need a v1 for the public version"). CK-120 to CK-125, CK-130 and CK-131 are the "prevention" steps of `GO_PUBLIC.md` as the review changed them, nothing else: the public site's extra features (phone version, favourites, hide scores, settings, shortcuts, touch, time zones) are NOT in v1 and stay steps there. Nothing in these items changes what the owner sees at gauntlet-home.vercel.app/calendar, except the PRIVATE mark of CK-120. v1 keeps today's data (the daily NBA schedule copy): the BALLDONTLIE decision stays the owner's, open in `GO_PUBLIC.md`, and must be made before the address is shown to anyone. Owner's rule for anything not listed (2026-12-20): "if something gets me in trouble just leave it out of the public version".
 
-### CK-124 — Public build checks itself before it can go out
-**In short:** Nothing changes on screen: the public build now fails by itself if anything private is found in its files.
-**Batch:** D
-**Sites:** public only
-`GO_PUBLIC.md` safety nets 3 and 4.
-- After `build:public`, a script reads every built file and fails the build on a blocklist: FanDuel, moneyline / odds wording and code, ESPN feed addresses and `www.espn.com` (the injuries and game pages are plain `www.espn.com` links, which a feeds-only entry would miss), stats.nba.com, `official.nba.com`, Hoops Junkie, Underdog, gauntlet addresses, rotationkit's address, halftime-timer, League Pass and inside NBA.com links, any file from `public/logos`, the data files CK-121 leaves out (`ratings.json`, `history/`, `past-seasons.json`, the Cup history), the "PRIVATE" mark, and the names of the files in the private folder. A failed build deploys nothing, so the last good version stays up.
-- The blocklist lives in one file with one line saying why each entry is there. A word that must appear for a good reason (the "Data: NBA.com" credit) is allowed by an exact-match exception, never by loosening the rule.
-- The e2e suite gets a `public` project that runs CK-121's, CK-122's, CK-123's, CK-130's and CK-131's tests against the public build; it runs in the full check and in CI next to the private one.
-- Tests: the scan passes on a clean public build and fails when a private thing is planted in it (a test plants one and takes it out).
-
 ### CK-125 — Hoops Calendar gets its own address (not announced)
 **In short:** The public version is live at its own address for the owner to look at; its code changes only when he says so, and its scores update daily by themselves.
 **Batch:** E

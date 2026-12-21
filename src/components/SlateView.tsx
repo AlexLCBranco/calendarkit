@@ -5,6 +5,7 @@
 // the scroller and the notes toolbar (Switch all, Hide all notes, Export / Import).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
+import { PRIVATE_SITE } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import { dateFormat } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
@@ -168,7 +169,7 @@ function NotesTools({ notes, games, hideNotes, onHideNotes, extra, filter, onFil
     const blob = new Blob([exportFile(notes.all())], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `calendarkit-notes-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${PRIVATE_SITE ? 'calendarkit' : 'hoops-calendar'}-notes-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     setMessage({ text: `Exported notes for ${Object.keys(notes.all()).length} games.` });

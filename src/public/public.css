@@ -147,12 +147,12 @@
 .ck-root .ck-fx-full.ck-fx-short.ck-fx-mirror {
   grid-template-columns: 3em 1.15em 1.15em 4.25em;
 }
-.ck-root .ck-fx-b2b[data-badge='1/2'] {
+.ck-root .ck-fx-b2b[data-night-badge='1/2'] {
   background: transparent;
   border-color: var(--ck-b2b);
   color: var(--ck-b2b);
 }
-.ck-root .ck-fx-b2b[data-badge] {
+.ck-root .ck-fx-b2b[data-night-badge] {
   white-space: nowrap;
 }
 /* a rest box in the badge's track keeps its own width, on the team's side */

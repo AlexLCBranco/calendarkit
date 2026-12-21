@@ -93,7 +93,7 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
     // night on show as the League List copies its day, or the team's Cup games with its header — as on screen (the
     // Schedule never scrolls, so the node on screen is the whole view)
     copy: (button, out) => {
-      const node = root.current?.querySelector<HTMLElement>(cupHist ? '[data-testid="cup-history"]' : cupBracket ? '[data-testid="cup-bracket"]' : cupSim ? '[data-testid="cup-sim"]' : cupSchedule ? (cupTeam ? '[data-testid="cup-team"]' : '[data-testid="cup-league"] [data-testid="cup-copy"]') : '[data-testid="cup-grid"]');
+      const node = root.current?.querySelector<HTMLElement>(PRIVATE_SITE && cupHist ? '[data-testid="cup-history"]' : cupBracket ? '[data-testid="cup-bracket"]' : cupSim ? '[data-testid="cup-sim"]' : cupSchedule ? (cupTeam ? '[data-testid="cup-team"]' : '[data-testid="cup-league"] [data-testid="cup-copy"]') : '[data-testid="cup-grid"]');
       if (!node) return Promise.reject(new Error('the Cup standings are not on screen yet'));
       button.dataset.captured = `${node.offsetWidth}x${node.offsetHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
       // CK-76: the Groups tables carry their day for the gauntlet: the "Through" day, or the day shown before any group game

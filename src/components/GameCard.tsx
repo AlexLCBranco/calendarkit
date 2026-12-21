@@ -544,7 +544,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
             )}
           </MonthLine>
         )}
-        {canOpen && (
+        {PRIVATE_SITE && canOpen && (
           <button type="button" className="ck-open" onClick={() => onOpenGame!(game.gameId)} data-testid="open-game" title="Open rotations in rotationkit">
             Rotations ↗
           </button>
@@ -625,7 +625,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
           <StreakChip teamId={teamId ?? 0} gameId={game.gameId} streak={teamId ? streak : undefined} />
         </span>
       )}
-      {canOpen && (
+      {PRIVATE_SITE && canOpen && (
         <button type="button" className="ck-open" onClick={() => onOpenGame!(game.gameId)} data-testid="open-game" title="Open rotations in rotationkit">
           Rotations ↗
         </button>

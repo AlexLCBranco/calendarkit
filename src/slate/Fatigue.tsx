@@ -30,7 +30,7 @@ export const NightIcon = ({ home, tonight }: { home: boolean; tonight: boolean }
  * `compact` (the league week calendar's lines): the dot badge on both sites.
  */
 export const B2BBadge = ({ leg, compact = false }: { leg: 1 | 2; compact?: boolean }) => !PRIVATE_SITE && !compact ? (
-  <span className="ck-fx-b2b" data-leg={leg} data-badge={`${leg}/2`}>
+  <span className="ck-fx-b2b" data-leg={leg} data-night-badge={`${leg}/2`}>
     B2B {leg}/2
   </span>
 ) : (

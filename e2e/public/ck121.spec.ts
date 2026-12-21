@@ -41,7 +41,7 @@ for (const [name, url] of Object.entries(VIEWS))
     await expect(page.locator('[data-badge], [data-tri-badge]').first()).toBeVisible();
     await expect(page.locator('img[src*="logos/"]')).toHaveCount(0);
     const links = await page.locator('a[href]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-    expect(links.filter((l) => TROUBLE.test(l))).toEqual([]);
+    expect(links.filter((l) => l !== 'https://www.nba.com/' && TROUBLE.test(l))).toEqual([]);
     const text = await page.locator('body').innerText();
     expect(text).not.toMatch(/undefined|NaN|Injuries|Player props|Ratings|one bet|\bodds\b/i);
     const titles = await page.locator('[title], [data-tip], [aria-label]').evaluateAll((es) => es.map((e) => ['title', 'data-tip', 'aria-label'].map((a) => e.getAttribute(a) ?? '').join(' ')).join('\n'));
@@ -123,7 +123,7 @@ test('the files: no logos, no ESPN data, and none of it in the code', async () =
   for (const f of ['logos', 'data/ratings.json', 'data/history', 'data/past-seasons.json']) expect(existsSync(`dist-public/${f}`), f).toBe(false);
   for (const f of ['data/schedule.json', 'fonts', 'version.json']) expect(existsSync(`dist-public/${f}`), f).toBe(true);
   for (const f of readdirSync('dist-public/assets').filter((x) => /\.(js|css)$/.test(x))) {
-    const s = readFileSync(`dist-public/assets/${f}`, 'utf8');
+    const s = readFileSync(`dist-public/assets/${f}`, 'utf8').replaceAll('"https://www.nba.com/"', ''); // the bottom line's credit: the home page only (CK-123)
     expect(s.match(/.{0,40}(espn\.com|fanduel|moneyline|official\.nba|stats\.nba|www\.nba\.com|League Pass|logos\/|ratings\.json|past-seasons|data\/history|api\/odds|one-bet).{0,40}/i)?.[0], f).toBeUndefined();
   }
 });

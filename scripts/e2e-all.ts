@@ -6,6 +6,7 @@
 // projects halved by test (`fullyParallel` in
 // playwright.config.ts). CI runs the same groups as parallel jobs (GROUPS is the one list; ci.yml mirrors it). The perf
 // guard is separate (`npx playwright test --project=perf --no-deps`): it must run alone.
+// The public site's tests (e2e/public/, their own build) run last, as `npm run e2e:public` does.
 //   npm run e2e:all                 every group, 300 s each
 //   npm run e2e:all -- 240          240 s each
 //   npm run e2e:all -- 300 -g Slate     extra arguments go to Playwright
@@ -80,6 +81,11 @@ try {
 } finally {
   stopServer();
 }
+// the public site's own project (playwright.public.config.ts: another build, another server), CK-124
+const p0 = Date.now();
+const pub = spawnSync(npx, ['playwright', 'test', '--config', 'playwright.public.config.ts', '--reporter=line', ...rest, '--pass-with-no-tests'], { stdio: 'inherit', shell: process.platform === 'win32' }).status;
+times.push(`public ${sec(Date.now() - p0)}${pub === 0 ? '' : ` (exit ${pub})`}`);
+if (pub !== 0) failed = true;
 spawnSync(npx, ['playwright', 'merge-reports', '--reporter=list,html', BLOB], { stdio: 'inherit', shell: process.platform === 'win32' });
 console.log(`[e2e:all] ${times.join(' · ')} · total ${sec(Date.now() - t0)} (build included)`);
 process.exit(failed ? 1 : 0);

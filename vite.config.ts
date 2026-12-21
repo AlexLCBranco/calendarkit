@@ -71,6 +71,17 @@ const publicGate: Plugin = {
   }),
 };
 
+// CK-124: styles of private things in the stylesheets both sites share: their rules are dropped from the public build.
+const PRIVATE_CLASSES = /\.ck-(slate-odds|slate-underdog|team-injuries|pop-injuries)\b/;
+const privateCss = {
+  postcssPlugin: 'ck-private-css',
+  Rule(rule: { selectors: string[]; remove(): void }) {
+    const keep = rule.selectors.filter((s) => !PRIVATE_CLASSES.test(s));
+    if (!keep.length) rule.remove();
+    else if (keep.length < rule.selectors.length) rule.selectors = keep;
+  },
+};
+
 // CK-121: files of public/ the public build doesn't get: the team logos and everything built from ESPN.
 const PRIVATE_FILES = ['logos', 'data/ratings.json', 'data/history', 'data/past-seasons.json'];
 let outDir = 'dist';
@@ -79,6 +90,11 @@ const publicFiles: Plugin = {
   apply: 'build',
   config: () => ({ build: { copyPublicDir: false } }),
   configResolved: (c) => void (outDir = resolve(c.root, c.build.outDir)),
+  // CK-124: no module of src/private/ in any part of the site, whatever its code looks like once minified
+  generateBundle(_, bundle) {
+    for (const part of Object.values(bundle))
+      for (const id of part.type === 'chunk' ? part.moduleIds : []) if (/[\\/]src[\\/]private[\\/]/.test(id)) this.error(`private code in the public build: ${id} (in ${part.fileName})`);
+  },
   writeBundle() {
     cpSync('public', outDir, { recursive: true, filter: (f) => !PRIVATE_FILES.includes(relative('public', f).replaceAll('\\', '/')) });
   },
@@ -91,6 +107,7 @@ export default defineConfig(({ mode }) => {
     // round 10: served under the gauntlet's address, gauntlet-home.vercel.app/calendar/ (src/data/address.ts)
     base: CALENDARKIT_BASE,
     plugins: [...(site === 'public' ? [publicGate, publicFiles] : []), react(), oddsDev, { name: 'version-json', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(BUILD) }); } }],
+    ...(site === 'public' ? { css: { postcss: { plugins: [privateCss] } } } : {}),
     define: { __APP_VERSION__: JSON.stringify(BUILD.version), __APP_COMMIT__: JSON.stringify(BUILD.commit), __BUILT_AT__: JSON.stringify(BUILD.builtAt) },
     test: {
       setupFiles: ['tests/setup.ts'],

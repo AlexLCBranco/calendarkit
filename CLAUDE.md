@@ -30,6 +30,9 @@ Vercel project, in GitHub Actions secrets and in the owner's untracked `.env.loc
   without the swap, so its widgets always get the real gate.
 - Builds: `npm run build` (`dist/`: private with the key, else public), `npm run build:public` (`dist-public/`),
   `npm run preview:public` (port 4181), `npm run e2e:public` (`e2e/public/`, part of the full check before a push).
+- Every public build scans its own files (`scripts/scan-public.ts`) for `scripts/public-blocklist.ts` and fails on a hit
+  (CK-124). Take the private thing out; only a word that must appear gets an exact text in `allow`. A new private
+  source, link or name goes on the list.
 
 ## Feature backlog, built list and ideas (owner's standing workflow, updated 2026-11-15)
 

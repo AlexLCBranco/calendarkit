@@ -1,10 +1,11 @@
 // CK-120: `npm run build` and `npm run build:public`. Type-checks, builds the site, and, for the private site only, the
 // gauntlet's Slate builds (slate.html, dist/slatekit/). Which site: scripts/site.ts (public unless the private key is
-// set). `--public` forces the public site, built into dist-public/ so both builds can sit side by side locally.
+// set). A public build ends with a scan of its own files (scan-public.ts). `--public` forces the public site, built into dist-public/ so both builds can sit side by side locally.
 //   npm run build            dist/: the private site with CK_PRIVATE_SITE_KEY (Vercel, CI, .env.local); else the public one
 //   npm run build:public     dist-public/: the public site, whatever the key says
 
 import { spawnSync } from 'node:child_process';
+import { reportScan } from './scan-public';
 import { buildSite } from './site';
 
 const pub = process.argv.includes('--public');
@@ -21,4 +22,8 @@ vite(...(pub ? ['--outDir', 'dist-public', '--emptyOutDir'] : []));
 if (site === 'private') {
   vite('--config', 'vite.slate.config.ts');
   vite('--config', 'vite.slatekit.config.ts');
-} else console.log('[site] public build: no Slate widget, no slate.html (the gauntlet\'s, private only)');
+} else {
+  console.log('[site] public build: no Slate widget, no slate.html (the gauntlet\'s, private only)');
+  // the public build checks itself (CK-124): anything private in its files fails the build, so nothing is deployed
+  if (!reportScan(pub ? 'dist-public' : 'dist')) process.exit(1);
+}
