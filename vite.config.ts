@@ -4,6 +4,7 @@ import { relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { execSync } from 'node:child_process';
 import { cpSync, readFileSync } from 'node:fs';
+import { NO_INDEX } from './src/public/settings';
 import { CALENDARKIT_BASE } from './src/data/address';
 import { buildSite, PRIVATE_KEY_ENV, type Site } from './scripts/site';
 
@@ -63,7 +64,11 @@ const publicGate: Plugin = {
     const r = await this.resolve(source, importer, { ...options, skipSelf: true });
     return r && resolve(r.id) === GATE ? GATE_PUBLIC : r;
   },
-  transformIndexHtml: (html) => html.replace(/<title>CalendarKit/, '<title>Hoops Calendar'),
+  transformIndexHtml: (html) => ({
+    html: html.replace(/<title>CalendarKit/, '<title>Hoops Calendar'),
+    // CK-123: not listed by search engines until the owner launches (src/public/settings.ts)
+    tags: NO_INDEX ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }] : [],
+  }),
 };
 
 // CK-121: files of public/ the public build doesn't get: the team logos and everything built from ESPN.

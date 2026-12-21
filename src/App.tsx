@@ -9,7 +9,7 @@ import { isHistoryYear, isStandingsSet } from './components/StandingsDestination
 import type { StandingsSet } from './components/standingsSets';
 import { CalendarView, type CalendarHandle, type CalendarState, type CupState, type PageHistory, type PageHistoryLabels, type TeamTarget, type ViewSnapshot } from './components/CalendarView';
 import { createValueStore } from './components/valueStore';
-import { appGameLink, openGameHandler, PRIVATE_SITE } from './gate';
+import { appGameLink, openGameHandler, PRIVATE_SITE, SiteFooter } from './gate';
 import { BUILD_INFO } from './build-info';
 import { SiteVersion } from './SiteVersion';
 import { loadCalendarData } from './data/load';
@@ -372,7 +372,9 @@ export function App() {
           />
         )}
       </div>
-      <SiteVersion {...BUILD_INFO} />
+      <SiteFooter>
+        <SiteVersion {...BUILD_INFO} />
+      </SiteFooter>
     </div>
   );
 }

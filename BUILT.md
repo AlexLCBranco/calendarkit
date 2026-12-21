@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-20
+- CK-123 — Public site: the bottom line with credits and feedback (v1.177.0)
+  Every page of Hoops Calendar ends in one thin line: data from NBA.com, not affiliated with the NBA, and the version; the "Send feedback" link appears once the form's address is set. Your private site is unchanged.
 - CK-122 — Public build: the "personal" list is out, and game links go to Google (v1.176.0)
   On Hoops Calendar a game opens a Google search for it, Share always puts the site's name on pictures, and Underdog, Hoops Junkie, "stay away" and the copy-as-image buttons are gone; your private site keeps all of it.
 - CK-121 — Public build: the "trouble" list is out (v1.175.0)

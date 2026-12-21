@@ -16,17 +16,6 @@ Rules that hold in every item below: a game is written "away @ home", never "vs"
 
 Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendarkit following all the prevention steps on backlogkit it wont be public right away obviously but like a need a v1 for the public version"). CK-120 to CK-125, CK-130 and CK-131 are the "prevention" steps of `GO_PUBLIC.md` as the review changed them, nothing else: the public site's extra features (phone version, favourites, hide scores, settings, shortcuts, touch, time zones) are NOT in v1 and stay steps there. Nothing in these items changes what the owner sees at gauntlet-home.vercel.app/calendar, except the PRIVATE mark of CK-120. v1 keeps today's data (the daily NBA schedule copy): the BALLDONTLIE decision stays the owner's, open in `GO_PUBLIC.md`, and must be made before the address is shown to anyone. Owner's rule for anything not listed (2026-12-20): "if something gets me in trouble just leave it out of the public version".
 
-### CK-123 — Public site: the bottom line with credits and feedback
-**In short:** Hoops Calendar has one thin line along the bottom of every page saying where the data comes from and that it is not connected to the NBA, with a link to send feedback.
-**Batch:** D
-**Sites:** public only
-`GO_PUBLIC.md` step "a Data: NBA.com credit line…". The place was picked by the owner from a mock of two (a bottom line, or inside the About box): the bottom line, because the NBA's terms ask for a prominent credit.
-- One quiet line along the bottom of every page of the public site, about 24 px: "Data: NBA.com · A fan site. Not affiliated with the NBA or its teams. · Send feedback", the version number at its right end. "NBA.com" is plain words linking to the NBA.com home page only, never an inside page, never a logo. Every page fills the window today, so every page gives up that height: nothing may be cut off or scroll because of it.
-- CK-132 puts the time zone and "Data updated" on the same line on both sites: whichever of the two ships second joins the other's line, one line in the end.
-- "Send feedback": a link to the owner's Tally form, its address in one setting. The form does not exist yet (owner's step in `GO_PUBLIC.md`): while the setting is empty the link is not shown.
-- The public site asks search engines not to list it (`noindex`) until the owner launches; one setting turns that off.
-- Tests: e2e on the public build: the line on Slate, on a team page and on Standings, nothing cut off at 1900 x 870; no feedback link with the setting empty, the link with it set; the noindex tag is there.
-
 ### CK-130 — Public site: "Add to my calendar" in the game menu
 **In short:** On Hoops Calendar a game's menu can put that game into your own Google or phone calendar, at the tip-off time in your time zone.
 **Batch:** D

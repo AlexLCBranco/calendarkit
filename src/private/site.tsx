@@ -27,6 +27,11 @@ const MARK: CSSProperties = {
   userSelect: 'none',
 };
 
+/** The private site has no bottom line (CK-123, public only): the version alone, in the corner. */
+export const SiteFooter = ({ children }: { children: ReactNode; feedbackUrl?: string }): ReactNode => children;
+/** What the bottom line takes from the window's height (px). */
+export const PAGE_FOOT: number = 0;
+
 /** The small "PRIVATE" mark in the header's corner: always on screen on the owner's site, never on the public one. */
 export function PrivateMark(): ReactNode {
   return (
