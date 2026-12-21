@@ -46,7 +46,7 @@ export function FatigueMark({ f, className = '', component = false, underline = 
 /** The league week calendar's legend (CK-117): only the marks its lines have. */
 export const WeekLegend = () => (
   <div className="ck-fm-legend ck-fx-legend" data-testid="fatigue-legend">
-    <B2BBadge leg={1} /> back-to-back, 1st night (again tomorrow) · <B2BBadge leg={2} /> 2nd night (played yesterday) · <span className="ck-fx-chip">3in4</span> 3 games in 4 days
+    <B2BBadge leg={1} compact /> back-to-back, 1st night (again tomorrow) · <B2BBadge leg={2} compact /> 2nd night (played yesterday) · <span className="ck-fx-chip">3in4</span> 3 games in 4 days
   </div>
 );
 

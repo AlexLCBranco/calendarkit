@@ -16,18 +16,6 @@ Rules that hold in every item below: a game is written "away @ home", never "vs"
 
 Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendarkit following all the prevention steps on backlogkit it wont be public right away obviously but like a need a v1 for the public version"). CK-120 to CK-125, CK-130 and CK-131 are the "prevention" steps of `GO_PUBLIC.md` as the review changed them, nothing else: the public site's extra features (phone version, favourites, hide scores, settings, shortcuts, touch, time zones) are NOT in v1 and stay steps there. Nothing in these items changes what the owner sees at gauntlet-home.vercel.app/calendar, except the PRIVATE mark of CK-120. v1 keeps today's data (the daily NBA schedule copy): the BALLDONTLIE decision stays the owner's, open in `GO_PUBLIC.md`, and must be made before the address is shown to anyone. Owner's rule for anything not listed (2026-12-20): "if something gets me in trouble just leave it out of the public version".
 
-### CK-131 — B2B badge test: the public site gets "B2B 1/2" and "B2B 2/2"
-**In short:** On Hoops Calendar a back-to-back reads "B2B 1/2" (outlined) on the first night and "B2B 2/2" (filled) on the second; your own site and the gauntlet keep today's badge.
-**Batch:** D
-**Sites:** both
-Blocked: waits for calendarkit CK-120
-A test across the two sites. Owner: "I want the proposed one for the public version and I want u to keep the today version everywhere else"; "imma test it out with both websites and figure out which one is better". The loser is removed later; the owner decides after using both.
-- Private site and the gauntlet's Slate widget: today's badge, unchanged (yellow fill on both nights, a dot after = 1st night, a dot before = 2nd night).
-- Public build, on every page: 1st night an outlined yellow badge "B2B 1/2", 2nd night a filled one "B2B 2/2"; the home / plane icons unchanged; the legend and the Key updated.
-- A per-site difference, so it goes through CK-120's switch. The width in the team calendar cells was NOT checked: check it there and in the lists.
-- The league week view (CK-153) has no badges, so nothing changes there.
-- Tests: e2e: the public build shows "B2B 1/2" and "B2B 2/2" on the Slate and a list; the private build shows today's badge.
-
 ### CK-124 — Public build checks itself before it can go out
 **In short:** Nothing changes on screen: the public build now fails by itself if anything private is found in its files.
 **Batch:** D

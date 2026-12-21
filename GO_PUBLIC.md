@@ -22,7 +22,7 @@ One step per line: `- [ ]` open, `- [x]` done, then who does it, a colon, and th
 - [x] Claude Code: no Watch button in the public build: a link to a game's League Pass page is an inside-page link (I-9 stays an idea for the owner's own site) (owner ok 2026-12-15) [specced 2026-12-20: CK-122. Built 2026-12-20, v1.176.0]
 - [x] Claude Code: a "Data: NBA.com" credit line, a "not affiliated with the NBA" line and a feedback link on the public site (owner ok 2026-12-15; not specced yet) [specced 2026-12-20: CK-123; owner 2026-12-20: one thin line along the bottom of every page. Built 2026-12-20, v1.177.0]
 - [x] Claude Code: "Add to my calendar" in a game's menu on the public site (owner yes 2026-12-20) [specced 2026-12-20: CK-130. Built 2026-12-20, v1.178.0]
-- [ ] Claude Code: the public site tries the "B2B 1/2 · B2B 2/2" badge while the private one keeps today's; the owner picks a winner after using both (2026-12-20) [specced 2026-12-20: CK-131]
+- [x] Claude Code: the public site tries the "B2B 1/2 · B2B 2/2" badge while the private one keeps today's; the owner picks a winner after using both (2026-12-20) [specced 2026-12-20: CK-131. Built 2026-12-20, v1.179.0]
 - [ ] Claude Code: a link preview card that shows the actual Slate when a link to the site is posted (needs server work; not v1; from the review of 2026-12-20; not specced yet)
 - [ ] Owner: make the feedback form (Tally, free plan) for the feedback link
 - [ ] Owner: no ads and no sponsorship at launch: they make the use commercial under the NBA terms, need the paid Vercel plan and earn nothing with no traffic (I-14 stays an idea) (owner ok 2026-12-15) [notes: Money and the reason to launch]

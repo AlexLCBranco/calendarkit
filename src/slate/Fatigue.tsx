@@ -14,6 +14,7 @@
 // played Mon, Nov 4 @ PHI"). It takes no width: it sits in the B2B badge's
 // track when tonight isn't a back-to-back night, else in the 3-in-4 chip's; with both taken, a teal corner tick.
 
+import { PRIVATE_SITE } from '../gate';
 import { hasLineMark, plainTif, type TeamFatigue } from '../data/fatigue';
 import { mergedChip, mergedLabel, ordinal } from '../data/scheduleTags';
 import { restLines, restTier, shownGap, type RestFlag } from '../data/rest';
@@ -23,8 +24,16 @@ export const NightIcon = ({ home, tonight }: { home: boolean; tonight: boolean }
   <i className={`ck-fx-icon ck-fx-${home ? 'home' : 'away'}${tonight ? ' ck-fx-tonight' : ''}`} data-kind={home ? 'home' : 'away'} />
 );
 
-/** The "B2B" badge with the leg dot: `leg` 1 → dot before the first B, 2 → after the second B. */
-export const B2BBadge = ({ leg }: { leg: 1 | 2 }) => (
+/**
+ * The "B2B" badge with the leg dot: `leg` 1 → dot before the first B, 2 → after the second B. The public site tries
+ * another one (CK-131, public.css): "B2B 1/2" outlined, "B2B 2/2" filled; the owner picks the winner after using both.
+ * `compact` (the league week calendar's lines): the dot badge on both sites.
+ */
+export const B2BBadge = ({ leg, compact = false }: { leg: 1 | 2; compact?: boolean }) => !PRIVATE_SITE && !compact ? (
+  <span className="ck-fx-b2b" data-leg={leg} data-badge={`${leg}/2`}>
+    B2B {leg}/2
+  </span>
+) : (
   <span className="ck-fx-b2b" data-leg={leg}>
     {leg === 1 && <i className="ck-fx-leg" />}
     B2B
@@ -83,7 +92,7 @@ export function Fatigue({ f, team, size = 'full', badge = 'left', focusable = fa
     >
       {pair && night && (
         <>
-          <B2BBadge leg={night} />
+          <B2BBadge leg={night} compact={compact} />
           {!compact && <NightIcon home={pair.code[0] === 'H'} tonight={night === 1} />}
           {!compact && <NightIcon home={pair.code[1] === 'H'} tonight={night === 2} />}
         </>

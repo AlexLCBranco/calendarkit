@@ -198,6 +198,9 @@ export function MatchLink({ game, gameLink, className, title, children }: { game
 export { seasonTip, TeamLogo, TipTime } from '../slate/parts';
 import { ScoreLink } from '../slate/parts';
 
+/** The labels' night: "1/2"; on the public site "B2B 1/2" (the badge test, CK-131). */
+const legText = (night: 1 | 2) => `${PRIVATE_SITE ? '' : 'B2B '}${night}/2`;
+
 /** Small plane: the team changes city between the two nights of a back-to-back. */
 export const PlaneIcon = () => (
   <svg className="ck-plane" data-testid="plane" viewBox="0 0 16 16" width="10" height="10" aria-hidden="true">
@@ -220,7 +223,7 @@ export function B2BLabel({ night, short = false }: { night: B2BNight; short?: bo
       role="img"
       tabIndex={0}
     >
-      {night.night}/2{short ? '' : ` · ${pair.code}`}
+      {legText(night.night)}{short ? '' : ` · ${pair.code}`}
       {pair.travels && <PlaneIcon />}
     </span>
   );
@@ -280,7 +283,7 @@ export function OpponentLine({ o, gameId, final, short }: { o: OpponentSituation
       {/* the opponent's marks have their own classes and test ids: ".ck-b2b-label" and "tif" stay the calendar's team's */}
       {o.b2b && (
         <span className={`ck-opp-b2b${o.b2b.night === 2 ? ' ck-opp-b2b-n2' : ''}`} data-testid="opp-b2b" data-night={o.b2b.night} data-code={o.b2b.pair.code} data-tip={`${o.tricode}: ${o.b2b.pair.tip}`}>
-          {o.b2b.night}/2{short ? '' : ` · ${o.b2b.pair.code}`}
+          {legText(o.b2b.night)}{short ? '' : ` · ${o.b2b.pair.code}`}
           {o.b2b.pair.travels && <PlaneIcon />}
         </span>
       )}
@@ -525,7 +528,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
             {/* the opponent's marks have their own classes and test ids: ".ck-b2b-label" and "tif" stay the calendar's team's */}
             {o.b2b && (
               <span className={`ck-opp-b2b${o.b2b.night === 2 ? ' ck-opp-b2b-n2' : ''}`} data-testid="opp-b2b" data-night={o.b2b.night} data-code={o.b2b.pair.code} data-tip={`${o.tricode}: ${o.b2b.pair.tip}`}>
-                {o.b2b.night}/2
+                {legText(o.b2b.night)}
                 {o.b2b.pair.travels && <PlaneIcon />}
               </span>
             )}

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-20
+- CK-131 — B2B badge test: the public site gets "B2B 1/2" and "B2B 2/2" (v1.179.0)
+  On Hoops Calendar a back-to-back reads "B2B 1/2" (outlined) on the first night and "B2B 2/2" (filled) on the second; your own site and the gauntlet keep today's badge.
 - CK-130 — Public site: "Add to my calendar" in the game menu (v1.178.0)
   On Hoops Calendar a game's menu has "Add to my calendar": a Google Calendar link or a calendar file, with the teams, the arena and the tip-off in the visitor's own time zone (the event runs 2 h 30 min).
 - CK-123 — Public site: the bottom line with credits and feedback (v1.177.0)

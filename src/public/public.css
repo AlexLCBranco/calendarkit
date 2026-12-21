@@ -131,3 +131,41 @@
 .ck-addcal .ck-addcal-choice {
   padding-left: 24px;
 }
+/* The badge test (CK-131): "B2B 1/2" outlined, "B2B 2/2" filled, no leg dot. Its track is 4.25 em, not 2.6, so the
+   component is 1.65 em wider (SLATE_ROW_TRACKS.fx follows). The league week calendar's compact marks keep the old badge. */
+.ck-root .ck-fx-full {
+  grid-template-columns: 4.25em 1.15em 1.15em 4.75em;
+  width: 11.9em;
+}
+.ck-root .ck-fx-full.ck-fx-mirror {
+  grid-template-columns: 4.75em 1.15em 1.15em 4.25em;
+}
+.ck-root .ck-fx-full.ck-fx-short {
+  grid-template-columns: 4.25em 1.15em 1.15em 3em;
+  width: 10.15em;
+}
+.ck-root .ck-fx-full.ck-fx-short.ck-fx-mirror {
+  grid-template-columns: 3em 1.15em 1.15em 4.25em;
+}
+.ck-root .ck-fx-b2b[data-badge='1/2'] {
+  background: transparent;
+  border-color: var(--ck-b2b);
+  color: var(--ck-b2b);
+}
+.ck-root .ck-fx-b2b[data-badge] {
+  white-space: nowrap;
+}
+/* a rest box in the badge's track keeps its own width, on the team's side */
+.ck-root .ck-fx-full > .ck-fx-rest-b {
+  width: 2.6em;
+}
+.ck-root .ck-fx-full.ck-fx-mirror > .ck-fx-rest-b {
+  justify-self: end;
+}
+/* the wider cards leave the Slate's side panel less room: a chip on two lines keeps them inside its box */
+.ck-root .ck-slate-side .ck-spot-chip {
+  height: auto;
+  min-height: 28px;
+  padding-block: 4px;
+  line-height: 1.25;
+}
