@@ -11,7 +11,8 @@ import type { CalendarData } from '../data/model';
 import type { ValueStore } from '../components/valueStore';
 import { MAP_H, MAP_W } from './basemap';
 import { gameLocation, type GameLocation } from './location';
-import { LEGEND_H, LegendKeys, PANEL_H, TravelMap, useFocus, type DayDot } from './TravelMap';
+import { B2BPinKey, LegendKeys } from './LegendKeys';
+import { LEGEND_H, PANEL_H, TravelMap, useFocus, type DayDot } from './TravelMap';
 
 export type MapGame = DayDot;
 
@@ -79,9 +80,7 @@ export default function LeagueMap({ data, games, room, hover, pin, timeZone }: L
       legend={
         <>
           <LegendKeys a="away" b="home" />
-          <span className="ck-map-key">
-            <span className="ck-map-pin ck-map-key-b2b" aria-hidden="true" /> B2B
-          </span>
+          <B2BPinKey />
         </>
       }
     />

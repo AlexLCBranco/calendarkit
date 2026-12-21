@@ -11,6 +11,7 @@ import { CalendarView, type CalendarHandle, type CalendarState, type CupState, t
 import { createValueStore } from './components/valueStore';
 import { appGameLink, openGameHandler, PRIVATE_SITE, SiteFooter } from './gate';
 import { BUILD_INFO } from './build-info';
+import { PageFacts } from './PageFacts';
 import { SiteVersion } from './SiteVersion';
 import { loadCalendarData } from './data/load';
 import type { CalendarData } from './data/model';
@@ -368,11 +369,10 @@ export function App() {
             pageHistory={pageHistory}
             title={`NBA schedule ${data.seasonYear}`}
             note={`Times in your time zone (${timeZone})`}
-            updatedAt={data.updatedAt}
           />
         )}
       </div>
-      <SiteFooter>
+      <SiteFooter facts={<PageFacts timeZone={timeZone} updatedAt={data?.updatedAt} />}>
         <SiteVersion {...BUILD_INFO} />
       </SiteFooter>
     </div>

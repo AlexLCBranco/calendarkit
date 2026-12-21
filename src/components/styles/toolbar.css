@@ -101,46 +101,6 @@
   font-size: 12px;
   white-space: nowrap;
 }
-/* time-zone note with the "Data updated" stamp under it, at the end of the top bar (desktop/tablet) */
-.ck-notes {
-  margin-left: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-  line-height: 1.25;
-}
-.ck-notes > .ck-note {
-  margin-left: 0;
-}
-.ck-stamp {
-  color: var(--ck-muted);
-  font-size: 11px;
-  white-space: nowrap;
-}
-.ck-stamp-stale {
-  color: var(--ck-stale);
-}
-/* Stale data: an orange strip in the page's 16 px bottom padding, bottom centre (the version is bottom right). */
-.ck-stale-banner {
-  position: fixed;
-  left: 50%;
-  bottom: 1px;
-  transform: translateX(-50%);
-  z-index: 20;
-  max-width: calc(100vw - 140px);
-  padding: 0 10px;
-  line-height: 14px;
-  border-radius: 4px;
-  background: var(--ck-stale);
-  color: #15110c;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
 .ck-note-icon {
   display: inline-grid;
   place-items: center;
@@ -296,6 +256,20 @@
   place-items: center;
   color: var(--ck-muted);
 }
+/* the header's buttons with a word (Options, Key): the icon, then the word */
+.ck-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+}
+.ck-text-button svg {
+  flex: none;
+  color: var(--ck-muted);
+}
+.ck-text-button[aria-expanded='true'] {
+  border-color: var(--ck-accent);
+}
 .ck-icon-button:hover,
 .ck-icon-button[aria-expanded='true'] {
   color: inherit;
@@ -322,32 +296,6 @@
   margin: 0;
   width: 12px;
   height: 12px;
-}
-/* ⓘ: the time zone and the data stamp in its tooltip; orange once the data is 36 h old */
-.ck-info {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  box-sizing: border-box;
-  border: 1px solid var(--ck-muted);
-  border-radius: 50%;
-  color: var(--ck-muted);
-  font-size: 12px;
-  font-style: italic;
-  font-weight: 700;
-  font-family: Georgia, serif;
-  cursor: help;
-  flex: none;
-}
-.ck-info:hover,
-.ck-info:focus-visible {
-  color: var(--ck-text);
-  border-color: var(--ck-text);
-}
-.ck-info.ck-info-stale {
-  color: var(--ck-stale);
-  border-color: var(--ck-stale);
 }
 .ck-bar-short .ck-bar1 .ck-nav-title {
   width: 10.5em; /* "Wed, Sep 30, 2026" */

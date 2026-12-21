@@ -405,7 +405,8 @@
     justify-content: center;
   }
   .ck-go-text,
-  .ck-go-kbd {
+  .ck-go-kbd,
+  .ck-btn-text {
     display: none;
   }
   .ck-bar-what,

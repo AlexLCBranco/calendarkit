@@ -8,7 +8,8 @@ import { teamGames } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ValueStore } from '../components/valueStore';
 import { MAP_H, MAP_W } from './basemap';
-import { LEGEND_H, LegendKeys, PANEL_H, TravelMap, useFocus } from './TravelMap';
+import { LegendKeys } from './LegendKeys';
+import { LEGEND_H, PANEL_H, TravelMap, useFocus } from './TravelMap';
 
 export interface TeamMapProps {
   data: CalendarData;

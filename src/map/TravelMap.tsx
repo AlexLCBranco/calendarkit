@@ -634,24 +634,3 @@ function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle, unit, wx }: {
   );
 }
 
-/** The legend's line samples and colour keys. */
-export function LegendKeys({ a, b }: { a: string; b: string }) {
-  const unit = useDistanceUnit();
-  return (
-    <>
-      <span className="ck-map-key ck-tc-a">
-        <i className="ck-key-line" /> {a}
-      </span>
-      <span className="ck-map-key ck-tc-b">
-        <i className="ck-key-line" /> {b}
-      </span>
-      <span className="ck-map-key">
-        <i className="ck-key-line ck-key-solid" /> since last game
-      </span>
-      <span className="ck-map-key">
-        <i className="ck-key-line ck-key-dashed" /> to next game
-      </span>
-      <span className="ck-map-note" data-testid="map-unit-note">{unit === 'km' ? 'straight-line km' : 'straight-line miles'}</span>
-    </>
-  );
-}

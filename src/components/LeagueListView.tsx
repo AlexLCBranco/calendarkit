@@ -32,7 +32,7 @@ export interface LeagueListViewProps {
   gameLink?: GameLink;
   /** Own day title and arrows (default); off when the host shows the navigation (CalendarView's top bar). */
   nav?: boolean;
-  /** The fatigue legend under the list (default); off when the host shows it elsewhere (CalendarView: in ⓘ). */
+  /** The fatigue legend under the list (default); off when the host shows it elsewhere (CalendarView: the header's Key). */
   legend?: boolean;
 }
 

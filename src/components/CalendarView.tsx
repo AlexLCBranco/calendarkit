@@ -1,6 +1,6 @@
 // CalendarView: the widget's shell. It holds the state every destination shares (CalendarState: what the host stores
-// in the URL), the pinned header (CK-48: page history ← →, the app's name, the main sections, "Go anywhere", the Options / ⓘ /
-// Copy buttons; under them the open section's parts and the page's own controls: What, How, dates), page history, team links,
+// in the URL), the pinned header (CK-48: page history ← →, the app's name, the main sections, "Go anywhere", the Options / Key /
+// Share buttons; under them the open section's parts and the page's own controls: What, How, dates), page history, team links,
 // sizing and the overlays; Schedule, Cup and Standings each own their own state and fill the slots with their own parts
 // (ScheduleDestination, CupDestination, StandingsDestination). The layout is backlogkit's NAV_PATTERN.md.
 // Self-contained: inputs are the calendar data and a size. No routing, no global state, no page layout; the
@@ -50,7 +50,8 @@ import { entry, SECTIONS, type SearchEntry, type Section } from './nav';
 import { cupTabs, CUP_SEASONS } from './CupDestination';
 import { SET_OPTIONS, type StandingsSet } from './standingsSets';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
-import { BarInfo, PageArrows, StaleBanner } from './TopBar';
+import { createKeyStore, KeyButton } from './PageKey';
+import { PageArrows } from './TopBar';
 import { DistanceSwitch } from './DistanceSwitch';
 import { fullName, isCompact, type WidgetSize } from './widget';
 import './calendar.css';
@@ -106,10 +107,8 @@ export interface CalendarViewProps {
   onStateChange?: (state: CalendarState) => void;
   /** Shown first in the top bar (e.g. "NBA schedule 2026-27"). */
   title?: string;
-  /** Small muted note at the end of the top bar (e.g. the time zone); a tooltip icon on phones. */
+  /** Small muted note in the pictures' heading (the time zone; on screen it is in the page's bottom line). */
   note?: string;
-  /** When the data was generated (ISO): "Data updated …" under the note, orange (--ck-stale) once older than STALE_AFTER_MS. */
-  updatedAt?: string;
   /**
    * Told after every change of the view, as a whole snapshot: "push" for a new page (a destination,
    * a team, a view, an option, a picked date, Today), "replace" for a day step (‹ ›, ← →, the strip) or the first render.
@@ -138,7 +137,7 @@ const DATE_GAP = 8;
 export const TEAM_LINK_LAYOUT: TeamLayout = 'calendar';
 /** The condensed standings popup, in the Standings destination's chunk, loaded on first use. */
 
-export function CalendarView({ data, odds, cold, size: outerSize, initial, now: fixedNow, timeZone, onOpenGame, gameLink, onStateChange, title, note, updatedAt, teamHref, cupHref, dayHref, seasonHref, shareHref, onNavigate, handle, pageHistory }: CalendarViewProps) {
+export function CalendarView({ data, odds, cold, size: outerSize, initial, now: fixedNow, timeZone, onOpenGame, gameLink, onStateChange, title, note, teamHref, cupHref, dayHref, seasonHref, shareHref, onNavigate, handle, pageHistory }: CalendarViewProps) {
   // The clock (moves when "today" turns over, at 06:00 local, and on waking, no minute tick); today's date and the stale stamp read it.
   // `now` (the default day, the next game, games over) is the time the widget opened.
   const clock = useClock(fixedNow, timeZone, nbaToday);
@@ -211,13 +210,14 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   // The bar's slots, filled by the active destination (through portals) once they are in the page. They stay the same
-  // elements for the page's life (the ⓘ slot sits in its popover, which stays in the page closed); only a change of
-  // note swaps the ⓘ's.
+  // elements for the page's life.
   const [slots, setSlots] = useState<BarSlots>();
   useLayoutEffect(() => {
     const q = (sel: string) => root.current!.querySelector<HTMLElement>(sel)!;
-    setSlots({ what: q('.ck-bar-what'), sub: q('.ck-bar-sub'), date: q('.ck-bar-date'), options: q('.ck-bar-options'), info: q('.ck-info-slot') });
-  }, [note, headRow]);
+    setSlots({ what: q('.ck-bar-what'), sub: q('.ck-bar-sub'), date: q('.ck-bar-date'), options: q('.ck-bar-options') });
+  }, [headRow]);
+  // which key the Key button holds: the destination on show says it
+  const [pageKey] = useState(createKeyStore);
 
   // What each destination tells the shell (its date on show, page label, copy, selection kind, page-history parts)
   const scheduleApi = useRef<ScheduleApi>(undefined);
@@ -590,7 +590,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     // the Notes page: no picture (the notes never leave the browser, CK-107)
     ...(destination === 'schedule' && notesPage ? [] : pictureLines((el, out) => apiOf().copy(el, out), () => apiOf().label(), () => shareLinks.page(), { copy: 'copy-view', save: 'save-view', share: 'share-system' })),
   ];
-  const shared: DestinationProps = { active: false, data, size, now, today, timeZone, compact, barShort, headRow, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, selection, jump: markJump, rendered };
+  const shared: DestinationProps = { active: false, data, size, now, today, timeZone, compact, barShort, headRow, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, pageKey, selection, jump: markJump, rendered };
 
   // The page's own controls (What, How, dates), filled by the active destination: in the header's second row, or (a
   // narrow window) in page rows under it
@@ -635,7 +635,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         onScrollCapture={onScrollCapture}
       >
         {/* The pinned header (CK-48; the same on every page, never changing height): ← →, the app's name, the main
-            sections, Go anywhere and the icon buttons — Options, ⓘ, Copy — and under
+            sections, Go anywhere, Options, Key and Share — and under
             them the open section's parts, then the page's own controls: nothing with controls sits under its line. */}
         <header className="ck-header" data-testid="top-bar" data-destination={destination}>
           {title && <h1 className="ck-title ck-sr">{title}</h1>}
@@ -660,7 +660,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
             <span className="ck-head-end">
               <GoAnywhere entries={searchEntries} />
               {/* Options on every page: the Schedule's switches (portalled into the slot), then the shell's own */}
-              <PopoverButton label="Options" testId="options-button" buttonClass={tvOn ? ' ck-opt-on' : ''} title={tvOn ? 'Options — TV games only is on' : 'Options'} icon={<OptionsIcon />}>
+              <PopoverButton label="Options" text testId="options-button" buttonClass={tvOn ? ' ck-opt-on' : ''} title={tvOn ? 'Options — TV games only is on' : 'Options'} icon={<OptionsIcon />}>
                 <span className="ck-pop-head">Options</span>
                 <div className="ck-bar-options" />
                 <DistanceSwitch />
@@ -671,12 +671,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                   </label>
                 )}
               </PopoverButton>
-              {note && (
-                <BarInfo note={note} updatedAt={compact ? undefined : updatedAt} now={now} timeZone={timeZone}>
-                  <div className="ck-info-slot" />
-                </BarInfo>
-              )}
-              {!note && <div className="ck-info-slot" hidden />}
+              <KeyButton store={pageKey} data={data} today={today} />
               <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={PRIVATE_SITE && <StripSwitch />} />
             </span>
           </div>
@@ -688,7 +683,6 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         <CupDestination {...shared} active={cup} initial={initial?.cup} api={cupApi} />
         <MatchupDestination {...shared} active={matchup} initial={initial?.snap?.mu ?? initial?.mu} api={matchupApi} />
         <StandingsDestination {...shared} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} api={standingsApi} />
-        {updatedAt && !compact && <StaleBanner updatedAt={updatedAt} now={now} timeZone={timeZone} />}
         {tooltip.node}
         {series.node}
         {streakPop.node}

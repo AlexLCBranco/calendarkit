@@ -59,7 +59,7 @@ for (const [name, [url, badge]] of Object.entries(PAGES))
 
 test('the Key explains the new badges', async ({ page }) => {
   await open(page, `?view=league&layout=list&date=${DAY}`);
-  await page.getByTestId('bar-info').click();
-  await expect(page.getByTestId('fatigue-legend').locator('.ck-fx-b2b')).toHaveText(['B2B 1/2', 'B2B 2/2']);
+  await page.getByTestId('key-button').click();
+  await expect(page.getByTestId('key-button-pop').locator('.ck-fx-b2b')).toHaveText(['B2B 1/2', 'B2B 2/2']);
   if (process.env.SHOTS) await page.screenshot({ path: 'test-output/ck131-key.png' });
 });

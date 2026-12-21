@@ -18,19 +18,6 @@ Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendar
 
 Every page: the top bar.
 
-### CK-132 — Top bar: "Options" and "Key" with words; time zone and data time on a bottom line
-**In short:** The two small icons at the right of the top bar become buttons that say "Options" and "Key", Key explains the chips and marks of the page you are on, and the time zone and "Data updated" sit on a thin line at the bottom.
-**Batch:** F
-**Sites:** both
-Seen live 2026-12-20: Options and About are two small icons with no words; About holds the time zone, "Data updated" and, on the All teams List only, the key to the chips ("League list key"); on the Slate it holds only the two lines. Owner, from a mock: "Yes, all of it".
-- The two buttons carry words: "Options" and "Key".
-- Key opens the key to the chips and marks of the page that is open, on every page that has them. First list which pages have a key today and which need one written (Slate, lists, calendars, Standings, Cup) and put the list in the report; a page with nothing to explain shows no Key button.
-- The Key gets an entry for the star after the TV badge: it marks a game played on a "big day" such as Christmas (`BigDayMark`, `src/slate/bigDay.tsx`); its hover already names the day.
-- The time zone ("Times in your time zone (America/Sao_Paulo)") and "Data updated Dec 20, 07:50" leave the box for a thin line along the bottom of the page, with the version number at its right end. On the public site it is the same line as CK-123's credits.
-- The stale-data warning must stay as visible as today: the orange state moves to the bottom line's "Data updated", and the orange strip at the bottom stays.
-- Where a key is drawn on the page itself (CK-146), the Key button holds the same key.
-- Tests: e2e: both buttons have their words; Key on the All teams List holds the chips' key; the bottom line has the time zone and the data time; a stale data stamp is orange there.
-
 ### CK-133 — Go anywhere: examples before typing, teams say Calendar or List
 **In short:** The search box shows a line of examples before you type instead of the four tabs, and a team's two results say which page each opens.
 **Batch:** F

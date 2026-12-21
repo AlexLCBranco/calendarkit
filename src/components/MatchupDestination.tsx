@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { addDays, teamLabel } from '../data/model';
 import { MATCHUP_DAYS, MATCHUP_STEP, matchupDays, matchupFrom } from '../data/matchup';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
+import { usePageKey } from './PageKey';
 import { DestinationFrame, type DestinationApi, type DestinationProps } from './destination';
 import { PageRow } from './Header';
 import { MatchupLanes, MatchupLists } from './MatchupView';
@@ -45,6 +46,7 @@ export function MatchupDestination(p: DestinationProps & { initial?: { game: str
   const game = page && byId.get(page.game);
   const days = useMemo(() => (page ? matchupDays(page.from) : []), [page]);
   useEffect(() => rendered());
+  usePageKey(p.pageKey, active, !game ? undefined : view === 'list' ? 'matchup-list' : 'matchup-calendar');
 
   const name = game ? matchupName(teamLabel(game.awayTeam), teamLabel(game.homeTeam)) : 'Matchup';
   p.api.current = {

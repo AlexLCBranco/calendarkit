@@ -22,7 +22,7 @@ test('B2B yellow everywhere; stale stamp still orange', async ({ page }) => {
   await expect(page.locator('.ck-card .ck-fx-b2b').first()).toBeVisible();
   expect(await css('.ck-card .ck-fx-b2b', 'background-color')).toBe(YELLOW);
   expect(await page.locator('.ck-card .ck-fm-n1, .ck-card .ck-fm-n2').count()).toBe(0);
-  // the data stamp is stale at this clock: orange, its own variable
+  // the data stamp is stale: orange, like the app's own --ck-stale
   expect(await css('[data-testid="data-updated"]', 'color')).toBe(ORANGE);
   expect(await page.locator('.ck-root').evaluate((e) => getComputedStyle(e).getPropertyValue('--ck-stale').trim())).toBe('#e08a3c');
   // League Calendar (one week since CK-58, with the Fatigue component): its badges yellow, no marks on the tricodes

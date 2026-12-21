@@ -18,7 +18,7 @@ const NOW = Date.parse('2026-10-23T15:00:00Z');
 const XL = { width: 1840, height: 1000 };
 /** Views with the Fatigue component: League List (desktop) and the 1-week view. The leg dot, the merged chip; no
  * tricode keys (the tricodes there have no yellow marks). */
-const LEGEND_FX = 'B2B back-to-back, 1st night (again tomorrow) · B2B 2nd night (played yesterday) ·  home  away, earlier night first, tonight solid · 3in4 · 2nd 3 games in 4 days, tonight the 2nd · 4d since last game · 4d until next · 2d 2 days';
+const KEY_FX = /back-to-back, 1st night \(again tomorrow\).*back-to-back, 2nd night \(played yesterday\).*4in6 · 2nd4 games in 6 days, tonight the 2nd.*4 days since the last game.*4 days until the next game/;
 /** The league week calendar (CK-117): only the marks its lines have. */
 const LEGEND_WEEK = 'B2B back-to-back, 1st night (again tomorrow) · B2B 2nd night (played yesterday) · 3in4 3 games in 4 days';
 /** GameId → the 3+ day gaps before / after it, worked out here from the dates. */
@@ -251,13 +251,14 @@ describe('Fatigue component (round 5)', () => {
 });
 
 describe('League List', () => {
-  it('every rendered row: marks on both tricodes, tooltip per team; no "B2B" badge; legend under the list', () => {
+  it('every rendered row: marks on both tricodes, tooltip per team; no "B2B" badge; the header\'s Key explains them', () => {
     const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ date: '2026-11-02' }} />).container;
     const ids = [...el.querySelectorAll<HTMLElement>('[data-testid="league-list"] .ck-card')].map((c) => c.dataset.gameId!);
     expect(ids.length).toBe(data.byDate.get('2026-11-02')!.length); // That day only
     expect(check(el, '.ck-matchup .ck-fm', ids, true)).toBe(2 * ids.length);
     expect(el.querySelector('.ck-b2b')).toBeNull();
-    expect(el.querySelector('[data-testid="fatigue-legend"]')?.textContent).toBe(LEGEND_FX);
+    fireEvent.click(screen.getByTestId('key-button'));
+    expect(screen.getByTestId('key-button-pop').textContent).toMatch(KEY_FX);
   });
 
   it('team views keep their own marks (labels, opponent dot), no league marks', () => {

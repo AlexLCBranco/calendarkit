@@ -28,11 +28,16 @@ const MARK: CSSProperties = {
   userSelect: 'none',
 };
 
-/** The private site has no bottom line (CK-123, public only): the version alone, in the corner. */
-export const SiteFooter = ({ children }: { children: ReactNode; feedbackUrl?: string }): ReactNode => children;
+/** The bottom line (CK-132): the time zone and the data's time, the version at its right end. It is as tall as the page's own bottom margin. */
+export const SiteFooter = ({ children, facts }: { /** the version */ children: ReactNode; facts?: ReactNode; feedbackUrl?: string }): ReactNode => (
+  <footer className="app-foot" data-testid="site-footer">
+    {facts}
+    {children}
+  </footer>
+);
 /** "Add to my calendar" in a game's menu is public only (CK-130). */
 export const AddToCalendar = (_: { game: ScheduleGame; menuItem?: boolean }): ReactNode => null;
-/** What the bottom line takes from the window's height (px). */
+/** What the bottom line takes from the window's height (px) beyond the page's own bottom margin. */
 export const PAGE_FOOT: number = 0;
 
 /** The small "PRIVATE" mark in the header's corner: always on screen on the owner's site, never on the public one. */

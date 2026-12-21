@@ -3,7 +3,7 @@
 // lived in one component; only the active one renders. Its controls go into the header's slots through portals: its
 // What (the section's parts, at the left of the second row: CK-48), its How and date controls (the rest of that row —
 // nothing with controls sits under the header's line; a narrow window keeps them in page rows under it);
-// its options (one popover) and its lines in the ⓘ popover.
+// its options (one popover). It says which key the header's Key button holds (PageKey.tsx).
 
 import { useState, type ReactNode, type RefObject } from 'react';
 import { PartBoundary } from '../lazyPart';
@@ -14,19 +14,19 @@ import type { CalendarState } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO, type CopyOut } from './copyAsImage';
 import type { GameLink } from './GameCard';
 import { leagueListStyle } from './LeagueListView';
+import type { KeyStore } from './PageKey';
 import type { SelectionStore } from './selection';
 import { SelectionCapture, type SelectionKind } from './SelectionCapture';
 import { TeamHeader } from './TeamHeader';
 import { LEAGUE_LIST_COLUMN, leagueZoom, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, type WidgetSize } from './widget';
 
 /** The slots a destination fills: What, How (sub) and date controls (the header's second row); the
- * options popover's button with its popover (the Schedule's only) and the ⓘ popover's own lines. */
+ * options popover (the Schedule's only). */
 export interface BarSlots {
   what: HTMLElement;
   sub: HTMLElement;
   date: HTMLElement;
   options: HTMLElement;
-  info: HTMLElement;
 }
 
 export interface DestinationProps {
@@ -52,6 +52,8 @@ export interface DestinationProps {
   note?: string;
   /** Undefined until the bar is in the page (the first commit). */
   slots?: BarSlots;
+  /** Which key the header's Key button holds: said by the destination on show (usePageKey). */
+  pageKey: KeyStore;
   selection: SelectionStore;
   /** Page history: the next change is a new page although only the date changed (a picked date, Today). */
   jump: () => void;
@@ -74,7 +76,7 @@ export interface DestinationApi {
 }
 
 /** The bar controls into the bar's slots, the rest in place; nothing until the bar is there. */
-export function DestinationFrame({ slots, what, sub, date, options, info, children }: { slots?: BarSlots; what?: ReactNode; sub: ReactNode; date?: ReactNode; options?: ReactNode; info?: ReactNode; children: ReactNode }) {
+export function DestinationFrame({ slots, what, sub, date, options, children }: { slots?: BarSlots; what?: ReactNode; sub: ReactNode; date?: ReactNode; options?: ReactNode; children: ReactNode }) {
   if (!slots) return null;
   return (
     <>
@@ -82,7 +84,6 @@ export function DestinationFrame({ slots, what, sub, date, options, info, childr
       {createPortal(sub, slots.sub)}
       {date && createPortal(date, slots.date)}
       {options && createPortal(options, slots.options)}
-      {info && createPortal(info, slots.info)}
       {/* CK-126: a part that fails to load shows one line here; the header and its rows stay */}
       <PartBoundary>{children}</PartBoundary>
     </>

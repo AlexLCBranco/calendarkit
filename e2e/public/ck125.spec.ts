@@ -20,13 +20,21 @@ test('data older than 36 hours: a banner that names nothing private; fresh data:
   const banner = page.getByTestId('stale-banner');
   await expect(banner).toBeVisible();
   await expect(banner).toHaveText(/^⚠ Data is 3 days old \(updated [A-Z][a-z]{2} \d+, \d\d:\d\d\): the daily update may have failed — recent scores and games may be missing$/);
-  // in the free middle of the bottom line (CK-123), over none of its words, and inside the window
+  // in the bottom line (CK-123), over none of its words, and inside the window
   const b = (await banner.boundingBox())!;
   const text = (await page.locator('.app-foot-text').boundingBox())!;
   const version = (await page.locator('.app-foot .app-version').boundingBox())!;
-  expect(b.x).toBeGreaterThan(text.x + text.width);
-  expect(b.x + b.width).toBeLessThan(version.x);
+  const facts = (await page.locator('.app-facts').boundingBox())!;
+  expect(b.x).toBeGreaterThan(facts.x + facts.width);
+  expect(b.x + b.width).toBeLessThan(text.x);
+  expect(text.x + text.width).toBeLessThan(version.x);
+  expect(b.width).toBeGreaterThan(150);
   expect(b.y + b.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  // a laptop: the strip is cut short, never the data's time
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const whole = () => page.locator('.app-facts').evaluate((e) => e.scrollWidth <= e.clientWidth);
+  await expect.poll(whole).toBe(true);
+  await expect(banner).toBeVisible();
 });
 
 test('the live check passes on the public build, and fails when the page is sent something private', async ({ baseURL }) => {

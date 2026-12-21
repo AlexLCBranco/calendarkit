@@ -11,6 +11,7 @@ import { useScenarios } from './ScenarioBar';
 import { PRIVATE_SITE } from '../gate';
 import { seasonDay } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
+import { usePageKey } from './PageKey';
 import { DestinationFrame, type DestinationApi, type DestinationProps } from './destination';
 import { PageRow } from './Header';
 import { Segmented } from './Segmented';
@@ -76,6 +77,8 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   const [focus, setFocus] = useState<{ year: number; series: string } | undefined>(() => (isHistoryYear(p.initialSeason) && p.initialSeries ? { year: p.initialSeason, series: p.initialSeries } : undefined));
   // a new column set is a new page (its address, back / forward)
   useEffect(() => p.rendered());
+  // a past season's page has no marks to explain
+  usePageKey(p.pageKey, active, season ? undefined : race ? 'playoff-race' : playoff ? 'playoff-picture' : PRIVATE_SITE && stSet === 'ratings' ? (date && date < today ? 'standings-ratings-past' : 'standings-ratings') : 'standings');
 
   p.api.current = {
     set: stSet,

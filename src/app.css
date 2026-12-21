@@ -41,17 +41,56 @@ body {
 .app-retry:hover {
   border-color: #4ea1ff;
 }
-/* site version, bottom-right corner of the window (SiteVersion.tsx) */
-.app-version {
+/* The bottom line (SiteFooter): the time zone and the data’s time at its left, the version in the window’s bottom-right corner. Inside the
+   page's 16 px bottom padding: never over a list row or calendar cell; a page that scrolls goes under it. */
+.app-foot {
+  --stale: #e08a3c;
   position: fixed;
-  right: 6px;
-  bottom: 1px; /* inside the page's 16 px bottom padding: never over a list row or calendar cell */
+  inset: auto 0 0;
   z-index: 20;
-  padding: 0 5px;
-  line-height: 13px;
-  border-radius: 4px;
-  background: rgba(15, 17, 21, 0.85);
+  box-sizing: border-box;
+  height: 16px;
+  padding: 0 8px 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid #2a2f3a;
+  background: #0f1115;
   color: #8b93a3;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* the strip gives way first, these words last */
+.app-facts {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 14px;
+}
+.app-stale {
+  color: var(--stale);
+  font-weight: 600;
+}
+/* stale data: an orange strip in the line's free middle; where there is little room it is cut short (its title has it all) */
+.app-stale-strip {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 14px;
+  border-radius: 4px;
+  background: var(--stale);
+  color: #15110c;
+  font-size: 11px;
+  font-weight: 600;
+}
+.app-version {
+  margin-left: auto;
+  flex: none;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   cursor: default;

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The header's and page rows' controls and what they do: the main sections (CK-48) and each section's parts; Schedule's
 // date block (‹ date › · calendar · Today, in every view), List · Calendar and the team box; the Cup's pages; the
-// Standings' column sets; Go anywhere, Options, ⓘ and Copy everywhere. Which controls exist and what they do is
+// Standings' column sets; Go anywhere, Options, the Key and Share. Which controls exist and what they do is
 // tested, never where they sit (the layout's own checks are e2e/nav.spec.ts).
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -16,14 +16,14 @@ afterEach(cleanup);
 
 const NOW = Date.parse('2026-11-15T15:00:00Z');
 const XL = { width: 1600, height: 1000 };
-const open = (initial = {}) => render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" note="Times in UTC" updatedAt="2026-11-15T11:00:00Z" initial={initial} />);
+const open = (initial = {}) => render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={initial} />);
 const tabs = (name: string) => within(screen.getByRole('tablist', { name }));
 const selected = (list: string, name: string) => tabs(list).getByRole('tab', { name }).getAttribute('aria-selected') === 'true';
 const block = () => screen.getByTestId('date-block');
 /** The date block's controls, in any order: ‹, title, ›, calendar, Today. */
 const blockParts = () => [...block().querySelectorAll('.ck-period > :not(.ck-date-box), .ck-period > .ck-date-box > *')].map((e) => (e.classList.contains('ck-nav-title') ? 'title' : e.getAttribute('data-testid') ?? e.getAttribute('aria-label')?.split(' ')[0])).sort();
-/** The shell's controls every destination has: the destinations, ⓘ, Copy (CK-89: no Quick standings button). */
-const globals = () => [screen.queryAllByTestId('where-tabs').length, ...['go-anywhere', 'bar-info', 'standings-button', 'share-button'].map((id) => screen.queryAllByTestId(id).length)];
+/** The shell's controls every destination has: the destinations, the Key, Share (CK-89: no Quick standings button). */
+const globals = () => [screen.queryAllByTestId('where-tabs').length, ...['go-anywhere', 'key-button', 'standings-button', 'share-button'].map((id) => screen.queryAllByTestId(id).length)];
 const ALL = [1, 1, 1, 0, 1];
 const where = () => within(screen.getByTestId('where-tabs')).getAllByRole('button');
 const placeOn = (name: string) => within(screen.getByTestId('where-tabs')).getByRole('button', { name }).getAttribute('aria-current') === 'page';
@@ -31,7 +31,7 @@ const placeOn = (name: string) => within(screen.getByTestId('where-tabs')).getBy
 const inHeader = (el: Element) => screen.getByTestId('top-bar').contains(el);
 
 describe('top bar, global controls', () => {
-  it('in Slate, Schedule, Cup and Standings: the four sections; ⓘ and Copy as icon buttons, no Quick standings', async () => {
+  it('in Slate, Schedule, Cup and Standings: the four sections; Options, Key and Share in words, no Quick standings', async () => {
     open();
     expect(globals()).toEqual(ALL);
     expect(where().map((t) => t.textContent)).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
@@ -41,18 +41,17 @@ describe('top bar, global controls', () => {
     // CK-103: Share, a labelled button opening a menu
     const share = screen.getByTestId('share-button');
     expect([share.textContent, share.getAttribute('title'), share.getAttribute('aria-label'), share.getAttribute('aria-haspopup')]).toEqual(['Share', 'Share', 'Share', 'menu']);
-    // no standalone text in the bar: the time zone and the data stamp are in ⓘ's title, its popover (and its
-    // screen-reader text)
-    const info = screen.getByTestId('bar-info');
-    expect(info.getAttribute('title')).toBe('Times in UTC\nData updated Nov 15, 11:00');
-    expect(info.contains(screen.getByTestId('tz-note')) && info.contains(screen.getByTestId('data-updated'))).toBe(true);
-    expect(screen.getByTestId('bar-info-pop').hidden).toBe(true);
-    fireEvent.click(info);
-    expect(screen.getByTestId('bar-info-pop').hidden).toBe(false);
-    expect(screen.getByTestId('bar-info-pop').textContent).toMatch(/^Times in UTCData updated Nov 15, 11:00/);
-    expect(screen.getByTestId("bar-info-pop").textContent).not.toMatch(/Menu .trial./);
+    // CK-132: Options and Key say what they are; the Key's marks are on the page only while it is open
+    const key = screen.getByTestId('key-button');
+    expect([screen.getByTestId('options-button').textContent, key.textContent]).toEqual(['Options', 'Key']);
+    expect(screen.queryByTestId('tz-note')).toBeNull(); // on the bottom line (PageFacts)
+    const pop = () => screen.queryByTestId('key-button-pop');
+    expect(pop()?.querySelector('dt') ?? null).toBeNull();
+    fireEvent.click(key);
+    expect(pop()!.hidden).toBe(false);
+    expect(pop()!.textContent).toContain('a game on a big day, such as Christmas');
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.getByTestId('bar-info-pop').hidden).toBe(true);
+    expect(pop()?.querySelector('dt') ?? null).toBeNull();
     // "Standings" is a destination only
     expect(screen.getAllByText('Standings')).toHaveLength(1);
     goTo('Cup');
@@ -246,6 +245,7 @@ describe('Cup and Standings controls', () => {
     expect(tabs('Cup view').getAllByRole('tab').map((t) => t.textContent)).toEqual(['Groups', 'Bracket', 'Schedule', 'Simulator', 'History']);
     // the Cup's pages are its parts: the second row's left (CK-48)
     expect(screen.getByTestId('what-row').contains(screen.getByRole('tablist', { name: 'Cup view' }))).toBe(true);
+    fireEvent.click(screen.getByTestId('key-button')); // the stage label is the Key's last line
     expect(screen.getByTestId('cup-stage').textContent).toBe(cupStageLabel(cupNights(data), '2026-11-15'));
     expect(screen.queryByTestId('date-block')).toBeNull();
     goTo('Standings');

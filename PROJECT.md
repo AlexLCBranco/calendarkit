@@ -175,14 +175,19 @@ measurement; open it only when a question needs the backstory.
 - **Header** (`Header.tsx`, `nav.ts`, `styles/nav.css`; two rows since CK-48): pinned at the top (`position: sticky`), 92 px on
   every page (36 + 38). Row 1: page history ← →, "calendarkit", the sections Slate · Schedule · Cup · Standings (the open one
   lit), "Go anywhere" (Ctrl+K: places, views, every team as
-  Calendar and List, Cup views and seasons, column sets), then the icon buttons (Options — Schedule only: TV games
-  only, Rest days in the Team List —, ⓘ) and Share (CK-103). Row 2: the open section's parts at the left, then
+  Calendar and List, Cup views and seasons, column sets), then Options, Key (CK-132) and Share (CK-103), all in words. Row 2: the open section's parts at the left, then
   the page's own controls (`.ck-hrow`, test id `head-controls`), one line that never wraps: **What** = "All teams" +
   the team box (+ Injuries ↗ on a team's pages; the Slate: the box alone); the Cup's pages; Standings: the season strip,
   scrolling inside the room left; **How** = the view switch (List · Calendar; the Cup's list switches and, on its Team
   schedule, All teams + the team box — its "All teams" opens the Cup's League list; the standings' column sets); then weeks or span and the date block (a
   month's name has a fixed width, so its arrows never move). No `<select>` anywhere. The standings' column set is in
   the address (`set=`) and page history.
+- **Key** (`PageKey.tsx`, CK-132): what the open page's chips and marks mean, drawn like the marks themselves. A page
+  names its key with `usePageKey`; one with nothing to explain (Notes, past seasons, the Cup's History summary) has no
+  Key button. A new mark on a page gets a row in `rowsOf`.
+- **Bottom line** (`SiteFooter` + `PageFacts.tsx`, on every page): time zone, "Data updated" (orange past 36 h, with an
+  orange strip in the line), the public site's credits, the version at its right end. On the private site it is 16 px, in
+  the page's own bottom margin.
 - **Narrow windows** (content under `HEAD_ROW_MIN_WIDTH` 1200 px; tablets and phones, parked): the same controls in
   **page rows** under the header (`.ck-prows`, test id `page-rows`), which wrap and scroll away.
 - **Quick standings popup**: drag the header to move, the edges / corners to resize (min 360 × 200), kept in the
@@ -190,7 +195,7 @@ measurement; open it only when a question needs the backstory.
   (`data-no-marquee`).
 - **League List**: one game day at a time, week strip, map of the night's games beside it (desktop; see Maps). Rows: time,
   [away tags] [record] logo AWAY (score) @ (score) HOME logo [record] [home tags] — the tags (Fatigue components) in
-  fixed-width columns on the outside, so names, "@" and records line up down the list; its legend is in the ⓘ popover.
+  fixed-width columns on the outside, so names, "@" and records line up down the list; its legend is the Key.
   **League Calendar**: week view, 1 or 2 weeks. **Slate**: a day of games as cards with a note box per game.
   **Team List**: one calendar month, records / streaks / scores, rest rows, the travel map (1920); no day strip
   (date picker, ‹ › game, Today, load more). **Team Calendar**: month grid or 1–2 week spans; no lines between cells.
@@ -229,13 +234,13 @@ measurement; open it only when a question needs the backstory.
 - `src/components/` — one file per view/component. `CalendarView.tsx` is the shell: the shared `CalendarState`, the
   pinned header with the controls' slots, "Go anywhere"'s entries, page history, team links, sizing,
   overlays; it re-exports the widgets (hosts and tests import from it). One component per destination, each owning its
-  state and filling the slots (What, How, date controls, Options, ⓘ lines) through portals:
+  state and filling the slots (What, How, date controls, Options, the page's Key) through portals:
   `ScheduleDestination.tsx` (League + Team),
   `CupDestination.tsx`, `StandingsDestination.tsx`. All three stay mounted (their state lasts as long as the page);
   only the active one renders. `destination.tsx` = the shell ↔ destination contract and the shared selection copy;
   `calendarState.ts` = state / page types and pure helpers; `Header.tsx` = the header's parts (the sections, Go anywhere, page-row captions);
-  `nav.ts` = the sections and Go anywhere's matching; `TeamPicker.tsx` = the team box, the "All teams" button, the Injuries link; `TopBar.tsx` = ← →, ⓘ, the
-  stale banner; `Popover.tsx` = the header's icon-button popovers.
+  `nav.ts` = the sections and Go anywhere's matching; `TeamPicker.tsx` = the team box, the "All teams" button, the Injuries link; `TopBar.tsx` = ← →;
+  `Popover.tsx` = the header's icon-button popovers.
   Styles: `calendar.css` is an ordered list of `@import`s of `styles/*.css`.
 - `src/data/` — pure derivations (`model.ts`, `cup*.ts` (`cupBracket.ts`: the simulator's playable bracket), `fatigue.ts`, `rest.ts`, `streak.ts`, `standings.ts`,
   `odds.ts`, `regulation.ts`), loading (`load.ts`).

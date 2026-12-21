@@ -18,7 +18,7 @@ import { capturePixelRatio, copyAsImage, copyElement, COPY_PIXEL_RATIO, type Cop
 import { DatePicker } from './DatePicker';
 import { WEEK_MIN_WIDTH } from './dayflow';
 import { DestinationFrame, leagueListWidth, SelectionCopyStage, useSelectionCopy, type DestinationApi, type DestinationProps } from './destination';
-import { FatigueLegend } from './FatigueMark';
+import { usePageKey, type KeyId, type KeyStore } from './PageKey';
 import { FATIGUE_SLOTS_MIN_WIDTH, dayTitle, leagueListStyle, LeagueListView, ListDaySection, listDays, listTitle, nearestDay } from './LeagueListView';
 import { LeagueWeekView } from './LeagueWeekView';
 import { hoverHandlers, useClearHover, useHoverRow, usePinRow } from './MapHover';
@@ -637,13 +637,22 @@ export function ScheduleDestination(p: ScheduleProps) {
     </>
   );
 
-  // The League List's legend: in the ⓘ popover, not under the list
-  const leagueKey = !team && list && (
-    <div className="ck-info-key">
-      <span className="ck-pop-head">League List key</span>
-      <FatigueLegend component={size.width >= FATIGUE_SLOTS_MIN_WIDTH} />
-    </div>
-  );
+  // The header's Key; the Notes page and the narrow windows' month navigator have no marks to explain
+  const key: KeyId | undefined = team
+    ? list && !zoomOn
+      ? teamMap ? 'team-list+map' : 'team-list'
+      : 'team-calendar'
+    : notesPage
+      ? undefined
+      : spots
+        ? 'spots'
+        : slate
+          ? 'slate'
+          : list
+            ? size.width < FATIGUE_SLOTS_MIN_WIDTH ? 'league-list-narrow' : leagueSideBySide(size.width) ? 'league-list+map' : 'league-list'
+            : weekView
+              ? 'league-week'
+              : undefined;
 
   // CK-83: zoom from the List remembers its top row; Back puts that row at the top again
   const zoomTo = (span: ZoomSpan) => {
@@ -707,7 +716,8 @@ export function ScheduleDestination(p: ScheduleProps) {
   else body = <MonthNavigator today={today} data={data} month={leagueMonth} onMonthChange={setLeagueMonth} selectedDate={state.date} onSelectDate={openDay} tvOnly={state.tvOnly} size={size} nav={false} />;
 
   return (
-    <DestinationFrame slots={slots} what={what} sub={sub} date={date} options={options} info={leagueKey}>
+    <DestinationFrame slots={slots} what={what} sub={sub} date={date} options={options}>
+      <SaysKey store={p.pageKey} id={key} />
       {body}
       {(!list || zoomOn) && !slate && !compact && nav && <SideArrows nav={nav} />}
       {selKind && <SelectionBar store={selection} copy={copySelection} zoom={team && !zoomOn ? zoomTo : undefined} daysOf={teamListShown ? teamGameDays : undefined} />}
@@ -748,6 +758,12 @@ export function ScheduleDestination(p: ScheduleProps) {
       )}
     </DestinationFrame>
   );
+}
+
+/** Says which key this page has (a component: the destination returns early while another one is on show). */
+function SaysKey({ store, id }: { store: KeyStore; id: KeyId | undefined }) {
+  usePageKey(store, true, id);
+  return null;
 }
 
 /**

@@ -1,6 +1,5 @@
-// Data freshness in a real browser (desktop widths): "Data updated …" from the served snapshot's meta.time in the
-// viewer's zone (America/Sao_Paulo in this config), orange with a tooltip past 36 h (mocked clock), the top bar still
-// one row at 1920 px; "Try again" reloads after a failed first request.
+// Data freshness in a real browser (desktop widths): "Data updated …" on the bottom line, from the served snapshot's
+// meta.time in the viewer's zone (America/Sao_Paulo in this config), orange with a tooltip past 36 h (mocked clock); "Try again" reloads after a failed first request.
 
 import { expect, test, type Page } from './fixtures';
 
@@ -15,35 +14,34 @@ const metaTime = async (page: Page) => {
 const expected = (iso: string) =>
   `Data updated ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Sao_Paulo' }).format(Date.parse(iso))}, ${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(Date.parse(iso))}`;
 
-test('stamp in the viewer\'s zone (in ⓘ\'s popover), muted while fresh; orange with a warning after 36 h', async ({ page }) => {
+test('stamp in the viewer\'s zone on the bottom line, muted while fresh; orange with a strip after 36 h', async ({ page }) => {
   const time = await metaTime(page);
   await page.clock.setFixedTime(Date.parse(time) + 2 * H);
   await page.goto('/calendar/');
-  // No text line in the bar — the stamp is in ⓘ's popover (and its screen-reader text), ⓘ muted
   const stamp = page.getByTestId('data-updated');
   await expect(stamp).toHaveText(expected(time));
-  const info = page.getByTestId('bar-info');
-  await expect(info).toBeVisible();
-  await expect(info).toHaveCSS('color', 'rgb(139, 147, 163)'); // --ck-muted
-  await info.click();
-  await expect(page.getByTestId('bar-info-pop')).toContainText(expected(time));
-  await page.keyboard.press('Escape');
+  await expect(stamp).toBeVisible();
+  await expect(stamp).toHaveCSS('color', 'rgb(139, 147, 163)'); // the line's grey
+  await expect(page.getByTestId('site-footer')).toHaveText(/^Times in your time zone \(America\/Sao_Paulo\) · Data updated .*v\d+\.\d+\.\d+$/);
   await expect(page.getByTestId('stale-banner')).toHaveCount(0);
 
   await page.clock.setFixedTime(Date.parse(time) + 37 * H);
   await page.goto('/calendar/');
-  await expect(info).toHaveCSS('color', 'rgb(224, 138, 60)'); // --ck-stale orange (B2B is yellow)
-  await info.click();
-  await expect(page.getByTestId('bar-info-pop')).toContainText('daily update may have failed');
-  // and a banner in the window, small, inside it, never in a copy
+  await expect(stamp).toHaveCSS('color', 'rgb(224, 138, 60)'); // orange (B2B is yellow)
+  await expect(stamp).toHaveAttribute('title', /daily update may have failed/);
+  // and an orange strip in the same line, small, inside the window, over none of the line's words
   const banner = page.getByTestId('stale-banner');
   await expect(banner).toBeVisible();
   await expect(banner).toContainText('Data is 37 hours old');
-  await expect(banner).toHaveAttribute('data-capture-exclude', 'true');
+  await expect(banner).toHaveCSS('background-color', 'rgb(224, 138, 60)');
   const box = (await banner.boundingBox())!;
   const vp = page.viewportSize()!;
   expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
   expect(box.height).toBeLessThanOrEqual(16);
+  const s = (await stamp.boundingBox())!;
+  const v = (await page.getByTestId('site-version').boundingBox())!;
+  expect(box.x).toBeGreaterThan(s.x + s.width);
+  expect(box.x + box.width).toBeLessThan(v.x);
 });
 
 test('Try again: the first request fails, the retry loads the schedule', async ({ page }) => {

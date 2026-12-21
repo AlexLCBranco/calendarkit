@@ -80,8 +80,8 @@ async function open(browser: Browser, base: string, date: string, variant: Varia
   // every logo loaded and decoded (over the network, against a live site, they arrive after the cards)
   await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
-  // the version corner differs between the builds by design; nothing else is hidden
-  await page.addStyleTag({ content: '[data-testid="site-version"] { visibility: hidden !important; }' });
+  // the bottom line (version, data time) differs between the builds by design; nothing else is hidden
+  await page.addStyleTag({ content: '[data-testid="site-version"], [data-testid="site-footer"] { visibility: hidden !important; }' });
   await page.mouse.move(0, 0);
   // both builds set the same way (the reference opens with notes shown, this build hidden)
   await setNotes(page, variant !== 'hidden');
