@@ -16,15 +16,6 @@ Rules that hold in every item below: a game is written "away @ home", never "vs"
 
 Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendarkit following all the prevention steps on backlogkit it wont be public right away obviously but like a need a v1 for the public version"). CK-120 to CK-125, CK-130 and CK-131 are the "prevention" steps of `GO_PUBLIC.md` as the review changed them, nothing else: the public site's extra features (phone version, favourites, hide scores, settings, shortcuts, touch, time zones) are NOT in v1 and stay steps there. Nothing in these items changes what the owner sees at gauntlet-home.vercel.app/calendar, except the PRIVATE mark of CK-120. v1 keeps today's data (the daily NBA schedule copy): the BALLDONTLIE decision stays the owner's, open in `GO_PUBLIC.md`, and must be made before the address is shown to anyone. Owner's rule for anything not listed (2026-12-20): "if something gets me in trouble just leave it out of the public version".
 
-### CK-130 — Public site: "Add to my calendar" in the game menu
-**In short:** On Hoops Calendar a game's menu can put that game into your own Google or phone calendar, at the tip-off time in your time zone.
-**Batch:** D
-**Sites:** public only
-Claude chat's suggestion for the game menu, which has little left on the public build (CK-122); owner: yes.
-- One entry in each game's menu: "Add to my calendar". It offers a Google Calendar link and a calendar file (.ics) for the game: title "<away> @ <home>", the tip-off time (so it lands in the visitor's own time zone), the arena as the place. No account, nothing stored.
-- How long the event runs was not decided: use 2 h 30 min and say so in the report.
-- Tests: unit for the link and the file (teams, start time in UTC, place); e2e on the public build: the entry is in the menu.
-
 ### CK-131 — B2B badge test: the public site gets "B2B 1/2" and "B2B 2/2"
 **In short:** On Hoops Calendar a back-to-back reads "B2B 1/2" (outlined) on the first night and "B2B 2/2" (filled) on the second; your own site and the gauntlet keep today's badge.
 **Batch:** D

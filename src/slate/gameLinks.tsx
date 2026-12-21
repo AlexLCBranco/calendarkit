@@ -13,6 +13,7 @@ import { useHoverPopup } from './hoverPopup';
 import { COLD_ATTRIBUTION, COLD_ATTRIBUTION_URL, fmtTemp, isCold } from '../data/cold';
 import { arenaOf } from '../data/geo';
 import type { SlateCold } from './weather';
+import type { ScheduleGame } from '../shared/nba-schedule/parse';
 
 /** Tricode → [ESPN abbreviation, ESPN page slug]. */
 const ESPN: Record<string, [string, string]> = {
@@ -84,7 +85,7 @@ const ShareIcon = () => (
 export function GameMenuButton({ gameId, label, cold }: { gameId: string; label: string; /** feels-like °C at tip-off: "❄" instead of the arrow when it is cold (CK-16) */ cold?: number }) {
   const c = isCold(cold);
   return (
-    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE ? `Links for ${label}: player props, injuries` : `Share ${label}`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!)})${PRIVATE_SITE ? ' · player props · injuries' : ' · share this game'}` : PRIVATE_SITE ? 'Player props · injuries' : 'Share this game'}>
+    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE ? `Links for ${label}: player props, injuries` : `Share ${label} or add it to your calendar`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!)})${PRIVATE_SITE ? ' · player props · injuries' : ' · share · add to my calendar'}` : PRIVATE_SITE ? 'Player props · injuries' : 'Share · add to my calendar'}>
       {c ? '❄' : PRIVATE_SITE ? <Chevron /> : <ShareIcon />}
     </button>
   );
@@ -108,7 +109,7 @@ export const OutLink = ({ url, children, className }: { url: string; children: R
 );
 
 /** The widget's game-links pop-up (on useHoverPopup): spread `handlers` on the wrapper, render `node` inside it. */
-export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?: SlateCold; /** The host's own lines under the links (calendarkit: the game's Share lines, CK-103) */ extra?: (game: { gameId: string; dateEt: string }) => ReactNode } = {}) {
+export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?: SlateCold; /** The host's own lines under the links (calendarkit: the game's Share lines, CK-103) */ extra?: (game: ScheduleGame) => ReactNode } = {}) {
   return useHoverPopup(
     'data-game-links',
     (gameId) => {

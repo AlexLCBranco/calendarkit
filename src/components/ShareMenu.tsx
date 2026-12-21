@@ -6,6 +6,7 @@
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { AddToCalendar } from '../gate';
 import { copyElement, type CopyOut } from './copyAsImage';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { NoteAddButton } from '../slate/NoteMark';
@@ -180,11 +181,12 @@ export function GameShare({ game }: { game: ScheduleGame }) {
   const links = useContext(ShareContext);
   // the row or card the menu was opened from (the menu itself is drawn elsewhere)
   const lines = gameLines(game.gameId, game.dateEt, links, (opener) => opener.closest<HTMLElement>('.ck-card, [data-share-card]'));
-  return <ShareMenu label="Share this game" testId="share-game" buttonClass="ck-copy ck-copy-hover ck-share-game" lines={lines} footer={(close) => <NoteAddButton game={game} className="ck-share-line ck-note-add" onOpen={close} menuItem />} />;
+  return <ShareMenu label="Share this game" testId="share-game" buttonClass="ck-copy ck-copy-hover ck-share-game" lines={lines} footer={(close) => <><AddToCalendar game={game} menuItem /><NoteAddButton game={game} className="ck-share-line ck-note-add" onOpen={close} menuItem /></>} />;
 }
 
 /** The same two lines as plain buttons in a pop-up (a Slate card's game button): the card on screen is the picture. */
-export function GameShareLines({ gameId, dateEt }: { gameId: string; dateEt: string }) {
+export function GameShareLines({ game }: { game: ScheduleGame }) {
+  const { gameId, dateEt } = game;
   const links = useContext(ShareContext);
   const [state, setState] = useState<LineState>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -220,6 +222,7 @@ export function GameShareLines({ gameId, dateEt }: { gameId: string; dateEt: str
           </button>
         );
       })}
+      <AddToCalendar game={game} />
     </div>
   );
 }

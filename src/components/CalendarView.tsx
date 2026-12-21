@@ -124,7 +124,7 @@ export interface CalendarViewProps {
 
 const DEFAULT_TEAM = TEAMS[0]!.id;
 /** CK-103: a Slate card's Share lines, at the bottom of its game button's pop-up (the card has no free corner for a button). */
-const gameShareLines = (g: { gameId: string; dateEt: string }) => <GameShareLines gameId={g.gameId} dateEt={g.dateEt} />;
+const gameShareLines = (g: ScheduleGame) => <GameShareLines game={g} />;
 /**
  * The content width from which a page's controls sit in the header's second row, after the Where tabs (the widest set,
  * the Team Calendar's, fits with its short labels). Narrower (tablets and phones, parked): in page rows under the

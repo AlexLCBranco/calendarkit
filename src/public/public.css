@@ -120,3 +120,14 @@
 .ck-root .ck-selbar {
   bottom: 34px;
 }
+/* "Add to my calendar" in a game's menu (CK-130) */
+.ck-addcal {
+  display: flex;
+  flex-direction: column;
+}
+.ck-addcal .ck-share-line {
+  text-decoration: none;
+}
+.ck-addcal .ck-addcal-choice {
+  padding-left: 24px;
+}

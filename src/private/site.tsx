@@ -1,6 +1,7 @@
 // The private site's own name and mark (CK-120). The public build's stand-ins are in src/gate.public.tsx.
 
 import type { CSSProperties, ReactNode } from 'react';
+import type { ScheduleGame } from '../shared/nba-schedule/parse';
 
 /** True in the private build only. */
 export const PRIVATE_SITE: boolean = true;
@@ -29,6 +30,8 @@ const MARK: CSSProperties = {
 
 /** The private site has no bottom line (CK-123, public only): the version alone, in the corner. */
 export const SiteFooter = ({ children }: { children: ReactNode; feedbackUrl?: string }): ReactNode => children;
+/** "Add to my calendar" in a game's menu is public only (CK-130). */
+export const AddToCalendar = (_: { game: ScheduleGame; menuItem?: boolean }): ReactNode => null;
 /** What the bottom line takes from the window's height (px). */
 export const PAGE_FOOT: number = 0;
 

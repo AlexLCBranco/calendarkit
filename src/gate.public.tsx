@@ -4,6 +4,7 @@
 import type * as Gate from './gate';
 import * as badge from './public/TeamBadge';
 import * as link from './public/gameLink';
+import * as addCal from './public/AddToCalendar';
 import * as foot from './public/SiteFooter';
 
 export const PRIVATE_SITE: typeof Gate.PRIVATE_SITE = false;
@@ -13,6 +14,8 @@ export const PrivateMark: typeof Gate.PrivateMark = () => null;
 /** The bottom line: credits, feedback, the version (CK-123). */
 export const SiteFooter: typeof Gate.SiteFooter = foot.SiteFooter;
 export const PAGE_FOOT: typeof Gate.PAGE_FOOT = foot.PAGE_FOOT;
+/** "Add to my calendar" in a game's menu (CK-130). */
+export const AddToCalendar: typeof Gate.AddToCalendar = addCal.AddToCalendar;
 export const openGameHandler: typeof Gate.openGameHandler = () => undefined;
 /** Tricode badges on the team's color instead of the logos (CK-121). */
 export const LogoImg: typeof Gate.LogoImg = badge.LogoImg;
