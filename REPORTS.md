@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-21 — Batch F: CK-132
+Built: CK-132 (v1.182.0, with a small fix in v1.182.1). Left of Batch F: CK-133 and CK-134, nothing started. The session had been summarised once, so by the batch rule it stopped after the item in hand.
+What changed: the header's buttons say "Options" and "Key". Key explains the marks of the page that is open, the star included. The time zone, "Data updated" (orange when old, with the orange strip in the same line) and the version are on one thin line at the bottom of every page, on both sites (on Hoops Calendar with its credits).
+Pages that had a key before: All teams List (in ⓘ), the league week, Cup Schedule by group and by date, Standings, the travel maps.
+Pages whose key was written now: Slate, Spots, Team List, Team Calendar, the two-schedules page (List and Calendar), Playoff race, If the season ended today, Cup Groups, Cup Bracket, Cup Schedule of one team, Cup Simulator, a past Cup's page (groups and bracket).
+No Key button, nothing to explain: Notes, past NBA seasons, the Cup's History summary, Cup Schedule with no team picked.
+Choices made without asking: the Cup's stage ("Group play · night 2 of 7") was in ⓘ and is now the last line of the Key on the Cup's pages (not on the History summary); on your site the bottom line is 16 px, inside the margin the page already had, so no page got shorter; on a small window the orange strip is cut short, with its full text on hover.
+Checks: 1230 unit tests, lint, types, both builds, the private-content scan, the public site's 71 browser tests, the speed check and the private site's whole browser suite pass. The suite found one real fault, fixed in v1.182.1: at 1280 px the wider buttons moved the week's date over the "MLK Day in 12 days" note. Most of the suite ran on v1.182.0; after that fix (a few lines in one place) the header, map and failed tests, one sixth of the suite, the public tests and the speed check ran again on v1.182.1.
+Failed on the way: the first unit run and one browser part went over their time limits, and three browser tests failed on timing, while other sessions' tests were using the PC; all pass on a rerun. `npm run lint` as it is fails on this PC: it also reads the leftover worktrees in `.claude/worktrees` (7 folders); with those left out it is clean. Nothing was deleted.
+Hoops Calendar itself is unchanged until you publish it. To test by hand: nothing.
+
 ## 2026-12-21 — Batch E: CK-125
 Built: CK-125 (v1.181.0). Hoops Calendar is live at https://hoops-calendar.vercel.app, given to no one and not listed by search engines. It is a second Vercel project (`hoops-calendar`) on this same repo, without the private key. Batch E is complete. Both items it waited for (CK-126 v1.171.0, CK-124 v1.180.0) had shipped.
 How it is published (owner's pick, 2026-12-21): from a `public-release` branch, not Vercel's Promote button. Vercel's docs list staged production builds on all plans, but Vercel builds whole commits of `main`, so a scores update would have carried code he had not approved, or needed an account-wide Vercel token in GitHub. Publish: GitHub → Actions → "Publish Hoops Calendar" → Run workflow, or tell Claude Code "publish Hoops Calendar". A push of code to `main` only makes a preview in that Vercel project, behind his login. The daily job copies only the schedule and ratings files to the branch.
