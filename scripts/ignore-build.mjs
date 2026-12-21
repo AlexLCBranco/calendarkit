@@ -21,10 +21,12 @@ export const onlyDocs = (files) => only(files, /\.md$/i);
 export const onlyDocsOrData = (files) => only(files, /\.md$|^public\/data\//i);
 
 /** Why this project doesn't build this branch at all, or undefined. No branch name (not a git deploy): it builds. */
-export const branchSkip = (site, branch) =>
+export const branchSkip = (site, branch, env) =>
   !branch ? undefined
   : site === 'private' ? (branch === PUBLIC_BRANCH ? 'that branch is the public site\'s' : undefined)
-  : branch === PUBLIC_BRANCH || branch === 'main' ? undefined
+  : branch === PUBLIC_BRANCH ? undefined
+  // whatever the project's production branch is set to: code on main waits to be published
+  : branch === 'main' ? (env === 'production' ? `the public site goes live from ${PUBLIC_BRANCH} only` : undefined)
   : `the public site builds only ${PUBLIC_BRANCH} and main`;
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -47,7 +49,7 @@ function changedSince(prev) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const site = process.env.CK_PRIVATE_SITE_KEY ? 'private' : 'public';
   const branch = process.env.VERCEL_GIT_COMMIT_REF;
-  const skip = branchSkip(site, branch);
+  const skip = branchSkip(site, branch, process.env.VERCEL_ENV);
   if (skip) {
     console.log(`${branch}: ${skip}: no build.`);
     process.exit(0);

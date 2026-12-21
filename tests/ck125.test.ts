@@ -47,8 +47,13 @@ describe('which project builds which branch', () => {
     expect(branchSkip('private', 'main')).toBeUndefined();
     expect(branchSkip('private', 'claude/x')).toBeUndefined();
     expect(branchSkip('public', 'public-release')).toBeUndefined();
-    expect(branchSkip('public', 'main')).toBeUndefined();
+    expect(branchSkip('public', 'main', 'preview')).toBeUndefined();
     expect(branchSkip('public', 'claude/x')).toBeTruthy();
+  });
+  it('main never goes live on the public site, even if Vercel calls it production; the private site does', () => {
+    expect(branchSkip('public', 'main', 'production')).toBeTruthy();
+    expect(branchSkip('public', 'public-release', 'production')).toBeUndefined();
+    expect(branchSkip('private', 'main', 'production')).toBeUndefined();
   });
   it('data files and Markdown count as no preview, anything else does', () => {
     expect(onlyDocsOrData(['public/data/schedule.json', 'BUILT.md'])).toBe(true);
@@ -60,7 +65,7 @@ describe('which project builds which branch', () => {
 describe('publishing, in a real repo', () => {
   const v1 = setup();
   const ignore = (branch: string, key: string, prev: string) =>
-    spawnSync(process.execPath, [resolve('scripts/ignore-build.mjs')], { cwd: dir, env: { ...process.env, CK_PRIVATE_SITE_KEY: key, VERCEL_GIT_COMMIT_REF: branch, VERCEL_GIT_PREVIOUS_SHA: prev } }).status;
+    spawnSync(process.execPath, [resolve('scripts/ignore-build.mjs')], { cwd: dir, env: { ...process.env, CK_PRIVATE_SITE_KEY: key, VERCEL_GIT_COMMIT_REF: branch, VERCEL_ENV: 'preview', VERCEL_GIT_PREVIOUS_SHA: prev } }).status;
 
   it('nothing new, or only Markdown: nothing is pushed', () => {
     expect(publish('', dir)).toBeUndefined();
