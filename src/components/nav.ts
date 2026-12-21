@@ -17,8 +17,11 @@ export const SECTIONS: [Section, string, string][] = [
 /** Lower case, accents dropped ("Montréal" finds "montreal"). */
 export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** What "Go anywhere" shows before anything is typed (CK-133): "Try: …", each one finding something. */
+export const SEARCH_EXAMPLES = ['celtics', 'standings', 'cup bracket', 'notes'];
+
 /** A "Go anywhere" entry: what it says, what kind of place it is, extra words it is found by, and where it goes.
- * Rank 0 entries are the ones listed before anything is typed. */
+ * Among equal matches the lower rank comes first. */
 export interface SearchEntry {
   label: string;
   kind: string;
@@ -29,10 +32,13 @@ export interface SearchEntry {
 
 export const entry = (label: string, kind: string, extra: string, go: () => void, rank: number): SearchEntry => ({ label, kind, keys: fold(`${label} ${kind} ${extra}`), go, rank });
 
-/** The entries matching every word of `query` (any order, case and accents ignored), best first. */
+/** A team's two entries (CK-133): each says which page it opens; the Calendar first. */
+export const teamEntries = (name: string, words: string, open: (view: 'calendar' | 'list') => void): SearchEntry[] => [entry(`${name} · Calendar`, 'Team', words, () => open('calendar'), 1), entry(`${name} · List`, 'Team', words, () => open('list'), 2)];
+
+/** The entries matching every word of `query` (any order, case and accents ignored), best first; none for an empty one. */
 export function searchFind(entries: SearchEntry[], query: string, limit = 12): SearchEntry[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
-  if (!words.length) return entries.filter((e) => e.rank === 0);
+  if (!words.length) return [];
   const q = fold(query).trim();
   return entries
     .filter((e) => words.every((w) => e.keys.includes(w)))

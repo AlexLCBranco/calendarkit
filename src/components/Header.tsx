@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { PRIVATE_SITE } from '../gate';
-import { searchFind, SECTIONS, type SearchEntry, type Section } from './nav';
+import { SEARCH_EXAMPLES, searchFind, SECTIONS, type SearchEntry, type Section } from './nav';
 
 export const CalendarIcon = () => (
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -60,6 +60,8 @@ export function GoAnywhere({ entries }: { entries: () => SearchEntry[] }) {
   }, []);
   const all = useMemo(() => (open ? entries() : []), [open, entries]);
   const found = useMemo(() => searchFind(all, q), [all, q]);
+  // a narrow window has fewer places: only the examples that find something
+  const examples = useMemo(() => SEARCH_EXAMPLES.filter((x) => searchFind(all, x, 1).length), [all]);
   const close = () => {
     setOpen(false);
     setQ('');
@@ -130,8 +132,13 @@ export function GoAnywhere({ entries }: { entries: () => SearchEntry[] }) {
                   <span className="ck-go-kind">{e.kind}</span>
                 </div>
               ))}
-              {!found.length && <div className="ck-go-none">Nothing matches "{q}"</div>}
+              {!found.length && q.trim() && <div className="ck-go-none">Nothing matches "{q}"</div>}
             </div>
+            {!q.trim() && (
+              <div className="ck-go-none ck-go-try" data-testid="go-examples">
+                Try: {examples.join(', ')}
+              </div>
+            )}
           </div>
         </div>
       )}

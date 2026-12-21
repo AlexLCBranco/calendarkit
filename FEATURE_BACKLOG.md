@@ -18,15 +18,6 @@ Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendar
 
 Every page: the top bar.
 
-### CK-133 — Go anywhere: examples before typing, teams say Calendar or List
-**In short:** The search box shows a line of examples before you type instead of the four tabs, and a team's two results say which page each opens.
-**Batch:** F
-**Sites:** both
-Seen live 2026-12-20: before anything is typed it lists Slate, Schedule, Cup, Standings, the four tabs already on screen; typing "bos" gives "Boston Celtics" (opens the Calendar) and "Boston Celtics · List". Owner: yes to both.
-- Before typing: one line of examples ("Try: celtics, standings, cup bracket, notes") in place of the four sections.
-- Team entries read "Boston Celtics · Calendar" and "Boston Celtics · List".
-- Tests: unit for the entries' labels; e2e: the empty search shows the examples line.
-
 ### CK-134 — Export / Import notes move into Options
 **In short:** "Export notes" and "Import notes" leave the Slate's notes line and sit in the Options menu.
 **Batch:** F

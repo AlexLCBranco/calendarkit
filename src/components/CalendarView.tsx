@@ -46,7 +46,7 @@ import { StandingsDestination, type StandingsApi } from './StandingsDestination'
 import { GoAnywhere, OptionsIcon, Sections } from './Header';
 import { PopoverButton } from './Popover';
 import { sectionsShown, setHideCupTab, useHideCupTab } from './cupTab';
-import { entry, SECTIONS, type SearchEntry, type Section } from './nav';
+import { entry, SECTIONS, teamEntries, type SearchEntry, type Section } from './nav';
 import { cupTabs, CUP_SEASONS } from './CupDestination';
 import { SET_OPTIONS, type StandingsSet } from './standingsSets';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
@@ -502,9 +502,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     const out: SearchEntry[] = SECTIONS.filter(([d]) => shown.current.slateFits || d === 'schedule').map(([d, label, tip]) => entry(label, 'Section', tip + (d === 'slate' ? (PRIVATE_SITE ? ' cards notes odds' : ' cards notes') : ''), go(() => goSectionRef.current(d)), 0));
     for (const [layout, label] of [['list', 'List'], ['calendar', 'Calendar']] as const) out.push(entry(`All teams · ${label}`, 'Schedule', 'league every team', go(() => update({ mode: 'league', layout })), 1));
     for (const t of TEAMS) {
-      const words = `${t.tricode} ${t.conference} ${t.division}`;
-      out.push(entry(fullName(t), 'Team', `${words} calendar`, go(() => openTeamRef.current(t.id, 'calendar')), 1));
-      out.push(entry(`${fullName(t)} · List`, 'Team', words, go(() => openTeamRef.current(t.id, 'list')), 2));
+      out.push(...teamEntries(fullName(t), `${t.tricode} ${t.conference} ${t.division}`, (view) => openTeamRef.current(t.id, view)));
     }
     if (shown.current.slateFits) {
       out.push(entry('Notes', 'Slate', 'all my notes pre live post written', go(() => openAllNotesRef.current()), 1));

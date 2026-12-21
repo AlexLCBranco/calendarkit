@@ -3,18 +3,26 @@
 import { describe, expect, it } from 'vitest';
 import history from '../src/data/cupHistory.json';
 import { CUP_SEASONS } from '../src/components/CupDestination';
-import { entry, fold, searchFind } from '../src/components/nav';
+import { entry, fold, searchFind, teamEntries } from '../src/components/nav';
 
 const noop = () => {};
-const E = [entry('Schedule', 'Place', '', noop, 0), entry('Boston Celtics', 'Team', 'BOS East Atlantic', noop, 1), entry('Boston Celtics · List', 'Team', 'BOS', noop, 2), entry('Montréal', 'Team', '', noop, 1), entry('NBA Cup 2024', 'Cup history', '', noop, 2)];
+const E = [entry('Schedule', 'Place', '', noop, 0), ...teamEntries('Boston Celtics', 'BOS East Atlantic', noop), entry('Montréal', 'Team', '', noop, 1), entry('NBA Cup 2024', 'Cup history', '', noop, 2)];
 const find = (q: string) => searchFind(E, q).map((e) => e.label);
 
 describe('searchFind', () => {
-  it('nothing typed: the rank-0 entries', () => expect(find('  ')).toEqual(['Schedule']));
-  it('every word, any order, the shorter label first', () => {
-    expect(find('celtics boston')).toEqual(['Boston Celtics', 'Boston Celtics · List']);
+  it('nothing typed: no entries (the box shows examples)', () => expect(find('  ')).toEqual([]));
+  it("CK-133: a team's two entries say which page each opens, and open it; the Calendar first", () => {
+    const opened: string[] = [];
+    const es = teamEntries('Boston Celtics', 'BOS East Atlantic', (v) => opened.push(v));
+    expect(es.map((e) => e.label)).toEqual(['Boston Celtics · Calendar', 'Boston Celtics · List']);
+    es.forEach((e) => e.go());
+    expect(opened).toEqual(['calendar', 'list']);
+    expect(find('bos')).toEqual(['Boston Celtics · Calendar', 'Boston Celtics · List']);
+  });
+  it('every word, any order, the Calendar before the List', () => {
+    expect(find('celtics boston')).toEqual(['Boston Celtics · Calendar', 'Boston Celtics · List']);
     expect(find('list bos')).toEqual(['Boston Celtics · List']);
-    expect(find('atlantic')).toEqual(['Boston Celtics']);
+    expect(find('atlantic calendar')).toEqual(['Boston Celtics · Calendar']);
   });
   it('accents and case ignored', () => {
     expect(fold('Montréal')).toBe('montreal');

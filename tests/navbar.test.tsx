@@ -11,6 +11,7 @@ import { data } from './feed';
 import { clearScope, goTo, pickScope, scopeTeam } from './nav';
 import { TEAM } from './synthetic';
 import { setHideCupTab } from '../src/components/cupTab';
+import { SEARCH_EXAMPLES } from '../src/components/nav';
 
 afterEach(cleanup);
 
@@ -102,6 +103,7 @@ describe('top bar, global controls', () => {
       expect(localStorage.getItem('ck:hidecup:v1')).toBe('on');
       // Go anywhere still has the Cup, and opening it shows its tab, lit, until you go elsewhere
       fireEvent.click(screen.getByTestId('go-anywhere'));
+      fireEvent.change(screen.getByTestId('go-input'), { target: { value: 'cup' } });
       expect(screen.getAllByTestId('go-item').map((i) => i.firstChild!.textContent)).toContain('Cup');
       fireEvent.click(screen.getAllByTestId('go-item').find((i) => i.firstChild!.textContent === 'Cup')!);
       await screen.findByTestId('cup');
@@ -312,12 +314,18 @@ describe('the pinned header: the two rows and Go anywhere', () => {
       return screen.queryAllByTestId('go-item').map((i) => i.firstChild!.textContent);
     };
     const enter = () => fireEvent.keyDown(screen.getByTestId('go-input'), { key: 'Enter' });
-    // nothing typed: the sections
+    // nothing typed: one line of examples, no entries; Enter goes nowhere; every example finds something
     fireEvent.click(screen.getByTestId('go-anywhere'));
-    expect(screen.getAllByTestId('go-item').map((i) => i.firstChild!.textContent)).toEqual(['Slate', 'Schedule', 'Cup', 'Standings']);
+    expect(screen.getByTestId('go-examples').textContent).toBe('Try: celtics, standings, cup bracket, notes');
+    expect(screen.queryAllByTestId('go-item')).toEqual([]);
+    expect(screen.getByTestId('go-dialog').textContent).not.toContain('Nothing matches');
+    enter();
+    expect(screen.queryByTestId('go-dialog')).not.toBeNull();
+    expect(SEARCH_EXAMPLES.map((x) => search(x)[0])).toEqual(['Boston Celtics · Calendar', 'Standings', 'NBA Cup · Bracket', 'Notes']);
+    expect(screen.queryByTestId('go-examples')).toBeNull();
     fireEvent.keyDown(screen.getByTestId('go-input'), { key: 'Escape' });
     expect(screen.queryByTestId('go-dialog')).toBeNull();
-    expect(search('mia')[0]).toBe('Miami Heat');
+    expect(search('mia')[0]).toBe('Miami Heat · Calendar');
     enter();
     expect(screen.queryByTestId('go-dialog')).toBeNull();
     expect(scopeTeam()).toBe(TEAM.MIA);
