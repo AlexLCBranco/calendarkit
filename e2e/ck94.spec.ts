@@ -7,8 +7,24 @@ import { APP } from './app';
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths'));
 
+const TODAY = '2026-12-16';
+type RawGame = { gameDateEst: string; gameStatus: number; gameStatusText: string; homeTeam: { score: number }; awayTeam: { score: number } };
+
 async function open(page: Page) {
-  await page.clock.setFixedTime(new Date('2026-12-16T15:00:00Z'));
+  // the served schedule as it stood on TODAY: the daily update keeps adding results, and once a team's last game of the
+  // 14 days is final no row to come is left on its side
+  await page.route('**/data/schedule.json', async (route) => {
+    const raw = await (await route.fetch()).json();
+    for (const d of raw.leagueSchedule.gameDates as { games: RawGame[] }[])
+      for (const g of d.games) {
+        if (g.gameDateEst.slice(0, 10) < TODAY) continue;
+        g.gameStatus = 1;
+        g.gameStatusText = '7:00 pm ET';
+        g.homeTeam.score = g.awayTeam.score = 0;
+      }
+    await route.fulfill({ json: raw });
+  });
+  await page.clock.setFixedTime(new Date(`${TODAY}T15:00:00Z`));
   await page.goto(`${APP}?view=matchup&game=0022600368&layout=list`);
   await expect(page.getByTestId('matchup-lists')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
