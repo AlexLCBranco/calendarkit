@@ -2,6 +2,15 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-22 — Batch G: CK-135
+Built: CK-135 (v1.185.0). Left of Batch G: CK-136, CK-137 and CK-138, nothing started. The session had been summarised once, so by the batch rule it stopped after the item in hand.
+What changed: every game reads away team first ("DET @ BOS", "N" on a neutral court) and "vs" is gone, hover texts included, on both sites. A small square or chip shows the opponent alone at home ("NOP") and "@ BKN" away.
+Choices made without asking: pop-ups with room (the streak list, the travel text under the map) write both teams; in a team's List the tiredness marks now sit on each team's own side, so they swap sides with home and away; the Playoff race's next games already use the short form, which CK-157 also asks for. The Cup squares, day strips and streak pop-up are shared with the gauntlet, which changes when it next takes this version.
+Checks: 1252 unit tests, lint, types, both builds, the private-content scan and the public site's 71 browser tests pass. The private site's browser suite ran whole: 8 tests failed, 7 of them only under load (they pass alone), and one compared with an old picture of the Slate that still had "vs"; that test now expects the change.
+Speed check: failed twice while another session's gauntlet tests were using the PC. New and previous version were then run in turn, three rounds each, still with some of that load: loading and Team List scrolling are in the same range, and the new version passed all four repeated tests in the last round. The previous version's view-switching test gave no numbers, so that one has no comparison; the new version was inside its limits in all three rounds.
+Failed on the way: a rename also changed a field of the NBA's schedule file (gameLabel) by mistake; put back before the commit. The first speed run on the previous version gave nothing (the test skips itself there) and was redone.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: the rest of Batch G, then Batches H to X. To test by hand: nothing.
+
 ## 2026-12-21 — Batch F: CK-133, CK-134
 Built: CK-133 (v1.183.0) and CK-134 (v1.184.0). Batch F is complete (CK-132 shipped earlier today).
 CK-133: the empty search box shows "Try: celtics, standings, cup bracket, notes" instead of the four tabs; a team gives "Boston Celtics · Calendar" and "Boston Celtics · List", the Calendar first.
