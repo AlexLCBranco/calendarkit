@@ -354,12 +354,11 @@ Owner, 2026-12-22: "if i click the day of the cell in this case the 23 i would b
 - Back (the ← arrow) returns to the team's calendar where it was.
 - Tests: e2e: on a team's month, click "23": the page is All teams › List on Dec 23; ← returns to the team's month.
 
-## Held (needs the owner's "go"; never built from "build the backlog")
-
 ### CK-167 — Right-click works everywhere
 **In short:** A right-click on anything on the site (a game, a team, a day, a note, the page) opens that thing's own short menu.
-**Sites:** private first
-Owner, 2026-12-22: "right click has to work everywhere on calendarkit lets make a list on what should be in it". Held: the list below is Claude chat's proposal and waits for his changes and his "go". Today the site has no right-click of its own (the browser's menu opens).
+**Batch:** V
+**Sites:** private only
+Owner, 2026-12-22: "right click has to work everywhere on calendarkit lets make a list on what should be in it". The list below is Claude chat's proposal; owner, 2026-12-22: "ok to ur suggestions". Today the site has no right-click of its own (the browser's menu opens).
 - One menu piece for the whole site; it opens at the pointer, closes on a click away, Escape, a scroll or a page change; never two at once. Shift + right-click gives the browser's own menu.
 - A game (Slate card, list row, calendar cell, standings or Cup square): Open in Hoops Junkie · Hoop Rotations · NBA.com (CK-165's links) · Both teams' schedules (the two-schedules page) · Copy as image · Copy the game as text · Watch marks (eyes: live / later / seen, stay away) · Add or edit the note.
 - A team (name, logo, tricode, a standings row): Open its Calendar · Open its List · Standings on this team · Open in a new tab.
@@ -369,3 +368,14 @@ Owner, 2026-12-22: "right click has to work everywhere on calendarkit lets make 
 - Empty page: Back · Forward · Today · Copy this view as image.
 - An entry only shows where it does something (no Hoop Rotations before tip-off; private-only entries never on the public site).
 - Tests: e2e per kind of thing: the menu opens at the pointer with its entries, each entry does what a left-click path already does, the browser's menu does not open; closes on click away, Escape, scroll and page change.
+
+### CK-168 — A road trip's pop-up shows its route on a small map
+**In short:** The pop-up of a Road trip tag gets a small map with the trip drawn on it and the miles of each leg.
+**Batch:** W
+**Sites:** private only
+From I-25. Owner, 2026-12-22: "i think showing the map with the roadtrip somewhere makes sense i just dont know how or where gimme some suggestions"; to chat's pick (a small map inside the run pop-up, on top of the stretch route CK-151 and CK-152 already plan): "ok".
+- The pop-up of a run tag ("Road trip · game 1 of 3 · Wed, Dec 23 – Sun, Dec 27 · Orlando → Atlanta → Miami", `src/data/runs.ts`, `RunLabel`) gets a small map beside or under its cells: the cities of the trip as dots with their tricodes, the legs as lines in order from the city the team leaves, the miles on each leg (or km, by the site's distance switch), the game the pop-up was opened from marked.
+- Reuse the site's map drawing and its distances; nothing new is fetched. The pop-up must open as fast as today.
+- A Homestand's pop-up gets no map (nothing travels).
+- The pop-up never leaves the screen: near an edge it flips, as today.
+- Tests: e2e: hover a Road trip tag: the pop-up holds a map with one dot per city of the trip and one line per leg, each with a distance; a Homestand's pop-up has no map.
