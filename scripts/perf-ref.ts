@@ -7,6 +7,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { loadEnv } from 'vite';
+import { PRIVATE_KEY_ENV } from './site';
 
 const git = (...args: string[]) => execFileSync('git', args, { stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
 
@@ -32,8 +34,11 @@ export function buildPerfRef(commit: string): string {
   rmSync(src, { recursive: true, force: true });
   git('worktree', 'prune');
   git('worktree', 'add', '--detach', src, commit);
+  // the private site's key (CK-120): `.env.local` isn't in the worktree, and without the key a commit from v1.174.0 on
+  // builds the public site, which has no logos to compare
+  const key = process.env[PRIVATE_KEY_ENV] ?? loadEnv('production', process.cwd(), 'CK_')[PRIVATE_KEY_ENV];
   try {
-    execFileSync(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'warn'], { cwd: src, stdio: 'inherit' });
+    execFileSync(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'warn'], { cwd: src, stdio: 'inherit', env: { ...process.env, ...(key && { [PRIVATE_KEY_ENV]: key }) } });
   } finally {
     git('worktree', 'remove', '--force', src);
   }
