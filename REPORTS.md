@@ -11,6 +11,7 @@ Choices made without asking: the hover on a time has no comma after the weekday 
 Checks: 1288 unit tests, lint, types, both builds, the private-content scan, the public site's 71 browser tests and the private site's whole browser suite pass.
 Speed check: 6 of 7 passed; the page-load one was over its limit (460 ms, limit 403). Measured in turn against v1.185.0, three rounds: this version was as fast or faster in every round but for 1 ms once, and the slow third round failed for both, so it is this PC and not the change.
 Failed on the way: the Slate's picture comparison, because the earlier build it compares with was made without the private key and had no logos; fixed in the test tool, and the Slate is identical. One map-hover test missed its limit by 1 ms once and passed in the full run.
+After the push (v1.188.1): GitHub's browser tests failed, although all had passed on this PC. The new date was up to 0.6 px wider than the column CK-137 gave it, so a few Team List rows sat a hair to the right. The column is wider now, with a test that fails on the old width. A public-site test that sometimes failed on GitHub (it read a badge while the list was being redrawn) is fixed too.
 Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches H to Y. To test by hand: nothing.
 
 ## 2026-12-22 — Batch G: CK-135

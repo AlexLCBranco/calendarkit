@@ -15,8 +15,10 @@ const clear = /rgba\(0, 0, 0, 0\)|transparent/;
 
 test.use({ viewport: { width: 1900, height: 870 } });
 
-/** Both badges are there and drawn right; none is cut off, wider than its box, or over the next mark. */
-async function check(page: Page, badge: string) {
+/** Both badges are there and drawn right; none is cut off, wider than its box, or over the next mark. Read again while
+ *  the list is still being redrawn: a badge replaced in the middle of the reading has no colour (red on GitHub, 2026-12-22). */
+const check = (page: Page, badge: string) => expect(() => read(page, badge)).toPass({ timeout: 10_000 });
+async function read(page: Page, badge: string) {
   const all = page.locator(badge);
   await expect(all.first()).toBeVisible();
   const seen = await all.evaluateAll((els) =>

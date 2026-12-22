@@ -73,6 +73,28 @@ const columns = (page: Page, rowSel: string, parts: string[]) =>
     { rowSel, parts },
   );
 
+// v1.188.1: the widest dates were a little wider than their column (6.2em), so those rows' marks moved. The
+// column keeps 1 px to spare for the widest date a season can have, whichever team is shown.
+test('the date column has 1 px to spare for the widest date', async ({ page }) => {
+  await open(page, SIZES[0]!, '?view=team&layout=list&team=LAL');
+  const spare = await page.locator('[data-testid="team-list"] .ck-card .ck-date').first().evaluate((el) => {
+    const column = parseFloat(getComputedStyle(el).minWidth);
+    const probe = el.cloneNode() as HTMLElement;
+    probe.style.cssText = 'min-width:0;position:absolute;white-space:nowrap';
+    el.parentElement!.append(probe);
+    let widest = 0;
+    for (const d of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
+      for (const m of ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']) {
+        probe.textContent = `${d}, ${m} 28`;
+        widest = Math.max(widest, probe.getBoundingClientRect().width);
+      }
+    probe.remove();
+    return { column, widest, spare: column - widest };
+  });
+  expect(spare.widest).toBeGreaterThan(50);
+  expect(spare.spare, JSON.stringify(spare)).toBeGreaterThanOrEqual(1);
+});
+
 for (const size of SIZES) {
   test(`Team List ${size.width}×${size.height}: team + opponent components at one x on every row`, async ({ page }) => {
     for (const team of ['LAL', 'ORL']) {

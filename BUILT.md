@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-22
+- Team List: every row lines up again (v1.188.1)
+  The new, longer dates were up to 0.6 px wider than their column, so a few rows sat a hair to the right; the column is now wide enough for any date. On both sites.
 - CK-138 — The date picker reads as a calendar (v1.188.0)
   In every date picker the big number is the date, with "8 gms" (or the opponent) small under it; a Cup round or holiday is an orange dot with its name on hover, the picked day is filled, and the picker is about 40% shorter. On both sites.
 - CK-137 — One date format: "Sun, Dec 20" (v1.187.0)
@@ -15,6 +17,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   Every game reads the away team first ("DET @ BOS", "N" on a neutral court), with your team's letters marked; a small square or chip shows the opponent alone at home ("NOP") and "@ BKN" away. On both sites.
 
 ### Internal
+- The public site's back-to-back badge test no longer fails when the list redraws while it is being read (v1.188.1)
 - The Slate's picture comparison now compares with v1.187.0 (v1.188.0)
   The Slate changed on purpose (no "vs", no "(+1)", the new date); the earlier build it compares with is now made as the private site, with its logos.
 - The live weather check is skipped when the weather service gives no answer (v1.184.1)
