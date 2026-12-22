@@ -379,3 +379,17 @@ From I-25. Owner, 2026-12-22: "i think showing the map with the roadtrip somewhe
 - A Homestand's pop-up gets no map (nothing travels).
 - The pop-up never leaves the screen: near an edge it flips, as today.
 - Tests: e2e: hover a Road trip tag: the pop-up holds a map with one dot per city of the trip and one line per leg, each with a distance; a Homestand's pop-up has no map.
+
+### CK-169 — Public site: calendar cells with the two teams stacked, the "@" in its own column
+**In short:** On Hoops Calendar a game cell shows the away team on one line and the home team under it, with the "@" alone in a first column so the two logos and names line up.
+**Batch:** X
+**Sites:** public only
+From I-26. Owner, 2026-12-22, after a sketch in chat at the cell's real width: "ok lets build it on the public version but like names have to be aligned so the @ is placed like alone in a column", with a picture of the sketch where "UTA" (no "@") started left of "NYK" (after "@").
+- A team's calendar cell (Month, and the week and stretch cells that use the same card), public build only; the private site keeps today's cell. Three lines instead of four:
+  - line 1: time (or "Final"), then the chips that sit there today (season series, OT, TV);
+  - line 2: away team: empty "@" slot · logo · tricode · score (once played) · its streak and chips;
+  - line 3: home team: "@" · logo · tricode · score · its streak and chips.
+- Columns, the same on both lines: the "@" slot has one fixed width (empty on the away line), so the two logos sit under each other, the two tricodes start at the same place, and the two scores are right-aligned in one column. Chips start after the score column, at the same place on both lines.
+- The open team's tricode keeps its underline (CK-81). A neutral-court game has "N" in the slot (CK-69). The two separate logo lines of today's cell go away: their streak and chips are now on the team's own line.
+- The text size of the names does not shrink. Measured in the sketch: a played game's line with a streak and two long chips ("L4 · 2/2 · AA · 3in4 · 3rd") is wider than a 262px cell. Chat's rule, NOT confirmed by the owner: chips that do not fit are left out of the line, last one first, and a small "+1" at the line's end shows them on hover; nothing wraps to a fourth line and nothing is cut by the cell's edge. Show the owner the fullest cell of the season in the report.
+- Tests: e2e (public): in a game cell the two logos share a left edge, the two tricodes share a left edge, the "@" is left of the home logo and nothing is at that place on the away line; no cell has more than three lines; no chip crosses the cell's edge on the month with the season's fullest cell; the private build's cell is unchanged.
