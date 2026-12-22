@@ -207,19 +207,20 @@ describe('time groups', () => {
         const groups = [...cellOf(el.container, date).querySelectorAll('.ck-tgroup')];
         const labels = groups.map((g) => g.querySelector('.ck-tlabel')!.textContent);
         expect(new Set(labels).size, date).toBe(labels.length);
-        expect(labels, date).toEqual([...new Set(realData.byDate.get(date)!.map((g) => tipoff(g, tz).label))]);
+        expect(labels, date).toEqual([...new Set(realData.byDate.get(date)!.map((g) => tipoff(g, tz).time))]);
         for (const grp of groups) {
           const label = grp.querySelector('.ck-tlabel')!.textContent;
-          for (const li of grp.querySelectorAll('[data-game-id]')) expect(tipoff(realData.games.find((x) => x.gameId === li.getAttribute('data-game-id'))!, tz).label).toBe(label);
+          for (const li of grp.querySelectorAll('[data-game-id]')) expect(tipoff(realData.games.find((x) => x.gameId === li.getAttribute('data-game-id'))!, tz).time).toBe(label);
         }
       }
     });
   }
 
-  it('after-midnight games are labelled with (+1) and stay on their NBA date', () => {
+  it('after-midnight games are labelled with the time alone and stay on their NBA date', () => {
     const el = openWeek(realData, '2026-11-02', WIDE, 'America/Sao_Paulo');
-    const labels = [...cellOf(el.container, '2026-11-02').querySelectorAll('.ck-tlabel')].map((l) => l.textContent);
-    expect(labels.at(-1)).toMatch(/^00:\d\d \(\+1\)$/);
+    const last = [...cellOf(el.container, '2026-11-02').querySelectorAll('.ck-tlabel')].at(-1)!;
+    expect(last.textContent).toMatch(/^00:\d\d$/);
+    expect(last.querySelector('[title]')!.getAttribute('title')).toBe(`Tue Nov 3, ${last.textContent}`);
   });
 
   it('TBD-time games are grouped under "TBD", after the timed groups', () => {

@@ -199,7 +199,7 @@ measurement; open it only when a question needs the backstory.
   **League Calendar**: week view, 1 or 2 weeks. **Slate**: a day of games as cards with a note box per game.
   **Team List**: one calendar month, records / streaks / scores, rest rows, the travel map (1920); no day strip
   (date picker, ‹ › game, Today, load more). **Team Calendar**: month grid or 1–2 week spans; no lines between cells.
-- Game info everywhere: local tip-off ((+1) past local midnight, TBD), national TV (NBA TV excluded), Cup / play-in /
+- Game info everywhere: local tip-off (its full local date on hover; TBD), national TV (NBA TV excluded), Cup / play-in /
   playoff tags, final scores, back-to-backs and 3-in-4 (Fatigue component), rest badge (2 days quiet, ≥ 3 days strong),
   season-series chip and popup, streaks (`StreakChip`: one element, colours and popup everywhere), moneyline odds on the Slate.
 - **Click rule**: game things (matchup, score, Cup square, series square, ↗) open the game's hoopsjunkie page in a new

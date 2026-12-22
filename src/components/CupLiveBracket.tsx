@@ -15,6 +15,7 @@ import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { GameLink } from '../slate/links';
 import { LiveLabel, useLive } from '../slate/live';
+import { TipTime } from '../slate/parts';
 import { TeamLink } from '../slate/teamLink';
 import { HostTag } from '../slate/VenueMarker';
 import { triBadge } from '../gate';
@@ -192,7 +193,13 @@ function Match({ m, live, now, next, from, gameLink, timeZone }: { m: LiveMatch;
   const state: MatchState = m.winner !== undefined ? 'final' : live ? 'live' : set ? 'upcoming' : 'tbd';
   const url = g && set && gameLink ? gameLink(g) : undefined;
   const t = g && tipoff(g, timeZone);
-  const when = g ? `${ROUND[m.round]} · ${fmtDay(g.dateEt)}${t && !t.tbd ? ` · ${t.label}` : ''}` : ROUND[m.round];
+  const when = (
+    <>
+      {ROUND[m.round]}
+      {g && ` · ${fmtDay(g.dateEt)}`}
+      {t && !t.tbd && <> · <TipTime tip={t} /></>}
+    </>
+  );
   const liveScore = (s: LiveSide) => (live && g ? (g.homeTeam.teamId === s.teamId ? live.home : live.away) : undefined);
   const status =
     state === 'final' ? (

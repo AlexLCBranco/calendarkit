@@ -80,7 +80,7 @@ function rowTip(data: CalendarData, g: ScheduleGame, timeZone?: string) {
   const stage = g.isCupGroupGame ? `Group play · ${groupShort(g.gameSubLabel)}` : cupTag(g);
   return [
     `${fmtDate(g.dateEt, { weekday: 'short', month: 'short', day: 'numeric' })} · ${away} @ ${home} · ${stage}`,
-    r ? `Final: ${away} ${r.score}, ${home} ${r.oppScore}${ot ? ` (${ot})` : ''}` : tip.tbd ? 'Tip-off: TBD' : `Tip-off: ${tip.label}`,
+    r ? `Final: ${away} ${r.score}, ${home} ${r.oppScore}${ot ? ` (${ot})` : ''}` : tip.tbd ? 'Tip-off: TBD' : `Tip-off: ${tip.full}`,
     groupNumberLine(data, g),
     seriesLine(data, g),
     tv.length ? `US national TV: ${tv.join(' · ')}` : undefined,

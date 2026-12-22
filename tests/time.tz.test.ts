@@ -22,22 +22,23 @@ describe('tip-off across the Nov 1, 2026 DST change', () => {
     { what: 'Sat Oct 31, 10:30 pm EDT', date: '2026-10-31', utc: '2026-11-01T02:30:00Z', want: { 'America/New_York': '22:30', 'America/Sao_Paulo': '23:30' } },
     { what: 'Sun Nov 1, 6 pm EST (first evening after the change)', date: '2026-11-01', utc: '2026-11-01T23:00:00Z', want: { 'America/New_York': '18:00', 'America/Sao_Paulo': '20:00' } },
     { what: 'Mon Nov 2, 7:30 pm EST', date: '2026-11-02', utc: '2026-11-03T00:30:00Z', want: { 'America/New_York': '19:30', 'America/Sao_Paulo': '21:30' } },
-    { what: 'Mon Nov 2, 10:30 pm EST', date: '2026-11-02', utc: '2026-11-03T03:30:00Z', want: { 'America/New_York': '22:30', 'America/Sao_Paulo': '00:30 (+1)' } },
+    { what: 'Mon Nov 2, 10:30 pm EST', date: '2026-11-02', utc: '2026-11-03T03:30:00Z', want: { 'America/New_York': '22:30', 'America/Sao_Paulo': '00:30' } },
     { what: 'Mar 14, 2027 (DST starts), 7:30 pm EDT', date: '2027-03-14', utc: '2027-03-14T23:30:00Z', want: { 'America/New_York': '19:30', 'America/Sao_Paulo': '20:30' } },
   ];
   for (const c of cases) {
-    it(c.what, () => expect(tipoff(game({ date: c.date, utc: c.utc })).label).toBe(pick(c.want)));
+    it(c.what, () => expect(tipoff(game({ date: c.date, utc: c.utc })).time).toBe(pick(c.want)));
   }
 });
 
 describe('day grouping by NBA game date', () => {
-  it('a game tipping after local midnight stays on its NBA date and gets the +1 marker', () => {
+  it('a game tipping after local midnight stays on its NBA date ; its hover has the local date', () => {
     const late = game({ date: '2026-11-02', utc: '2026-11-03T03:30:00Z' });
     const next = game({ date: '2026-11-03', utc: '2026-11-04T00:00:00Z' });
     const d = dataOf([late, next]);
     expect(d.byDate.get('2026-11-02')!.map((g) => g.gameId)).toEqual([late.gameId]);
     expect(d.byDate.get('2026-11-03')!.map((g) => g.gameId)).toEqual([next.gameId]);
     expect(tipoff(late).dayOffset).toBe(pick({ 'America/New_York': 0, 'America/Sao_Paulo': 1 }));
+    expect(tipoff(late).full).toBe(pick({ 'America/New_York': 'Mon Nov 2, 22:30', 'America/Sao_Paulo': 'Tue Nov 3, 00:30' }));
   });
 
   it('real feed: every late game stays on its ET date; +1 only where the local day differs', () => {
@@ -49,7 +50,8 @@ describe('day grouping by NBA game date', () => {
       if (zone === 'America/New_York') expect(t.dayOffset, g.gameId).toBe(0);
       if (t.dayOffset) {
         plusOne++;
-        expect(t.label).toMatch(/^\d\d:\d\d \(\+1\)$/);
+        expect(t.time).toMatch(/^\d\d:\d\d$/);
+        expect(t.label).toBe(t.full);
       }
     }
     if (zone === 'America/Sao_Paulo') expect(plusOne).toBeGreaterThan(10);

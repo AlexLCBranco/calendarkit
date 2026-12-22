@@ -18,8 +18,8 @@ rewrites (`/calendar`, `/calendar/`, `/calendar/:path+` → calendarkit-brown.ve
   memory; every widget of the page shares the one promise). Parse errors reject; call it again to retry.
 - `date: string` — the NBA game date, `YYYY-MM-DD` (US Eastern date, the feed's `gameDateEst`). A date without games
   renders "No games."
-- `timeZone?: string` — IANA zone for the tip-off times (default: the browser's). A game after local midnight shows
-  "(+1)".
+- `timeZone?: string` — IANA zone for the tip-off times (default: the browser's). The time's hover gives the full
+  local date and time ("Mon Dec 21, 00:30"); a game after local midnight has no other mark (CK-136).
 - `notes?: SlateNotes` — the notes store (below). Leave it out for info-only cards (no note boxes).
 - `width?: number` — the CSS width the grid fills (default 1840); decides one or two columns.
 - `gameLink?: GameLink` — pass `hoopsjunkieLink` for the "↗" icon after each time (opens the game's hoopsjunkie.io
@@ -149,7 +149,7 @@ inside it. `SLATEKIT_API` stays 1. Try it: `/calendar/slate.html?date=2026-11-16
 A count before the arrow (gauntlet GT-76): the arrow is the button's own child (`svg.ck-game-menu-icon`), so
 `.ck-game-menu[…]::before { content: "3" }` draws the count left of it. The box grows to the left, its right edge stays
 1 px from the logo and no card, row or logo moves. It grows over the strip's first line: there is free room after
-"19:30", none after "00:30 (+1)".
+the time ("00:30 (+1)" had none, until CK-136 took the "(+1)" away).
 
 ## Countdown to the first game (v1.94.0, CK-22; removed in v1.165.0, CK-114)
 

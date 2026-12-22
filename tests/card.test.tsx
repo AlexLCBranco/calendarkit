@@ -21,7 +21,7 @@ describe('GameCard', () => {
     expect(screen.getByRole('article').textContent).toMatch(/NYK @ BOS/);
     cleanup();
     render(<GameCard game={future} teamId={TEAM.BOS} now={NOW} timeZone="UTC" />);
-    expect(screen.getByRole('article').textContent).toBe('00:30 (+1)NYK');
+    expect(screen.getByRole('article').textContent).toBe('00:30NYK');
     cleanup();
     render(<GameCard game={future} teamId={TEAM.NYK} now={NOW} timeZone="UTC" />);
     expect(screen.getByRole('article').textContent).toMatch(/@ BOS/);
@@ -36,11 +36,12 @@ describe('GameCard', () => {
     expect(card(el).textContent).not.toMatch(/\d{2}:\d{2}/);
   });
 
-  it('shows tip-off with a (+1) marker when it falls on the next local day', () => {
+  it('a tip-off past local midnight is the time alone, its full local date on hover (CK-136)', () => {
     // 22:30 ET on Nov 5 = 03:30Z Nov 6.
     const late = game({ date: '2026-11-05', utc: '2026-11-06T03:30:00Z' });
     render(<GameCard game={late} now={NOW} timeZone="America/Sao_Paulo" />);
-    expect(screen.getByTestId('tipoff').textContent).toBe('00:30 (+1)');
+    expect(screen.getByTestId('tipoff').textContent).toBe('00:30');
+    expect(screen.getByTestId('tipoff').querySelector('[title]')!.getAttribute('title')).toBe('Fri Nov 6, 00:30');
     cleanup();
     render(<GameCard game={late} now={NOW} timeZone="America/Los_Angeles" />);
     expect(screen.getByTestId('tipoff').textContent).toBe('19:30');

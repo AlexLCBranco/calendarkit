@@ -27,16 +27,12 @@ export function TeamLogo({ team, link = true, beside }: { team: ScheduleGame['ho
 }
 
 /**
- * Tip-off time, the same on every day, today included (a countdown "in 2h 35m" on today's games
+ * Tip-off time ("00:00" past midnight too, no "(+1)": CK-136), its full local date and time on hover. The same on every
+ * day, today included (a countdown "in 2h 35m" on today's games
  * was dropped for now, on purpose — docs/HISTORY.md).
  */
 export function TipTime({ tip }: { tip: Tipoff }) {
-  return (
-    <>
-      {tip.time}
-      {tip.dayOffset !== 0 && <span className="ck-dayoff" title="Local calendar day after the NBA game date">{` (${tip.dayOffset > 0 ? '+' : ''}${tip.dayOffset})`}</span>}
-    </>
-  );
+  return tip.tbd ? <>{tip.time}</> : <span title={tip.full}>{tip.time}</span>;
 }
 
 /**

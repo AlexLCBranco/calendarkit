@@ -146,24 +146,30 @@ export function nbaToday(ms: number, timeZone?: string): string {
   return Number(part('hour')) < DAY_TURNS_AT ? addDays(date, -1) : date;
 }
 
+const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 export interface Tipoff {
   tbd: boolean;
   /** "19:30", or "TBD". */
   time: string;
   /** Local calendar day of tip-off minus the game's NBA (ET) date: usually 0, +1 for late games east of ET. */
   dayOffset: number;
-  /** What the card shows: "19:30", "00:30 (+1)" or "TBD". */
+  /** The full local date and time, for the time's hover: "Mon Dec 21, 00:30" (CK-136); "TBD". */
+  full: string;
+  /** For tooltips and labels that already say the NBA date: `time`, or `full` when tip-off is on another local day. */
   label: string;
 }
 
 /** Tip-off in the local time zone, from the real UTC start (never the ET strings). */
 export function tipoff(g: ScheduleGame, timeZone?: string): Tipoff {
-  if (!g.startTimeUtc) return { tbd: true, time: 'TBD', dayOffset: 0, label: 'TBD' };
+  if (!g.startTimeUtc) return { tbd: true, time: 'TBD', dayOffset: 0, full: 'TBD', label: 'TBD' };
   const ms = Date.parse(g.startTimeUtc);
   const time = dateFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms);
-  const dayOffset = daysBetween(g.dateEt, localDate(ms, timeZone));
-  const label = dayOffset ? `${time} (${dayOffset > 0 ? '+' : ''}${dayOffset})` : time;
-  return { tbd: false, time, dayOffset, label };
+  const local = localDate(ms, timeZone);
+  const dayOffset = daysBetween(g.dateEt, local);
+  const full = `${WEEKDAY[weekday(local)]} ${MONTH[Number(local.slice(5, 7)) - 1]} ${Number(local.slice(8))}, ${time}`;
+  return { tbd: false, time, dayOffset, full, label: dayOffset ? full : time };
 }
 
 /**

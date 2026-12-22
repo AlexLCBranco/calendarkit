@@ -244,10 +244,12 @@ describe('team list', () => {
     for (const i of imgs) expect(i.parentElement!.classList).toContain('ck-logo-backing');
   });
 
-  it('late tips show (+1); TBD shows TBD', () => {
+  it('late tips show the time alone, the date on hover (CK-136)', () => {
     const el = render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="America/Sao_Paulo" initial={{ mode: 'team', teamId: TEAM.LAL }} />);
     const late = lal.find((g) => g.homeTeam.teamId === TEAM.LAL && g.startTimeUtc && new Date(g.startTimeUtc).getUTCHours() >= 3)!;
-    expect(el.container.querySelector(`[data-game-id="${late.gameId}"] [data-testid="tipoff"]`)!.textContent).toMatch(/^\d\d:\d\d \(\+1\)$/);
+    const time = el.container.querySelector(`[data-game-id="${late.gameId}"] [data-testid="tipoff"]`)!;
+    expect(time.textContent).toMatch(/^0\d:\d\d$/);
+    expect(time.querySelector('[title]')!.getAttribute('title')).toMatch(new RegExp(`^\\w{3} \\w{3} \\d+, ${time.textContent}$`));
     // Cup knockout games: teams TBD, so they're in no team's list; time TBD is covered by the league list.
   });
 

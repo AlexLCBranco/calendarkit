@@ -465,7 +465,7 @@ test.describe('Cup schedule fits the window', () => {
           if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push(`cut off: ${e.className} "${e.textContent}"`);
         }
         const rows = [...view.querySelectorAll<HTMLElement>(row!)];
-        // a row's parts never stick out of it (the longest tricodes, 3-digit scores with "2OT", "00:00 (+1)", "Quarterfinal")
+        // a row's parts never stick out of it (the longest tricodes, 3-digit scores with "2OT", "00:00", "Quarterfinal")
         for (const r of rows) {
           const rb = r.getBoundingClientRect();
           const pb = (r.closest('.ck-cg-panel') ?? r).getBoundingClientRect();

@@ -63,16 +63,16 @@ export const WEEK_MIN_WIDTH = (() => {
   return w;
 })();
 
-export type TimeGroup = { label: string; games: ScheduleGame[] };
+export type TimeGroup = { label: string; /** the label's hover: the full local date and time */ full?: string; games: ScheduleGame[] };
 
-/** A day's games grouped by local tip-off label ("20:00", "00:30 (+1)", "TBD"), keeping tip-off order. */
+/** A day's games grouped by local tip-off time ("20:00", "00:30", "TBD"), keeping tip-off order. */
 export function timeGroups(games: ScheduleGame[], timeZone?: string): TimeGroup[] {
   const out: TimeGroup[] = [];
   for (const g of games) {
-    const label = tipoff(g, timeZone).label;
+    const { time: label, full, tbd } = tipoff(g, timeZone);
     const last = out.at(-1);
     if (last && last.label === label) last.games.push(g);
-    else out.push({ label, games: [g] });
+    else out.push({ label, ...(!tbd && { full }), games: [g] });
   }
   return out;
 }

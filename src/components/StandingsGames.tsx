@@ -7,6 +7,7 @@ import type { CellGamesKey } from '../data/standings';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { GameLink } from '../slate/links';
+import { TipTime } from '../slate/parts';
 
 /** The attribute a cell carries: "<teamId>:<cell>". */
 export const CELL_ATTR = 'data-st-games';
@@ -42,7 +43,7 @@ export function CellGamesList({ teamId, cell, title, games, gameLink, timeZone }
               <span className="ck-st-g-opp" {...neutralProps(g.isNeutral)}>
                 {matchupText(g)}
               </span>
-              <span className={`ck-st-g-res${r ? (r.win ? ' ck-st-good' : ' ck-st-bad') : ''}`}>{r ? `${r.win ? 'W' : 'L'} ${r.score}–${r.oppScore}${ot ? ` ${ot}` : ''}` : tipoff(g, timeZone).label}</span>
+              <span className={`ck-st-g-res${r ? (r.win ? ' ck-st-good' : ' ck-st-bad') : ''}`}>{r ? `${r.win ? 'W' : 'L'} ${r.score}–${r.oppScore}${ot ? ` ${ot}` : ''}` : <TipTime tip={tipoff(g, timeZone)} />}</span>
             </>
           );
           return (

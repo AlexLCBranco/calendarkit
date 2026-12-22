@@ -87,11 +87,6 @@
   padding: 1px 5px;
   white-space: nowrap;
 }
-.ck-slate-status .ck-dayoff {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--ck-muted);
-}
 /* the national TV pill (the calendar cells' "TV"): the networks in its tooltip */
 .ck-slate-tv-pill {
   display: inline-block;

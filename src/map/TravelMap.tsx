@@ -12,6 +12,7 @@ import { parseHover } from '../components/MapHover';
 import { useValue, type ValueStore } from '../components/valueStore';
 import { teamLabel, tipoff, type CalendarData } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
+import { TipTime } from '../slate/parts';
 import { TeamLink } from '../slate/teamLink';
 import { MAP_H, MAP_W } from './basemap';
 import { arc, arcPoint, Basemap, pct } from './draw';
@@ -549,7 +550,12 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
 
 // ---------------------------------------------------------------- the panel
 
-const when = (g: ScheduleGame, timeZone?: string) => `${rowDate(g.dateEt)} ${tipoff(g, timeZone).label}`;
+/** "Sun, Dec 20 20:00", the time with its full local date on hover. */
+const When = ({ g, timeZone }: { g: ScheduleGame; timeZone?: string }) => (
+  <>
+    {rowDate(g.dateEt)} <TipTime tip={tipoff(g, timeZone)} />
+  </>
+);
 
 /** "ORL @ BOS", away team first (CK-135), the opponent a team link. */
 function Opp({ g, teamId }: { g: ScheduleGame; teamId: number }) {
@@ -586,7 +592,7 @@ function LegRow({ kind, t, timeZone, unit, wx }: { kind: 'prev' | 'next'; t: Tea
     );
   return (
     <div className="ck-tv-row" data-leg={kind} data-rest={leg.rest} data-miles={leg.miles} data-tz={tzLabel(leg.tz)}>
-      {k} <Opp g={leg.game} teamId={t.teamId} /> · {when(leg.game, timeZone)} · {placeText(leg.loc)} → <b className="ck-tv-mi">{milesText(leg.miles, unit)}</b>
+      {k} <Opp g={leg.game} teamId={t.teamId} /> · <When g={leg.game} timeZone={timeZone} /> · {placeText(leg.loc)} → <b className="ck-tv-mi">{milesText(leg.miles, unit)}</b>
       {leg.stays ? ' (stayed)' : ''} · {restText(leg.rest)} · TZ {tzLabel(leg.tz)}
       <WxEnd wx={wx?.get(leg.game.gameId)} />
     </div>
@@ -608,7 +614,7 @@ function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle, unit, wx }: {
         <b>
           <TeamLink teamId={g.awayTeam.teamId}>{teamLabel(g.awayTeam)}</TeamLink> @ <TeamLink teamId={g.homeTeam.teamId}>{teamLabel(g.homeTeam)}</TeamLink>
         </b>{' '}
-        · {when(g, timeZone)} · {placed(tv.loc) ? `${tv.loc.arena.arena}, ${placeName(tv.loc.arena)}${tv.loc.kind === 'edge' ? ' (off this map)' : ''}` : `location unknown (${tv.loc.label})`}
+        · <When g={g} timeZone={timeZone} /> · {placed(tv.loc) ? `${tv.loc.arena.arena}, ${placeName(tv.loc.arena)}${tv.loc.kind === 'edge' ? ' (off this map)' : ''}` : `location unknown (${tv.loc.label})`}
         {pinned && (
           <span className="ck-tv-pin" data-testid="map-pinned">
             pinned · Esc to unpin
@@ -623,7 +629,7 @@ function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle, unit, wx }: {
           <div className="ck-tv-rows">
             <LegRow kind="prev" t={t} timeZone={timeZone} unit={unit} wx={wx} />
             <div className="ck-tv-row" data-leg="this">
-              <span className="ck-tv-k">this</span> <Opp g={g} teamId={t.teamId} /> · {when(g, timeZone)} · {placeText(tv.loc)}
+              <span className="ck-tv-k">this</span> <Opp g={g} teamId={t.teamId} /> · <When g={g} timeZone={timeZone} /> · {placeText(tv.loc)}
               {t.tif && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, t.tif.position)} ck-tv-chip`}>{t.tif.label}</span>}
               <WxEnd wx={wx?.get(g.gameId)} />
             </div>

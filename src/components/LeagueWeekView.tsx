@@ -213,7 +213,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
                   <div className="ck-mcol">
                     {timeGroups(games, timeZone).map((grp) => (
                       <div key={grp.label} className="ck-tgroup">
-                        <div className="ck-tlabel">{grp.label}</div>
+                        <div className="ck-tlabel"><span title={grp.full}>{grp.label}</span></div>
                         <ul className="ck-tgames">
                           {grp.games.map((g) => (
                             <MonthGameLine key={g.gameId} data={data} game={g} gameLink={gameLink} />

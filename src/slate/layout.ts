@@ -62,7 +62,7 @@ export const slatePixelRatio = (img: { width: number; height: number }, page = S
  * (B2B badge, two nights, the "7in11" chip — the stretch, tonight's place is in its tooltip),
  * odds 34 ("10.50" at 12 px semibold, 34.3 px; reserved whether or not odds came), 4 px apart. All CSS px; the CSS reads them as variables (slateVars), so this is the one source.
  */
-export const SLATE_STRIP = 68; // "00:30 (+1)" is 66 px; the widest chip 56.8 px (Cup tags), chips ≤ 2 lines from 60 px (measured over the season)
+export const SLATE_STRIP = 68; // the widest chip 56.8 px (Cup tags), chips ≤ 2 lines from 60 px (measured over the season)
 export const SLATE_STRIP_GAP = 6;
 /** The name's and the score's parts of the `name` track, 4 px apart (.ck-slate-namecell). */
 export const SLATE_NAME = 110;

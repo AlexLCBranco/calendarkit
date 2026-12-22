@@ -20,15 +20,6 @@ Every page: the top bar.
 
 Rules for the whole site.
 
-### CK-136 — No "(+1)" after late tip-offs
-**In short:** A tip-off past midnight reads "00:00", without the "(+1)"; hovering the time gives the full date and time.
-**Batch:** G
-**Sites:** both
-Owner: "take that +1 away from everything its just a space killer".
-- Gone from every page where it is drawn: Slate, lists, calendars, Cup (the Bracket too), pop-ups, the gauntlet widget. Search every view.
-- Hovering the time gives the full local date and time ("Mon Dec 21, 00:00").
-- Tests: no "(+1)" in the text of the Slate and the league list on a night with a game past midnight; the hover has the date.
-
 ### CK-137 — One date format: "Sun, Dec 20"
 **In short:** Dates read "Sun, Dec 20" everywhere; "Sun 20/12" is gone.
 **Batch:** G
