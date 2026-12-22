@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-22 — Batch G: CK-136, CK-137, CK-138
+Built: CK-136 (v1.186.0), CK-137 (v1.187.0) and CK-138 (v1.188.0). Batch G is complete (CK-135 shipped earlier today).
+CK-136: a tip-off past midnight reads "00:00" on every page; hovering any tip-off time gives its full local date and time ("Tue Nov 3, 00:30").
+CK-137: dates read "Sun, Dec 20" everywhere, "Dec 10 – 22" for a stretch: the team list, the map and its text, the Cup schedule, the Slate's header line, zoomed stretches, Spots, the two-schedules page and hover texts.
+CK-138: in every date picker the date is the big number with "8 gms" (or the opponent) small under it, "–" and dimmed without a game; the picked day is filled; an orange dot marks a Cup round, holiday or big NBA date, with its name on hover. A five-week month went from 557 to 329 px tall (41% shorter).
+Choices made without asking: the hover on a time has no comma after the weekday ("Mon Dec 21, 00:00"), as CK-136 writes it; the Slate's header line changed too ("SLATE · Wed, Nov 18 · NBA"), so the gauntlet gets it with its next version of this code, and its own tests for "(+1)" and "Wed 18-11" need changing then, while footykit's Slate still says "19-11"; the date in the Cup schedule by group is 12 px so its rows still fit; in the picker a click on a holiday's mark now picks the day (it used to open that day's Slate); the league calendar on a narrow window keeps its old month grid, as it is a page and not the picker.
+Checks: 1288 unit tests, lint, types, both builds, the private-content scan, the public site's 71 browser tests and the private site's whole browser suite pass.
+Speed check: 6 of 7 passed; the page-load one was over its limit (460 ms, limit 403). Measured in turn against v1.185.0, three rounds: this version was as fast or faster in every round but for 1 ms once, and the slow third round failed for both, so it is this PC and not the change.
+Failed on the way: the Slate's picture comparison, because the earlier build it compares with was made without the private key and had no logos; fixed in the test tool, and the Slate is identical. One map-hover test missed its limit by 1 ms once and passed in the full run.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches H to Y. To test by hand: nothing.
+
 ## 2026-12-22 — Batch G: CK-135
 Built: CK-135 (v1.185.0). Left of Batch G: CK-136, CK-137 and CK-138, nothing started. The session had been summarised once, so by the batch rule it stopped after the item in hand.
 What changed: every game reads away team first ("DET @ BOS", "N" on a neutral court) and "vs" is gone, hover texts included, on both sites. A small square or chip shows the opponent alone at home ("NOP") and "@ BKN" away.

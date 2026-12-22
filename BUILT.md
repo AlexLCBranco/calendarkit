@@ -15,6 +15,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   Every game reads the away team first ("DET @ BOS", "N" on a neutral court), with your team's letters marked; a small square or chip shows the opponent alone at home ("NOP") and "@ BKN" away. On both sites.
 
 ### Internal
+- The Slate's picture comparison now compares with v1.187.0 (v1.188.0)
+  The Slate changed on purpose (no "vs", no "(+1)", the new date); the earlier build it compares with is now made as the private site, with its logos.
 - The live weather check is skipped when the weather service gives no answer (v1.184.1)
   GitHub's computers sometimes get no answer from Open-Meteo, which turned the whole run red; a wrong answer still fails it.
 - The CK-94 browser test no longer breaks as the season goes on (v1.184.1)
