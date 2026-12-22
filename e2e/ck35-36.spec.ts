@@ -162,13 +162,15 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
     await expect(page.getByTestId('slate')).toHaveCount(0);
   });
 
-  test('the date picker\'s month: the label opens the Slate, the picker closes', async ({ page }) => {
+  test('the date picker: Christmas is a dot with its name on hover (CK-138); a click picks the day like any other', async ({ page }) => {
     await at(page, '2026-12-10', '?view=league&layout=list');
     await page.getByTestId('date-pick').click();
-    const label = page.locator(`[data-testid="date-picker"] [data-date="${XMAS}"] [data-testid="big-day"]`);
-    await expect(label).toHaveText('Christmas');
-    await label.click();
-    await onSlate(page, 'SLATE · Fri, Dec 25 · NBA');
+    const day = page.locator(`[data-testid="date-picker"] [data-date="${XMAS}"]`);
+    await expect(day.getByTestId('pick-dot')).toBeVisible();
+    await expect(day).toHaveAttribute('title', 'Christmas');
+    await day.getByTestId('pick-dot').click();
+    await expect(page.getByTestId('league-list')).toBeVisible();
+    await expect(page.getByTestId('day-title')).toHaveText('Fri, Dec 25');
     await expect(page.getByTestId('date-picker')).toHaveCount(0);
   });
 

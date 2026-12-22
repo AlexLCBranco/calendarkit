@@ -27,6 +27,7 @@ export function WeekPicker({ data, start, tvOnly, size, today, onPick, onClose }
         tvOnly={tvOnly}
         size={{ width: Math.min(size.width, 360), height: 360 }}
         today={today}
+        picker
       />
     </div>
   );

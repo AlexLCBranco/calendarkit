@@ -1,5 +1,6 @@
 // League → Calendar at narrow widths (and the week and date picker popups): a month of game counts per day.
 
+import { bigDayOf } from '../data/holidays';
 import { BigDayLabel } from '../slate/bigDay';
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { addDays, countsByDate, monthCells, monthOf, seasonMonths, type CalendarData } from '../data/model';
@@ -21,7 +22,7 @@ export interface MonthNavigatorProps {
   /** Own month header (default); off when the host shows the navigation. */
   nav?: boolean;
   /**
-   * What a day shows and whether it can be picked (default: its game count; Every day of the season
+   * What a day shows and whether it can be picked (default, and without a `label` in the picker: its game count; Every day of the season
    * can be picked, a game-less one too — only days before opening night or after the last game are disabled). The Team
    * List's picker shows the opponent and lets a day without a game go to the next one.
    */
@@ -31,10 +32,16 @@ export interface MonthNavigatorProps {
    * turning the month; Enter picks (each day is a button).
    */
   focusDate?: string;
+  /**
+   * The date picker's look (CK-138): the date is the cell's big number, the games ("8 gms", the Team List's opponent, "–"
+   * without a game) small under it, a Cup round / holiday an orange dot with its name on hover, and a line under the
+   * grid saying what the dot is. Off: the narrow league calendar's page.
+   */
+  picker?: boolean;
 }
 
 /** Month overview for navigation only: number of games per day; clicking a day jumps to it. */
-export function MonthNavigator({ data, month, onMonthChange, selectedDate, selectedDates, onSelectDate, tvOnly, size, today, nav = true, cell, focusDate }: MonthNavigatorProps) {
+export function MonthNavigator({ data, month, onMonthChange, selectedDate, selectedDates, onSelectDate, tvOnly, size, today, nav = true, cell, focusDate, picker = false }: MonthNavigatorProps) {
   const compact = isCompact(size);
   const counts = useMemo(() => countsByDate(data, tvOnly), [data, tvOnly]);
   const sel = new Set(selectedDates ?? (selectedDate ? [selectedDate] : []));
@@ -80,7 +87,31 @@ export function MonthNavigator({ data, month, onMonthChange, selectedDate, selec
         {cells.map((date, i) => {
           if (!date) return <div key={`x${i}`} className="ck-cell ck-cell-empty" />;
           const n = counts.get(date) ?? 0;
-          const { enabled, label } = info(date);
+          const day = info(date);
+          const { enabled, label } = day;
+          // a cell without a label of its own (Standings: only which days can be picked) shows the day's games
+          const own = 'label' in day && !!cell;
+          const said = `${fmtDate(date, { month: 'long', day: 'numeric' })}: ${own ? label || 'no game' : plural(n)}`;
+          if (picker) {
+            const big = bigDayOf(data, date)?.label;
+            const under = own ? label : n ? `${n} gm${n === 1 ? '' : 's'}` : undefined;
+            return (
+              <button
+                key={date}
+                type="button"
+                className={`ck-cell ck-count-cell ck-pick-cell${under ? ' ck-cell-game' : ' ck-pick-none'}${sel.has(date) ? ' ck-cell-selected' : ''}${today === date ? ' ck-cell-today' : ''}`}
+                disabled={!enabled}
+                onClick={() => onSelectDate(date)}
+                data-date={date}
+                title={big}
+                aria-label={big ? `${said}, ${big}` : said}
+              >
+                <span className="ck-pick-num">{Number(date.slice(8))}</span>
+                <span className="ck-count">{under || '–'}</span>
+                {big && <span className="ck-pick-dot" data-testid="pick-dot" />}
+              </button>
+            );
+          }
           return (
             <button
               key={date}
@@ -89,15 +120,20 @@ export function MonthNavigator({ data, month, onMonthChange, selectedDate, selec
               disabled={!enabled}
               onClick={() => onSelectDate(date)}
               data-date={date}
-              aria-label={`${fmtDate(date, { month: 'long', day: 'numeric' })}: ${cell ? label || 'no game' : plural(n)}`}
+              aria-label={said}
             >
               <span className="ck-daynum">{Number(date.slice(8))}</span>
               <BigDayLabel data={data} date={date} className=" ck-bigday-count" inButton plain={!enabled} />
-              {label && <span className={`ck-count${cell ? " ck-count-label" : ""}`}>{label}</span>}
+              {label && <span className="ck-count">{label}</span>}
             </button>
           );
         })}
       </div>
+      {picker && (
+        <p className="ck-pick-key" data-testid="pick-key">
+          <span className="ck-pick-dot" /> Cup round, holiday or big NBA date
+        </p>
+      )}
     </section>
   );
 }

@@ -20,17 +20,6 @@ Every page: the top bar.
 
 Rules for the whole site.
 
-### CK-138 — The date picker reads as a calendar
-**In short:** In the date picker the big number in each cell is the date, with the number of games small under it, and the picker is about 40% shorter.
-**Batch:** G
-**Sites:** both
-Owner: it "has to look better"; ok to the mock shown.
-- The date is the main number in each cell (today the game count is big and bold and reads as the date); the count small under it ("8 gms"); a day without games shows "–" and is dimmed.
-- Cup rounds and holidays: an orange dot with the name on hover (today a pill cut to "C…"), and a one-line key under the grid.
-- The selected day is filled; cells about square.
-- Check every place this picker opens (Slate, lists, calendars, Standings).
-- Tests: e2e: a cell's main number is the date, the count is under it, a holiday has its dot and hover name.
-
 Slate tab.
 
 ### CK-139 — Slate page: each game its own card with a time rail

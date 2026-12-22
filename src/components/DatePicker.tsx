@@ -39,7 +39,7 @@ export function DatePicker({ data, date, tvOnly, today, cell, onPick, onClose }:
   }, []);
   return (
     <div ref={ref} className="ck-popup" role="dialog" aria-label="Pick a date" data-testid="date-picker" onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), onClose(true))}>
-      <MonthNavigator data={data} month={month} onMonthChange={setMonth} selectedDate={date} onSelectDate={onPick} tvOnly={tvOnly} size={{ width: 360, height: 360 }} today={today} cell={cell} focusDate={date} />
+      <MonthNavigator data={data} month={month} onMonthChange={setMonth} selectedDate={date} onSelectDate={onPick} tvOnly={tvOnly} size={{ width: 360, height: 360 }} today={today} cell={cell} focusDate={date} picker />
     </div>
   );
 }

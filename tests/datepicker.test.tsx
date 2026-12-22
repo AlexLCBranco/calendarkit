@@ -19,6 +19,8 @@ const NOW = Date.parse('2026-11-15T15:00:00Z');
 const XL = { width: 1840, height: 1000 };
 const LAL = 1610612747;
 const popup = () => screen.getByRole('dialog', { name: 'Pick a date' });
+/** What a picker's day says under its number (CK-138). */
+const gms = (n: number) => (n ? `${n} gm${n === 1 ? '' : 's'}` : '–');
 const open = () => fireEvent.click(screen.getByRole('button', { name: 'Pick a date' }));
 
 describe('League List', () => {
@@ -37,7 +39,7 @@ describe('League List', () => {
     expect(within(popup()).getByText('November 2026')).toBeTruthy();
     for (const c of popup().querySelectorAll<HTMLButtonElement>('[data-date]')) {
       const n = data.byDate.get(c.dataset.date!)?.length ?? 0;
-      expect(c.querySelector('.ck-count')?.textContent ?? '', c.dataset.date).toBe(n ? String(n) : '');
+      expect(c.querySelector('.ck-count')!.textContent, c.dataset.date).toBe(gms(n));
       // Every day of the season can be picked (a game-less one shows "No games")
       const d = c.dataset.date!;
       expect(c.disabled, d).toBe(d < data.dates[0]! || d > data.dates.at(-1)!);
@@ -52,7 +54,7 @@ describe('League List', () => {
     open();
     for (const c of popup().querySelectorAll<HTMLButtonElement>('[data-date]')) {
       const n = (data.byDate.get(c.dataset.date!) ?? []).filter(hasNationalTv).length;
-      expect(c.querySelector('.ck-count')?.textContent ?? '', c.dataset.date).toBe(n ? String(n) : '');
+      expect(c.querySelector('.ck-count')!.textContent, c.dataset.date).toBe(gms(n));
     }
   });
 
@@ -75,6 +77,30 @@ describe('League List', () => {
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Pick a date' }));
+  });
+});
+
+describe('the picker reads as a calendar (CK-138)', () => {
+  it('the date is the first and main text, the games under it; a holiday is a dot with its name on hover, no cut pill; one key line', () => {
+    render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ date: '2026-12-16' }} />);
+    open();
+    const day = (d: string) => popup().querySelector<HTMLButtonElement>(`[data-date="${d}"]`)!;
+    expect([...day('2026-12-16').children].map((e) => e.textContent)).toEqual(['16', gms(data.byDate.get('2026-12-16')!.length)]);
+    expect(day('2026-12-16').classList).toContain('ck-cell-selected');
+    expect(day('2026-12-16').title).toBe('');
+    expect(day('2026-12-25').title).toBe('Christmas');
+    expect(within(day('2026-12-25')).getByTestId('pick-dot').textContent).toBe('');
+    expect(day('2026-12-24').textContent).toBe('24–');
+    expect(day('2026-12-24').classList).toContain('ck-pick-none');
+    expect(popup().querySelector('[data-testid="big-day"]')).toBeNull();
+    expect(within(popup()).getByTestId('pick-key').textContent!.trim()).toBe('Cup round, holiday or big NBA date');
+  });
+
+  it('Standings: its picker has the games under each date too', async () => {
+    render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ mode: 'standings' }} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Pick a date' }));
+    const d = data.dates.filter((x) => x < '2026-11-15' && x.startsWith('2026-11')).at(-1)!;
+    expect(popup().querySelector(`[data-date="${d}"] .ck-count`)!.textContent).toBe(gms(data.byDate.get(d)!.length));
   });
 });
 
@@ -101,7 +127,7 @@ describe('Team List', () => {
     for (const c of popup().querySelectorAll<HTMLButtonElement>('[data-date]')) {
       const g = all.find((x) => x.dateEt === c.dataset.date);
       const opp = g && (g.homeTeam.teamId === LAL ? g.awayTeam.teamTricode : `@ ${g.homeTeam.teamTricode}`);
-      expect(c.querySelector('.ck-count')?.textContent ?? '', c.dataset.date).toBe(opp ?? '');
+      expect(c.querySelector('.ck-count')!.textContent, c.dataset.date).toBe(opp ?? '–');
     }
     const game = games.find((g) => g.dateEt >= '2026-11-20')!;
     fireEvent.click(popup().querySelector(`[data-date="${game.dateEt}"]`)!);
