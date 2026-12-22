@@ -8,6 +8,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 ### Internal
 - Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74, v1.184.1)
+  Checked live: the push with this change made one deployment per site that needed it (calendarkit, and Hoops Calendar's preview); this line was then saved in a push of its own, to check that it makes none.
 
 ## 2026-12-21
 - CK-134 — Export / Import notes move into Options (v1.184.0)
