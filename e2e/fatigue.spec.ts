@@ -42,8 +42,8 @@ test('fatigue columns: all 30 teams, fixed x, left-aligned, one line, nothing cl
           out.bad.push(`${name}: no fatigue columns`);
           continue;
         }
-        out.self.push(round(box('.ck-self').left));
-        // mirrored matchup: "[logo] BOS 113 vs 121 CHI [logo]" — logos, "vs"/"@" and the opponent's tricode
+        out.self.push(round(box('.ck-teams .ck-side:first-child .ck-team').left));
+        // mirrored matchup: "[logo] BOS 113 @ 121 CHI [logo]" (away @ home, CK-135) — logos, "@" and the home team's tricode
         // (right edge, it sits against its logo) at one x on every played row, and on every unplayed row (no
         // score slots there, so the two kinds differ — Alex's trade-off); the slot holds it all
         const kind = c.querySelector('.ck-matchup .ck-score') ? 'played|' : 'unplayed|';
@@ -51,12 +51,14 @@ test('fatigue columns: all 30 teams, fixed x, left-aligned, one line, nothing cl
         out.logo1.push(logos[0]!);
         out.logo2.push(logos[1]!);
         out.vsat.push(kind + round(box('.ck-matchup .ck-vsat').left));
-        out.oppRight.push(kind + round(box('.ck-matchup .ck-opp').right));
+        out.oppRight.push(kind + round(box('.ck-teams .ck-side:last-child .ck-team').right));
         const m = c.querySelector('.ck-matchup')!;
         if (m.scrollWidth > m.clientWidth) out.bad.push(`${name}: matchup overflows its slot`);
         out.tags.push(round(box('.ck-tags').left));
-        out.oppCol.push(round(opp.getBoundingClientRect().left));
-        out.teamCol.push(round(team.getBoundingClientRect().left));
+        // the away team's column left, the home team's right
+        const cols = [team, opp].map((x) => round(x.getBoundingClientRect().left)).sort((a, b) => a - b);
+        out.teamCol.push(cols[0]!);
+        out.oppCol.push(cols[1]!);
         // labels left-aligned: the first one starts at the column's left; together they fit the column
         for (const col of [team, opp]) {
           const cb = col.getBoundingClientRect();
@@ -94,8 +96,8 @@ test('fatigue columns: all 30 teams, fixed x, left-aligned, one line, nothing cl
   }
   const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   const widths = await page.evaluate(() => ({
-    team: document.querySelector('.ck-fat-team')!.getBoundingClientRect().width,
-    opp: document.querySelector('.ck-fat-opp')!.getBoundingClientRect().width,
+    team: document.querySelector('[data-testid="fatigue-team"]')!.getBoundingClientRect().width,
+    opp: document.querySelector('[data-testid="fatigue-opp"]')!.getBoundingClientRect().width,
     list: document.querySelector('.ck-team-list')!.getBoundingClientRect().width,
   }));
   console.log(

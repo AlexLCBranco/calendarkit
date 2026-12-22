@@ -91,13 +91,13 @@ test('the team box: logos, mouse and keyboard, team change; no title row, no chi
   expect(errors).toEqual([]);
 });
 
-test('team views: list = selected team first, vs/@ from its side; calendar = away @ home (CK-81); two loaded logos per game', async ({ page }, info) => {
+test('team views: list and calendar = away @ home (CK-81, CK-135); two loaded logos per game', async ({ page }, info) => {
   const p = info.project.name;
   const games = (await (async () => {
     await open(page, '?view=team&layout=list&team=ORL');
     return feed(page);
   })()).filter((g) => g.homeTeam.teamId === ORL || g.awayTeam.teamId === ORL);
-  const want = (g: RawGame) => (g.homeTeam.teamId === ORL ? `ORL vs ${g.awayTeam.teamTricode}` : `ORL @ ${g.homeTeam.teamTricode}`);
+  const want = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
   await imagesLoaded(page);
   // Month by month
   const rows = (await eachTeamMonth(page, 'ORL', async () => (await imagesLoaded(page), page.getByTestId('team-list').evaluate((el) =>
@@ -106,14 +106,14 @@ test('team views: list = selected team first, vs/@ from its side; calendar = awa
       // without the final scores (checked in lists.spec.ts)
       matchup: [...a.querySelector('.ck-matchup')!.querySelectorAll('.ck-self, .ck-vsat, .ck-opp')].map((e) => e.textContent).join(' '),
       logos: [...a.querySelectorAll('.ck-matchup img')].filter((i) => (i as HTMLImageElement).naturalWidth > 0).length,
-      selfX: a.querySelector('.ck-self')!.getBoundingClientRect().left,
+      selfX: a.querySelector('.ck-teams .ck-team')!.getBoundingClientRect().left,
       final: !!a.querySelector('.ck-score'),
     })),
   )))).flat();
   expect(rows.map((r) => r.id)).toEqual(games.map((g) => g.gameId));
   expect(rows.map((r) => r.matchup)).toEqual(games.map(want));
   expect(rows.every((r) => r.logos === 2)).toBe(true);
-  // ORL in the same place on every row (phone: played rows leave out the time, so within played / upcoming rows)
+  // the away team in the same place on every row (phone: played rows leave out the time, so within played / upcoming rows)
   for (const part of p === 'phone' ? [rows.filter((r) => r.final), rows.filter((r) => !r.final)] : [rows]) expect(new Set(part.map((r) => Math.round(r.selfX))).size).toBe(1);
 
   await page.getByRole('tab', { name: 'Calendar' }).click();
@@ -131,7 +131,7 @@ test('team views: list = selected team first, vs/@ from its side; calendar = awa
   expect(cells.map((c) => c.date)).toEqual(nov.map(dateOf));
   if (p === 'phone') {
     // no room for both tricodes in a ~40 px cell: the opponent-only cell stays (the header names the team)
-    expect(cells.map((c) => c.matchup)).toEqual(nov.map((g) => want(g).slice(4)));
+    expect(cells.map((c) => c.matchup)).toEqual(nov.map((g) => (g.homeTeam.teamId === ORL ? g.awayTeam.teamTricode : `@ ${g.homeTeam.teamTricode}`)));
     expect(cells.every((c) => c.logos === 0)).toBe(true);
   } else {
     expect(cells.map((c) => c.matchup)).toEqual(nov.map((g) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`));
@@ -446,7 +446,7 @@ test('back-to-back pairs: labels on both cells and no line between them, plane, 
 
   // tooltip on hover and on keyboard focus, exact text, inside the viewport
   const travel = nov.find((x) => x.travels)!;
-  const side = (g: RawGame) => (g.homeTeam.teamId === ORL ? `vs ${g.awayTeam.teamTricode} (home)` : `@ ${g.homeTeam.teamTricode} (away)`);
+  const side = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode} (${g.homeTeam.teamId === ORL ? 'home' : 'away'})`;
   const tip = `Back-to-back: ${side(travel.a)} → ${side(travel.b)} · travels ${travel.a.arenaCity} → ${travel.b.arenaCity}`;
   const label = page.locator(`[data-date="${dateOf(travel.b)}"] .ck-b2b-label`);
   await label.hover();
@@ -470,7 +470,7 @@ test('back-to-back pairs: labels on both cells and no line between them, plane, 
   await dot.scrollIntoViewIfNeeded(); // the tooltip closes on scroll: scroll first, then hover
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await dot.hover();
-  await expect(tooltip).toHaveText(/^[A-Z]{3}: Back-to-back: (vs|@) [A-Z]{3} \((home|away)\) → (vs|@) [A-Z]{3} \((home|away)\)/);
+  await expect(tooltip).toHaveText(/^[A-Z]{3}: Back-to-back: [A-Z]{3} [@N] [A-Z]{3} \((home|away)\) → [A-Z]{3} [@N] [A-Z]{3} \((home|away)\)/);
 
   // team list: bracket on the left edge of both rows, joined across the gap; same labels and plane
   await page.getByRole('tab', { name: 'List' }).click();

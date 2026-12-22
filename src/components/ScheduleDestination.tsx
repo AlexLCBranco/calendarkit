@@ -3,7 +3,7 @@
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { lazyPart } from '../lazyPart';
-import { addDays, addMonths, hasNationalTv, isOver, monthOf, nbaToday, seasonMonths, sideLabel, teamGames, weekOf, type CalendarData } from '../data/model';
+import { addDays, addMonths, hasNationalTv, isOver, monthOf, nbaToday, oppLabel, seasonMonths, teamGames, weekOf, type CalendarData } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { slateCopyCardWidth, slateCopyColumns, slateCopyZoom, slateImageSize, slateMarkColExtra, slatePixelRatio } from '../slate/layout';
@@ -215,7 +215,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   // Team List picker: game days show the opponent; a day without a game goes to the next game (none after the last)
   const teamPickGames = useMemo(() => (team && list ? teamGames(data, state.teamId).filter((g) => !state.tvOnly || hasNationalTv(g)) : []), [data, state.teamId, state.tvOnly, team, list]);
   const teamPickCell = useMemo(() => {
-    const byDate = new Map(teamPickGames.map((g) => [g.dateEt, sideLabel(g, state.teamId)]));
+    const byDate = new Map(teamPickGames.map((g) => [g.dateEt, oppLabel(g, state.teamId)]));
     const last = teamPickGames.at(-1)?.dateEt ?? '';
     return (date: string) => ({ enabled: date <= last, label: byDate.get(date) });
   }, [teamPickGames, state.teamId]);

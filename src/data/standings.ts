@@ -52,8 +52,8 @@ export const CRITERION_TEXT: Record<Criterion, string> = {
   'division-winner': 'Division leader',
   division: 'Division record',
   conference: 'Conference record',
-  'eligible-own': 'Record vs top-10 teams, own conference',
-  'eligible-other': 'Record vs top-10 teams, other conference',
+  'eligible-own': 'Record against top-10 teams, own conference',
+  'eligible-other': 'Record against top-10 teams, other conference',
   'point-diff': 'Point differential',
 };
 

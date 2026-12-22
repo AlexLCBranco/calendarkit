@@ -234,8 +234,7 @@ export function ZoomBody({ data, teamId, date, game: g, hidden, nights, tif, now
             now={now}
             timeZone={timeZone}
             gameLink={gameLink}
-            teamFirst
-            awayHome
+            bothTeams
             logos
             scores
             tvPill

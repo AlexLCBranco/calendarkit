@@ -318,7 +318,7 @@ test('a single game: league list card, team list card with B2B and TV', async ({
 
   await open(page, '?view=team&layout=list&team=ORL');
   // both teams' B2B badges (the opponent's dot is gone beside its component)
-  const row = page.locator('.ck-team-rows > .ck-card:has(.ck-fat-team .ck-fx-b2b:not(:empty)):has(.ck-fat-opp .ck-fx-b2b:not(:empty))').first();
+  const row = page.locator('.ck-team-rows > .ck-card:has([data-testid="fatigue-team"] .ck-fx-b2b:not(:empty)):has([data-testid="fatigue-opp"] .ck-fx-b2b:not(:empty))').first();
   await check(page, 'game-team-list', await copyPart(page, row, 'copy-game'), ['logo', 'text', 'b2b']);
 });
 

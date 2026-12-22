@@ -34,7 +34,7 @@ test('CK-117: Dec 18–24, only B2B and 3in4 on the lines; the rest in the hover
   expect(keys.map((k) => k.cut)).toEqual([false, false]);
   expect(Math.abs(keys[0]!.top - keys[1]!.top)).toBeLessThan(0.5);
 
-  // the hover on a team: rest days with home (vs) / away (@), the back-to-back's nights, the longer stretch
+  // the hover on a team: rest days with the game before, away @ home, the back-to-back's nights, the longer stretch
   const tip = page.getByTestId('tooltip');
   const hover = async (has: RegExp) => {
     const i = await week.locator('.ck-mtri-text').evaluateAll((els, src) => els.findIndex((e) => new RegExp(src).test(e.getAttribute('data-tip') ?? '')), has.source);
@@ -42,7 +42,7 @@ test('CK-117: Dec 18–24, only B2B and 3in4 on the lines; the rest in the hover
     await week.locator('.ck-mtri-text').nth(i).hover();
     await expect(tip).toContainText(has);
   };
-  await hover(/\d days off, last played \w{3}, \w{3} \d+ (@|vs) [A-Z]{3}/);
+  await hover(/\d days off, last played \w{3}, \w{3} \d+, [A-Z]{3} [@N] [A-Z]{3}/);
   await hover(/\((home|away)\) → /);
   await hover(/[4-9]in\d+ · /);
   await page.mouse.move(2, 2);

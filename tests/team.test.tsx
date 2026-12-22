@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Team views: the team box in the header (no title row on screen; the heading stays in the copies), selected team first on every
-// game ("BOS vs CHI" / "BOS @ DET", both logos), the team's back-to-back pairs (1/2 · XY, 2/2 · XY, plane on a metro
+// game ("CHI @ BOS" / "BOS @ DET", both logos), the team's back-to-back pairs (1/2 · XY, 2/2 · XY, plane on a metro
 // change, bar / bracket, tooltips), and the opponent's 2/2 dot.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -114,10 +114,10 @@ describe('team box', () => {
   });
 });
 
-describe('selected team first, both logos', () => {
+describe('away @ home (CK-135), both logos', () => {
   for (const teamId of [TEAM.BOS, TEAM.LAL]) {
     const tri = TEAM_BY_ID.get(teamId)!.tricode;
-    it(`${tri} list: "${tri} vs OPP" at home, "${tri} @ OPP" away; logos [${tri}, OPP]`, () => {
+    it(`${tri} list: "OPP @ ${tri}" at home, "${tri} @ OPP" away; the logos in the same order`, () => {
       const el = team(teamId, 'list');
       eachTeamMonth(data, teamId, (m) => {
       for (const g of teamGames(data, teamId).filter((x) => monthOf(x.dateEt) === m)) {
@@ -127,9 +127,9 @@ describe('selected team first, both logos', () => {
         // final games: "BOS 113 @ 121 DET", the scores next to each other (straight from the feed's scores)
         const self = home ? g.homeTeam : g.awayTeam;
         const [s, o] = g.status === 'final' ? [` ${self.score}`, ` ${opp.score}`] : ['', ''];
-        expect(row.querySelector('.ck-matchup')!.textContent!.replace(/\s+/g, ' ').trim(), g.gameId).toBe(`${tri}${s} ${home ? 'vs' : '@'}${o} ${opp.teamTricode}`);
-        expect(imgs(row), g.gameId).toEqual([`/calendar/logos/${tri}.svg`, `/calendar/logos/${opp.teamTricode}.svg`]);
-        expect(row.querySelector('.ck-matchup > :first-child .ck-self')!.textContent).toBe(tri); // always first
+        expect(row.querySelector('.ck-matchup')!.textContent!.replace(/\s+/g, ' ').trim(), g.gameId).toBe(home ? `${opp.teamTricode}${o} @${s} ${tri}` : `${tri}${s} @${o} ${opp.teamTricode}`);
+        expect(imgs(row), g.gameId).toEqual([`/calendar/logos/${g.awayTeam.teamTricode}.svg`, `/calendar/logos/${g.homeTeam.teamTricode}.svg`]);
+        expect(row.querySelector('.ck-matchup .ck-self')!.textContent).toBe(tri); // the marked one, on either side
       }
       });
     });
@@ -163,10 +163,10 @@ describe('selected team first, both logos', () => {
     expect(cells.length).toBeGreaterThan(3);
     for (const c of cells) {
       expect(c.querySelector('.ck-self')).toBeNull();
-      expect(c.querySelector('.ck-matchup')!.textContent).toMatch(/^(vs|@) [A-Z]{3}$/);
+      expect(c.querySelector('.ck-matchup')!.textContent).toMatch(/^(@ )?[A-Z]{3}$/);
     }
     fireEvent.click(cells[0]!);
-    expect(el.container.querySelector('.ck-detail .ck-matchup')!.textContent!.replace(/\s+/g, ' ').trim()).toMatch(/^BOS (vs|@) [A-Z]{3}$/);
+    expect(el.container.querySelector('.ck-detail .ck-matchup')!.textContent!.replace(/\s+/g, ' ').trim()).toMatch(/^(BOS @ [A-Z]{3}|[A-Z]{3} @ BOS)$/);
   });
 
   it('league views: AWAY @ HOME in the list (records going in on the outside, round 4)', () => {
@@ -223,12 +223,12 @@ describe('back-to-back pairs (team views)', () => {
     });
   }
 
-  it('tooltip (hover + focus): "Back-to-back: vs X (home) → @ Y (away) · travels A → B"; no travel part in the same city', () => {
+  it('tooltip (hover + focus): "Back-to-back: X @ LAL (home) → LAL @ Y (away) · travels A → B"; no travel part in the same city', () => {
     const pairs = expectedPairs(data, TEAM.LAL);
     const travel = pairs.find((p) => p.travels)!;
     const same = pairs.find((p) => !p.travels)!;
     const el = team(TEAM.LAL, 'list');
-    const side = (g: ScheduleGame) => (g.homeTeam.teamId === TEAM.LAL ? `vs ${g.awayTeam.teamTricode} (home)` : `@ ${g.homeTeam.teamTricode} (away)`);
+    const side = (g: ScheduleGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode} (${g.homeTeam.teamId === TEAM.LAL ? 'home' : 'away'})`;
     const tipOf = (p: (typeof pairs)[number]) => `Back-to-back: ${side(p.a)} → ${side(p.b)}${p.travels ? ` · travels ${p.a.arenaCity} → ${p.b.arenaCity}` : ''}`;
     for (const p of [travel, same]) {
       for (const g of [p.a, p.b]) {
@@ -293,8 +293,8 @@ describe('back-to-back pairs (team views)', () => {
     expect([...el.container.querySelectorAll('.ck-b2b-label')].map((l) => `${l.textContent}${l.querySelector('[data-testid="plane"]') ? ' ✈' : ''}`)).toEqual([
       '1/2 · HH', '2/2 · HH', '1/2 · HA ✈', '2/2 · HA ✈', '1/2 · AH ✈', '2/2 · AH ✈', '1/2 · AA ✈', '2/2 · AA ✈', '1/2 · AA', '2/2 · AA',
     ]);
-    expect(el.container.querySelector('[data-game-id] .ck-b2b-n1')!.getAttribute('data-tip')).toBe('Back-to-back: vs NYK (home) → vs MIA (home)');
-    expect([...el.container.querySelectorAll('.ck-b2b-label')][2]!.getAttribute('data-tip')).toBe('Back-to-back: vs NYK (home) → @ LAL (away) · travels Boston → Los Angeles');
+    expect(el.container.querySelector('[data-game-id] .ck-b2b-n1')!.getAttribute('data-tip')).toBe('Back-to-back: NYK @ BOS (home) → MIA @ BOS (home)');
+    expect([...el.container.querySelectorAll('.ck-b2b-label')][2]!.getAttribute('data-tip')).toBe('Back-to-back: NYK @ BOS (home) → BOS @ LAL (away) · travels Boston → Los Angeles');
   });
 
   it('phone calendar cells: short "1/2" / "2/2" (+ plane); the full label is in the tooltip and the tapped card', () => {
@@ -321,7 +321,7 @@ describe("opponent's 2nd night (team views)", () => {
         if (dot) {
           n++;
           const prev = data.byDate.get(addDays(g.dateEt, -1))!.find((x) => x.homeTeam.teamId === opp.teamId || x.awayTeam.teamId === opp.teamId)!;
-          const where = prev.homeTeam.teamId === opp.teamId ? `vs ${prev.awayTeam.teamTricode}` : `@ ${prev.homeTeam.teamTricode}`;
+          const where = `${prev.awayTeam.teamTricode} @ ${prev.homeTeam.teamTricode}`;
           expect(dot.getAttribute('data-tip')).toBe(`${opp.teamTricode} on 2nd night of a back-to-back · played ${where} yesterday`);
         }
         expect(el.container.querySelector(`[data-game-id="${g.gameId}"] .ck-self .ck-b2b-mark`)).toBeNull(); // own B2B: labels, not a dot
@@ -343,7 +343,7 @@ describe("opponent's 2nd night (team views)", () => {
     const el = render(<TeamListView data={d} teamId={TEAM.BOS} tvOnly={false} size={WIDE} now={NOW} timeZone="UTC" />);
     const both = el.container.querySelector('[data-game-id="0022609911"]')!;
     expect(both.querySelector('.ck-b2b-n2')!.textContent).toBe('2/2 · HA');
-    expect(both.querySelector('.ck-opp .ck-b2b-mark')!.getAttribute('data-tip')).toBe('CHI on 2nd night of a back-to-back · played @ MIA yesterday');
+    expect(both.querySelector('.ck-opp .ck-b2b-mark')!.getAttribute('data-tip')).toBe('CHI on 2nd night of a back-to-back · played CHI @ MIA yesterday');
     expect(el.container.querySelector('[data-game-id="0022609912"] .ck-b2b-mark')).toBeNull();
     cleanup();
     const cal = render(<TeamMonthGrid data={d} teamId={TEAM.BOS} month="2026-11" onMonthChange={() => {}} size={PHONE} now={NOW} timeZone="UTC" />);

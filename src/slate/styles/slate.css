@@ -411,7 +411,7 @@ a.ck-series-pick:hover {
 /* The streak popup's rows (its box is the series popup's) */
 .ck-streak-rows {
   display: grid;
-  grid-template-columns: auto 18px auto auto;
+  grid-template-columns: 18px auto auto;
   gap: 4px 6px;
   align-items: center;
   margin-top: 6px;
@@ -423,10 +423,15 @@ a.ck-series-pick:hover {
 .ck-streak-at {
   color: var(--ck-muted);
   font-size: 10px;
-  text-align: right;
+}
+.ck-streak-match {
+  white-space: nowrap;
 }
 .ck-streak-opp {
   font-weight: 700;
+}
+.ck-streak-own {
+  color: var(--ck-muted);
 }
 .ck-streak-game {
   display: inline-flex;
@@ -459,7 +464,7 @@ a.ck-streak-game:hover {
   cursor: default;
 }
 
-/* The Cup track — 4 mini squares (two lines: "vs MEM" over "W +12"), then the group record over the
+/* The Cup track — 4 mini squares (two lines: "@MEM" over "W +12"), then the group record over the
    differential; the card's height is unchanged (the squares are 22 px, inside the team row) */
 .ck-slate-cup {
   display: flex;

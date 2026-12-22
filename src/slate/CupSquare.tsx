@@ -1,6 +1,6 @@
 // One NBA Cup group game from one team's side, as a small square — the ONE square used wherever Cup
-// group games appear (Cup standings, the Slate's Cup rows, the simulator, Cup history). "vs" (home) or "@" (away) in
-// smaller muted text before the opponent's tricode, visible without hovering; a played game below it: W / L (and, where
+// group games appear (Cup standings, the Slate's Cup rows, the simulator, Cup history). An away game has a "@" in
+// smaller muted text before the opponent's tricode, a home game the opponent alone (CK-135); a played game below it: W / L (and, where
 // asked, the margin: "W +12"), coloured by the result; a game to come: the opponent alone, muted. Tonight's game is
 // outlined. The tooltip keeps the full final score ("DEN 127 @ PHX 120 · Final"). With a URL the square is the game's
 // hoopsjunkie page (new tab); a control's square (the simulator's picks) passes none.
@@ -46,14 +46,13 @@ export function cupSquareNow(s: CupSquareGame, game: ScheduleGame, live: GameLiv
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
 export function CupSquare({ g, url, margin = false, tonight = false, tip, className = '' }: { g: CupSquareGame; url?: string; margin?: boolean; tonight?: boolean; /** overrides the tooltip */ tip?: string; className?: string }) {
-  const at = g.home ? 'vs' : '@';
-  const where = g.home ? 'vs' : 'at';
-  const label = g.live ? `${where} ${g.opponent}, live ${g.live.score}` : g.played ? `${g.win ? 'Won' : 'Lost'} ${where} ${g.opponent}: ${g.final}` : `${where} ${g.opponent}, ${tonight ? 'tonight' : 'not played yet'}`;
+  const where = g.home ? 'at home to' : 'at';
+  const label = g.live ? `${g.home ? 'At home to' : 'At'} ${g.opponent}, live ${g.live.score}` : g.played ? `${g.win ? 'Won' : 'Lost'} ${where} ${g.opponent}: ${g.final}` : `${g.home ? 'At home to' : 'At'} ${g.opponent}, ${tonight ? 'tonight' : 'not played yet'}`;
   const cls = `ck-cup-slot ${g.live ? 'ck-cup-slot-live' : g.played ? (g.win ? 'ck-cup-slot-w' : 'ck-cup-slot-l') : 'ck-cup-slot-next'}${tonight ? ' ck-cup-slot-tonight' : ''}${className}`;
   const body: ReactNode = (
     <>
       <span className="ck-cup-slot-opp">
-        <span className="ck-cup-slot-at">{at}</span>
+        {!g.home && <span className="ck-cup-slot-at">@</span>}
         {g.opponent}
       </span>
       {g.live && (

@@ -86,7 +86,7 @@ export function pastPrep(data: CalendarData, k: Ko, side: KoSide): PastPrep | un
   const to = pastArena(k.arena, k.city);
   const travel = !atHome && from && to ? { miles: Math.round(miles(from, to)), from: zoneOf(from), to: zoneOf(to) } : undefined;
   const travelText = travel && travel.miles >= 1 ? ` · ✈ ${travel.miles.toLocaleString('en-US')} mi${travel.from && travel.to && travel.from !== travel.to ? `, ${travel.from}→${travel.to}` : ''}` : '';
-  const tip = `${side.tricode}: last played ${p.date} (${p.home ? 'vs' : '@'} ${p.opponent}, ${p.city}) — ${rest} day${rest === 1 ? '' : 's'} off${atHome ? '; no travel (at home)' : travel ? `; ${travel.miles.toLocaleString('en-US')} miles to ${k.city}` : !from || !to ? '; trip unknown (arena not on the map)' : ''}`;
+  const tip = `${side.tricode}: last played ${p.date} (${p.home ? `${p.opponent} @ ${side.tricode}` : `${side.tricode} @ ${p.opponent}`}, ${p.city}) — ${rest} day${rest === 1 ? '' : 's'} off${atHome ? '; no travel (at home)' : travel ? `; ${travel.miles.toLocaleString('en-US')} miles to ${k.city}` : !from || !to ? '; trip unknown (arena not on the map)' : ''}`;
   return { text: `${rest}d rest${travelText}`, tip, rest, travel };
 }
 

@@ -22,7 +22,7 @@ import './calendar.css';
 import { StreakChip } from '../slate/streakPopup';
 import type { RunKind } from '../data/runs';
 import { LiveLabel, liveFrom, useLive } from '../slate/live';
-import { atMark, MatchupAt } from '../slate/matchupLink';
+import { atMark, MatchupAt, oppMark } from '../slate/matchupLink';
 import { WatchMark } from './WatchMark';
 import { cardPlaces, NoteMark } from '../slate/NoteMark';
 
@@ -47,13 +47,11 @@ export interface GameCardProps {
   /** CK-106: the game's note mark (an N with three dots; hover reads the note, a click edits it); default: with `watch`. */
   noteMark?: boolean;
   game: ScheduleGame;
-  /** Team view: show the game from this team's side ("BOS vs CHI" / "BOS @ DET"). League view: omit. */
+  /** Team view: show the game from this team's side (its marks, result and colours). League view: omit. */
   teamId?: number;
-  /** Team view: show the selected team first (with its logo) before vs/@; otherwise only "vs CHI". */
-  teamFirst?: boolean;
-  /** Team calendar cells (CK-81): with teamFirst, the line reads away @ home ("LAC 103 @ 105 GSW"), never "vs"; the open
-      team keeps its ck-self look on whichever side it is. */
-  awayHome?: boolean;
+  /** Team view: both teams with their logos, away @ home ("LAC 103 @ 105 GSW", CK-81 / CK-135), the open team keeping its
+      ck-self look on whichever side it is; otherwise only the opponent ("CHI" at home, "@ CHI" away). */
+  bothTeams?: boolean;
   /** League view: each team's schedule fatigue in this game (marks on its tricode + tooltip; leagueFatigue). */
   fatigue?: ReadonlyMap<number, TeamFatigue>;
   /**
@@ -311,7 +309,7 @@ function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame[
   );
 }
 
-export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = false, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut, watch = false, noteMark = watch }: GameCardProps) {
+export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut, watch = false, noteMark = watch }: GameCardProps) {
   // live scores (CK-21): the game final once ESPN has it finished; `live` while it is being played
   const { game, live } = useLive(snapshotGame, now);
   const iconUrl = linkIcon ? gameLinkProp?.(game) : undefined;
@@ -331,7 +329,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
   const liveScore = live && liveFrom(game, live, teamId ?? game.awayTeam.teamId);
   const shown = result ?? (scores ? liveScore : undefined);
   // Fixed slots (desktop/tablet League List, desktop Team List with its fatigue columns): every tricode, score and
-  // "@"/"vs" in a fixed-width slot, so the tricodes, logos and "@" sit at one x on every row. A deliberate
+  // "@" in a fixed-width slot, so the tricodes, logos and "@" sit at one x on every row. A deliberate
   // trade-off: a row without a score has no score slots — "CHA @ WAS", the tricodes against the "@" — so on a day mixing
   // played and unplayed games the columns no longer line up between the two kinds (they still do within each).
   // Elsewhere (phones, calendar cells) the parts take their natural width.
@@ -374,10 +372,10 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
       )
     );
   };
-  // "[logo] BOS 113 @ 121 DET [logo]": first team (away, or the selected team), its score, "@"/"vs", the other score,
+  // "[logo] BOS 113 @ 121 DET [logo]": the away team, its score, "@", the other score,
   // the other team, logos on the outside. Each side wraps as one unit in narrow cells.
-  // the open team on the right when it is at home in the calendar's away @ home order (CK-81)
-  const swap = !!side && awayHome && side.home;
+  // the open team on the right when it is at home (away @ home everywhere: CK-81, CK-135)
+  const swap = !!side && side.home;
   const [first, second] = side ? (swap ? [side.opponent, side.team] : [side.team, side.opponent]) : [game.awayTeam, game.homeTeam];
   // the scores in the line's order (shown is from the open team's side) and who won each
   const [firstScore, secondScore] = swap ? [shown?.oppScore, shown?.score] : [shown?.score, shown?.oppScore];
@@ -395,10 +393,10 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
   // the public site's tricode badge, where the private one has a logo beside the tricode
   const badge = (t: ScheduleGame['homeTeam']) => (logos ? triBadge(t.teamId) : {});
   const matchup =
-    side && !teamFirst ? (
+    side && !bothTeams ? (
       <span className="ck-matchup">
         <MatchLink game={game} gameLink={gameLink} className="ck-side">
-          <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game, side.home)}</MatchupAt> {logos && <TeamLogo team={side.opponent} beside />}
+          {oppMark(game, side.home) && <><MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{oppMark(game, side.home)}</MatchupAt> </>}{logos && <TeamLogo team={side.opponent} beside />}
           <TeamLink teamId={side.opponent.teamId} className={`ck-team ck-opp${loss(false)}`} {...badge(side.opponent)}>
             {teamLabel(side.opponent)}
             {oppDot && <B2BDot tip={oppDot} />}
@@ -429,7 +427,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
             {score(firstScore, firstWon)}
           </span>{' '}
           <span className="ck-side">
-            <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game, !awayHome && !!side?.home)}</MatchupAt>{' '}
+            <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game)}</MatchupAt>{' '}
             {score(secondScore, secondWon)}
             {(shown || scoreSlots) && ' '}
             <TeamLink teamId={second.teamId} className={`ck-team${teamCls(swap)}${loss(swap)}`} title={swap ? undefined : oppRec} data-opp-rec={!swap && oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined} {...badge(second)}>
@@ -454,7 +452,7 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
   const seasonText = season ? seasonTip(season) : '';
   const liveText = liveScore ? `, live ${liveScore.score}–${liveScore.oppScore}` : '';
   const label = side
-    ? `${teamFirst ? `${teamLabel(side.team)} ` : ''}${side.home ? 'vs' : 'at'} ${teamLabel(side.opponent)}, ${tip.label}${result ? `, ${result.win ? 'won' : 'lost'} ${result.score}–${result.oppScore}${ot ? ` (${ot})` : ''}` : ''}${liveText}${seasonText ? `, ${seasonText}` : ''}`
+    ? `${away} at ${home}, ${tip.label}${result ? `, ${teamLabel(side.team)} ${result.win ? 'won' : 'lost'} ${result.score}–${result.oppScore}${ot ? ` (${ot})` : ''}` : ''}${liveText}${seasonText ? `, ${seasonText}` : ''}`
     : `${away} at ${home}, ${tip.label}${liveText}${result ? `, final ${away} ${result.score}, ${home} ${result.oppScore}${ot ? ` (${ot})` : ''}` : ''}${recOf(game.awayTeam) && recOf(game.homeTeam) ? `, records ${result ? 'after the game' : 'going in'} ${away} ${recText(recOf(game.awayTeam))}, ${home} ${recText(recOf(game.homeTeam))}` : ''}`;
   const nights = bracketNights ?? b2b.map((n) => n.night);
   const bracket = side && nights.length ? nights.join(' ') : undefined;
@@ -576,14 +574,15 @@ export function GameCard({ game: snapshotGame, teamId, teamFirst, awayHome = fal
       {dateLabel && <span className="ck-date">{dateLabel}</span>}
       {timeEl}
       {cols && (
-        <span className="ck-fat ck-fat-team" data-testid="fatigue-team">
-          <Fatigue f={teamFatigue?.get(side.team.teamId)} team={teamLabel(side.team)} badge="right" focusable />
+        // each team's fatigue on its own side of the away @ home line (CK-135)
+        <span className="ck-fat" data-testid={swap ? 'fatigue-opp' : 'fatigue-team'}>
+          <Fatigue f={teamFatigue?.get(first.teamId)} team={teamLabel(first)} badge="right" focusable />
         </span>
       )}
       {matchup}
       {cols && (
-        <span className="ck-fat ck-fat-opp" data-testid="fatigue-opp">
-          <Fatigue f={teamFatigue?.get(side.opponent.teamId)} team={teamLabel(side.opponent)} focusable />
+        <span className="ck-fat" data-testid={swap ? 'fatigue-team' : 'fatigue-opp'}>
+          <Fatigue f={teamFatigue?.get(second.teamId)} team={teamLabel(second)} focusable />
         </span>
       )}
       <span className="ck-tags">

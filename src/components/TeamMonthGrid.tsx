@@ -25,7 +25,7 @@ export const TEAM_SCALE_MAX = 2;
 /**
  * Smallest scale (desktop/tablet). Below 1 only where even 1 doesn't fit the fullest cell: 1280 × 900 since the 3-in-4
  * chip (a cell with B2B + chip + "Peacock" + "NBC Sports Network" took 3 tag rows of a 115 px 6-week cell). The
- * "3in4·2nd" chip and "TV" pill don't lift it: a played game's score line with wide tricodes ("MEM 188 vs 186 MEM" +
+ * "3in4·2nd" chip and "TV" pill don't lift it: a played game's score line with wide tricodes ("MEM 188 @ 186 MEM" +
  * logos, ~170 px) is wider than the 163 px cell, so it takes 2 lines (worst cell 93 px at scale 1, room 72 px).
  */
 export const TEAM_SCALE_MIN = 0.8;
@@ -70,9 +70,9 @@ export function probeCard(data: CalendarData, weekView = false, month?: { teamId
     // widest matchup), every chip of both team lines
     const own = data.games.flatMap((x) => [x.homeTeam, x.awayTeam]).find((t) => t.teamId === month.teamId) ?? widest;
     const mGame: ScheduleGame = { ...game, homeTeam: { ...own, score: 188 }, awayTeam: { ...widest, score: 186 } };
-    return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact', series, month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 } } };
+    return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', bothTeams: true, logos: true, scores: true, tvPill: true, size: 'compact', series, month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 } } };
   }
-  return { game, teamId: widest.teamId, b2b: [{ pair, night: 1 }], tif, lines, opp, oppShort: !weekView, now: 0, timeZone: 'UTC', teamFirst: true, awayHome: true, logos: true, scores: true, tvPill: true, size: 'compact', series };
+  return { game, teamId: widest.teamId, b2b: [{ pair, night: 1 }], tif, lines, opp, oppShort: !weekView, now: 0, timeZone: 'UTC', bothTeams: true, logos: true, scores: true, tvPill: true, size: 'compact', series };
 }
 
 /**
@@ -294,7 +294,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
               })()}
               {/* week views can cross a month: the 1st says which; a month's dimmed boxes say theirs ("30 Nov") */}
               {!weekZoom && <span className="ck-daynum">{dayLabel(date)}</span>}
-              {g && !weekZoom && <GameCard {...cardProps(g)} watch teamFirst={!compact} awayHome={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
+              {g && !weekZoom && <GameCard {...cardProps(g)} watch bothTeams={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
               {!weekZoom && <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />}
               {g && PRIVATE_SITE && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
             </div>
@@ -309,7 +309,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
       {compact && selectedGame && (
         <div className="ck-detail">
           <div className="ck-detail-date">{fmtDate(selectedGame.dateEt, { weekday: 'short', month: 'short', day: 'numeric' })}</div>
-          <GameCard {...cardProps(selectedGame)} teamFirst logos onOpenGame={onOpenGame} copyable />
+          <GameCard {...cardProps(selectedGame)} bothTeams logos onOpenGame={onOpenGame} copyable />
         </div>
       )}
     </section>

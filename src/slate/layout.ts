@@ -94,7 +94,7 @@ export const SLATE_NOTE_MIN = 300;
 
 /**
  * On a night with NBA Cup group games, every card's team rows get one more track after the streak —
- * the team's 4 group games as mini squares (37 px: "vs MEM" over "W +12" at 10 px) and its group record over its
+ * the team's 4 group games as mini squares (37 px: "@MEM" over "W +12" at 10 px) and its group record over its
  * differential (22 px). Alex's choice (2026-11-06): the note boxes give up the room those nights (~220 px at 1920, the
  * 300 px minimum waived down to SLATE_NOTE_MIN_CUP), so the cards keep 2 columns and their height.
  */

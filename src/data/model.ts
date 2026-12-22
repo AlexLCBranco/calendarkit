@@ -304,10 +304,13 @@ export function perspective(g: ScheduleGame, teamId: number): { home: boolean; t
   return undefined;
 }
 
-/** "vs BKN" / "@ LAL" from the team's side; "N LAL" on a neutral court (CK-69: the same rule as the slate's atMark). */
-export const sideLabel = (g: ScheduleGame, teamId: number) => {
+/** "BKN @ LAL", away team first (CK-135: never "vs"); "BKN N LAL" on a neutral court (CK-69: the slate's atMark rule). */
+export const matchupText = (g: ScheduleGame) => `${teamLabel(g.awayTeam)} ${g.isNeutral ? 'N' : '@'} ${teamLabel(g.homeTeam)}`;
+
+/** The opponent from one team's side where both teams don't fit: "BKN" at home, "@ LAL" away, "N LAL" on a neutral court. */
+export const oppLabel = (g: ScheduleGame, teamId: number) => {
   const p = perspective(g, teamId)!;
-  return `${g.isNeutral ? 'N' : p.home ? 'vs' : '@'} ${teamLabel(p.opponent)}`;
+  return `${g.isNeutral ? 'N ' : p.home ? '' : '@ '}${teamLabel(p.opponent)}`;
 };
 
 // ---------------------------------------------------------------- back-to-back pairs (team views)
@@ -326,7 +329,7 @@ export interface B2BPair {
   toCity: string;
   /** The team changes metro area between the nights (arena cities via metroOf); false if either city is missing. */
   travels: boolean;
-  /** "Back-to-back: vs BKN (home) → @ LAL (away) · travels Boston → Los Angeles" */
+  /** "Back-to-back: BKN @ BOS (home) → BOS @ LAL (away) · travels Boston → Los Angeles" */
   tip: string;
 }
 
@@ -344,7 +347,7 @@ export function teamB2BPairs(data: CalendarData, teamId: number): B2BPair[] {
     const toCity = String(second.arenaCity ?? '').trim();
     const travels = !!fromCity && !!toCity && metroOf(fromCity) !== metroOf(toCity);
     const where = (home: boolean) => (home ? 'home' : 'away');
-    const tip = `Back-to-back: ${sideLabel(first, teamId)} (${where(h1)}) → ${sideLabel(second, teamId)} (${where(h2)})${travels ? ` · travels ${fromCity} → ${toCity}` : ''}`;
+    const tip = `Back-to-back: ${matchupText(first)} (${where(h1)}) → ${matchupText(second)} (${where(h2)})${travels ? ` · travels ${fromCity} → ${toCity}` : ''}`;
     out.push({ teamId, first, second, code: `${h1 ? 'H' : 'A'}${h2 ? 'H' : 'A'}` as B2BCode, fromCity, toCity, travels, tip });
   }
   return out;
@@ -352,14 +355,14 @@ export function teamB2BPairs(data: CalendarData, teamId: number): B2BPair[] {
 
 /**
  * The opponent's side when it plays the 2nd night of a back-to-back in this game: tooltip
- * "CHI on 2nd night of a back-to-back · played @ MIA yesterday". Undefined otherwise (incl. its 1st night).
+ * "CHI on 2nd night of a back-to-back · played CHI @ MIA yesterday". Undefined otherwise (incl. its 1st night).
  */
 export function opponentSecondNight(data: CalendarData, g: ScheduleGame, teamId: number): string | undefined {
   const opp = perspective(g, teamId)?.opponent;
   if (!opp?.teamId || !isBackToBack(data, opp.teamId, g.dateEt)) return undefined;
   const yesterday = addDays(g.dateEt, -1);
   const prev = data.byDate.get(yesterday)?.find((x) => x.homeTeam.teamId === opp.teamId || x.awayTeam.teamId === opp.teamId);
-  return `${teamLabel(opp)} on 2nd night of a back-to-back${prev ? ` · played ${sideLabel(prev, opp.teamId)} yesterday` : ''}`;
+  return `${teamLabel(opp)} on 2nd night of a back-to-back${prev ? ` · played ${matchupText(prev)} yesterday` : ''}`;
 }
 
 /** Number of shown games per date (for the month navigator), optionally TV games only. */

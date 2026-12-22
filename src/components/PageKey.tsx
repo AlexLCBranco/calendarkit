@@ -111,7 +111,7 @@ const CUP_GROUPS: Row[] = [
   [<span className="ck-cup-mark ck-cup-star">★</span>, 'leads its group (won it, once it is over)'],
   [<span className="ck-cup-mark ck-cup-wc">WC</span>, 'the wild card: the best 2nd place in the conference'],
 ];
-const CUP_SQUARES: Row = [<>{sq(true)}{sq(false)}</>, 'its group games: vs at home, @ away; green won, red lost'];
+const CUP_SQUARES: Row = [<>{sq(true)}{sq(false)}</>, 'its group games: the opponent alone at home, @ away; green won, red lost'];
 const DIFF: Row = [<span className="ck-cup-chip ck-cup-pos">+12</span>, 'points scored minus points allowed in group games'];
 const HOST: Row = [<HostTag />, 'plays at home'];
 const SEED: Row = [<b>1</b>, 'the number before a team: its seed in the conference'];

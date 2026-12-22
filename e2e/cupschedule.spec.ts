@@ -361,10 +361,10 @@ test.describe('Cup schedule', () => {
     const remaining = page.getByTestId('cup-remaining');
     await expect(played.locator('.ck-card')).toHaveCount(5);
     await expect(remaining.locator('.ck-card')).toHaveCount(2);
-    for (const t of await played.locator('.ck-teams').allTextContents()) expect(t.replace(/\s+/g, ' ').trim()).toMatch(/^BOS \d+ (vs|@|N) \d+ [A-Z]{3}$/);
+    for (const t of await played.locator('.ck-teams').allTextContents()) expect(t.replace(/\s+/g, ' ').trim()).toMatch(/^(?=.*BOS)[A-Z]{3} \d+ [@N] \d+ [A-Z]{3}$/);
     expect(await played.locator('.ck-tag.ck-cup').allTextContents()).toEqual(['Group round 1 · East C', 'Group round 2 · East C', 'Group round 3 · East C', 'Group round 4 · East C', 'Quarterfinal']);
     expect(await remaining.locator('.ck-tag.ck-cup, .ck-tag.ck-cup-final').allTextContents()).toEqual(['Semifinal', 'Final']);
-    expect((await remaining.locator('.ck-teams').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim())).toEqual(['BOS vs OKC', 'BOS N SAS']); // the Championship: a neutral court (CK-69)
+    expect((await remaining.locator('.ck-teams').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim())).toEqual(['OKC @ BOS', 'SAS N BOS']); // the Championship: a neutral court (CK-69)
     const dates = await page.locator('[data-testid="cup-team"] .ck-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-row-date')));
     expect(dates).toEqual([...dates].sort());
     // a team out of the Cup with every group game final: nothing left

@@ -173,7 +173,7 @@ function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolea
   const f = r.fatigue;
   const m = f?.tif?.merged;
   const after = f?.rest?.after;
-  const restTip = r.rest === undefined ? 'First game of the season' : after ? restLines({ teamId: r.teamId, after }, r.teamId).join('\n') : r.rest === 1 ? 'Played yesterday' : undefined;
+  const restTip = r.rest === undefined ? 'First game of the season' : after ? restLines({ teamId: r.teamId, after }).join('\n') : r.rest === 1 ? 'Played yesterday' : undefined;
   return (
     <tr className="ck-spots-row" data-testid="spot-row" data-team={r.tricode} data-flags={[...r.flags].join(' ')}>
       <td className="ck-spots-time">
@@ -204,7 +204,7 @@ function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolea
         </span>
       </td>
       <td className="ck-spots-opp">
-        <span className="ck-spots-at">{g.isNeutral ? 'N' : r.home ? 'vs' : '@'}</span>{' '}
+        {(g.isNeutral || !r.home) && <><span className="ck-spots-at">{g.isNeutral ? 'N' : '@'}</span>{' '}</>}
         <TeamLink teamId={r.oppId} className="ck-spots-tri">
           {r.oppTricode}
         </TeamLink>

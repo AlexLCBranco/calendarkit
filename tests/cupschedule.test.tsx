@@ -237,7 +237,7 @@ describe('Cup Team list', () => {
     team(TEAM.BOS);
     expect(heads()).toEqual(['Played', 'Remaining']);
     expect(ids('[data-testid="cup-played"]')).toEqual([G.bosNyk.gameId]);
-    expect(row(G.bosNyk.gameId).querySelector('.ck-teams')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('BOS 110 vs 100 NYK');
+    expect(row(G.bosNyk.gameId).querySelector('.ck-teams')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('NYK 100 @ 110 BOS');
     expect(ids('[data-testid="cup-remaining"]')).toEqual([G.miaBos.gameId, G.qf1.gameId]); // never the non-Cup games
     expect(row(G.miaBos.gameId).querySelector('.ck-tag.ck-cup')!.textContent).toBe('Group round 2 · East C');
     expect(row(G.qf1.gameId).querySelector('.ck-tag.ck-cup')!.textContent).toBe('Quarterfinal');

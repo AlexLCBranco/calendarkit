@@ -7,7 +7,7 @@
 // both games flagged. Pure, from all the team's shown games (never a filter: a TV filter would invent breaks).
 
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { daysBetween, sideLabel, teamGames, type CalendarData } from './model';
+import { daysBetween, matchupText, teamGames, type CalendarData } from './model';
 
 /** The smallest gap (in days between game dates) that is abnormal rest (the strong mark). */
 export const REST_FLAG_DAYS = 3;
@@ -64,10 +64,10 @@ const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = (iso: string) => `${WEEKDAY[new Date(`${iso}T12:00:00Z`).getUTCDay()]}, ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
 
-/** "4 days off, last played Mon, Nov 4 @ PHI" / "4 days off next, plays again Sat, Nov 8 vs LAL" — one line per side. */
-export function restLines(f: RestFlag, teamId = f.teamId): string[] {
+/** "4 days off, last played Mon, Nov 4, BOS @ PHI" / "4 days off next, plays again Sat, Nov 8, LAL @ BOS" — one line per side. */
+export function restLines(f: RestFlag): string[] {
   const lines: string[] = [];
-  if (f.after) lines.push(`${f.after.days} days off, last played ${day(f.after.other.dateEt)} ${sideLabel(f.after.other, teamId)}`);
-  if (f.before) lines.push(`${f.before.days} days off next, plays again ${day(f.before.other.dateEt)} ${sideLabel(f.before.other, teamId)}`);
+  if (f.after) lines.push(`${f.after.days} days off, last played ${day(f.after.other.dateEt)}, ${matchupText(f.after.other)}`);
+  if (f.before) lines.push(`${f.before.days} days off next, plays again ${day(f.before.other.dateEt)}, ${matchupText(f.before.other)}`);
   return lines;
 }

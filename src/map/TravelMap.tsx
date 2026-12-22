@@ -551,13 +551,14 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
 
 const when = (g: ScheduleGame, timeZone?: string) => `${rowDate(g.dateEt)} ${tipoff(g, timeZone).label}`;
 
-/** "@ ORL" / "vs ORL" from the team's side, the opponent a team link. */
+/** "ORL @ BOS", away team first (CK-135), the opponent a team link. */
 function Opp({ g, teamId }: { g: ScheduleGame; teamId: number }) {
   const away = g.awayTeam.teamId === teamId;
   const o = away ? g.homeTeam : g.awayTeam;
+  const link = <TeamLink teamId={o.teamId}>{teamLabel(o)}</TeamLink>;
   return (
     <>
-      <span {...neutralProps(g.isNeutral)}>{atMark(g, !away)}</span> <TeamLink teamId={o.teamId}>{teamLabel(o)}</TeamLink>
+      {away ? teamLabel(g.awayTeam) : link} <span {...neutralProps(g.isNeutral)}>{atMark(g)}</span> {away ? link : teamLabel(g.homeTeam)}
     </>
   );
 }

@@ -296,7 +296,7 @@ test('team list: every game in order, opens at the next game, earlier games abov
   expect(rows.filter((r) => r.b2b).length).toBeGreaterThan(5);
   for (const r of rows) {
     expect(r.date).toMatch(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d\/\d\d$/);
-    expect(r.matchup).toMatch(/^LAL (vs|@) [A-Z]{3}/);
+    expect(r.matchup).toMatch(/^(LAL [@N] [A-Z]{3}|[A-Z]{3} [@N] LAL)/);
     expect(r.imgs).toBe(2);
   }
   const nextIdx = rows.findIndex((r) => r.next);
@@ -381,7 +381,7 @@ test('team list season line: game number + record + streak on the right (after a
         rec = `${won}-${lost}`;
         streak = streak.startsWith(k) ? `${k}${Number(streak.slice(1)) + 1}` : `${k}1`;
       }
-      const row = { id: g.gameId, game: regular ? `G${++n}` : null, record: regular ? (rec ?? '') : null, streak: regular ? (rec === null ? '' : streak) : null, scores: final ? [String(self.score), String(opp.score)] : [] };
+      const row = { id: g.gameId, game: regular ? `G${++n}` : null, record: regular ? (rec ?? '') : null, streak: regular ? (rec === null ? '' : streak) : null, scores: final ? [String(g.awayTeam.score), String(g.homeTeam.score)] : [] /* away @ home (CK-135) */ };
       if (regular && !final) rec = null;
       return row;
     });

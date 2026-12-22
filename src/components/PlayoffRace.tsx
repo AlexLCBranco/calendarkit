@@ -3,9 +3,9 @@
 // it still plays against the others in its race; the teams within RACE_GAP games of a line are lit. Under the tables,
 // the tie-breakers in plain words with a real tie from the table. The numbers are src/data/playoffRace.ts.
 
-import { atMark, neutralProps } from '../slate/matchupLink';
+import { neutralProps, oppMark } from '../slate/matchupLink';
 import type { ReactNode } from 'react';
-import { dateFormat, finalScore, overtime, tipoff } from '../data/model';
+import { dateFormat, finalScore, matchupText, overtime, tipoff } from '../data/model';
 import { gapText, LINE_SEED, LINE_TEXT, playoffRace, RACE_GAP, RACE_LAST, RACE_LINES, RACE_NEXT, tieExample, TIE_DRAW, TIE_MANY, TIE_STEPS, type RaceLine, type RaceTeam } from '../data/playoffRace';
 import { fmtRec, type SeededTeam, type Standings } from '../data/standings';
 import { LogoImg, triBadge } from '../gate';
@@ -177,10 +177,8 @@ function RaceTable({ conf, rows, gameLink, timeZone, seedCell, teamCell }: { con
 function Result({ g, teamId, gameLink }: { g: ScheduleGame; teamId: number; gameLink?: GameLink }) {
   const r = finalScore(g, teamId);
   if (!r) return null;
-  const home = g.homeTeam.teamId === teamId;
-  const opp = TEAM_BY_ID.get(home ? g.awayTeam.teamId : g.homeTeam.teamId)?.tricode ?? '';
   const ot = overtime(g);
-  const title = `${day(g.dateEt)} · ${r.win ? 'W' : 'L'} ${r.score}–${r.oppScore}${ot ? ` ${ot}` : ''} ${atMark(g, home)} ${opp}`;
+  const title = `${day(g.dateEt)} · ${r.win ? 'W' : 'L'} ${r.score}–${r.oppScore}${ot ? ` ${ot}` : ''} ${matchupText(g)}`;
   const cls = `ck-race-res ${r.win ? 'ck-race-w' : 'ck-race-l'}`;
   const url = gameLink?.(g);
   return url ? (
@@ -198,11 +196,11 @@ function Next({ g, teamId, race, gameLink, timeZone }: { g: ScheduleGame; teamId
   const home = g.homeTeam.teamId === teamId;
   const oppId = home ? g.awayTeam.teamId : g.homeTeam.teamId;
   const opp = TEAM_BY_ID.get(oppId)?.tricode ?? '';
-  const at = atMark(g, home);
-  const title = `${day(g.dateEt)} · ${at} ${opp} · ${tipoff(g, timeZone).label}${race ? ' · a race game: counts double' : ''}`;
+  const at = oppMark(g, home);
+  const title = `${day(g.dateEt)} · ${matchupText(g)} · ${tipoff(g, timeZone).label}${race ? ' · a race game: counts double' : ''}`;
   const body = (
     <>
-      <span className="ck-race-at" {...neutralProps(g.isNeutral)}>{at}</span>
+      {at && <span className="ck-race-at" {...neutralProps(g.isNeutral)}>{at}</span>}
       <LogoImg teamId={oppId} size={14} beside />
       <span {...triBadge(oppId)}>{opp}</span>
     </>

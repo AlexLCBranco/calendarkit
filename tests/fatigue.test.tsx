@@ -132,15 +132,17 @@ describe('Team List fatigue columns (desktop, round 5: the Fatigue component)', 
         checked++;
         const row = el.container.querySelector(`[data-game-id="${g.gameId}"]`)!;
         const label = `${name} ${g.dateEt}`;
-        // columns in order: date, time, team column, matchup, opponent column, tags
+        // columns in order: date, time, away team's column, matchup, home team's column, tags
         const order = [...row.children].map((c) => c.className.split(' ')[0]);
         expect(order.slice(order.indexOf('ck-date')), label).toEqual(['ck-date', 'ck-time', 'ck-fat', 'ck-matchup', 'ck-fat', 'ck-tags', ...order.slice(order.indexOf('ck-tags') + 1)]);
         const team = row.querySelectorAll('[data-testid="fatigue-team"] [data-testid="fatigue"]');
         const opp = row.querySelectorAll('[data-testid="fatigue-opp"] [data-testid="fatigue"]');
         expect([team.length, opp.length], label).toEqual([1, 1]);
-        // the team's column is left of its logo (badge on the right, next to it); the opponent's right of its logo
-        expect(shown(team[0]!).mirror || shown(team[0]!).empty, label).toBe(true);
-        expect(shown(opp[0]!).mirror).toBe(false);
+        // each team's column is on its own side of away @ home (CK-135): the away team's badge on the right, next to its logo
+        const [left, right] = g.awayTeam.teamId === teamId ? [team[0]!, opp[0]!] : [opp[0]!, team[0]!];
+        expect(!!(left.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING), label).toBe(true);
+        expect(shown(left).mirror || shown(left).empty, label).toBe(true);
+        expect(shown(right).mirror).toBe(false);
         const t = checkFatigue(team[0]!, teamId, g, label);
         const o = checkFatigue(opp[0]!, opponentOf(g, teamId).teamId, g, `${label} opp`);
         // the old labels and chips are gone from the row (not among the tags either)

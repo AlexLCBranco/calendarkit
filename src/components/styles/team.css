@@ -7,8 +7,7 @@
   margin-bottom: 4px;
 }
 
-/* Team views: selected team first, then vs/@ and the opponent; tricodes in fixed-width slots so the selected
-   team's tricode sits in the same place on every row. */
+/* Team views: away @ home; tricodes in fixed-width slots so both sides sit in the same place on every row. */
 .ck-card-logos .ck-self,
 .ck-card-logos .ck-opp {
   display: inline-block;
@@ -103,7 +102,7 @@
 }
 
 
-/* Team views: each side (selected team; vs/@ + opponent) wraps as one unit in narrow cells. */
+/* Team views: each side (the away team; @ + the home team) wraps as one unit in narrow cells. */
 .ck-side {
   display: inline-flex;
   align-items: center;
@@ -195,7 +194,7 @@
   align-items: center;
   flex: none;
 }
-/* the matchup in a fixed slot (widest possible: "MEM 188 vs MEM 188 2OT", 242.5 px), so the opponent column and the
+/* the matchup in a fixed slot (widest possible: "MEM 188 @ MEM 188 2OT", 242.5 px), so the opponent column and the
    tags start at the same x whether or not the game has a score */
 .ck-card-cols .ck-matchup {
   width: 244px;

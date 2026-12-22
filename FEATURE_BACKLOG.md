@@ -20,16 +20,6 @@ Every page: the top bar.
 
 Rules for the whole site.
 
-### CK-135 — Always "away @ home": no "vs" anywhere
-**In short:** Every game on the site is written away team first, "DET @ BOS"; the word "vs" is gone.
-**Batch:** G
-**Sites:** both
-Owner: "always team @ team".
-- A team's List writes home games as "DET @ BOS", the open team's tricode marked as in the team Calendar (CK-81). The two-schedules page's "Both schedules (vs)" label, the map's travel text ("vs CHI"), Cup › Schedule › Team, hover texts and any other "vs" follow: search every view.
-- A neutral-court game keeps its "N" (CK-69).
-- Where a square or chip stands for one team's game and has no room for both teams, a home game is the opponent alone ("NOP") and an away game "@ BKN" (CK-154, CK-156, CK-157).
-- Tests: no "vs" in the text of the Slate, both lists, the calendars, the two-schedules page, Standings and the Cup's schedule.
-
 ### CK-136 — No "(+1)" after late tip-offs
 **In short:** A tip-off past midnight reads "00:00", without the "(+1)"; hovering the time gives the full date and time.
 **Batch:** G

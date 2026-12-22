@@ -2,7 +2,7 @@
 // nights (with the plane on a change of metro), 3-in-4 positions and a tooltip per team. Same rules as the team views
 // (teamB2BPairs, teamThreeInFour, leagueRecords); computed once per data set, never per render or scroll.
 
-import { leagueRecords, sideLabel, teamB2BPairs, type B2BPair, type CalendarData } from './model';
+import { matchupText, leagueRecords, teamB2BPairs, type B2BPair, type CalendarData } from './model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { mergedChip, mergedDays, mergedTip, teamThreeInFour, type ThreeInFour } from './scheduleTags';
 import { TEAM_BY_ID } from './teams';
@@ -71,11 +71,11 @@ function teamFatigue(data: CalendarData, teamId: number, records: () => ReturnTy
       const rec = records().get(g.gameId)?.get(teamId);
       const lines = legs.flatMap(({ pair, night }) => [
         `${tri} — ${night}/2 · ${pair.code} (${night === 1 ? '1st' : '2nd'} night of a back-to-back)`,
-        `${md(pair.first.dateEt)} ${sideLabel(pair.first, teamId)} (${where(pair.first, teamId)}) → ${md(pair.second.dateEt)} ${sideLabel(pair.second, teamId)} (${where(pair.second, teamId)})`,
+        `${md(pair.first.dateEt)} ${matchupText(pair.first)} (${where(pair.first, teamId)}) → ${md(pair.second.dateEt)} ${matchupText(pair.second)} (${where(pair.second, teamId)})`,
         ...(pair.travels ? [`Travels ${pair.fromCity} → ${pair.toCity}`] : []),
       ]);
       // The break's lines ("4 days off, last played Mon, Nov 4 @ PHI"); alone, they open the tip
-      const breaks = rest ? restLines(rest, teamId) : [];
+      const breaks = rest ? restLines(rest) : [];
       if (!legs.length && !tif && breaks.length) breaks[0] = `${tri} — ${breaks[0]}`;
       else if (!legs.length) lines.push(`${tri} — ${tif ? mergedChip(tif.merged) : 'rested'}`);
       lines.push(...breaks);

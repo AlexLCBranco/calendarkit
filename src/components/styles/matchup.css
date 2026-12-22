@@ -1,6 +1,6 @@
 /* The matchup page (CK-62): two lanes (the away team on top) over the same 14 day columns; the "@" that opens it. */
 
-/* the "@" / "vs" of a game under a host: a press opens both schedules */
+/* the "@" of a game under a host: a press opens both schedules */
 .ck-root [data-matchup] {
   cursor: pointer;
 }

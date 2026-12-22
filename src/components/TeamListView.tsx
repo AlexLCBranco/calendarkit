@@ -90,7 +90,7 @@ export const FATIGUE_COLUMNS_MIN_WIDTH = TEAM_LIST_MAX_WIDTH;
 export const rowDate = (date: string) => `${fmtDate(date, { weekday: 'short' })} ${date.slice(8)}/${date.slice(5, 7)}`;
 
 /**
- * One team's games in order, one row each ("BOS vs CHI", both logos). Opens scrolled to the next game not over
+ * One team's games in order, one row each ("CHI @ BOS", both logos). Opens scrolled to the next game not over
  * (marked); the earlier games are above it. Back-to-back nights are bracketed on the left.
  * memo — the date picker's open state lives in CalendarView, and each open / close redrew the whole month
  * (tests/teamlist-rerender.test.tsx).
@@ -314,7 +314,7 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
                 watch
                 game={g}
                 teamId={teamId}
-                teamFirst
+                bothTeams
                 b2b={b2b.byGame.get(g.gameId)}
                 bracketNights={
                   only || month

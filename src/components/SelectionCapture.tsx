@@ -91,7 +91,7 @@ function TeamDays({ data, teamId, now, timeZone, games, cellWidth, teamScale = 1
           <span className="ck-sel-dayhead">{dayHead(date, gs.length)}</span>
           {gs.map((g) =>
             teamMonth ? (
-              <GameCard key={g.gameId} game={g} teamId={teamId} b2b={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} tvPill opponentB2B={opponentSecondNight(data, g, teamId)} lines={leagueSeasonLines(data).get(g.gameId)} opp={opponentSituation(data, g, teamId)} oppShort month={{ fatigue, streak: teamStreak(data, g, teamId) }} series={leagueSeries(data).get(g.gameId)} rematch={leagueRematches(data).get(g.gameId)} now={now} timeZone={timeZone} teamFirst awayHome logos scores size="compact" />
+              <GameCard key={g.gameId} game={g} teamId={teamId} b2b={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} tvPill opponentB2B={opponentSecondNight(data, g, teamId)} lines={leagueSeasonLines(data).get(g.gameId)} opp={opponentSituation(data, g, teamId)} oppShort month={{ fatigue, streak: teamStreak(data, g, teamId) }} series={leagueSeries(data).get(g.gameId)} rematch={leagueRematches(data).get(g.gameId)} now={now} timeZone={timeZone} bothTeams logos scores size="compact" />
             ) : (
               <div key={g.gameId} className="ck-zoom-in">
                 <ZoomBody data={data} teamId={teamId} date={date} game={g} hidden={false} nights={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} now={now} timeZone={timeZone} />

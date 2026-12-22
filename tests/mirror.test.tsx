@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Scores next to each other, logos mirrored: "[logo] BOS 113 @ 121 DET [logo]" in the League List,
-// Team List (desktop, tablet, phone) and Team Calendar; team views keep the selected team first ("BOS 113 vs 121 CHI").
+// Team List (desktop, tablet, phone) and Team Calendar; team views read away @ home too (CK-135).
 // Lists on desktop/tablet put every part in a fixed slot; A game without a score has no score slots and
 // its tricodes stand against the "@" (class ck-noscore).
 
@@ -16,7 +16,7 @@ const TABLET = { width: 736, height: 900 };
 const PHONE = { width: 360, height: 700 };
 const NOW = Date.parse('2026-11-20T15:00:00Z');
 const text = (el: Element) => el.textContent!.replace(/\s+/g, ' ').trim();
-/** The matchup's parts in document order: logo file names, tricodes, scores, "@"/"vs". */
+/** The matchup's parts in document order: logo file names, tricodes, scores, "@". */
 const parts = (m: Element) =>
   [...m.querySelectorAll('img, .ck-team, .ck-score, .ck-score-slot, .ck-vsat')].map((e) =>
     e.tagName === 'IMG' ? `[${e.getAttribute('src')!.match(/logos\/(\w+)\.svg/)![1]}]` : e.classList.contains('ck-score-slot') ? '_' : e.classList.contains('ck-score') ? e.textContent : e.firstChild?.textContent ?? '',
@@ -59,11 +59,11 @@ describe('team views', () => {
   const at = (size: typeof XL, layout: 'list' | 'calendar', teamId: number, id: string) =>
     render(<CalendarView data={data} size={size} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout, teamId }} />).container.querySelector(`.ck-card[data-game-id="${id}"] .ck-matchup`)!;
 
-  it('Team List desktop: selected team first, "vs"/"@", fixed slots', () => {
-    expect(parts(at(XL, 'list', TEAM.NYK, played.gameId))).toEqual(['[NYK]', 'NYK', '121', 'vs', '113', 'BOS', '[BOS]']);
+  it('Team List desktop: away @ home (CK-135), fixed slots', () => {
+    expect(parts(at(XL, 'list', TEAM.NYK, played.gameId))).toEqual(['[BOS]', 'BOS', '113', '@', '121', 'NYK', '[NYK]']);
     cleanup();
     const m = at(XL, 'list', TEAM.BOS, upcoming.gameId);
-    expect(parts(m)).toEqual(['[BOS]', 'BOS', 'vs', 'LAL', '[LAL]']);
+    expect(parts(m)).toEqual(['[LAL]', 'LAL', '@', 'BOS', '[BOS]']);
     expect(m.classList.contains('ck-slots')).toBe(true);
     expect(m.classList.contains('ck-noscore')).toBe(true);
   });

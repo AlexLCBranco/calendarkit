@@ -82,8 +82,8 @@ describe('spotRows', () => {
   });
 
   it('the next-7-days line says the flags in a few words', () => {
-    expect(spotLine(row('LAL'))).toBe('LAL 2nd night, road trip 4/4 @ BOS');
-    expect(spotLine(row('LAL'), 'road')).toBe('LAL road trip 4/4 @ BOS');
+    expect(spotLine(row('LAL'))).toBe('LAL 2nd night, road trip 4/4 (LAL @ BOS)');
+    expect(spotLine(row('LAL'), 'road')).toBe('LAL road trip 4/4 (LAL @ BOS)');
     expect(spotLine(row('BOS'), 'miles')).toBeUndefined();
   });
 

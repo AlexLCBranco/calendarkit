@@ -88,7 +88,7 @@ describe('leagueFatigue (model)', () => {
           b2b++;
           const p = got.pairs[0]!;
           // both games with dates and opponents, home/away
-          expect(got.tip).toMatch(/\n[A-Z][a-z]{2} \d{1,2} (vs|@) [A-Z]{3} \((home|away)\) → [A-Z][a-z]{2} \d{1,2} (vs|@) [A-Z]{3} \((home|away)\)/);
+          expect(got.tip).toMatch(/\n[A-Z][a-z]{2} \d{1,2} [A-Z]{3} [@N] [A-Z]{3} \((home|away)\) → [A-Z][a-z]{2} \d{1,2} [A-Z]{3} [@N] [A-Z]{3} \((home|away)\)/);
           expect(got.tip.includes(`Travels ${p.fromCity} → ${p.toCity}`)).toBe(got.travels);
         }
         // The merged stretch, one line ("4in6 · 2nd: 4 games in 6 days (Oct 28 – Nov 2), tonight the 2nd"), and its days

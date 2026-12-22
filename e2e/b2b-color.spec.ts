@@ -34,8 +34,8 @@ test('B2B yellow everywhere; stale stamp still orange', async ({ page }) => {
   await page.goto('/calendar/?view=team&layout=list&team=ORL');
   // (the Fatigue component's badge and night icons in the columns, both teams)
   await expect(page.locator('.ck-fx-b2b:not(:empty)').first()).toBeAttached();
-  expect(await css('.ck-fat-team .ck-fx-b2b:not(:empty)', 'background-color')).toBe(YELLOW);
-  expect(await css('.ck-fat-opp .ck-fx-b2b:not(:empty)', 'background-color')).toBe(YELLOW);
+  expect(await css('[data-testid="fatigue-team"] .ck-fx-b2b:not(:empty)', 'background-color')).toBe(YELLOW);
+  expect(await css('[data-testid="fatigue-opp"] .ck-fx-b2b:not(:empty)', 'background-color')).toBe(YELLOW);
   expect(await css('.ck-card[data-b2b]', 'border-left-color', '::before')).toBe(YELLOW);
   // No opponent dot beside its component on desktop; the Team Calendar cells keep it
   expect(await page.locator('.ck-team-rows .ck-matchup .ck-b2b-mark').count()).toBe(0);

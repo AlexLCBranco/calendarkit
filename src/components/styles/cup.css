@@ -48,14 +48,14 @@
 /* one grid for the header and every pill, so W, L and DIFF line up */
 .ck-cup-row {
   display: grid;
-  /* W and L 22 → 18 px, DIFF 50 → 42 px (its chip 44 → 40 px), so the squares' "vs" / "@" fit beside
+  /* W and L 22 → 18 px, DIFF 50 → 42 px (its chip 44 → 40 px), so the squares' "@" fit beside
      "Minnesota Timberwolves" at 1600 × 1000 */
   grid-template-columns: 26px 24px minmax(0, 1fr) 18px 18px 42px;
   align-items: center;
   /* Gaps 6 → 4 px and side padding 8 → 6 px (column widths unchanged) give the name's column the 14 px the
      game slots need beside "Minnesota Timberwolves" at 1600 × 1000 */
   column-gap: 4px;
-  /* 6 → 4 px, room for "vs MEM" beside "Minnesota Timberwolves" with Linux's font metrics too (CI) */
+  /* 6 → 4 px, room for "@MEM" beside "Minnesota Timberwolves" with Linux's font metrics too (CI) */
   padding: 0 4px;
 }
 .ck-cup-pill .ck-cup-slot {

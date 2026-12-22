@@ -260,13 +260,13 @@ test('the panel: last / this / next per team in its colour; rest = the row\'s re
   await row(page, g.id).locator('.ck-time').hover();
   const bos = page.getByTestId('map-panel').locator('[data-team="BOS"]');
   const last = bos.locator('[data-leg="prev"]');
-  await expect(last).toContainText('last @ ORL');
+  await expect(last).toContainText('last BOS @ ORL');
   await expect(last).toContainText('Orlando →');
   await expect(last).toHaveAttribute('data-rest', '1');
   await expect(last.locator('.ck-tv-b2b')).toHaveText('B2B');
   await expect(last).toHaveAttribute('data-tz', '−1h');
   await expect(last).toContainText(/Sun 01\/11 \d\d:\d\d/);
-  await expect(bos.locator('[data-leg="this"]')).toContainText('this @ HOU · Mon 02/11');
+  await expect(bos.locator('[data-leg="this"]')).toContainText('this BOS @ HOU · Mon 02/11');
   // the team's colour: its lines and its text in the panel
   const [line, text] = [await map(page).locator('path[data-leg="BOS:prev"]').evaluate((e) => getComputedStyle(e).stroke), await bos.evaluate((e) => getComputedStyle(e).color)];
   expect(line).toBe(text);

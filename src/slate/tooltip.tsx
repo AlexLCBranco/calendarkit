@@ -1,6 +1,6 @@
 // One floating tooltip per widget for every [data-tip] element (hover + keyboard focus).
 
-import { atMark, neutralProps } from './matchupLink';
+import { neutralProps, oppMark } from './matchupLink';
 import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { GAME_LINK_TIP, LogoImg, triBadge } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
@@ -17,9 +17,10 @@ export const clampX = (x: number, w: number) => Math.max(8, Math.min(x, document
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const KIND = { g: 'game', r: 'rest', t: 'tonight' } as const;
 
-/** A game day of a strip from the team's side: "vs LAL" / "@ DEN", the opponent's logo, its hoopsjunkie page. */
+/** A game day of a strip from the team's side: "LAL" at home (CK-135) / "@ DEN" away, the opponent's logo, its hoopsjunkie page. */
 export interface StripGame {
-  at: 'vs' | '@';
+  /** The team is at home. */
+  home: boolean;
   opponentId: number;
   opponent: string;
   url?: string;
@@ -28,10 +29,10 @@ export interface StripGame {
 }
 
 /** A strip square's red LIVE tag and the score so far from the team's side, while the game is being played (CK-21). */
-function StripLive({ game, at }: { game: ScheduleGame; at: 'vs' | '@' }) {
+function StripLive({ game, home }: { game: ScheduleGame; home: boolean }) {
   const { live } = useLive(game);
   if (!live) return null;
-  const [mine, theirs] = at === 'vs' ? [live.home, live.away] : [live.away, live.home];
+  const [mine, theirs] = home ? [live.home, live.away] : [live.away, live.home];
   return (
     <span className="ck-tip-live" data-testid="tip-live">
       <span className="ck-live-tag">LIVE</span> {mine}–{theirs}
@@ -45,7 +46,7 @@ function StripLive({ game, at }: { game: ScheduleGame; at: 'vs' | '@' }) {
  */
 export function stripResult(g: StripGame | undefined): 'win' | 'loss' | undefined {
   if (!g?.game) return undefined;
-  const team = g.at === 'vs' ? g.game.homeTeam.teamId : g.game.awayTeam.teamId;
+  const team = g.home ? g.game.homeTeam.teamId : g.game.awayTeam.teamId;
   const r = finalScore(g.game, team);
   return r ? (r.win ? 'win' : 'loss') : undefined;
 }
@@ -61,7 +62,7 @@ export const STRIP_CLOSE_MS = POPUP_GRACE_MS;
 
 /**
  * A day strip under the text, from `data-tip-days` ("YYYY-MM-DD:g|r|t" joined by spaces — a game, a rest day,
- * tonight; scheduleTags mergedDays, runs runTipDays): one square per day — a game day with the matchup ("vs LAL" /
+ * tonight; scheduleTags mergedDays, runs runTipDays): one square per day — a game day with the matchup ("LAL" /
  * "@ DEN", the opponent's logo) and a link to its page, a rest day empty with a dashed edge, tonight highlighted —
  * the day of the month under each, the month under the first and the 1st. A game on US national TV gets a green "TV"
  * tag in its square's corner (CK-104); hovering the square or the tag shows who shows it, a click on the tag pins it.
@@ -89,19 +90,19 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
               </span>
             )}
             <span className="ck-tip-match" {...neutralProps(g.game?.isNeutral)}>
-              {atMark(g.game, g.at === 'vs')} <span {...triBadge(g.opponentId)}>{g.opponent}</span>
+              {oppMark(g.game, g.home)} <span {...triBadge(g.opponentId)}>{g.opponent}</span>
             </span>
-            {g.game && <StripLive game={g.game} at={g.at} />}
+            {g.game && <StripLive game={g.game} home={g.home} />}
           </>
         ) : null;
         return (
           <span key={date} className={`ck-tip-day ck-tip-${kind}`} data-date={date} data-kind={kind} data-testid="tip-day" {...tvProps}>
             {g?.url ? (
-              <a className="ck-tip-sq" href={g.url} target="_blank" rel="noopener noreferrer" data-result={result} title={GAME_LINK_TIP} aria-label={`${g.at === '@' ? 'at' : 'vs'} ${g.opponent}. ${GAME_LINK_TIP}`} data-testid="tip-game">
+              <a className="ck-tip-sq" href={g.url} target="_blank" rel="noopener noreferrer" data-result={result} title={GAME_LINK_TIP} aria-label={`${g.home ? 'home to' : 'at'} ${g.opponent}. ${GAME_LINK_TIP}`} data-testid="tip-game">
                 {body}
               </a>
             ) : (
-              <i className="ck-tip-sq" data-result={result} aria-label={kind === 'rest' ? 'rest day' : g ? `${g.at === '@' ? 'at' : 'vs'} ${g.opponent}` : undefined}>
+              <i className="ck-tip-sq" data-result={result} aria-label={kind === 'rest' ? 'rest day' : g ? `${g.home ? 'home to' : 'at'} ${g.opponent}` : undefined}>
                 {body}
               </i>
             )}

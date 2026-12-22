@@ -41,8 +41,8 @@ describe('rest counting (game dates)', () => {
     expect(flags.get(phi.gameId)).toEqual({ teamId: DET, before: { days: 4, other: lal } });
     expect(flags.get(lal.gameId)).toEqual({ teamId: DET, after: { days: 4, other: phi } });
     expect(flags.size).toBe(2); // Nov 3 → 4 and Nov 8 → 9 are back-to-backs
-    expect(restLines(flags.get(lal.gameId)!)).toEqual(['4 days off, last played Wed, Nov 4 @ PHI']);
-    expect(restLines(flags.get(phi.gameId)!)).toEqual(['4 days off next, plays again Sun, Nov 8 vs LAL']);
+    expect(restLines(flags.get(lal.gameId)!)).toEqual(['4 days off, last played Wed, Nov 4, DET @ PHI']);
+    expect(restLines(flags.get(phi.gameId)!)).toEqual(['4 days off next, plays again Sun, Nov 8, LAL @ DET']);
   });
 
   it('B2B (1) is not flagged, exactly 2 is (the quiet tier), exactly 3 is (the strong tier); a game between two breaks has both sides', () => {
@@ -59,7 +59,7 @@ describe('rest counting (game dates)', () => {
     expect(flags.get(b.gameId)).toEqual({ teamId: DET, after: { days: 2, other: a }, before: { days: 3, other: c } });
     expect(flags.get(c.gameId)).toEqual({ teamId: DET, after: { days: 3, other: b }, before: { days: 4, other: d } });
     expect(flags.get(d.gameId)).toEqual({ teamId: DET, after: { days: 4, other: c } });
-    expect(restLines(flags.get(a.gameId)!)).toEqual(['2 days off next, plays again Tue, Nov 3 vs LAL']);
+    expect(restLines(flags.get(a.gameId)!)).toEqual(['2 days off next, plays again Tue, Nov 3, LAL @ DET']);
     // one badge per game: the gap it comes off, unless only the gap after it is 3+
     expect(shownGap(flags.get(a.gameId)!)).toMatchObject({ side: 'before', gap: { days: 2 } });
     expect(shownGap(flags.get(b.gameId)!)).toMatchObject({ side: 'before', gap: { days: 3 } });
@@ -78,9 +78,9 @@ describe('rest counting (game dates)', () => {
       const el = container.querySelector<HTMLElement>('.ck-fx-rest')!;
       return { text: el.textContent, tier: el.dataset.tier, short: el.classList.contains('ck-fx-rest-short'), side: el.dataset.break, tip: el.dataset.tip };
     };
-    expect(chip(a)).toEqual({ text: '2d', tier: 'short', short: true, side: 'before', tip: '2 days off next, plays again Tue, Nov 3 vs LAL' });
-    expect(chip(b)).toEqual({ text: '3d', tier: 'long', short: false, side: 'before', tip: '2 days off, last played Sun, Nov 1 vs PHI\n3 days off next, plays again Fri, Nov 6 @ NYK' });
-    expect(chip(c)).toEqual({ text: '3d', tier: 'long', short: false, side: 'after', tip: '3 days off, last played Tue, Nov 3 vs LAL' });
+    expect(chip(a)).toEqual({ text: '2d', tier: 'short', short: true, side: 'before', tip: '2 days off next, plays again Tue, Nov 3, LAL @ DET' });
+    expect(chip(b)).toEqual({ text: '3d', tier: 'long', short: false, side: 'before', tip: '2 days off, last played Sun, Nov 1, PHI @ DET\n3 days off next, plays again Fri, Nov 6, DET @ NYK' });
+    expect(chip(c)).toEqual({ text: '3d', tier: 'long', short: false, side: 'after', tip: '3 days off, last played Tue, Nov 3, LAL @ DET' });
   });
 
   it('games around midnight count by game date, not tip-off: a 10:30 pm ET tip (03:30 UTC next day) and a 1 pm tip', () => {
@@ -123,7 +123,7 @@ describe('the break chip', () => {
     const f = leagueFatigue(d).get(lal.gameId)!.get(DET)!;
     expect(f.rest?.after?.days).toBe(4);
     expect(hasFatigue(f)).toBe(true);
-    expect(f.tip.split('\n')[0]).toBe('DET — 4 days off, last played Wed, Nov 4 @ PHI');
+    expect(f.tip.split('\n')[0]).toBe('DET — 4 days off, last played Wed, Nov 4, DET @ PHI');
   });
 
   it('filled "4d" off the break, outlined before it; its own tooltip; the 5th track; nothing without a break', () => {
@@ -133,7 +133,7 @@ describe('the break chip', () => {
     const fat = leagueFatigue(d);
     const { container: after } = render(<Fatigue f={fat.get(lal.gameId)!.get(DET)} team="DET" />);
     const chip = after.querySelector<HTMLElement>('.ck-fx-rest')!;
-    expect([chip.textContent, chip.dataset.break, chip.dataset.tip]).toEqual(['4d', 'after', '4 days off, last played Wed, Nov 4 @ PHI']);
+    expect([chip.textContent, chip.dataset.break, chip.dataset.tip]).toEqual(['4d', 'after', '4 days off, last played Wed, Nov 4, DET @ PHI']);
     expect(chip.classList).toContain('ck-fx-rest-after');
     // no back-to-back tonight: the badge takes the B2B badge's track
     expect(chip.classList).toContain('ck-fx-rest-b');
@@ -161,7 +161,7 @@ describe('the break chip', () => {
     const { container } = render(<Fatigue f={f} team="DET" />);
     const t = container.querySelector<HTMLElement>('.ck-fx-rest')!;
     expect(t.classList).toContain('ck-fx-rest-tick');
-    expect(t.dataset.tip).toBe('4 days off next, plays again Sun, Nov 8 @ MIA');
+    expect(t.dataset.tip).toBe('4 days off next, plays again Sun, Nov 8, DET @ MIA');
     expect(container.querySelector('.ck-fx-b2b')).not.toBeNull();
     expect(container.querySelector('.ck-fx-chip')).not.toBeNull();
   });

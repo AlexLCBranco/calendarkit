@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-22
+- CK-135 — Always "away @ home": no "vs" anywhere (v1.185.0)
+  Every game reads the away team first ("DET @ BOS", "N" on a neutral court), with your team's letters marked; a small square or chip shows the opponent alone at home ("NOP") and "@ BKN" away. On both sites.
 
 ### Internal
 - The live weather check is skipped when the weather service gives no answer (v1.184.1)

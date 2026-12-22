@@ -63,7 +63,7 @@ export function opponentSituation(data: CalendarData, game: ScheduleGame, teamId
     now: !!line && line !== own,
     b2b: pair && night ? { pair, night } : undefined,
     tif: f?.tif,
-    rest: off && off.days >= REST_MARK_DAYS ? { days: off.days, tier: restTier(off.days), tip: restLines({ teamId: opp.teamId, after: off }, opp.teamId).join('\n') } : undefined,
+    rest: off && off.days >= REST_MARK_DAYS ? { days: off.days, tier: restTier(off.days), tip: restLines({ teamId: opp.teamId, after: off }).join('\n') } : undefined,
     tip: f?.tip,
   };
 }

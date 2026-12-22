@@ -6,7 +6,7 @@
 
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue, type TeamFatigue } from './fatigue';
-import { leagueSeasonLines, teamGames, teamLabel, type CalendarData, type SeasonLine } from './model';
+import { matchupText, leagueSeasonLines, teamGames, teamLabel, type CalendarData, type SeasonLine } from './model';
 import { restDays, REST_FLAG_DAYS } from './rest';
 import { teamRuns, type Run } from './runs';
 import { milesSincePrev } from './zoom';
@@ -164,9 +164,9 @@ export function flagPhrase(r: SpotRow, f: SpotFlag, unit: DistanceUnit = 'mi'): 
   }
 }
 
-/** "SAS 2nd night @ TOR": a row with its flags (only `only` when given), or undefined when it has none of them. */
+/** "SAS 2nd night (SAS @ TOR)": a row with its flags (only `only` when given), or undefined when it has none of them. */
 export function spotLine(r: SpotRow, only?: SpotFlag, unit: DistanceUnit = 'mi'): string | undefined {
   const flags = SPOT_FLAGS.map((f) => f.id).filter((f) => r.flags.has(f) && (!only || f === only));
   if (!flags.length) return undefined;
-  return `${r.tricode} ${flags.map((f) => flagPhrase(r, f, unit)).join(', ')} ${r.game.isNeutral ? 'vs' : r.home ? 'vs' : '@'} ${r.oppTricode}`;
+  return `${r.tricode} ${flags.map((f) => flagPhrase(r, f, unit)).join(', ')} (${matchupText(r.game)})`;
 }

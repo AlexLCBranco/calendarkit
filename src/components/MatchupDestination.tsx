@@ -1,4 +1,4 @@
-// The matchup page (CK-62): opened by a press on the "@" (or "vs") of any game, it shows that game's two teams'
+// The matchup page (CK-62): opened by a press on the "@" of any game, it shows that game's two teams'
 // schedules over the same 14 days. Its own state: the game and the first day on show (the arrows move it 7 days). The
 // shell keeps the game in the address and the page in history (reload, shared link, back / forward).
 

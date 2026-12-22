@@ -32,7 +32,7 @@ a.ck-cup-slot:focus-visible {
 .ck-cup-slot-res {
   font-weight: 800;
 }
-/* "vs" / "@": smaller and muted, so the square barely widens; the tricode and W / L stay dominant */
+/* "@": smaller and muted, so the square barely widens; the tricode and W / L stay dominant */
 .ck-cup-slot-at {
   font-size: 0.64em;
   font-weight: 600;

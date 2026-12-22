@@ -38,7 +38,7 @@
 .ck-card-compact.ck-card-logos .ck-matchup {
   gap: 4px;
 }
-/* team rows: "vs" and "@" take the same width so the opponent logos line up */
+/* team rows: the "@" keeps one width so the logos line up */
 .ck-card-logos .ck-vsat:first-child {
   min-width: 1.3em;
 }
@@ -187,12 +187,12 @@
   margin-left: 0;
   margin-right: 4px;
 }
-/* league rows without slots (phones): the "@" keeps its own width (the 1.3 em is for team rows' "vs"/"@") */
+/* league rows without slots (phones): the "@" keeps its own width (the 1.3 em is for team rows) */
 .ck-card-logos .ck-league:not(.ck-slots) .ck-vsat {
   min-width: 0;
 }
 /* Fixed slots (lists on desktop/tablet): tricodes 2.6 em (MEM, the widest, 35.8 px at 14 px), scores 2 em (3
-   tabular digits in bold, 27.2 px at 14 px), "@"/"vs" 1.3 em; empty score slots on games without a score. Tricodes sit against their
+   tabular digits in bold, 27.2 px at 14 px), "@" 1.3 em; empty score slots on games without a score. Tricodes sit against their
    logos, scores against the "@", so logos, tricodes and "@" are at one x on every row. */
 .ck-slots .ck-team {
   display: inline-block;

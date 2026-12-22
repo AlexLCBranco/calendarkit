@@ -49,7 +49,7 @@ test("beside the Team List at 1920, never over it; BOS's next game by default, t
   await expect(teams.first()).toHaveAttribute('data-team', 'BOS');
   // BOS in colour a (pink) whichever side it plays
   expect(await teams.first().evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 122, 184)');
-  await expect(teams.first().locator('[data-leg="this"]')).toContainText(next.home ? 'this vs ' : 'this @ ');
+  await expect(teams.first().locator('[data-leg="this"]')).toContainText(next.home ? /this [A-Z]{3} @ BOS/ : /this BOS @ [A-Z]{3}/);
   // the focused game's own dot lights its row
   await map(page).locator(`[data-map-game="${next.id}"] .ck-map-pin`).hover({ force: true });
   await expect(page.locator(`[data-testid="team-list"] .ck-card[data-game-id="${next.id}"]`)).toHaveClass(/ck-map-hot/);
@@ -70,7 +70,7 @@ test('hover any row (home games too): that game; leave: back to the next game; c
     await row.locator('.ck-time').hover();
     await expect(map(page)).toHaveAttribute('data-focus', g.id);
     await expect(page.getByTestId('map-panel')).toContainText(g.arena);
-    await expect(page.getByTestId('map-panel').locator('[data-team="BOS"] [data-leg="this"]')).toContainText(g.home ? 'this vs ' : 'this @ ');
+    await expect(page.getByTestId('map-panel').locator('[data-team="BOS"] [data-leg="this"]')).toContainText(g.home ? /this [A-Z]{3} @ BOS/ : /this BOS @ [A-Z]{3}/);
   }
   await page.mouse.move(2, 2);
   await expect(map(page)).toHaveAttribute('data-focus', next.id);

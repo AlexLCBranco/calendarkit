@@ -15,7 +15,7 @@ import { runTip, runTipDays, runTipGames, teamRuns, type RunKind } from '../data
 import { meetings } from '../data/matchup';
 import { TEAM_BY_ID } from '../data/teams';
 import { LiveLabel, liveFrom, useLive } from '../slate/live';
-import { atMark, MatchupAt } from '../slate/matchupLink';
+import { MatchupAt, oppMark } from '../slate/matchupLink';
 import { TeamLink } from '../slate/teamLink';
 import { CupLabel } from '../slate/cupLink';
 import { StreakChip } from '../slate/streakPopup';
@@ -74,7 +74,7 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
   const tv = nationalTv(game);
   const ot = result && overtime(game);
   return (
-    <article className={`ck-card ck-card-compact ck-lane-card${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`} data-game-id={game.gameId} aria-label={`${teamLabel(side.team)} ${side.home ? 'vs' : 'at'} ${teamLabel(side.opponent)}, ${tip.label}${result ? `, ${result.win ? 'won' : 'lost'} ${result.score}–${result.oppScore}` : ''}`}>
+    <article className={`ck-card ck-card-compact ck-lane-card${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`} data-game-id={game.gameId} aria-label={`${teamLabel(game.awayTeam)} at ${teamLabel(game.homeTeam)}, ${tip.label}${result ? `, ${teamLabel(side.team)} ${result.win ? 'won' : 'lost'} ${result.score}–${result.oppScore}` : ''}`}>
       {/* the score in the time's place once there is one (a played game's time no longer matters) */}
       <span className="ck-lane-top">
         {live && (
@@ -117,9 +117,11 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
         )}
       </span>
       <span className="ck-lane-match">
-        <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>
-          {atMark(game, side.home)}
-        </MatchupAt>
+        {oppMark(game, side.home) && (
+          <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>
+            {oppMark(game, side.home)}
+          </MatchupAt>
+        )}
         <TeamLogo team={side.opponent} beside />
         <TeamLink teamId={side.opponent.teamId} className="ck-team ck-opp" data-testid="lane-opp" {...triBadge(side.opponent.teamId)}>
           {teamLabel(side.opponent)}
@@ -270,8 +272,7 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
               <GameCard
                 game={r}
                 teamId={teamId}
-                teamFirst
-                awayHome
+                bothTeams
                 b2b={b2b.byGame.get(r.gameId)}
                 bracketNights={b2b.byGame
                   .get(r.gameId)
