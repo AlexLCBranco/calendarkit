@@ -327,3 +327,45 @@ Private only: Cup History is out of the public build (CK-121). Two designs exist
 - History's full-page bracket takes this season's design (with CK-159's fixes). What History's cards show that this season's do not (rest days and miles per team) is kept.
 - The small brackets (the Simulator's, the "Knockout rounds" strip on a year's Groups page) keep a compact shape of their own.
 - Tests: e2e: a past Cup's bracket uses the same card component as this season's.
+
+A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
+
+### CK-165 — A game's menu: Hoop Rotations, StatsHub, NBA.com
+**In short:** The little menu on a Slate game drops its four links and gets three links to that very game: Hoop Rotations, StatsHub and NBA.com.
+**Batch:** U
+**Sites:** private only
+Owner, 2026-12-22, about the pop-up of `src/slate/gameLinks.tsx` ("Player props", the two teams' injuries, "Official NBA injury report"): "scrap all these items here lets put new ones: hoop rotations link to that game, statshub link to that game (dont know if its possible), nba.com link to that game".
+- Out: all four links of `gameLinks()`. The cold line and the public site's Share lines stay as they are.
+- In, in this order:
+  - "Hoop Rotations ↗": that game's page (rotationkit: `/?game=<gameId>`; its address is in `src/private/rotationkit.ts`). A game that has not tipped off has no rotations: use the rule the card's existing "Rotations" action uses for when to offer it.
+  - "StatsHub ↗": that game's page on StatsHub. NOT checked by Claude chat: which site the owner means exactly and whether a game's address can be built from what the schedule gives. Check first. If it cannot be built, leave this link out, build the other two, and say so in the report (never a link to a general page pretending to be the game).
+  - "NBA.com ↗": that game's page on NBA.com, built the way the season-series pop-up builds it for past seasons (CK-70).
+- The button's hover text and aria-label ("Player props · injuries") follow the new list.
+- The gauntlet's Slate widget shows the same menu: gauntlet GT-103 takes this build.
+- Tests: unit: `gameLinks` gives the three labels in order with the game's id in each address; a game not yet started has no Hoop Rotations link; the public build still shows only the Share lines.
+
+### CK-166 — Team calendar: a click on the day's number opens the whole league's list for that day
+**In short:** In a team's calendar, clicking the day number of a cell (the "23") opens All teams › List on that day.
+**Batch:** U
+**Sites:** both
+Owner, 2026-12-22: "if i click the day of the cell in this case the 23 i would be directed to that days list mode for the full league".
+- The day number in every cell of a team's Month, 1 week, 2 weeks and stretch views is a link: All teams, List, that date. Rest days too.
+- Only the number is the link: the rest of the cell keeps its clicks (teams, score, "↗", the run tag). Hover: underline and "All games on Wed, Dec 23".
+- Back (the ← arrow) returns to the team's calendar where it was.
+- Tests: e2e: on a team's month, click "23": the page is All teams › List on Dec 23; ← returns to the team's month.
+
+## Held (needs the owner's "go"; never built from "build the backlog")
+
+### CK-167 — Right-click works everywhere
+**In short:** A right-click on anything on the site (a game, a team, a day, a note, the page) opens that thing's own short menu.
+**Sites:** private first
+Owner, 2026-12-22: "right click has to work everywhere on calendarkit lets make a list on what should be in it". Held: the list below is Claude chat's proposal and waits for his changes and his "go". Today the site has no right-click of its own (the browser's menu opens).
+- One menu piece for the whole site; it opens at the pointer, closes on a click away, Escape, a scroll or a page change; never two at once. Shift + right-click gives the browser's own menu.
+- A game (Slate card, list row, calendar cell, standings or Cup square): Open in Hoops Junkie · Hoop Rotations · NBA.com (CK-165's links) · Both teams' schedules (the two-schedules page) · Copy as image · Copy the game as text · Watch marks (eyes: live / later / seen, stay away) · Add or edit the note.
+- A team (name, logo, tricode, a standings row): Open its Calendar · Open its List · Standings on this team · Open in a new tab.
+- A day (day number, a date in a list, a holiday label): All games that day (List) · Slate of that day · Copy the day as image.
+- A run tag (Homestand / Road trip): Open the run as a stretch (CK-152) · Show it on the map.
+- A note: Edit · Copy text · Delete.
+- Empty page: Back · Forward · Today · Copy this view as image.
+- An entry only shows where it does something (no Hoop Rotations before tip-off; private-only entries never on the public site).
+- Tests: e2e per kind of thing: the menu opens at the pointer with its entries, each entry does what a left-click path already does, the browser's menu does not open; closes on click away, Escape, scroll and page change.
