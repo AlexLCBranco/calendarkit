@@ -1,18 +1,42 @@
 // CK-16: the cold-weather flag. One live check that Open-Meteo answers for one arena (Target Center, Minneapolis,
 // from src/data/arenas.ts); the flag on /calendar's Slate with Open-Meteo's answer stubbed (real weather changes).
 
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { ARENAS } from '../src/data/arenas';
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-xl', 'once'));
 
+/** The service's answer, whatever it says; null when none came (no connection, or nothing within `timeout` ms). */
+const answer = (request: APIRequestContext, url: string, timeout = 20_000) => request.get(url, { timeout }).catch(() => null);
+
 test('live: Open-Meteo answers feels-like hours for one arena', async ({ request }) => {
   const a = ARENAS.find((x) => x.arena === 'Target Center')!;
-  const r = await request.get(`https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lon}&hourly=apparent_temperature&timezone=GMT&forecast_days=2`);
-  expect(r.ok()).toBe(true);
-  const j = (await r.json()) as { hourly: { time: string[]; apparent_temperature: number[] } };
+  const r = await answer(request, `https://api.open-meteo.com/v1/forecast?latitude=${a.lat}&longitude=${a.lon}&hourly=apparent_temperature&timezone=GMT&forecast_days=2`);
+  // no answer says nothing about the app (GitHub's runners sometimes get none): skipped; a wrong answer still fails
+  test.skip(!r, 'Open-Meteo did not answer');
+  expect(r!.ok()).toBe(true);
+  const j = (await r!.json()) as { hourly: { time: string[]; apparent_temperature: number[] } };
   expect(j.hourly.time.length).toBeGreaterThanOrEqual(24);
   expect(j.hourly.apparent_temperature.filter((t) => typeof t === 'number').length).toBeGreaterThanOrEqual(24);
+});
+
+test('the live check: a service that never answers, or is not there, is "no answer"; an error page is an answer', async ({ request }) => {
+  const server = createServer((req, res) => {
+    if (req.url === '/error') res.writeHead(500).end('down');
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    expect(await answer(request, `${base}/silent`, 500)).toBeNull();
+    expect((await answer(request, `${base}/error`))!.status()).toBe(500);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((done) => server.close(done));
+  }
+  expect(await answer(request, `${base}/gone`)).toBeNull();
 });
 
 test('a night where every arena is −15 °C feels-like: each card\'s button is "❄", the pop-up gives the temperature and the credit', async ({ page }) => {

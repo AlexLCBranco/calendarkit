@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 ## 2026-12-22
 
 ### Internal
+- The live weather check is skipped when the weather service gives no answer (v1.184.1)
+  GitHub's computers sometimes get no answer from Open-Meteo, which turned the whole run red; a wrong answer still fails it.
 - The CK-94 browser test no longer breaks as the season goes on (v1.184.1)
   It pretends it is 16 December but read the real, daily updated scores; it now sets every game from that day on as still to be played.
 - Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74, v1.184.1)
