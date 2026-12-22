@@ -383,3 +383,23 @@ From I-26. Owner, 2026-12-22, after a sketch in chat at the cell's real width: "
 - The open team's tricode keeps its underline (CK-81). A neutral-court game has "N" in the slot (CK-69). The two separate logo lines of today's cell go away: their streak and chips are now on the team's own line.
 - The text size of the names does not shrink. Measured in the sketch: a played game's line with a streak and two long chips ("L4 · 2/2 · AA · 3in4 · 3rd") is wider than a 262px cell. Chat's rule, NOT confirmed by the owner: chips that do not fit are left out of the line, last one first, and a small "+1" at the line's end shows them on hover; nothing wraps to a fourth line and nothing is cut by the cell's edge. Show the owner the fullest cell of the season in the report.
 - Tests: e2e (public): in a game cell the two logos share a left edge, the two tricodes share a left edge, the "@" is left of the home logo and nothing is at that place on the away line; no cell has more than three lines; no chip crosses the cell's edge on the month with the season's fullest cell; the private build's cell is unchanged.
+
+### CK-170 — Hover a team's name: its seven games around this one
+**In short:** Hovering a team's name on a game shows a strip of that team's seven games, this game in the middle.
+**Batch:** Y
+**Why (owner, 2026-12-22, on the gauntlet's game bar):** "hovering over something here should get me the schedule of the team in like a week setting of today being the middle game im not sure which thing should have that power of it deserves a new thing for that what u think". Claude chat's answer, which he said "ok" to: no new widget, the team's name gets it.
+**What:**
+- On the Slate's cards (here and, through the package, on the whiteboard and the game bar): hovering a team's name or logo opens a pop-up with seven games of that team in one row: the three before this game, this game in the middle with a frame, the three after. At the start or end of the season, fewer.
+- Each game: date, "vs" or "@" and the opponent's logo and tricode, the score with W or L in the usual colours for a played game or the start time for a coming one, and the team's fatigue chips for that game (B2B, 3in4 and so on, as on the cards). Rest days between games show as the thin gaps the streak pop-up uses.
+- A click on a game in the strip opens what a game's click opens everywhere else. The click on the name itself still opens the team's calendar. If the name already has a pop-up, the strip is that pop-up's first line.
+- No new download: it reads the schedule the page already has.
+**Tests:** unit: the seven games for a mid-season game, for game 2 of the season and for the last game. e2e: hover the name on a Slate card, seven games, the middle one framed; the pop-up stays inside the window.
+**Estimate:** build ~30–45 min · suite ~5 min
+
+### CK-171 — Team list: every "Rest" line looks the same
+**In short:** All rest lines in a team's list have one look, inside a road trip or a homestand too.
+**Batch:** Y
+**Why (owner, 2026-12-22, on the Clippers' list around the 6-game road trip):** "every rest line should look the same".
+**What:** In One team · List, a "Rest" line inside a road trip or homestand has a tinted band that the others do not. Every rest line gets the plain look (same background, height and text). The trip or homestand is told only by the line at the left edge and the "Road trip · 3/6" tag on the game rows.
+**Tests:** e2e: a rest line inside a road trip and one outside have the same background colour and height; the left line still runs through the trip.
+**Estimate:** build ~10–15 min · suite ~5 min
