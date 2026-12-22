@@ -4,7 +4,7 @@
 // Was ~10 minutes. On 2026-11-05 Vercel built the bot's commit 20 min after the push (Vercel received the push
 // 7 min late, then the build queued 12 min — Hobby builds one deployment at a time) and the check failed although the
 // deploy then went live. After 10 minutes without the new snapshot it also calls the Vercel Deploy Hook in the secret
-// VERCEL_DEPLOY_HOOK_URL once, when set (optional: Vercel deploys the bot's commits from Git on its own).
+// VERCEL_DEPLOY_HOOK_URL once, when set (optional: the job starts the deployment itself, scripts/deploy.mjs).
 // Usage: npx tsx scripts/verify-deploy.ts [url] [file]
 
 import { readFileSync } from 'node:fs';

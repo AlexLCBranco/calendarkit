@@ -95,13 +95,24 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # deploy.mjs compares with the commit before the push
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # backlogkit BL-74: a push of only .md files starts no deployment, so there is nothing to wait for or check
+      - id: deploys
+        run: node scripts/deploy.mjs --check
+        env:
+          BEFORE: ${{ github.event.before }}
+      - if: steps.deploys.outputs.needed == 'true'
+        run: npm ci
+      - if: steps.deploys.outputs.needed == 'true'
+        run: npx playwright install --with-deps chromium
       # polls the live version.json every 30 s until it names this commit
-      - run: npx tsx scripts/wait-live.ts ${{ github.sha }}
+      - if: steps.deploys.outputs.needed == 'true'
+        run: npx tsx scripts/wait-live.ts ${{ github.sha }}
       # the live check: version + smoke (its list is LIVE_TESTS in scripts/e2e-live.ts)
-      - run: npx tsx scripts/e2e-live.ts https://gauntlet-home.vercel.app
+      - if: steps.deploys.outputs.needed == 'true'
+        run: npx tsx scripts/e2e-live.ts https://gauntlet-home.vercel.app

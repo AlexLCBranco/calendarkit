@@ -140,3 +140,15 @@ backlogkit (the owner's site that shows every repo's lists) reads these lines; k
   `[why: decision]` needs the owner to decide something, `[why: too-big]` needs splitting first, `[why: later]` not
   important yet, `[why: never]` probably never. Tag only from what the owner said; if he gave no reason, leave the tag
   off (backlogkit shows it under "No reason yet"). The owner can also set it from backlogkit.
+
+## Deploying (backlogkit BL-74, 2026-12-22)
+
+Vercel allows 100 deployments a day for all the owner's projects together, so its automatic deployments are off for `main`
+(`vercel.json`). The `deploy` workflow (`scripts/deploy.mjs`) starts the ones a push needs, each through its own Deploy
+Hook (secrets `VERCEL_DEPLOY_HOOK` for calendarkit, `VERCEL_DEPLOY_HOOK_HOOPS` for hoops-calendar's preview of `main`), by the
+rules of `scripts/ignore-build.mjs`: only `.md` files = none, only `.md` and `public/data/` = calendarkit, anything else =
+both. `public-release` still deploys by itself.
+- A push of only `.md` files puts nothing live, so there is no new deployment or commit to wait for after it.
+- A red `deploy` check means that push is not live. By hand: GitHub → Actions → deploy → Run workflow.
+- Never write `[skip ci]` in a commit that changes the app: it skips the `deploy` workflow too.
+- A workflow that pushes to `main` itself (`GITHUB_TOKEN`) starts no other workflow: it must run `scripts/deploy.mjs`.
