@@ -215,7 +215,7 @@ export function MatchupLanes({ data, game, days, size, now, today, timeZone, gam
         <div className="ck-lane-corner" style={{ gridRow: 1, gridColumn: 1 }} />
         {days.map((d, i) => (
           <div key={d} className={`ck-lane-day${d === game.dateEt ? ' ck-lane-focus' : ''}${d !== game.dateEt && meet.has(d) ? ' ck-lane-meet' : ''}${d === today ? ' ck-lane-today' : ''}`} style={{ gridRow: 1, gridColumn: i + 2 }} data-date={d} data-testid="lane-day" role="columnheader">
-            <span className="ck-lane-wd">{fmtDate(d, { weekday: 'short' })}</span> {fmtDate(d, { month: 'short', day: 'numeric' })}
+            <span className="ck-lane-wd">{fmtDate(d, { weekday: 'short' })},</span> {fmtDate(d, { month: 'short', day: 'numeric' })}
           </div>
         ))}
         <Lane data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={2} />
@@ -312,7 +312,7 @@ export function MatchupLists({ data, game, days, now, today, timeZone, gameLink 
         <div className="ck-mlist-rows">
           {days.map((d) => (
             <div key={d} className={`ck-mlist-date${d === game.dateEt ? ' ck-mlist-focus' : meet.has(d) ? ' ck-mlist-meet' : ''}${d === today ? ' ck-lane-today' : ''}`} data-date={d} data-testid="list-date">
-              <span className="ck-lane-wd">{fmtDate(d, { weekday: 'short' })}</span> {fmtDate(d, { month: 'short', day: 'numeric' })}
+              <span className="ck-lane-wd">{fmtDate(d, { weekday: 'short' })},</span> {fmtDate(d, { month: 'short', day: 'numeric' })}
             </div>
           ))}
         </div>

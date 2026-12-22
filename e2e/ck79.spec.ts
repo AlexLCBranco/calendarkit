@@ -48,7 +48,7 @@ test('10 days of BOS: two rows of 5 big cells, no page scroll, each game with th
   await expect(page.locator('.ck-zoom-grid')).toHaveAttribute('data-rows', '5+5');
   const cells = page.getByTestId('zoom-cell');
   await expect(cells).toHaveCount(10);
-  await expect(cells.first().getByTestId('zoom-day')).toHaveText('Thu 10 Dec');
+  await expect(cells.first().getByTestId('zoom-day')).toHaveText('Thu, Dec 10');
   // the rows: 5 cells on each, in date order
   const tops = await cells.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(tops.slice(0, 5)).size).toBe(1);
@@ -64,7 +64,7 @@ test('10 days of BOS: two rows of 5 big cells, no page scroll, each game with th
   // the header: team, range, days, games (as many games as cells with a game)
   const games = await page.locator('[data-testid="zoom-cell"] [data-game-id]').count();
   expect(games).toBeGreaterThan(0);
-  await expect(page.getByTestId('zoom-title')).toHaveText(`BOS · 10 to 19 Dec · 10 days · ${games} game${games === 1 ? '' : 's'}`);
+  await expect(page.getByTestId('zoom-title')).toHaveText(`BOS · Dec 10 – 19 · 10 days · ${games} game${games === 1 ? '' : 's'}`);
   // a regular-season game cell: the opponent's record and which meeting of the season series it is
   const regular = cells.filter({ has: page.getByTestId('zoom-series') }).first();
   await expect(regular.getByTestId('zoom-opp')).toHaveAttribute('data-record', /^\d+-\d+$/);

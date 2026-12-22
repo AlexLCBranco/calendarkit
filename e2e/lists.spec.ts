@@ -295,7 +295,7 @@ test('team list: every game in order, opens at the next game, earlier games abov
   expect(rows.map((r) => r.b2b)).toEqual(expected.map((g) => dates.has(prevDay(g.date))));
   expect(rows.filter((r) => r.b2b).length).toBeGreaterThan(5);
   for (const r of rows) {
-    expect(r.date).toMatch(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d\/\d\d$/);
+    expect(r.date).toMatch(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), [A-Z][a-z]{2} \d{1,2}$/);
     expect(r.matchup).toMatch(/^(LAL [@N] [A-Z]{3}|[A-Z]{3} [@N] LAL)/);
     expect(r.imgs).toBe(2);
   }

@@ -45,7 +45,7 @@ export interface SelectionCaptureProps {
 }
 
 /** "Fri 23 Oct · 2 games" */
-const dayHead = (date: string, n: number) => `${fmtDate(date, { weekday: 'short' })} ${Number(date.slice(8))} ${fmtDate(date, { month: 'short' })} · ${plural(n)}`;
+const dayHead = (date: string, n: number) => `${fmtDate(date, { weekday: 'short', month: 'short', day: 'numeric' })} · ${plural(n)}`;
 
 /** The selected games grouped by day, days in order (the shown games are already in date and tip-off order). */
 function byDay(games: ScheduleGame[]): [string, ScheduleGame[]][] {

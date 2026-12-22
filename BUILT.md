@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-22
+- CK-137 — One date format: "Sun, Dec 20" (v1.187.0)
+  Every date reads "Sun, Dec 20" ("Dec 10 – 22" for a stretch): the team list, the map and its travel text, the Cup schedule, the Slate's header line, zoomed stretches, Spots and hover texts. On both sites.
 - CK-136 — No "(+1)" after late tip-offs (v1.186.0)
   A tip-off past midnight reads "00:00" on every page; hovering any tip-off time gives its full local date ("Tue Nov 3, 00:30"). On both sites.
 - CK-135 — Always "away @ home": no "vs" anywhere (v1.185.0)

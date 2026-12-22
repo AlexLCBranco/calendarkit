@@ -341,6 +341,10 @@
 .ck-cg-time {
   color: var(--ck-muted);
 }
+/* "Wed, Nov 25" (CK-137) in the room "Wed 25/11" had: at 14 px the rows ran out of their boxes below 1500 px */
+.ck-cg-date {
+  font-size: 12px;
+}
 .ck-cg-res {
   text-align: right;
 }

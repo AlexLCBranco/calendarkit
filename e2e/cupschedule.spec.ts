@@ -142,8 +142,8 @@ const rowsOf = (scope: Locator) =>
       return { id: e.getAttribute('data-game-id')!, date: t('.ck-cg-date'), match: m ? m.textContent!.replace(/\s+/g, ' ').trim() : '', host: e.querySelector('[data-testid="venue-host"]')?.textContent ?? '', result: t('[data-testid="cup-result"]'), pill: t('.ck-cg-pill') };
     }),
   );
-/** The Team List's row date, "Fri 06/11". */
-const fmtShort = (date: string) => `${new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} ${date.slice(8)}/${date.slice(5, 7)}`;
+/** The Team List's row date, "Fri, Nov 6". */
+const fmtShort = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const GROUPS = ['West Group A', 'West Group B', 'West Group C', 'East Group A', 'East Group B', 'East Group C'];
 const PILL_ORDER = ['West A', 'West B', 'West C', 'East A', 'East B', 'East C'];
 

@@ -229,7 +229,7 @@ test('hover a row: the game focused — exactly its teams\' legs (solid since th
       expect(got, `${date} ${g.id}`).toEqual(want);
       const stayed = (g.legs as Leg[]).filter((x) => x.from === x.to && x.kind === 'prev');
       const self = map(page).locator('.ck-tv-this .ck-map-label').first();
-      // innerText: one line per label line ("WAS and BOS already here" / "since Mon 14/12" on a narrow map)
+      // innerText: one line per label line ("WAS and BOS already here" / "since Mon, Dec 14" on a narrow map)
       const hereLine = async () => (await self.innerText()).split('\n').find((t) => t.includes('already here')) ?? '';
       if (stayed.length) for (const l of stayed) await expect.poll(hereLine).toMatch(new RegExp(`\\b${l.tri}\\b`));
       else await expect(self).not.toContainText('already here');
@@ -265,8 +265,8 @@ test('the panel: last / this / next per team in its colour; rest = the row\'s re
   await expect(last).toHaveAttribute('data-rest', '1');
   await expect(last.locator('.ck-tv-b2b')).toHaveText('B2B');
   await expect(last).toHaveAttribute('data-tz', '−1h');
-  await expect(last).toContainText(/Sun 01\/11 \d\d:\d\d/);
-  await expect(bos.locator('[data-leg="this"]')).toContainText('this BOS @ HOU · Mon 02/11');
+  await expect(last).toContainText(/Sun, Nov 1 \d\d:\d\d/);
+  await expect(bos.locator('[data-leg="this"]')).toContainText('this BOS @ HOU · Mon, Nov 2');
   // the team's colour: its lines and its text in the panel
   const [line, text] = [await map(page).locator('path[data-leg="BOS:prev"]').evaluate((e) => getComputedStyle(e).stroke), await bos.evaluate((e) => getComputedStyle(e).color)];
   expect(line).toBe(text);

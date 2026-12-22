@@ -195,7 +195,7 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
   );
 }
 
-/** The header line across the top of the grid ("SLATE · Wed 18-11 · NBA"), on screen, in copies and in host widgets; its
+/** The header line across the top of the grid ("SLATE · Wed, Nov 18 · NBA"), on screen, in copies and in host widgets; its
     controls (Underdog) only where it is shown live. */
 function SlateHeader({ date, data, controls }: { date: string; data: CalendarData; /** The header's controls (shown live); none in images */ controls?: boolean }) {
   return (

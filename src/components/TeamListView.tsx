@@ -86,8 +86,8 @@ export const FOLLOW_MS = 120;
 /** Team list rows get the fatigue columns where the whole TEAM_LIST_MAX_WIDTH column fits (desktop). */
 export const FATIGUE_COLUMNS_MIN_WIDTH = TEAM_LIST_MAX_WIDTH;
 
-/** "Sun 15/11" */
-export const rowDate = (date: string) => `${fmtDate(date, { weekday: 'short' })} ${date.slice(8)}/${date.slice(5, 7)}`;
+/** "Sun, Nov 15" (CK-137) */
+export const rowDate = (date: string) => fmtDate(date, { weekday: 'short', month: 'short', day: 'numeric' });
 
 /**
  * One team's games in order, one row each ("CHI @ BOS", both logos). Opens scrolled to the next game not over

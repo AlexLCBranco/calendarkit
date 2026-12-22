@@ -119,7 +119,7 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
     await expect(page.getByTestId('tooltip')).toHaveText('Christmas Day: the whole country watches these games');
     expect(await label.evaluate((e) => [getComputedStyle(e).cursor, getComputedStyle(e).textDecorationLine])).toEqual(['pointer', 'none']);
     await label.click();
-    await onSlate(page, 'SLATE · Fri 25-12 · NBA');
+    await onSlate(page, 'SLATE · Fri, Dec 25 · NBA');
     // all the day's games, not the team's only
     expect(await page.locator('[data-testid="slate"] .ck-slate-card').count()).toBe(GAMES.filter((g) => dateOf(g) === XMAS).length);
     expect(new URL(page.url()).searchParams.get('view')).toBe('league');
@@ -136,7 +136,7 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
     const label = page.locator(`.ck-month-cell[data-date="${XMAS}"] [data-testid="big-day"]`);
     await expect(label).toHaveText('Christmas · today'); // CK-61: the count from today
     await label.click();
-    await onSlate(page, 'SLATE · Fri 25-12 · NBA');
+    await onSlate(page, 'SLATE · Fri, Dec 25 · NBA');
     await expect(page.getByTestId('league-list')).toHaveCount(0);
     await page.goBack();
     await expect(page.locator('.ck-week-view')).toBeVisible();
@@ -156,7 +156,7 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
     const label = page.locator(`.ck-lday[data-day="${XMAS}"] .ck-lday-head [data-testid="big-day"]`);
     await expect(label).toHaveText('Christmas');
     await label.click();
-    await onSlate(page, 'SLATE · Fri 25-12 · NBA');
+    await onSlate(page, 'SLATE · Fri, Dec 25 · NBA');
     await page.goBack();
     await expect(page.getByTestId('league-list')).toBeVisible();
     await expect(page.getByTestId('slate')).toHaveCount(0);
@@ -168,7 +168,7 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
     const label = page.locator(`[data-testid="date-picker"] [data-date="${XMAS}"] [data-testid="big-day"]`);
     await expect(label).toHaveText('Christmas');
     await label.click();
-    await onSlate(page, 'SLATE · Fri 25-12 · NBA');
+    await onSlate(page, 'SLATE · Fri, Dec 25 · NBA');
     await expect(page.getByTestId('date-picker')).toHaveCount(0);
   });
 
@@ -176,11 +176,11 @@ test.describe('CK-36: a big-day label opens that day\'s league Slate', () => {
     // the label's own address (a Ctrl-click, "open in a new tab"), with today another day
     await page.clock.setFixedTime(new Date('2026-12-10T15:00:00Z'));
     await page.goto(`${APP}?view=league&layout=slate&on=${XMAS}`);
-    await onSlate(page, 'SLATE · Fri 25-12 · NBA');
+    await onSlate(page, 'SLATE · Fri, Dec 25 · NBA');
     const label = page.getByTestId('slate-header').getByTestId('big-day');
     await expect(label).toHaveText('Christmas');
     expect(await label.evaluate((e) => [e.tagName, e.hasAttribute('data-bigday-link'), getComputedStyle(e).cursor !== 'pointer'])).toEqual(['SPAN', false, true]);
     await label.click();
-    await onSlate(page, 'SLATE · Fri 25-12 · NBA');
+    await onSlate(page, 'SLATE · Fri, Dec 25 · NBA');
   });
 });

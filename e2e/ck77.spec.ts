@@ -35,7 +35,7 @@ test('December 2026 (BOS): the four boxes next door show their days and games, d
 
   await month(page, '2026-12-01');
   await expect(page.locator('.ck-team-grid .ck-cell-outside')).toHaveCount(4);
-  for (const [d, label] of [['2026-11-29', '29 Nov'], ['2026-11-30', '30 Nov'], ['2027-01-01', '1 Jan'], ['2027-01-02', '2 Jan']] as const) {
+  for (const [d, label] of [['2026-11-29', 'Nov 29'], ['2026-11-30', 'Nov 30'], ['2027-01-01', 'Jan 1'], ['2027-01-02', 'Jan 2']] as const) {
     await expect(cell(page, d)).toHaveClass(/ck-cell-outside/);
     await expect(cell(page, d).locator('.ck-daynum')).toHaveText(label);
     expect(await gameOn(page, d), d).toEqual(expected.get(d));

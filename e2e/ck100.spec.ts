@@ -56,7 +56,7 @@ test('next 7 days: a line per day from the Slate’s day on', async ({ page }) =
   await page.getByTestId('spots-week').click();
   const days = page.getByTestId('spots-week-day');
   await expect(days).toHaveCount(7);
-  await expect(days.first()).toContainText('Wed 16:');
+  await expect(days.first()).toContainText('Wed, Dec 16:');
   await expect(days.first()).toContainText('SAS 2nd night');
   await page.getByTestId('spot-chip-rest').click();
   await expect(days.first()).not.toContainText('SAS 2nd night');

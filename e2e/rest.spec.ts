@@ -67,7 +67,7 @@ test('show rest days: on by default, order and dates vs snapshot, half-height ro
   // The rows month by month
   const rows = (await eachTeamMonth(page, 'BOS', () => rowsOnPage(page))).flat();
   expect(rows.map((r) => r.key)).toEqual(expected.map((e) => e.key));
-  const fmt = (d: string) => `${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} ${d.slice(8)}/${d.slice(5, 7)}`;
+  const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   expect(rows.map((r) => r.date)).toEqual(expected.map((e) => fmt(e.date)));
   const rest = rows.filter((r) => r.key.startsWith('rest:'));
   const games = rows.filter((r) => !r.key.startsWith('rest:'));

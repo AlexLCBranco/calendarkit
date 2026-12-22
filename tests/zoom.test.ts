@@ -27,8 +27,8 @@ describe('the stretch', () => {
     const days = zoomDays({ from: '2026-12-28', to: '2027-01-03' });
     expect(days).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']);
     expect(zoomDays({ from: '2026-11-27', to: '2026-12-04' })).toHaveLength(8);
-    expect(zoomRange({ from: '2026-11-27', to: '2026-12-04' })).toBe('27 Nov to 4 Dec');
-    expect(zoomRange({ from: '2026-12-28', to: '2027-01-03' })).toBe('28 Dec 2026 to 3 Jan 2027');
+    expect(zoomRange({ from: '2026-11-27', to: '2026-12-04' })).toBe('Nov 27 – Dec 4');
+    expect(zoomRange({ from: '2026-12-28', to: '2027-01-03' })).toBe('Dec 28, 2026 – Jan 3, 2027');
   });
 
   it('moves a day at a time, keeping its length', () => {
@@ -55,12 +55,12 @@ describe('the header', () => {
     const n = zoomGames(data, BOS, z).length;
     expect(n).toBe(teamGames(data, BOS).filter((g) => g.dateEt >= z.from && g.dateEt <= z.to).length);
     expect(n).toBeGreaterThan(0);
-    expect(zoomTitle(BOS, z, n)).toBe(`BOS · 10 to 22 Dec · 13 days · ${n} games`);
-    expect(zoomTitle(BOS, z, 1)).toBe('BOS · 10 to 22 Dec · 13 days · 1 game');
+    expect(zoomTitle(BOS, z, n)).toBe(`BOS · Dec 10 – 22 · 13 days · ${n} games`);
+    expect(zoomTitle(BOS, z, 1)).toBe('BOS · Dec 10 – 22 · 13 days · 1 game');
   });
 
   it('a cell is headed by its weekday and date', () => {
-    expect(zoomDayHead('2026-12-10')).toBe('Thu 10 Dec');
+    expect(zoomDayHead('2026-12-10')).toBe('Thu, Dec 10');
   });
 });
 

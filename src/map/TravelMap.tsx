@@ -127,7 +127,7 @@ function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = 
   }
   const already = alreadyHereText(tv);
   if (already) {
-    // one line; two on a narrow map ("WAS and BOS already here" / "since Mon 14/12"), where one would run off it
+    // one line; two on a narrow map ("WAS and BOS already here" / "since Mon, Dec 14"), where one would run off it
     const two = labelSize([{ text: already }]).w > w * 0.45 ? /^(.*?) (since .*)$/.exec(already) : null;
     self.lines.push(...(two ? [{ text: two[1]! }, { text: two[2]! }] : [{ text: already }]));
   }
@@ -136,8 +136,8 @@ function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = 
 
 /**
  * CK-102: the teams that didn't travel to this game (their last game was in this arena), in one line:
- * "WAS and BOS already here since Mon 14/12"; one team: "BOS already here since Sat 6/12"; two teams there since
- * different days: "BOS already here since Sat 6/12, WAS since Mon 14/12" (the longer stay first). None: undefined.
+ * "WAS and BOS already here since Mon, Dec 14"; one team: "BOS already here since Sat, Dec 6"; two teams there since
+ * different days: "BOS already here since Sat, Dec 6, WAS since Mon, Dec 14" (the longer stay first). None: undefined.
  */
 export function alreadyHereText(tv: GameTravel): string | undefined {
   const here = tv.teams.filter((t) => t.hereSince);

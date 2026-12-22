@@ -50,7 +50,7 @@ const bosOn = new Map(teamGames(data, BOS).map((g) => [g.dateEt, g]));
 describe('team month grid (CK-77)', () => {
   it('December 2026: the four boxes next door are dimmed, labelled with their month, with their games', () => {
     const { cell, container } = grid('2026-12');
-    for (const [d, label] of [['2026-11-29', '29 Nov'], ['2026-11-30', '30 Nov'], ['2027-01-01', '1 Jan'], ['2027-01-02', '2 Jan']]) {
+    for (const [d, label] of [['2026-11-29', 'Nov 29'], ['2026-11-30', 'Nov 30'], ['2027-01-01', 'Jan 1'], ['2027-01-02', 'Jan 2']]) {
       const c = cell(d!);
       expect(c.classList.contains('ck-cell-outside')).toBe(true);
       expect(c.querySelector('.ck-daynum')!.textContent).toBe(label);
@@ -92,7 +92,7 @@ describe('team month grid (CK-77)', () => {
       expect(out.length).toBeGreaterThan(0);
       for (const c of out) {
         expect(c.querySelector('.ck-card')).toBeNull();
-        expect(c.querySelector('.ck-daynum')!.textContent).toMatch(/^\d+ [A-Z][a-z]{2}$/);
+        expect(c.querySelector('.ck-daynum')!.textContent).toMatch(/^[A-Z][a-z]{2} \d+$/);
         fireEvent.click(c);
       }
       expect(onMonthChange).not.toHaveBeenCalled();

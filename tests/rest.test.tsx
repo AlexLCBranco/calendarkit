@@ -63,7 +63,7 @@ describe('Team List rest rows', () => {
   });
 
   // One test per team (was one for all 5: ~5 s under a busy full suite, past Vitest's 5 s)
-  it.each(TEAMS.map((t) => [TEAM_BY_ID.get(t)!.tricode, t] as const))('on: one row per gap day in date order among the game rows ("Wed 21/10" + "Rest"), %s', (_, teamId) => {
+  it.each(TEAMS.map((t) => [TEAM_BY_ID.get(t)!.tricode, t] as const))('on: one row per gap day in date order among the game rows ("Wed, Oct 21" + "Rest"), %s', (_, teamId) => {
     {
       render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId, showRest: true }} />);
       const games = teamGames(data, teamId);
@@ -73,9 +73,9 @@ describe('Team List rest rows', () => {
       expect(allRows(teamId)).toEqual(expected);
       const first = document.querySelector<HTMLElement>('[data-rest]')!;
       const d = first.getAttribute('data-rest')!;
-      const wd = new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
-      expect(first.querySelector('.ck-date')!.textContent).toBe(`${wd} ${d.slice(8)}/${d.slice(5, 7)}`);
-      expect(first.textContent).toBe(`${wd} ${d.slice(8)}/${d.slice(5, 7)}Rest`);
+      const day = new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+      expect(first.querySelector('.ck-date')!.textContent).toBe(day);
+      expect(first.textContent).toBe(`${day}Rest`);
       // nothing else in a rest row: no logos, tags, season line, copy button
       expect(first.querySelectorAll('img, .ck-tag, .ck-season, button')).toHaveLength(0);
       cleanup();

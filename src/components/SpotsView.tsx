@@ -71,7 +71,7 @@ export function sortSpots(rows: readonly SpotRow[], key: SortKey, desc: boolean)
 }
 
 /** "Thu 17". */
-const dayLabel = (iso: string) => `${dateFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(Date.parse(`${iso}T12:00:00Z`))} ${Number(iso.slice(8, 10))}`;
+const dayLabel = (iso: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${iso}T12:00:00Z`));
 
 export interface SpotsViewProps {
   data: CalendarData;

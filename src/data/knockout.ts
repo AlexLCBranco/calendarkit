@@ -8,7 +8,7 @@
 
 import { arenaOf, homeArena, miles, zoneOf } from './geo';
 import type { Arena } from './arenas';
-import { cupRound, matchupText, teamGames, type CalendarData } from './model';
+import { dateFormat, cupRound, matchupText, teamGames, type CalendarData } from './model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { Venue } from '../slate/VenueMarker';
 
@@ -52,7 +52,7 @@ export function prepFor(data: CalendarData, teamId: number, date: string | undef
   // the simulator before the matchups have their nights: the trip from the last game is known, the rest isn't
   const restText = restKnown ? `${rest}d rest` : 'rest TBD';
   const travelText = travel && travel.miles >= 1 ? ` · ✈ ${travel.miles.toLocaleString('en-US')} mi${travel.from && travel.to && travel.from !== travel.to ? `, ${travel.from}→${travel.to}` : ''}` : '';
-  const tip = `${tri}: last played ${prev.dateEt} (${matchupText(prev)}${from ? `, ${from.city}` : ''}) — ${rest} day${rest === 1 ? '' : 's'} off${travel ? `; ${travel.miles.toLocaleString('en-US')} miles to ${venue!.city}${travel.from && travel.to ? ` (${travel.from}→${travel.to})` : ''}` : venue ? '; no travel (at home)' : '; venue not set'}`;
+  const tip = `${tri}: last played ${dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${prev.dateEt}T12:00:00Z`))} (${matchupText(prev)}${from ? `, ${from.city}` : ''}) — ${rest} day${rest === 1 ? '' : 's'} off${travel ? `; ${travel.miles.toLocaleString('en-US')} miles to ${venue!.city}${travel.from && travel.to ? ` (${travel.from}→${travel.to})` : ''}` : venue ? '; no travel (at home)' : '; venue not set'}`;
   return { rest, travel, text: venue || !from ? `${restText}${travelText}` : `${restText} · venue TBD`, tip };
 }
 

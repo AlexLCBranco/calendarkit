@@ -23,7 +23,7 @@ test('WAS @ BOS: one "already here" label, 394 mi → 634 km, time zones named',
   await expect(map.locator('.ck-map-label', { hasText: 'already here' })).toHaveCount(1);
   const here = map.locator('.ck-map-label', { hasText: 'already here' });
   // one line on a wide map, two on a narrow one: the words are the same
-  expect((await here.innerText()).replace(/\s+/g, ' ')).toContain('WAS and BOS already here since Mon 14/12');
+  expect((await here.innerText()).replace(/\s+/g, ' ')).toContain('WAS and BOS already here since Mon, Dec 14');
   await page.waitForTimeout(400); // the zoom's transition
   // inside the map, whole
   const [lb, mb] = [(await here.boundingBox())!, (await map.locator('.ck-map-box').boundingBox())!];

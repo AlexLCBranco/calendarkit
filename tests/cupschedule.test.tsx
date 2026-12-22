@@ -241,7 +241,7 @@ describe('Cup Team list', () => {
     expect(ids('[data-testid="cup-remaining"]')).toEqual([G.miaBos.gameId, G.qf1.gameId]); // never the non-Cup games
     expect(row(G.miaBos.gameId).querySelector('.ck-tag.ck-cup')!.textContent).toBe('Group round 2 · East C');
     expect(row(G.qf1.gameId).querySelector('.ck-tag.ck-cup')!.textContent).toBe('Quarterfinal');
-    expect(row(G.qf1.gameId).querySelector('.ck-date')!.textContent).toBe('Fri 04/12');
+    expect(row(G.qf1.gameId).querySelector('.ck-date')!.textContent).toBe('Fri, Dec 4');
     // the next game is marked in Remaining, nothing in Played
     expect(section('played')!.querySelector('[data-next]')).toBeNull();
     expect(section('remaining')!.querySelector('[data-next]')?.getAttribute('data-game-id')).toBe(G.miaBos.gameId);

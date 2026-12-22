@@ -20,13 +20,6 @@ Every page: the top bar.
 
 Rules for the whole site.
 
-### CK-137 — One date format: "Sun, Dec 20"
-**In short:** Dates read "Sun, Dec 20" everywhere; "Sun 20/12" is gone.
-**Batch:** G
-**Sites:** both
-The team list, the map's travel text and the Cup's schedule ("Fri 30/10") use day/month today; a US visitor reads it wrong. Search every view.
-- Tests: no day/month date in the text of the team list, the map's travel text and the Cup schedule.
-
 ### CK-138 — The date picker reads as a calendar
 **In short:** In the date picker the big number in each cell is the date, with the number of games small under it, and the picker is about 40% shorter.
 **Batch:** G

@@ -344,7 +344,7 @@ measurement; open it only when a question needs the backstory.
   is the Slate *page*'s "First tip-off in 2h 14m" (CK-14): `useMinuteTick` in clock.ts, ticking only while it shows,
   never in the Slate part or a copy.
 - Slate cards (v1.80–1.85): the season-series chip is drawn inverted for a back-to-back meeting (`leagueRematches`);
-  the score follows the name (one track); a header line "SLATE · 18-11 · NBA" (`slateHeaderLabel`, shared pattern
+  the score follows the name (one track); a header line "SLATE · Wed, Nov 18 · NBA" (`slateHeaderLabel`, shared pattern
   with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (links: FanDuel NBA props, ESPN injuries, the
   official report), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
   like the odds; e2e and unit tests never call it). The gauntlet gets the button and the flag only once it passes

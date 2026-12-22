@@ -12,7 +12,7 @@
 .ck-date {
   color: var(--ck-muted);
   font-variant-numeric: tabular-nums;
-  min-width: 5.4em;
+  min-width: 6.2em; /* the widest, "Wed, Dec 16" (CK-137) */
 }
 .ck-card-next {
   border-color: var(--ck-accent);
@@ -30,7 +30,7 @@
 }
 .ck-card-compact.ck-card-logos .ck-date {
   font-size: 12px;
-  min-width: 5.4em;
+  min-width: 6.2em; /* the widest, "Wed, Dec 16" (CK-137) */
 }
 .ck-card-compact.ck-card-logos .ck-time {
   min-width: 5em;

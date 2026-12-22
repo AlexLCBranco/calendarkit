@@ -24,7 +24,7 @@
   grid-template-columns: repeat(var(--ck-slate-cols), calc(var(--ck-slate-card-w) - 1px));
   gap: 0;
 }
-/* The header line ("SLATE · 18-11 · NBA") across the grid's top, on screen and in copies; opaque like the cards, so
+/* The header line ("SLATE · Wed, Nov 18 · NBA") across the grid's top, on screen and in copies; opaque like the cards, so
    it reads on the copies' transparent page */
 .ck-slate-header {
   grid-column: 1 / -1;

@@ -97,7 +97,7 @@ export interface GameCardProps {
   onOpenGame?: (gameId: string) => void;
   /** Team logos (local files, on the light backing) before the tricodes. */
   logos?: boolean;
-  /** Date shown first on the row (team list), e.g. "Sun 15/11". */
+  /** Date shown first on the row (team list), e.g. "Sun, Nov 15". */
   dateLabel?: string;
   /** Marks the row the list opened at (team list: next game not over). */
   next?: boolean;

@@ -236,7 +236,7 @@ describe('team list', () => {
     const el = render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="America/Sao_Paulo" initial={{ mode: 'team', teamId: TEAM.LAL }} />);
     const g = lal.find((x) => x.dateEt === '2026-10-28')!; // @ LAC, B2B
     const row = el.container.querySelector(`[data-game-id="${g.gameId}"]`)!;
-    expect(row.querySelector('.ck-date')!.textContent).toBe('Wed 28/10');
+    expect(row.querySelector('.ck-date')!.textContent).toBe('Wed, Oct 28');
     expect(row.querySelector('[data-testid="tipoff"]')!.textContent).toBe('23:30');
     expect(row.textContent).toMatch(/LAL\s*@\s*LAC/);
     const imgs = [...row.querySelectorAll('img')];

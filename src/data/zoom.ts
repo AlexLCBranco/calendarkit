@@ -53,18 +53,16 @@ export function parseZoom(v: unknown): ZoomSpan | undefined {
 /** The address form: "2026-12-10..2026-12-22". */
 export const zoomParam = (z: ZoomSpan) => `${z.from}..${z.to}`;
 
-const fmt = (date: string, opts: Intl.DateTimeFormatOptions) => dateFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
+const fmt = (date: string, opts: Intl.DateTimeFormatOptions) => dateFormat('en-US', { ...opts, timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
 
-/** A cell's heading: "Thu 10 Dec". */
-export const zoomDayHead = (date: string) => `${fmt(date, { weekday: 'short' })} ${Number(date.slice(8))} ${fmt(date, { month: 'short' })}`;
+/** A cell's heading: "Thu, Dec 10". */
+export const zoomDayHead = (date: string) => fmt(date, { weekday: 'short', month: 'short', day: 'numeric' });
 
-/** "10 to 22 Dec", "28 Nov to 6 Dec", "28 Dec 2026 to 3 Jan 2027". */
+/** "Dec 10 – 22", "Nov 28 – Dec 6", "Dec 28, 2026 – Jan 3, 2027". */
 export function zoomRange(z: ZoomSpan): string {
-  const d = (s: string) => Number(s.slice(8));
-  const m = (s: string) => fmt(s, { month: 'short' });
-  if (z.from.slice(0, 4) !== z.to.slice(0, 4)) return `${d(z.from)} ${m(z.from)} ${z.from.slice(0, 4)} to ${d(z.to)} ${m(z.to)} ${z.to.slice(0, 4)}`;
-  if (z.from.slice(0, 7) !== z.to.slice(0, 7)) return `${d(z.from)} ${m(z.from)} to ${d(z.to)} ${m(z.to)}`;
-  return `${d(z.from)} to ${d(z.to)} ${m(z.to)}`;
+  const md = (s: string) => fmt(s, { month: 'short', day: 'numeric' });
+  if (z.from.slice(0, 4) !== z.to.slice(0, 4)) return `${md(z.from)}, ${z.from.slice(0, 4)} – ${md(z.to)}, ${z.to.slice(0, 4)}`;
+  return `${md(z.from)} – ${z.from.slice(0, 7) === z.to.slice(0, 7) ? Number(z.to.slice(8)) : md(z.to)}`;
 }
 
 /** The team's games inside the stretch (`tvOnly`: national TV games only, as the calendar shows them). */
@@ -72,7 +70,7 @@ export function zoomGames(data: CalendarData, teamId: number, z: ZoomSpan, keep:
   return teamGames(data, teamId).filter((g) => g.dateEt >= z.from && g.dateEt <= z.to && keep(g));
 }
 
-/** "BOS · 10 to 22 Dec · 13 days · 7 games". */
+/** "BOS · Dec 10 – 22 · 13 days · 7 games". */
 export function zoomTitle(teamId: number, z: ZoomSpan, games: number): string {
   const n = spanLength(z);
   return `${TEAM_BY_ID.get(teamId)?.tricode ?? 'Team'} · ${zoomRange(z)} · ${n} days · ${games} game${games === 1 ? '' : 's'}`;

@@ -15,7 +15,7 @@ export { UnderdogLink, UNDERDOG_TIP } from './UnderdogLink';
 // The Countdown button is gone (CK-114); the gauntlet's own button still names NBA games with this until its GT-70 ships
 export { countdownName, type CountdownTarget } from './countdown';
 export { gameLinkUrl, hoopsjunkieLink, UNDERDOG_URL, type GameLink } from './links';
-// "SLATE · Wed 18-11 · NBA" — the header line's text; a combined Slate passes every sport ("NBA + Football")
+// "SLATE · Wed, Nov 18 · NBA" — the header line's text; a combined Slate passes every sport ("NBA + Football")
 export { slateHeaderLabel } from './header';
 export {
   createNotesStore,

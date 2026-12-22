@@ -136,7 +136,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
   // CK-77: a month grid's boxes before the 1st and after the last day show the months next door, dimmed
   const outside = (date: string) => !weekView && monthOf(date) !== month;
   const months = useMemo(() => new Set(seasonMonths(data)), [data]);
-  const dayLabel = (date: string) => (outside(date) ? `${Number(date.slice(8))} ${fmtDate(date, { month: 'short' })}` : weekView && date.endsWith('-01') ? fmtDate(date, { month: 'short', day: 'numeric' }) : Number(date.slice(8)));
+  const dayLabel = (date: string) => (outside(date) || (weekView && date.endsWith('-01')) ? fmtDate(date, { month: 'short', day: 'numeric' }) : Number(date.slice(8)));
 
   // No lines between cells (B2B nights, road trips / homestands): each game's own labels say it.
   // every shown game of a run carries its own label (its place in the run)
