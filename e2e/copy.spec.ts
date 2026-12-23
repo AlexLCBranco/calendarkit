@@ -27,6 +27,9 @@ type Target = { width: number; height: number; regions: Region[]; ratio: number;
 
 /** Every area to check inside `root` (runs in the page). Exported as a string so it works for the stage too. */
 const MEASURE = `(root) => {
+  // a league list row's rail centres its chips: without the "↗", which is left out of the picture, they stand elsewhere
+  const gone = [...root.querySelectorAll('.ck-rail [data-capture-exclude="true"]')];
+  gone.forEach((e) => (e.style.display = 'none'));
   const r0 = root.getBoundingClientRect();
   const out = [];
   // d: grow the area by d px each side (a 1 px box-shadow ring lies just outside its element)
@@ -51,6 +54,7 @@ const MEASURE = `(root) => {
   // the Team List's rows and month in the copy
   const rows = root.querySelectorAll('.ck-team-rows > [data-row-date]').length;
   const month = root.querySelector('[data-testid="team-month"]')?.textContent ?? null;
+  gone.forEach((e) => (e.style.display = ''));
   return { width: z === 1 ? root.offsetWidth : r0.width, height: z === 1 ? root.offsetHeight : r0.height, regions: out, rows, month };
 }`;
 
