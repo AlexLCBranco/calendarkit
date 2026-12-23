@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-23 — Batch J: CK-143, CK-144, CK-145
+Built: CK-143 (v1.193.0), CK-144 (v1.193.1) and CK-145 (v1.194.0). Batch J is complete.
+CK-143: each row of the league list starts with the Slate's time rail (time, "↗", series chip, TV and Cup tags); records line up at the hyphen and are brighter than the place; "OT" stands right after the home score; nothing is stranded at the right end; the row is one size with and without scores. The note mark has its own spot at the right end, then the eyes, then Share on hover. The same clash was found in one more place, a Cup final's row in a team's list, and fixed.
+CK-144: the selected day in the week strip is a blue filled cell the size of its neighbours, as in the date picker.
+CK-145: checked first: a click on a place did nothing of its own (on a list row it pinned the game on the map). Now "12th E" on a row, "1st in the East" beside a team's name and the place in a team's month line open this season's Standings with the team's row highlighted in blue, until you leave Standings.
+Not reproduced: the missing team logos at 1024 px; every played row shows both logos at 1024, 1280 and 1900, and a test now checks 1024 and 1900.
+Choices made without asking: the TV and Cup tags are in the rail too; the place is right-aligned on both sides, only the order is mirrored; without scores the row's middle is centred, so the columns shift sideways between a day with scores and one without; the record in a team's month line highlights the team as well; the Cup's nights strip keeps its outlined pill.
+Checks: 1286 unit tests, lint, types, both builds, the private-content scan and the public site's 71 browser tests pass. The private site's browser suite: two of its eight parts hit the 10-minute limit; what they left out was run again and passes. It caught the TV pill drawn too small in the rail (fixed before the push) and one test that did not know the new link.
+Not passing every time: the quick-hover map test fails 2 times in 3 on this PC, on the previous version too. Speed check: page load was over its limit again (as with v1.192.0) and going day by day was over once; measured in turn against v1.192.0, page load passed 2 rounds of 3 and day by day took 5% to 30% more work than before, within its limit in 2 rounds of 3.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches K to Z. To test by hand: whether you like the new row, as you said you would test it once built.
+
 ## 2026-12-23 — Batch I: CK-141, CK-142
 Built: CK-141 (v1.191.0) and CK-142 (v1.192.0). Batch I is complete.
 CK-141: the Spots page fills the screen with bigger text; a game's two teams are one rounded card with the Slate's time rail, without the Opp. column. Checked first: until now, sorting by a column kept a game's two teams together; now each team is its own row, in the column's order, with Opp. back.
