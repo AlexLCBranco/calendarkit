@@ -51,6 +51,8 @@ export interface ViewSnapshot {
   st?: StandingsSet;
   /** Standings: the past season on show (its end year); none: this season. */
   sy?: number;
+  /** Standings: the team highlighted (CK-145: its place was clicked). */
+  hl?: number;
   /** Team List: the row at the top. */
   top?: string;
   /** The view's scroller (by its data-testid) and how far it was scrolled. */
@@ -98,7 +100,8 @@ export type TeamLayout = 'list' | 'calendar';
 /** Where a team link goes: the team, in a Team mode, on the date being looked at; `state` for the rest of the URL. */
 export interface TeamTarget {
   teamId: number;
-  layout: TeamLayout;
+  /** 'standings': a place's link — the Standings with the team highlighted. */
+  layout: TeamLayout | 'standings';
   date: string;
   state: CalendarState;
 }

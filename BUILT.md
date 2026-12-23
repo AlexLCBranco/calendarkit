@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-145 — A team's place in the standings is a link to Standings (v1.194.0)
+  A click on "12th E" on a list row, or on "1st in the East" beside a team's name, opens this season's Standings with that team's row highlighted in blue. On both sites.
 - CK-144 — All teams List: the selected day is a filled cell (v1.193.1)
   In the week strip above the league list the selected day is a blue filled cell the size of its neighbours, as in the date picker, instead of a big outlined pill. On both sites.
 - CK-143 — All teams List: the new row (v1.193.0)

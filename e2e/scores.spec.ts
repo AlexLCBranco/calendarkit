@@ -32,6 +32,7 @@ const finals = (page: Page): Promise<Final[]> =>
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 
 test('League List: every final game shows "AWAY a @ h HOME", winner bold', async ({ page }) => {
+  test.setTimeout(180_000); // one page load per played night: longer as the season goes on
   await open(page, '?view=league&layout=list');
   const all = await finals(page);
   expect(all.length).toBeGreaterThan(10);

@@ -45,6 +45,7 @@ import { PageRow } from './Header';
 import { createValueStore, useValue, type ValueStore } from './valueStore';
 import { WeekPicker } from './WeekPicker';
 import { conferencePositions } from '../data/standings';
+import { PLACE_LINK_TIP, TeamLink } from '../slate/teamLink';
 import { fmtMonth, fmtRange, isCompact, LEAGUE_MAP_GAP, LEAGUE_MAP_MIN, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, type WidgetSize } from './widget';
 
 const NO_GAMES: readonly ScheduleGame[] = [];
@@ -587,9 +588,9 @@ export function ScheduleDestination(p: ScheduleProps) {
       )}
       {team && <InjuriesLink teamId={state.teamId} />}
       {position && (
-        <span className="ck-team-pos" data-testid="team-pos" title="Current conference standings">
+        <TeamLink teamId={state.teamId} view="standings" className="ck-team-pos" title={`${position.tip}: ${PLACE_LINK_TIP}`} data-testid="team-pos">
           {`${position.ordinal} in the ${position.conference}`}
-        </span>
+        </TeamLink>
       )}
       {/* the months loaded: for screen readers only (the date box already shows where the list is) */}
       {team && list && !compact && (
@@ -684,7 +685,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     ) : list ? (
       <TeamListView {...teamListProps} />
     ) : (
-      <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings() : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
+      <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings(state.teamId) : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
     );
   } else if (notesPage) {
     body = <NotesView data={data} filter={notesFilter} onFilter={setNotesFilter} onOpenNight={openNight} onSlate={() => update({ layout: 'slate' })} />;

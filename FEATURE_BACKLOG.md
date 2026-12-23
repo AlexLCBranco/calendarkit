@@ -24,13 +24,6 @@ Slate tab.
 
 Schedule tab: All teams, List.
 
-### CK-145 — A team's place in the standings is a link to Standings
-**In short:** Clicking "12th E" on a list row, or "1st in the East" beside a team's name, opens Standings with that team highlighted.
-**Batch:** J
-**Sites:** both
-Owner: highlighted "like its selected". Claude chat read this as a request; what a click on the place does today was NOT established (nothing found by search in `GameCard.tsx` or `Standings.tsx`): check first.
-- Tests: e2e: a click on a row's place opens Standings with that team's row highlighted.
-
 ### CK-146 — All teams List: the map fills the height, its key sits under it
 **In short:** The map beside the league list is as tall as the list, its key sits right under it and shows only what is on the map, and the purple underline is explained.
 **Batch:** K

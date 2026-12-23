@@ -31,6 +31,11 @@ export interface StandingsApi extends DestinationApi {
   setSeason(year: number | undefined): void;
   /** A past season on one of its playoff series ("View series"): the series outlined and in view. */
   showSeries(year: number, series: string): void;
+  /** The team highlighted (CK-145), until another page is opened. */
+  team?: number;
+  setTeam(teamId: number | undefined): void;
+  /** This season's full tables, today, with the team highlighted: a click on its place. */
+  showTeam(teamId: number): void;
 }
 
 export const isHistoryYear = (y: unknown): y is number => PRIVATE_SITE && typeof y === 'number' && HISTORY_YEARS.includes(y);
@@ -57,7 +62,7 @@ function SeasonStrip({ value, onChange }: { value?: number; onChange: (y: number
 
 export const isStandingsSet = (x: unknown): x is StandingsSet => typeof x === 'string' && Object.hasOwn(COLUMN_SETS, x);
 
-export function StandingsDestination(p: DestinationProps & { initial?: StandingsSet; initialSeason?: number; initialSeries?: string; api: RefObject<StandingsApi | undefined> }) {
+export function StandingsDestination(p: DestinationProps & { initial?: StandingsSet; initialSeason?: number; initialSeries?: string; initialTeam?: number; api: RefObject<StandingsApi | undefined> }) {
   const { active, data, today, root, slots, gameLink, timeZone } = p;
   // The column set both conference tables show — in the address and the page history, never stored
   const [stSet, setStSet] = useState<StandingsSet>(p.initial ?? 'main');
@@ -75,6 +80,11 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   const [season, setSeason] = useState<number | undefined>(isHistoryYear(p.initialSeason) ? p.initialSeason : undefined);
   // the playoff series a "View series" link asked for, for the season it belongs to
   const [focus, setFocus] = useState<{ year: number; series: string } | undefined>(() => (isHistoryYear(p.initialSeason) && p.initialSeries ? { year: p.initialSeason, series: p.initialSeries } : undefined));
+  const [team, setTeam] = useState<number | undefined>(p.initialTeam);
+  // the highlight answers one click: it goes when Standings is left (back / forward put it back)
+  useEffect(() => {
+    if (!active) setTeam(undefined);
+  }, [active]);
   // a new column set is a new page (its address, back / forward)
   useEffect(() => p.rendered());
   // a past season's page has no marks to explain
@@ -89,6 +99,15 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
       if (!isHistoryYear(year)) return;
       setSeason(year);
       setFocus({ year, series });
+    },
+    team,
+    setTeam,
+    showTeam: (teamId) => {
+      setTeam(teamId);
+      setSeason(undefined);
+      setDate(undefined);
+      setPlayoff(false);
+      setRace(false);
     },
     lookingAt: () => seasonDay(data, today),
     label: () => (season ? `NBA ${seasonLabel(season)}` : race ? 'Playoff race' : stSet === 'main' ? 'Standings' : `Standings · ${COLUMN_SETS[stSet].label}`),
@@ -126,7 +145,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </Suspense>
       ) : (
         <Suspense fallback={<p className="ck-empty">Loading the standings…</p>}>
-          <StandingsView data={data} set={stSet} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: (o) => (setPlayoff(o), o && setRace(false)), onPicks: setPlayoffPicks, scenarios: playoffScenarios, sim: { on: simOn, onOn: setSimOn, state: sim, onState: setSim } }} race={{ open: race, onOpen: (o) => (setRace(o), o && setPlayoff(false)) }} />
+          <StandingsView data={data} set={stSet} team={team} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: (o) => (setPlayoff(o), o && setRace(false)), onPicks: setPlayoffPicks, scenarios: playoffScenarios, sim: { on: simOn, onOn: setSimOn, state: sim, onState: setSim } }} race={{ open: race, onOpen: (o) => (setRace(o), o && setPlayoff(false)) }} />
         </Suspense>
       )}
     </DestinationFrame>

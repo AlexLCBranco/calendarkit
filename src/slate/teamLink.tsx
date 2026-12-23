@@ -10,8 +10,10 @@
 import { createContext, useContext, type HTMLAttributes, type ReactNode } from 'react';
 import { TEAM_BY_ID } from '../data/teams';
 
-/** Where a team link goes: the team's Calendar (names, logos, tricodes) or its List (its record: every game, rest days on). */
-export type TeamLinkView = 'calendar' | 'list';
+/** Where a team link goes: the team's Calendar (names, logos, tricodes), its List (its record: every game, rest days on)
+ *  or Standings with the team highlighted (its place in the conference). */
+export type TeamLinkView = 'calendar' | 'list' | 'standings';
+const viewOf = (v?: string): TeamLinkView => (v === 'list' || v === 'standings' ? v : 'calendar');
 
 export interface TeamLinks {
   /** The Team view URL for a team (its Calendar, on the date shown as of now). */
@@ -28,10 +30,10 @@ export const TEAM_LINK_SELECTOR = 'a[data-team-link]';
 export function teamLinkTarget(target: EventTarget | null): { a: HTMLAnchorElement; teamId: number; view: TeamLinkView } | undefined {
   const a = target instanceof Element ? target.closest<HTMLAnchorElement>(TEAM_LINK_SELECTOR) : null;
   const teamId = Number(a?.dataset.teamLink);
-  return a && teamId ? { a, teamId, view: a.dataset.teamView === 'list' ? 'list' : 'calendar' } : undefined;
+  return a && teamId ? { a, teamId, view: viewOf(a.dataset.teamView) } : undefined;
 }
 
-type TeamLinkProps = { teamId: number; /** 'list': the team's List (a record) */ view?: TeamLinkView; className?: string; children?: ReactNode } & Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'>;
+type TeamLinkProps = { teamId: number; /** 'list': the team's List (a record); 'standings': its row in Standings (a place) */ view?: TeamLinkView; className?: string; children?: ReactNode } & Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'>;
 
 /**
  * A team's name / tricode / logo: an <a> to its Team view under a provider (not in the tab order: the Slate's note
@@ -46,7 +48,7 @@ export function TeamLink({ teamId, view, className, children, ...rest }: TeamLin
       </span>
     );
   return (
-    <a className={className ? `${className} ${TEAM_LINK_CLASS}` : TEAM_LINK_CLASS} href={links.href(teamId, view)} data-team-link={teamId} data-team-view={view === 'list' ? 'list' : undefined} draggable={false} tabIndex={-1} {...rest}>
+    <a className={className ? `${className} ${TEAM_LINK_CLASS}` : TEAM_LINK_CLASS} href={links.href(teamId, view)} data-team-link={teamId} data-team-view={view && view !== 'calendar' ? view : undefined} draggable={false} tabIndex={-1} {...rest}>
       {children}
     </a>
   );
@@ -57,9 +59,13 @@ export function TeamLink({ teamId, view, className, children, ...rest }: TeamLin
  * tab): calendarkit's own team-link address (App.tsx teamLinkUrl) with the default options, under `base` (calendarkit's root).
  */
 export function teamCalendarUrl(teamId: number, date: string, base = '/calendar/', view: TeamLinkView = 'calendar'): string {
-  const p = new URLSearchParams({ view: 'team', layout: view, team: TEAM_BY_ID.get(teamId)?.tricode ?? '', on: date });
+  const team = TEAM_BY_ID.get(teamId)?.tricode ?? '';
+  const p = new URLSearchParams(view === 'standings' ? { view, team } : { view: 'team', layout: view, team, on: date });
   return `${base}?${p}`;
 }
+
+/** A team's place: Standings, its row highlighted (the link's tooltip, after the place in words). */
+export const PLACE_LINK_TIP = 'open Standings';
 
 /** A team's record: "All BOS games" (the link's tooltip), its Team List with the rest days. */
 export const teamListTip = (tricode: string) => `All ${tricode} games`;

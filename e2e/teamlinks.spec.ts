@@ -95,9 +95,15 @@ async function checkLinks(page: Page, scope: string, want: { layout: 'list' | 'c
     const shows = l.text || l.label;
     // a record ("9-4") is the team's List (CK-28); names, logos and tricodes the view asked for
     const record = /^\d+-\d+$/.test(shows);
-    if (!record) expect([t!.tri, t!.name, `${t!.city} ${t!.name}`], `link text "${shows}" for ${t!.tri}`).toContain(shows);
+    // a place ("12th E") is the team's row in Standings (CK-145)
+    const place = /^\d+(st|nd|rd|th) [EW]$/.test(shows);
+    if (!record && !place) expect([t!.tri, t!.name, `${t!.city} ${t!.name}`], `link text "${shows}" for ${t!.tri}`).toContain(shows);
     const u = new URL(l.href, 'https://x');
     expect(u.pathname).toBe(APP);
+    if (place) {
+      expect(Object.fromEntries(u.searchParams)).toEqual({ view: 'standings', team: t!.tri });
+      continue;
+    }
     expect(Object.fromEntries(u.searchParams)).toMatchObject({ view: 'team', team: t!.tri, layout: record ? 'list' : want.layout });
     const on = u.searchParams.get('on')!;
     if (typeof want.date === 'string') expect(on, `date for ${t!.tri}`).toBe(want.date);

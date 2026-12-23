@@ -183,6 +183,8 @@ export interface StandingsViewProps {
   data: CalendarData;
   /** The column set both tables show. */
   set: StandingsSet;
+  /** The team highlighted: its place was clicked elsewhere (CK-145). */
+  team?: number;
   /** The game page of the cells' game lists (CK-18); none: plain rows. */
   gameLink?: GameLink;
   timeZone?: string;
@@ -210,7 +212,7 @@ export interface SimControl {
 const CELL_GAMES: Partial<Record<string, CellGamesKey>> = { wl: 'wl', w: 'wl', l: 'wl', left: 'left', leftHome: 'leftHome', leftRoad: 'leftRoad', leftB2b: 'leftB2b', b2b1: 'b2b1', b2b2: 'b2b2' };
 
 /** West and East side by side, one column set for both, one sort for both (each within its own conference). */
-export default function StandingsView({ data, set, gameLink, timeZone, today, date, onDate, playoff, race }: StandingsViewProps) {
+export default function StandingsView({ data, set, team, gameLink, timeZone, today, date, onDate, playoff, race }: StandingsViewProps) {
   // a past date is worked out when it is opened (cached per date), never ahead of it
   const dated = date ? standingsOn(data, date) : undefined;
   const games = dated?.games ?? data.games;
@@ -249,6 +251,11 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
   // a sort by a column the new set doesn't show goes back to seeds
   useEffect(() => setSort((cur) => (cur.key === 'seed' || COLUMN_SETS[set].keys.includes(cur.key) ? cur : SEED_SORT)), [set]);
   const lines = sort.key === 'seed' && sort.asc;
+  // the highlighted row, in view when the page is taller than the window
+  const marked = useRef<HTMLTableRowElement>(null);
+  useEffect(() => {
+    if (team) marked.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [team]);
   const groups: { group: string; span: number; start: number }[] = [];
   cols.forEach((c, i) => {
     const last = groups[groups.length - 1];
@@ -417,7 +424,7 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
               </thead>
               <tbody>
                 {sorted(s[conf]).map((t, i) => (
-                  <tr key={t.teamId} data-team={t.tricode} data-seed={t.seed} className={`ck-st-row${lineClass(i, lines)}`}>
+                  <tr key={t.teamId} data-team={t.tricode} data-seed={t.seed} ref={t.teamId === team ? marked : undefined} aria-current={t.teamId === team || undefined} className={`ck-st-row${t.teamId === team ? ' ck-st-marked' : ''}${lineClass(i, lines)}`}>
                     <td className="ck-st-seed">
                       <Seed t={t} />
                     </td>

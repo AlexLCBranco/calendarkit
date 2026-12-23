@@ -60,7 +60,7 @@ export interface DestinationProps {
   /** Page history: after every render of a destination, so a change of its own state reaches the host. */
   rendered: () => void;
   /** The Standings page on this season (the Team Calendar's record and place open it). */
-  openStandings?: () => void;
+  openStandings?: (teamId: number) => void;
 }
 
 /** What a destination tells the shell; reassigned on every render. */

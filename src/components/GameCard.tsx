@@ -12,7 +12,7 @@ import { mergedChip, mergedDays, mergedLabel, mergedTip, type ThreeInFour } from
 import type { OpponentSituation } from '../data/opponent';
 import { MATCHUP_TIP, PRIVATE_SITE, triBadge } from '../gate';
 import { GameLinkIcon, seasonTip, TeamLogo, TipTime } from '../slate/parts';
-import { TeamLink, teamListTip } from '../slate/teamLink';
+import { PLACE_LINK_TIP, TeamLink, teamListTip } from '../slate/teamLink';
 import { CupLabel } from '../slate/cupLink';
 import { CopyButton } from './CopyButton';
 import { FatigueMark } from './FatigueMark';
@@ -378,9 +378,10 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
     const p = positions?.get(teamId);
     return (
       positions && (
-        <span className={`ck-pos${home ? ' ck-pos-home' : ''}`} title={p?.tip} data-testid="row-pos" data-team-id={teamId}>
+        // the place opens Standings with the team highlighted (CK-145)
+        <TeamLink teamId={p ? teamId : 0} view="standings" className={`ck-pos${home ? ' ck-pos-home' : ''}`} title={p && `${p.tip}: ${PLACE_LINK_TIP}`} data-testid="row-pos" data-team-id={teamId}>
           {p?.text ?? ''}
-        </span>
+        </TeamLink>
       )
     );
   };

@@ -28,7 +28,7 @@ import { SPOT_FLAGS, type SpotFlag } from './data/spots';
  * team month grid (→ Calendar), ?view=league the day list (→ List). "Show rest days" is not in it (on at
  * every load, unchecking lasts until a reload; an old link's `rest=` is ignored).
  */
-export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string; mu?: { game: string; from?: string }; zm?: ZoomSpan; sf?: SpotFlag; games?: string[] } {
+export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string; hl?: number; mu?: { game: string; from?: string }; zm?: ZoomSpan; sf?: SpotFlag; games?: string[] } {
   const p = new URLSearchParams(search);
   const cupTeam = TEAMS.find((t) => t.tricode === p.get('ct')?.toUpperCase());
   const team = TEAMS.find((t) => t.tricode === p.get('team')?.toUpperCase());
@@ -56,6 +56,8 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
     sy: view === 'standings' && isHistoryYear(Number(p.get('season'))) ? Number(p.get('season')) : undefined,
     // Standings, a past season: the playoff series a "View series" link asked for
     ss: view === 'standings' ? p.get('series') ?? undefined : undefined,
+    // Standings: the team highlighted (CK-145)
+    hl: view === 'standings' ? team?.id : undefined,
     // The Cup's sub-view
     // no (or an unknown) cup=: where the Cup opens (Groups, or the Bracket once group play is over: CupDestination)
     cup: view === 'cup' ? { ...(['standings', 'bracket', 'schedule', 'simulator', ...(PRIVATE_SITE ? ['history'] : [])].includes(p.get('cup') ?? '') ? { tab: p.get('cup') as CupState['tab'] } : {}), hs: /^\d{4}$/.test(p.get('hs') ?? '') ? Number(p.get('hs')) : undefined, hv: /^\d{4}$/.test(p.get('hs') ?? '') && p.get('hv') === 'bracket' ? 'bracket' : undefined, list: p.get('cl') === 'team' ? 'team' : 'league', by: p.get('by') === 'date' ? 'date' : 'group', teamId: cupTeam?.id, focus: p.get('cg') ?? undefined } : undefined,
@@ -69,6 +71,7 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
  */
 export function teamLinkUrl({ teamId, layout, date, state }: TeamTarget, pathname = window.location.pathname): string {
   const p = new URLSearchParams();
+  if (layout === 'standings') return `${pathname}?${new URLSearchParams({ view: 'standings', team: TEAM_BY_ID.get(teamId)?.tricode ?? '' })}`;
   p.set('view', 'team');
   p.set('layout', layout);
   p.set('team', TEAM_BY_ID.get(teamId)?.tricode ?? '');
@@ -129,6 +132,7 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
   }
   if (s.mode === 'standings' && snap.sy) p.set('season', String(snap.sy));
   else if (s.mode === 'standings' && snap.st && snap.st !== 'main') p.set('set', snap.st);
+  if (s.mode === 'standings' && !snap.sy && snap.hl) p.set('team', TEAM_BY_ID.get(snap.hl)?.tricode ?? '');
   if (s.mode === 'cup') {
     p.set('cup', snap.cup.tab);
     if (snap.cup.tab === 'history' && snap.cup.hs) p.set('hs', String(snap.cup.hs));
