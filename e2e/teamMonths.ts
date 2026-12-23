@@ -90,3 +90,15 @@ export async function eachTeamMonth<T>(page: Page, tri: string, fn: (month: stri
   }
   return out;
 }
+
+/**
+ * The row of this date is where a jump puts it in the Team List: at the list's top or, when the list ends with its last
+ * row before that (CK-148: nothing empty under it), whole on screen with the list at its end.
+ */
+export const atRow = (page: Page, date: string) =>
+  page.getByTestId('team-list').evaluate((el, d) => {
+    const box = el.getBoundingClientRect();
+    const row = el.querySelector(`.ck-team-rows > [data-row-date="${d}"]`)?.getBoundingClientRect();
+    const atEnd = el.scrollHeight - el.clientHeight - el.scrollTop < 1.5;
+    return !!row && (Math.abs(row.top - box.top) < 1.5 || (atEnd && row.top >= box.top - 1 && row.bottom <= box.bottom + 1));
+  }, date);

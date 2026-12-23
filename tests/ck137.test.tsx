@@ -14,7 +14,9 @@ afterEach(cleanup);
 const DAY = '(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)';
 const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
 const OTHER = new RegExp(`\\b${DAY} \\d|\\b\\d\\d/\\d\\d\\b|\\b\\d{1,2} ${MON}\\b|\\b\\d{4}-\\d\\d-\\d\\d\\b`);
-const wrong = (el: HTMLElement) => [...new Set(said(el).map((s) => s.replace(/https?:\S+/g, '')).filter((s) => OTHER.test(s)))];
+// a line of days off names its days without the month, the owner's wording (CK-148): "Mon 21 – Tue 22 · 2 days off"
+const OFF = new RegExp(`^${DAY} \\d{1,2}(?: – ${DAY} \\d{1,2})?(?:, \\d+ days? off)?$`);
+const wrong = (el: HTMLElement) => [...new Set(said(el).map((s) => s.replace(/https?:\S+/g, '').trim()).filter((s) => OTHER.test(s) && !OFF.test(s)))];
 
 describe('one date format', () => {
   it('the check itself catches the old forms and passes the new one', () => {

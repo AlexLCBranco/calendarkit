@@ -63,9 +63,10 @@ describe('team views', () => {
     expect(parts(at(XL, 'list', TEAM.NYK, played.gameId))).toEqual(['[BOS]', 'BOS', '113', '@', '121', 'NYK', '[NYK]']);
     cleanup();
     const m = at(XL, 'list', TEAM.BOS, upcoming.gameId);
-    expect(parts(m)).toEqual(['[LAL]', 'LAL', '@', 'BOS', '[BOS]']);
+    // CK-148: a month with a score keeps the score slots on every row, as in the League List
+    expect(parts(m)).toEqual(['[LAL]', 'LAL', '_', '@', '_', 'BOS', '[BOS]']);
     expect(m.classList.contains('ck-slots')).toBe(true);
-    expect(m.classList.contains('ck-noscore')).toBe(true);
+    expect(m.classList.contains('ck-noscore')).toBe(false);
   });
 
   it('Team List tablet and phone, Team Calendar: same order, natural widths', () => {

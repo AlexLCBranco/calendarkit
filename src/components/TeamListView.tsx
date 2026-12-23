@@ -1,14 +1,14 @@
 // Team → List: every game of one team, one row each, opened at the next game.
 
-import { BigDayMark } from '../slate/bigDay';
+import { BigDayLabel, BigDayMark } from '../slate/bigDay';
 import { leagueRematches, leagueSeries } from '../data/series';
 import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
-import { addMonths, hasNationalTv, isOver, monthOf, opponentSecondNight, teamGames, teamRestDays, teamSeason, type CalendarData } from '../data/model';
+import { addDays, addMonths, finalScore, hasNationalTv, isOver, monthOf, opponentSecondNight, overtime, teamGames, teamRestDays, teamSeason, type CalendarData } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue } from '../data/fatigue';
 import { TEAM_BY_ID } from '../data/teams';
 import { GameCard, type GameLink, type RunMark } from './GameCard';
-import { runLabel, runOn, runTip, runTipDays, runTipGames, teamRuns, type Run } from '../data/runs';
+import { runChip, runLabel, runOn, runTip, runTipDays, runTipGames, teamRuns, type Run } from '../data/runs';
 import type { ValueStore } from './valueStore';
 import { fmtDate, fmtMonth as fmtMonthLong, isCompact, TEAM_LIST_MAX_WIDTH, useTeamB2B, type WidgetSize } from './widget';
 
@@ -16,7 +16,7 @@ export interface TeamListViewProps {
   data: CalendarData;
   teamId: number;
   tvOnly: boolean;
-  /** One quiet "Rest" row per day without a game, between the team's first and last game. */
+  /** One quiet line per stretch of days without a game ("Mon 21 – Tue 22 · 2 days off"), between the team's first and last game. */
   showRest?: boolean;
   /** Selection image: only these games (no rest rows); a B2B bracket only where both nights are in. */
   only?: ReadonlySet<string>;
@@ -71,7 +71,7 @@ export interface TeamListOpen {
 export interface TeamListHandle {
   toNext: () => void;
   /**
-   * Scrolls the row of this date (game or rest day), or the next row after it, to the top; `flash`: outline that row
+   * Scrolls the row of this date (game or rest day), or the next row after it, to the top (as far as the list goes); `flash`: outline that row
    * for a moment (CK-96: a day picked in the calendar).
    */
   toDate: (date: string, opts?: { flash?: boolean }) => void;
@@ -102,7 +102,8 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
   const allRows = useMemo(() => (showRest && !only ? withRest(games, teamRestDays(data, teamId)) : games), [games, showRest, only, data, teamId]);
   const last = monthTo ?? month;
   const inRange = (m: string) => !month || (m >= month && m <= last!);
-  const rows = useMemo(() => (month ? allRows.filter((r) => monthOf(rowDateOf(r)) >= month && monthOf(rowDateOf(r)) <= last!) : allRows), [allRows, month, last]);
+  // a stretch of rest days is one row, under its first day (`off`: how far it goes)
+  const { rows, off } = useMemo(() => foldRest(month ? allRows.filter((r) => monthOf(rowDateOf(r)) >= month && monthOf(rowDateOf(r)) <= last!) : allRows), [allRows, month, last]);
   // the team's first and last month with a game (TV filter applied): no button past them
   const firstMonth = games[0] && monthOf(games[0].dateEt);
   const lastMonth = games.at(-1) && monthOf(games.at(-1)!.dateEt);
@@ -110,6 +111,12 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
   const season = useMemo(() => teamSeason(data, teamId), [data, teamId]);
   const fatigue = leagueFatigue(data); // once per data set: both teams' Fatigue columns
   const cols = !compact && size.width >= FATIGUE_COLUMNS_MIN_WIDTH;
+  // Where any shown row has a score, every row keeps the score slots, and an overtime slot where any game had one: the
+  // teams, their chips and what follows stand in the same columns (as in the League List)
+  const slots = useMemo(() => {
+    const done = rows.filter((r) => typeof r !== 'string').filter((g) => !!finalScore(g, teamId));
+    return { score: done.length > 0, ot: done.some((g) => !!overtime(g)) };
+  }, [rows, teamId]);
   const nextGame = games.find((g) => !isOver(g, now)) ?? games.at(-1);
   const next = nextGame?.gameId;
   const scroller = useRef<HTMLDivElement>(null);
@@ -122,25 +129,18 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
   };
   const nextAt = useRef<number | undefined>(0); // nextTop(), as of the last measure
   const report = () => onAtNext?.(nextAt.current !== undefined && Math.abs((scroller.current?.scrollTop ?? 0) - nextAt.current) < 1);
-  // Row tops (px into the list) and dates, measured after layout; the scroll handler only reads them.
-  const tops = useRef<{ top: number; date: string }[]>([]);
-  const tail = useRef<HTMLDivElement>(null);
+  // Row tops (px into the list) and dates (a rest row's first and last), measured after layout; the scroll handler only reads them.
+  const tops = useRef<{ top: number; date: string; to: string }[]>([]);
+  // The list ends with its content, so a row near the end can't reach the top: the row asked for (the next game, a picked
+  // date) is still the one the title and a reload go by, until the list is scrolled.
+  const asked = useRef<{ date: string; at: number }>(undefined);
   const measure = () => {
     const el = scroller.current;
     const list = el?.querySelector<HTMLElement>('.ck-daylist');
     if (!el || !list) return;
     const rows = [...list.querySelectorAll<HTMLElement>(':scope > [data-row-date]')];
     // From the scroller's own top (a "Load earlier games" button or "Season start" sits above the rows)
-    tops.current = rows.map((r) => ({ top: scrollPos(el, r), date: r.dataset.rowDate! }));
-    // room after the last row so every row can reach the top (a picked date), as in the League List; written
-    // straight to the spacer, no render
-    // (less whatever sits between the last row and the spacer — "Load more games" / "End of schedule" — so the
-    // last row still reaches the top, the button under it, when scrolled to the bottom)
-    const lastRow = rows.at(-1);
-    if (tail.current) {
-      const between = lastRow ? tail.current.getBoundingClientRect().top - lastRow.getBoundingClientRect().bottom : 0;
-      tail.current.style.height = `${Math.max(0, el.clientHeight - (lastRow?.offsetHeight ?? 0) - Math.max(0, between))}px`;
-    }
+    tops.current = rows.map((r) => ({ top: scrollPos(el, r), date: r.dataset.rowDate!, to: r.dataset.restTo ?? r.dataset.rowDate! }));
     nextAt.current = nextTop();
   };
   /** The date of the row at the top → the store (a no-op while it stays the same row's date). */
@@ -148,6 +148,9 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
     const t = tops.current;
     const y = scroller.current?.scrollTop ?? 0;
     if (!topStore || !t.length) return;
+    const a = asked.current;
+    if (a && Math.abs(a.at - y) < 1 && t.some((r) => r.date === a.date)) return topStore.set(a.date);
+    asked.current = undefined;
     let lo = 0;
     let hi = t.length - 1;
     while (lo < hi) {
@@ -157,9 +160,10 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
     }
     topStore.set(t[lo]!.date);
   };
-  const scrollTo = (top: number) => {
+  const scrollTo = (top: number, date?: string) => {
     const el = scroller.current;
     if (el) el.scrollTop = Math.min(top, el.scrollHeight - el.clientHeight);
+    asked.current = el && date ? { date, at: el.scrollTop } : undefined;
     report();
     track();
   };
@@ -189,11 +193,16 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
     anchor.current = el && row ? { date: row.dataset.rowDate!, at: screenTop(el, row) } : undefined;
     onLoadMonths!(from, to);
   };
+  /** The next game's row; a month without it: the list's start. */
+  const toNextRow = () => {
+    const top = nextTop();
+    scrollTo(top ?? 0, top === undefined ? undefined : nextGame?.dateEt);
+  };
   const toNext = () => {
     if (nextGame && otherMonth(nextGame.dateEt)) {
       pending.current = { next: true };
       onMonthChange!(monthOf(nextGame.dateEt));
-    } else scrollTo(nextTop() ?? 0);
+    } else toNextRow();
   };
   /** The row of this date, or the next row after it (a day without a game → the next game). */
   const toDate = (date: string, opts?: { flash?: boolean }) => {
@@ -204,8 +213,8 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
       onMonthChange!(monthOf(target));
       return;
     }
-    const row = tops.current.find((r) => r.date >= date);
-    if (row) scrollTo(row.top);
+    const row = tops.current.find((r) => r.to >= date);
+    if (row) scrollTo(row.top, row.date);
     if (row && opts?.flash) flash(row.date);
   };
   if (handle) handle.current = { toNext, toDate };
@@ -259,14 +268,14 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
     if (open) open.done = true;
     const date = p && 'date' in p ? p.date : open?.date;
     if (date) {
-      const row = tops.current.find((r) => r.date >= date) ?? tops.current.at(-1);
-      scrollTo(row?.top ?? 0);
+      const row = tops.current.find((r) => r.to >= date) ?? tops.current.at(-1);
+      scrollTo(row?.top ?? 0, row?.date);
       if (row && p && 'flash' in p && p.flash) flash(row.date);
-    } else scrollTo(nextTop() ?? 0);
+    } else toNextRow();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list changes, not on every render (`now` ticks); the helpers read refs
   }, [rows, openAt]);
   // rows change size after the first layout (the font arriving, another width): measure again whenever the list does;
-  // and when the scroller does (the window resizes: the room after the last row is sized from the scroller's height)
+  // and when the scroller does (the window resizes)
   useLayoutEffect(() => {
     const list = scroller.current?.querySelector('.ck-daylist');
     if (!list || typeof ResizeObserver === 'undefined') return;
@@ -304,10 +313,7 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
               </div>
             ),
             typeof g === 'string' ? (
-              <div key={g} className="ck-rest-row" data-rest={g} data-row-date={g} data-run={runMarks?.get(g)?.kind} data-run-pos={runMarks?.get(g)?.pos} aria-label={`${rowDate(g)}, rest day`}>
-                <span className="ck-date">{rowDate(g)}</span>
-                <span className="ck-rest">Rest</span>
-              </div>
+              <RestRow key={g} data={data} from={g} off={off.get(g)!} run={runMarks?.get(g)} />
             ) : (
               <GameCard
                 key={g.gameId}
@@ -332,6 +338,9 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
                 rematch={!series ? undefined : leagueRematches(data).get(g.gameId)}
                 teamFatigue={cols ? fatigue.get(g.gameId) : undefined}
                 fatigueColumns={cols}
+                rail={cols}
+                scoreSlots={cols && slots.score}
+                otSlot={cols && slots.ot}
                 now={now}
                 timeZone={timeZone}
                 size={compact ? 'compact' : 'regular'}
@@ -361,7 +370,6 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
               End of schedule
             </p>
           ))}
-        {handle && <div ref={tail} aria-hidden="true" />}
       </div>
     </section>
   );
@@ -396,11 +404,50 @@ export function rowRunMarks(rows: readonly (ScheduleGame | string)[], runs: read
     const mark: RunMark = { kind: run.kind, pos: joinedUp && joinedDown ? 'mid' : joinedUp ? 'last' : joinedDown ? 'first' : 'only' };
     if (typeof r !== 'string') {
       const index = run.games.findIndex((g) => g.gameId === r.gameId);
-      if (index >= 0) mark.label = { text: runLabel(run, index), tip: runTip(run, index), days: runTipDays(run, index), games: runTipGames(run) };
+      if (index >= 0) mark.label = { text: runLabel(run, index), short: runChip(run, index), tip: runTip(run, index), days: runTipDays(run, index), games: runTipGames(run) };
     }
     out.set(typeof r === 'string' ? r : r.gameId, mark);
   });
   return out;
+}
+
+/** "Mon 21" (the month is the rows' around it) */
+const shortDay = (date: string) => `${fmtDate(date, { weekday: 'short' })} ${Number(date.slice(8))}`;
+
+/** A stretch of days off on one line: "Mon 21 – Tue 22 · 2 days off", with a holiday's label when one falls in it. */
+function RestRow({ data, from, off, run }: { data: CalendarData; from: string; off: { to: string; days: number }; run?: RunMark }) {
+  const text = off.days > 1 ? `${shortDay(from)} – ${shortDay(off.to)}` : shortDay(from);
+  const count = `${off.days} day${off.days === 1 ? '' : 's'} off`;
+  return (
+    <div className="ck-rest-row" data-rest={from} data-rest-to={off.to} data-row-date={from} data-run={run?.kind} data-run-pos={run?.pos} aria-label={`${text}, ${count}`}>
+      <span className="ck-date">{text}</span>
+      <span className="ck-rest"> · {count}</span>
+      {Array.from({ length: off.days }, (_, i) => addDays(from, i)).map((d) => (
+        <BigDayLabel key={d} data={data} date={d} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Rest days that follow each other in one month become the first one's row; `off`: its last day and how many. (Not across
+ * a month's edge: the months load one at a time, with a divider between them.)
+ */
+export function foldRest(all: readonly (ScheduleGame | string)[]): { rows: (ScheduleGame | string)[]; off: Map<string, { to: string; days: number }> } {
+  const rows: (ScheduleGame | string)[] = [];
+  const off = new Map<string, { to: string; days: number }>();
+  for (const r of all) {
+    const open = rows.at(-1);
+    const cur = typeof r === 'string' && typeof open === 'string' ? off.get(open) : undefined;
+    if (typeof r === 'string' && cur && addDays(cur.to, 1) === r && monthOf(cur.to) === monthOf(r)) {
+      cur.to = r;
+      cur.days++;
+      continue;
+    }
+    rows.push(r);
+    if (typeof r === 'string') off.set(r, { to: r, days: 1 });
+  }
+  return { rows, off };
 }
 
 /** Games and rest days (dates) merged in date order. */

@@ -66,7 +66,7 @@ describe('widgets: a real <a> to the game page (round 5: the matchup; round 16: 
         expect(a.title).toBe('Open on hoopsjunkie');
         expect(a.getAttribute('aria-label')).toBe('Open on hoopsjunkie');
         expect(a.dataset.captureExclude).toBe('true');
-        expect(a.parentElement!.classList.contains('ck-tags')).toBe(true);
+        expect(a.parentElement!.className).toBe(name === 'Team List' ? 'ck-row-links' : 'ck-tags');
         expect(target.querySelector('.ck-mlink')).toBeNull();
         expect(target.querySelector('.ck-matchup')!.closest('a')).toBeNull();
       } else {
@@ -102,7 +102,7 @@ describe('round 16: room for the "↗" in the desktop Team List (fatigue columns
     const tag = row.querySelector<HTMLElement>('.ck-tag.ck-cup')!;
     expect(tag.textContent).toBe('NBA Cup');
     expect(tag.title).toBe('NBA Cup');
-    expect(row.querySelector('.ck-tags')!.firstElementChild!.textContent).toBe('↗');
+    expect(row.querySelector('.ck-row-links')!.textContent!.trim()).toMatch(/↗$/); // after the series chip (CK-148)
     cleanup();
     const league = render(<CalendarView data={d} size={XL} now={NOW} timeZone="UTC" initial={{ date: '2026-11-10' }} gameLink={appGameLink} />).container;
     expect(league.querySelector('.ck-tag.ck-cup')!.textContent).toBe('Cup');

@@ -12,7 +12,7 @@ import { TEAMS } from '../src/data/teams';
 import { data } from './feed';
 import { TEAM } from './synthetic';
 import { pickScope } from './nav';
-import { eachTeamMonth, shownMonth, showTeamMonth, teamMonths } from './teamMonths';
+import { eachTeamMonth, shownMonth, showTeamMonth, teamMonths, rowDays } from './teamMonths';
 
 afterEach(() => {
   cleanup();
@@ -25,7 +25,9 @@ const WIDE = { width: 1000, height: 800 };
 const PHONE = { width: 390, height: 800 };
 const LAL = TEAM.LAL;
 const list = () => screen.getByTestId('team-list');
-const rowDates = () => [...list().querySelectorAll<HTMLElement>('.ck-team-rows > [data-row-date]')].map((r) => r.dataset.rowDate!);
+const rowEls = () => [...list().querySelectorAll<HTMLElement>('.ck-team-rows > [data-row-date]')];
+/** Every day the rows stand for (a stretch of rest days is one row). */
+const rowDates = () => rowEls().flatMap(rowDays);
 
 /** Rows 40 px apart (jsdom has no layout), so "the row at the top" = scrollTop / 40. */
 function fakeLayout() {
@@ -35,7 +37,7 @@ function fakeLayout() {
   vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => 100_000);
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => 800);
 }
-const topRow = () => rowDates()[Math.round(list().scrollTop / 40)];
+const topRow = () => rowEls()[Math.round(list().scrollTop / 40)]?.dataset.rowDate;
 
 /** The rows a month should hold: the team's games (TV filter) and, with rest days on, its rest days in that month. */
 function expectedRows(teamId: number, month: string, rest: boolean, tvOnly = false): string[] {
@@ -135,13 +137,15 @@ describe('the whole season behind each month', () => {
     for (const teamId of [LAL, TEAM.BOS, TEAM.NYK]) {
       const full = render(<TeamListView data={data} teamId={teamId} tvOnly={false} size={XL} now={NOW} timeZone="UTC" />);
       const want = new Map([...full.container.querySelectorAll<HTMLElement>('[data-game-id]')].map((r) => [r.dataset.gameId!, r.querySelector('.ck-season')?.textContent ?? '']));
+      const nums = new Map([...full.container.querySelectorAll<HTMLElement>('[data-game-id]')].map((r) => [r.dataset.gameId!, r.querySelector('.ck-gnum')?.textContent ?? '']));
       cleanup();
       render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId }} />);
       let firsts = 0;
       eachTeamMonth(data, teamId, () => {
         const rows = [...list().querySelectorAll<HTMLElement>('[data-game-id]')];
         rows.forEach((r) => expect(r.querySelector('.ck-season')?.textContent ?? '', r.dataset.gameId).toBe(want.get(r.dataset.gameId!)));
-        if (/G([2-9]|\d\d)/.test(rows[0]?.querySelector('.ck-season')?.textContent ?? '')) firsts++; // not restarted at G1
+        rows.forEach((r) => expect(r.querySelector('.ck-gnum')?.textContent ?? '', r.dataset.gameId).toBe(nums.get(r.dataset.gameId!)));
+        if (/G([2-9]|\d\d)/.test(rows[0]?.querySelector('.ck-gnum')?.textContent ?? '')) firsts++; // not restarted at G1
       });
       expect(firsts).toBeGreaterThan(0);
       cleanup();

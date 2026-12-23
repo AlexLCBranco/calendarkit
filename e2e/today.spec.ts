@@ -3,6 +3,7 @@
 
 import { expect, test, type Page } from './fixtures';
 import { titleFor } from './nav';
+import { atRow } from './teamMonths';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
 const today = (page: Page) => page.getByTestId('today');
@@ -76,17 +77,17 @@ test('Team Calendar: the current month', async ({ page }) => {
 
 test('Team List: scrolls back to the next game not over, disabled there @size', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=BOS');
-  const list = '[data-testid="team-list"]';
-  expect(Math.abs(await offsetInList(page, list, '[data-next]'))).toBeLessThan(1);
+  const next = (await page.locator('[data-testid="team-list"] [data-next]').getAttribute('data-row-date'))!;
+  expect(await atRow(page, next)).toBe(true);
   await expect(today(page)).toBeDisabled();
   const box = (await page.getByTestId('team-list').boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -150);
   await expect(today(page)).toBeEnabled();
   await today(page).click();
-  expect(Math.abs(await offsetInList(page, list, '[data-next]'))).toBeLessThan(1);
+  expect(await atRow(page, next)).toBe(true);
   await expect(today(page)).toBeDisabled();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 150);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -150);
   await expect(today(page)).toBeEnabled();
 });

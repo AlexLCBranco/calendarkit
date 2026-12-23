@@ -132,9 +132,9 @@ describe('Team List fatigue columns (desktop, round 5: the Fatigue component)', 
         checked++;
         const row = el.container.querySelector(`[data-game-id="${g.gameId}"]`)!;
         const label = `${name} ${g.dateEt}`;
-        // columns in order: date, time, away team's column, matchup, home team's column, tags
+        // columns in order: the rail (date, time), game number, run chip, away team's column, matchup, home team's column, series and "↗", tags
         const order = [...row.children].map((c) => c.className.split(' ')[0]);
-        expect(order.slice(order.indexOf('ck-date')), label).toEqual(['ck-date', 'ck-time', 'ck-fat', 'ck-matchup', 'ck-fat', 'ck-tags', ...order.slice(order.indexOf('ck-tags') + 1)]);
+        expect(order.slice(order.indexOf('ck-rail')), label).toEqual(['ck-rail', 'ck-gnum', 'ck-row-run', 'ck-fat', 'ck-matchup', 'ck-fat', 'ck-row-links', 'ck-tags', ...order.slice(order.indexOf('ck-tags') + 1)]);
         const team = row.querySelectorAll('[data-testid="fatigue-team"] [data-testid="fatigue"]');
         const opp = row.querySelectorAll('[data-testid="fatigue-opp"] [data-testid="fatigue"]');
         expect([team.length, opp.length], label).toEqual([1, 1]);

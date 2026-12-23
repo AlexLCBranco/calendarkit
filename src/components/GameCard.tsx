@@ -68,6 +68,8 @@ export interface GameCardProps {
   /**
    * League List: the Slate's time rail at the row's left end (the time, under it the "↗", the series chip, TV and the
    * competition), the matchup centred in the rest; the right end holds only the note mark, the eyes and, on hover, Share.
+   * Team List (with `fatigueColumns`): the rail holds the date and the time; the rest is one block of fixed columns (game
+   * number, run chip, the matchup with each team's chips on its own side, series and "↗", Cup and TV, record, streak).
    */
   rail?: boolean;
   /** With `rail`: an overtime slot after the home score on this row (the day has an overtime game), so the columns line up. */
@@ -173,7 +175,7 @@ export interface MonthCell {
 export interface RunMark {
   kind: RunKind;
   pos: 'first' | 'mid' | 'last' | 'only';
-  label?: { text: string; tip: string; days: string; games?: string };
+  label?: { text: string; /** in the row's own column (Team List): "Road 3/5" */ short: string; tip: string; days: string; games?: string };
 }
 
 /** The host's game-page URL for a game (hoopsjunkie, config.ts gameLinkUrl), or undefined (no link: undecided teams). */
@@ -471,6 +473,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
   const nights = bracketNights ?? b2b.map((n) => n.night);
   const bracket = side && nights.length ? nights.join(' ') : undefined;
   const cols = fatigueColumns && !!side;
+  const teamRail = rail && cols;
   const b2bLabels = side && b2b.map((n) => <B2BLabel key={n.night} night={n} short={shortB2B} />);
   const tifChip = side && tif && <TifChip tif={tif} />;
 
@@ -567,40 +570,53 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
     );
   }
 
-  const tags = (
+  const tvNames = tv.length > 0 && !(tvPill || oneLine) && !cut && (
+    <span
+      className="ck-tag ck-tv"
+      title={tv.length > TV_NAMES_MAX ? undefined : 'US national TV'}
+      data-tip={tv.length > TV_NAMES_MAX ? `US national TV: ${tv.join(' · ')}` : undefined}
+      aria-label={tv.length > TV_NAMES_MAX ? `US national TV: ${tv.join(', ')}` : undefined}
+      role={tv.length > TV_NAMES_MAX ? 'img' : undefined}
+      tabIndex={tv.length > TV_NAMES_MAX ? 0 : undefined}
+      data-testid="tv-badge"
+    >
+      {tv.slice(0, TV_NAMES_MAX).map((n, i) => (
+        <Fragment key={n}>
+          {i > 0 && <span className="ck-tv-sep"> · </span>}
+          <span className="ck-tv-name">{n}</span>
+        </Fragment>
+      ))}
+      {tv.length > TV_NAMES_MAX && <span className="ck-tv-more"> +{tv.length - TV_NAMES_MAX}</span>}
+    </span>
+  );
+  const seriesChip = <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={side ? teamId : undefined} />;
+  const tags = teamRail ? (
+    <>
+      <span className="ck-row-links">
+        {seriesChip}
+        {iconUrl && <GameLinkIcon url={iconUrl} />}
+      </span>
+      <span className="ck-tags">
+        {gameChips}
+        {tvNames}
+      </span>
+    </>
+  ) : (
     <span className="ck-tags">
       {iconUrl && !cut && <GameLinkIcon url={iconUrl} />}
       {side && lines && !season && lines.get(side.team.teamId)?.streak && <StreakChip base="ck-streak ck-cstreak" teamId={side.team.teamId} gameId={game.gameId} streak={lines.get(side.team.teamId)?.streak} testId="cell-streak" />}
-      <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={side ? teamId : undefined} />
+      {seriesChip}
       {!cols && b2bLabels}
       {!cols && tifChip}
       {!cut && gameChips}
-      {tv.length > 0 && !(tvPill || oneLine) && !cut && (
-        <span
-          className="ck-tag ck-tv"
-          title={tv.length > TV_NAMES_MAX ? undefined : 'US national TV'}
-          data-tip={tv.length > TV_NAMES_MAX ? `US national TV: ${tv.join(' · ')}` : undefined}
-          aria-label={tv.length > TV_NAMES_MAX ? `US national TV: ${tv.join(', ')}` : undefined}
-          role={tv.length > TV_NAMES_MAX ? 'img' : undefined}
-          tabIndex={tv.length > TV_NAMES_MAX ? 0 : undefined}
-          data-testid="tv-badge"
-        >
-          {tv.slice(0, TV_NAMES_MAX).map((n, i) => (
-            <Fragment key={n}>
-              {i > 0 && <span className="ck-tv-sep"> · </span>}
-              <span className="ck-tv-name">{n}</span>
-            </Fragment>
-          ))}
-          {tv.length > TV_NAMES_MAX && <span className="ck-tv-more"> +{tv.length - TV_NAMES_MAX}</span>}
-        </span>
-      )}
+      {tvNames}
       {bigDay}
     </span>
   );
 
   return (
     <article
-      className={`ck-card ck-card-${size}${rail ? ' ck-card-rail' : ''}${cols ? ' ck-card-cols' : ''}${logos ? ' ck-card-logos' : ''}${next ? ' ck-card-next' : ''}${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`}
+      className={`ck-card ck-card-${size}${rail ? ' ck-card-rail' : ''}${teamRail ? ' ck-card-trow' : ''}${cols ? ' ck-card-cols' : ''}${logos ? ' ck-card-logos' : ''}${next ? ' ck-card-next' : ''}${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`}
       data-game-id={game.gameId}
       data-row-date={rowDate}
       data-next={next || undefined}
@@ -615,15 +631,30 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
       {/* first, so the season block stays the last part; positioned in the corner */}
       {/* CK-103: a row with the "↗" gets the game's Share menu in the copy button's place (its picture is one of its lines) */}
       {copyable && (iconUrl && !cut && shareGame ? shareGame(game) : PRIVATE_SITE && <CopyButton hover label="Copy game as image" of=".ck-card" testId="copy-game" />)}
-      {run?.label && <RunLabel kind={run.kind} {...run.label} />}
-      {dateLabel && <span className="ck-date">{dateLabel}</span>}
-      {rail ? (
-        <span className="ck-rail" data-testid="row-rail">
-          {timeEl}
-          {tags}
-        </span>
+      {teamRail ? (
+        <>
+          <span className="ck-rail" data-testid="row-rail">
+            {dateLabel && <span className="ck-date">{dateLabel}</span>}
+            {timeEl}
+            {bigDay}
+          </span>
+          {/* every column is there on every row, empty or not, so the next ones never move */}
+          <span className="ck-gnum" data-tip={season?.game ? seasonText : undefined}>{season?.game ? `G${season.game}` : ''}</span>
+          <span className="ck-row-run">{run?.label && <RunLabel kind={run.kind} text={run.label.short} tip={run.label.tip} days={run.label.days} games={run.label.games} />}</span>
+        </>
       ) : (
-        timeEl
+        <>
+          {run?.label && <RunLabel kind={run.kind} text={run.label.text} tip={run.label.tip} days={run.label.days} games={run.label.games} />}
+          {dateLabel && <span className="ck-date">{dateLabel}</span>}
+          {rail ? (
+            <span className="ck-rail" data-testid="row-rail">
+              {timeEl}
+              {tags}
+            </span>
+          ) : (
+            timeEl
+          )}
+        </>
       )}
       {cols && (
         // each team's fatigue on its own side of the away @ home line (CK-135)
@@ -637,14 +668,14 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
           <Fatigue f={teamFatigue?.get(second.teamId)} team={teamLabel(second)} focusable />
         </span>
       )}
-      {!rail && tags}
+      {(!rail || teamRail) && tags}
       {side && opp && <OpponentLine o={opp} gameId={game.gameId} final={!!result} short={oppShort} />}
       {season?.game && (
         <span className="ck-season" data-tip={seasonText} data-testid="season">
           {/* CK-91: the watch mark just left of the season block (the row's right end is the streak) */}
-          {watch && <WatchMark gameId={game.gameId} />}
-          {noteMark && <NoteMark game={game} places={cardPlaces} />}
-          {!cut && <span className="ck-gnum">G{season.game}</span>}
+          {watch && !teamRail && <WatchMark gameId={game.gameId} />}
+          {noteMark && !teamRail && <NoteMark game={game} places={cardPlaces} />}
+          {!cut && !teamRail && <span className="ck-gnum">G{season.game}</span>}
           <span className="ck-record">{season.record ? `${season.record.wins}-${season.record.losses}` : ''}</span>
           <StreakChip teamId={teamId ?? 0} gameId={game.gameId} streak={teamId ? streak : undefined} />
         </span>
@@ -654,8 +685,8 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
           Rotations ↗
         </button>
       )}
-      {watch && !season?.game && <WatchMark gameId={game.gameId} />}
-      {noteMark && !season?.game && <NoteMark game={game} places={cardPlaces} />}
+      {watch && (teamRail || !season?.game) && <WatchMark gameId={game.gameId} />}
+      {noteMark && (teamRail || !season?.game) && <NoteMark game={game} places={cardPlaces} />}
     </article>
   );
 }

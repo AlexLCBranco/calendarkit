@@ -146,12 +146,11 @@
   font-weight: 500;
 }
 
-/* Team list rest days ("Show rest days"): one quiet row per day without a game, about half a game row tall
-   (17 px vs 35 px), the date in the game rows' column and format. */
+/* Team list rest days ("Show rest days"): one quiet line per stretch of days without a game, about half a game row tall. */
 .ck-rest-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0 8px;
   min-height: 17px;
   padding: 0 11px; /* the card's 1 px border + 10 px padding: dates line up */
   font-size: 12px;
@@ -159,8 +158,13 @@
   color: var(--ck-muted);
 }
 .ck-rest-row .ck-date {
-  min-width: 7.467em; /* = 6.4em of the 14 px row date, so "Rest" starts where the game rows' time does */
-  opacity: 0.85;
+  min-width: 0;
+}
+.ck-rest-row .ck-date + .ck-rest {
+  margin-left: -4px; /* "Mon 21 – Tue 22 · 2 days off" reads as one line */
+}
+.ck-rest-row .ck-bigday {
+  line-height: 15px;
 }
 .ck-rest {
   font-style: italic;
@@ -199,6 +203,71 @@
 .ck-card-cols .ck-matchup {
   width: 244px;
   flex: none;
+}
+
+/* CK-148: a Team List row (desktop) is the League List's (layout.css, .ck-card-rail) for one team: the rail with the date
+   and the time, then one block in fixed columns, filled or not — game number, run chip, the matchup with each team's chips
+   on its own side, series and "↗", Cup and TV, record, streak — and the row's three spots right after it (the note mark,
+   the eyes, Share). It fills TEAM_LIST_MAX_WIDTH. */
+.ck-card.ck-card-rail.ck-card-trow {
+  display: grid;
+  grid-template-columns: 100px 28px 64px auto auto auto 54px 126px 42px 28px;
+  justify-content: start;
+  column-gap: 7px;
+  min-height: 38px;
+  padding-right: 70px;
+}
+.ck-card-trow > .ck-rail {
+  width: 100px;
+}
+.ck-card-trow > .ck-rail > .ck-date {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 15px;
+}
+/* a holiday's star: beside the time, the shorter of the two lines */
+.ck-card-trow > .ck-rail > .ck-bigday-mark {
+  top: auto;
+  bottom: 2px;
+}
+.ck-card-trow > .ck-matchup {
+  width: auto;
+}
+.ck-card-trow > .ck-gnum {
+  min-width: 0;
+  color: var(--ck-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ck-row-run {
+  display: flex;
+}
+.ck-row-links {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+/* the longest names ("Peacock · NBC Sports Network") and a Cup tag beside its network take two lines, inside the row */
+.ck-card-trow > .ck-tags {
+  gap: 1px 4px;
+}
+.ck-card-trow > .ck-tags > .ck-tag {
+  line-height: 15px;
+}
+.ck-card-trow > .ck-tags > .ck-tv {
+  white-space: normal;
+  border-radius: 9px;
+}
+.ck-card-trow > .ck-tags .ck-tv-name {
+  white-space: nowrap;
+}
+.ck-card-trow > .ck-season {
+  grid-column: span 2;
+  margin: 0;
+  gap: 7px;
+}
+.ck-card-trow .ck-record {
+  width: 42px;
+  min-width: 0;
 }
 
 /* Load earlier / more games, the season's edges and the month dividers in the Team List */

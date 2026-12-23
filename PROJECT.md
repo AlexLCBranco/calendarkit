@@ -203,8 +203,10 @@ measurement; open it only when a question needs the backstory.
   note mark; `styles/layout.css`). The tags (Fatigue components) are in
   fixed-width columns on the outside, so names, "@" and records line up down the list; its legend is the Key.
   **League Calendar**: week view, 1 or 2 weeks. **Slate**: a day of games as cards with a note box per game.
-  **Team List**: one calendar month, records / streaks / scores, rest rows, the travel map (1920); no day strip
-  (date picker, ‹ › game, Today, load more). **Team Calendar**: month grid or 1–2 week spans; no lines between cells.
+  **Team List**: one calendar month, records / streaks / scores, a line per stretch of days off, the travel map (1920); no day strip
+  (date picker, ‹ › game, Today, load more). Rows (CK-148, `.ck-card-trow` in `styles/team.css`): the rail with date over time, then one
+  grid of fixed columns, filled or not: game number, run chip ("Home 4/7"), tags, matchup, tags, series + ↗, Cup / TV, record, streak.
+  The list ends with its rows, so a row near a month's end can't reach the top; the title still goes by the row asked for. **Team Calendar**: month grid or 1–2 week spans; no lines between cells.
 - Game info everywhere: local tip-off (its full local date on hover; TBD), national TV (NBA TV excluded), Cup / play-in /
   playoff tags, final scores, back-to-backs and 3-in-4 (Fatigue component), rest badge (2 days quiet, ≥ 3 days strong),
   season-series chip and popup, streaks (`StreakChip`: one element, colours and popup everywhere), moneyline odds on the Slate.
@@ -215,7 +217,7 @@ measurement; open it only when a question needs the backstory.
 - **Road trips / homestands** (Team List and Team Calendar): `RUN_MIN_GAMES` (3) or more away / home games in a row
   over the whole season; a neutral site or a break of `RUN_BREAK_DAYS` (6) ends one. Team List: a band down the rows
   (rose: road, periwinkle: home); both views: an always-on label on **every game** of the run with its place ("Road trip · 3/5"); its
-  tooltip: game k of N, dates, cities. In the
+  tooltip: game k of N, dates, cities (in a Team List row the short chip "Road 3/5"). In the
   copies; not in selection images.
 - **Calendar side arrows**: League and Team Calendar, large borderless chevrons sized to the page margin beside the grid, the bar's ‹ › step; never in a
   copy. **Tab title**: "BOS schedule · Nov 2026 — calendarkit", set on every navigation and back / forward.
@@ -363,8 +365,8 @@ measurement; open it only when a question needs the backstory.
 - Standings cells W-L / W / L, Remaining and B2B legs list their games (`cellGames`), hover; a click pins
   (`useHoverPopup` `pin`).
 - League List score slots per day: a day with any final score keeps empty score slots on its unplayed rows too (every
-  row in the same columns); a day with none stays tight around the "@" ("CHA @ WAS"). Elsewhere (Team List) unplayed
-  rows still have no score slots.
+  row in the same columns); a day with none stays tight around the "@" ("CHA @ WAS"). The Team List does the same over the
+  rows it shows (CK-148).
 - List rows (League / Team List, Cup schedule) open the game from the "↗" icon; calendar cells and week lines keep the
   matchup as the link.
 - Compact week-view chip shows the stretch only ("7in11"): two full chips don't fit a 1280 × 900 day cell.

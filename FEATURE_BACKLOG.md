@@ -28,17 +28,6 @@ Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches t
 
 Schedule tab: one team.
 
-### CK-148 — One team, List: the row closes up
-**In short:** A team's list rows become one compact block with the opponent's chips next to the opponent, rest days fold into one line, and the list no longer has a scrollbar over half an empty page.
-**Batch:** L
-**Sites:** both
-Owner: "ok to all that"; mock shown. He tests it once built.
-- Today each row is three islands with voids (date, time, team on the left; the opponent's chips, "↗", series, TV in the middle; note mark, game number, record, streak at the far right) and the opponent's chips sit far from the opponent's name. New: the league list's row grammar (CK-143): a rail with the date and the time, then one compact block in fixed columns: game number, the run chip, the team's chips, the matchup as "away @ home" with each team's chips on its own side, series and "↗", TV, record and streak; nothing at the far right. What is in the row does not change.
-- The Homestand / Road trip tag moves inside the row as a small chip ("Home 4/7", "Road 1/6") in its own column; the coloured stripe on the left stays. Today the tag sits on the row's top border, half outside it, cut off on the list's first row.
-- Consecutive rest days become one line ("Mon 21 – Tue 22 · 2 days off"); a holiday on a rest day keeps its label on that line.
-- The half-empty page: the list has its own scrollbar the full height of the page while the content stops halfway with "Load more games". No inner scrollbar when the content fits; the list's box ends with its content.
-- Tests: e2e: a row's opponent chips are beside the opponent; the run chip is inside the row; two rest days in a row are one line; no inner scrollbar when the list fits.
-
 ### CK-149 — Team calendar: every game cell has its "↗"
 **In short:** Every game in a team's calendar has the small "↗" button to the game's page, right after the series chip.
 **Batch:** L

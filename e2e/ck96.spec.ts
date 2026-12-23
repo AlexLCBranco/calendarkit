@@ -1,8 +1,9 @@
 // CK-96 against the built app: the Team List's date box shows the month of the row at the top ("December 2026") and
 // changes only when the top row moves into another month; ‹ › go to the first game of the previous / next month; a
-// day picked in the calendar is scrolled to the top and its row outlined for a moment. The League List keeps its day.
+// day picked in the calendar is scrolled to the top (or as far as the list goes, CK-148) and its row outlined for a moment. The League List keeps its day.
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
+import { atRow } from './teamMonths';
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
@@ -62,13 +63,13 @@ test('the date box shows the month at the top: steady within December, January o
   await expect(title(page)).toHaveText('February 2027');
   const febFirst = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.ck-team-rows > [data-game-id]')].map((r) => r.dataset.rowDate!).find((d) => d.startsWith('2027-02')));
   expect(febFirst).toBeTruthy();
-  await expect.poll(() => topRow(page)).toBe(febFirst);
+  await expect.poll(() => atRow(page, febFirst!)).toBe(true);
 
   // ‹ goes back to January's first game
   await page.getByRole('button', { name: 'Previous month', exact: true }).click();
   await expect(title(page)).toHaveText('January 2027');
   const janFirst = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.ck-team-rows > [data-game-id]')].map((r) => r.dataset.rowDate!).find((d) => d.startsWith('2027-01')));
-  await expect.poll(() => topRow(page)).toBe(janFirst);
+  await expect.poll(() => atRow(page, janFirst!)).toBe(true);
 
   // picking a day in the calendar scrolls its row to the top and outlines it for a moment (a March game: another month)
   await page.getByTestId('date-pick').click();
@@ -77,10 +78,10 @@ test('the date box shows the month at the top: steady within December, January o
   const day = (await picker.locator('.ck-cell-game[data-date^="2027-03"]').nth(3).getAttribute('data-date'))!;
   await picker.locator(`[data-date="${day}"]`).click();
   await expect(title(page)).toHaveText('March 2027');
-  await expect.poll(() => topRow(page)).toBe(await page.evaluate((d) => [...document.querySelectorAll<HTMLElement>('.ck-team-rows > [data-row-date]')].map((r) => r.dataset.rowDate!).find((x) => x >= d), day));
+  await expect.poll(() => atRow(page, day)).toBe(true);
   const flashed = page.locator('.ck-team-rows > [data-flash]');
   await expect(flashed).toHaveCount(1);
-  expect(await flashed.getAttribute('data-row-date')).toBe(await topRow(page));
+  expect(await flashed.getAttribute('data-row-date')).toBe(day);
   expect(await flashed.evaluate((r) => getComputedStyle(r).outlineStyle)).toBe('solid');
   await page.screenshot({ path: `test-output/ck96/${test.info().project.name}-picked.png` });
   await expect(flashed).toHaveCount(0, { timeout: 3000 }); // only for a moment
@@ -88,7 +89,8 @@ test('the date box shows the month at the top: steady within December, January o
   // Today goes back to the next game, in December
   await page.getByTestId('today').click();
   await expect(title(page)).toHaveText('December 2026');
-  await expect.poll(() => list(page).evaluate((el) => el.querySelector<HTMLElement>('[data-next]')!.getBoundingClientRect().top - el.getBoundingClientRect().top)).toBeLessThan(2);
+  const next = await page.locator('.ck-team-rows > [data-next]').getAttribute('data-row-date');
+  await expect.poll(() => atRow(page, next!)).toBe(true);
 });
 
 test('the League List keeps its day box', async ({ page }) => {

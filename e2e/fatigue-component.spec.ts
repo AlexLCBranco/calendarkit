@@ -80,10 +80,25 @@ test('the date column fits the widest date', async ({ page }) => {
   await open(page, SIZES[0]!, '?view=team&layout=list&team=LAL');
   const sizes = await page.locator('[data-testid="team-list"] .ck-card .ck-date').first().evaluate((el) => {
     const style = getComputedStyle(el);
-    const em = parseFloat(style.minWidth) / parseFloat(style.fontSize);
+    // CK-148: a Team List row's date is in its rail, at the rail's own text size; the other lists' has its min-width
+    const rail = el.closest<HTMLElement>('.ck-rail')!;
+    const pad = getComputedStyle(rail);
+    const inRail = rail.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
+    const list = document.createElement('span');
+    list.className = 'ck-date';
+    const card = Object.assign(document.createElement('div'), { className: 'ck-card' });
+    card.append(list);
+    document.querySelector('.ck-root')!.append(card);
+    const em = parseFloat(getComputedStyle(list).minWidth) / parseFloat(getComputedStyle(list).fontSize);
+    card.remove();
+    const size = parseFloat(style.fontSize);
     const probe = el.cloneNode() as HTMLElement;
     el.parentElement!.append(probe);
-    const out = [14, 12].map((px) => {
+    const out = [
+      { px: size, column: inRail },
+      { px: 14, column: em * 14 },
+      { px: 12, column: em * 12 },
+    ].map(({ px, column }) => {
       probe.style.cssText = `min-width:0;position:absolute;white-space:nowrap;font-size:${px}px`;
       let widest = 0;
       for (const d of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
@@ -91,7 +106,7 @@ test('the date column fits the widest date', async ({ page }) => {
           probe.textContent = `${d}, ${m} 28`;
           widest = Math.max(widest, probe.getBoundingClientRect().width);
         }
-      return { px, column: em * px, widest };
+      return { px, column, widest };
     });
     probe.remove();
     return out;
@@ -107,15 +122,13 @@ for (const size of SIZES) {
   test(`Team List ${size.width}×${size.height}: team + opponent components at one x on every row`, async ({ page }) => {
     for (const team of ['LAL', 'ORL']) {
       await open(page, size, `?view=team&layout=list&team=${team}`);
+      // CK-148: the opponent's component is after the matchup, so its place is one per month (a month with scores has their slots)
+      const months = await eachTeamMonth(page, team, () => columns(page, '[data-testid="team-list"] .ck-card', ['.ck-logo-backing']));
+      for (const m of months) for (const [k, v] of Object.entries(m.out)) if (k !== 'height') expect(v, `${team} ${k}: one value in a month`).toHaveLength(1);
       const { out, bad, rows } = await teamColumns(page, team, '[data-testid="team-list"] .ck-card', ['.ck-logo-backing', '.ck-vsat']);
       expect(rows, team).toBeGreaterThan(60);
       expect(bad, team).toEqual([]);
-      for (const k of ['fx0.left', 'fx0.width', 'fx1.left', 'fx1.width', 'fx0.b', 'fx1.b', 'fx0.n1', 'fx1.n2', 'fx0.c', 'fx1.c', '.ck-logo-backing#0']) expect(out[k], `${team} ${k}: one value`).toHaveLength(1);
-      // the opponent's logo: one x on played rows and one on unplayed rows (no score slots without a score)
-      for (const kind of [':has(.ck-score)', ':not(:has(.ck-score))']) {
-        const r = await teamColumns(page, team, `[data-testid="team-list"] .ck-card${kind}`, ['.ck-logo-backing']);
-        expect(r.out['.ck-logo-backing#1'], `${team} ${kind} opponent logo: one value`).toHaveLength(1);
-      }
+      for (const k of ['fx0.left', 'fx0.width', 'fx1.width', 'fx0.b', 'fx0.n1', 'fx0.c', '.ck-logo-backing#0']) expect(out[k], `${team} ${k}: one value`).toHaveLength(1);
     }
   });
 

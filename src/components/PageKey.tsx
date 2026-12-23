@@ -99,6 +99,11 @@ const RUNS: Row[] = [
   [<span data-run="road"><span className="ck-run-label">Road trip · 2/5</span></span>, 'the 2nd of 5 away games in a row'],
   [<span data-run="home"><span className="ck-run-label">Homestand · 2/5</span></span>, 'the 2nd of 5 home games in a row'],
 ];
+/** The Team List's own short chips (CK-148). */
+const RUN_CHIPS: Row[] = [
+  [<span data-run="road"><span className="ck-run-label">Road 2/5</span></span>, 'road trip: the 2nd of 5 away games in a row'],
+  [<span data-run="home"><span className="ck-run-label">Home 2/5</span></span>, 'homestand: the 2nd of 5 home games in a row'],
+];
 /** Cup and league lines without room for badges: the marks on the team's letters. */
 const lettersRows: Row[] = [
   [<span className="ck-fm ck-fm-n1">BOS</span>, 'back-to-back, 1st night'],
@@ -160,7 +165,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
       return [[<B2BBadge leg={1} compact />, 'back-to-back, 1st night (again tomorrow)'], [<B2BBadge leg={2} compact />, 'back-to-back, 2nd night (played yesterday)'], [<span className="ck-fx-chip">3in4</span>, '3 games in 4 days'], TV, TV_LINE, BIG_DAY];
     case 'team-list':
     case 'team-list+map':
-      return [...listRows, ...RUNS, ...SERIES, TV, STAR, NEUTRAL, [<b>G30</b>, 'the team’s 30th game of the season'], ...ownMarks];
+      return [...listRows, ...RUN_CHIPS, ...SERIES, TV, STAR, NEUTRAL, [<b>G30</b>, 'the team’s 30th game of the season'], ...ownMarks];
     case 'team-calendar':
       return [STREAK, ...calendarRows, ...RUNS, ...SERIES, CUP, TV, TV_LINE, BIG_DAY, NEUTRAL, ...ownMarks];
     case 'matchup-list':

@@ -59,7 +59,7 @@ const wantUrl = (page: Page, id: string) =>
 type Look = { line: string; cursor: string; color: string; parent: string };
 
 /**
- * A List row's game link is the Slate's icon — "↗", its tooltip, first among the tags, never in a copy, the
+ * A List row's game link is the Slate's icon — "↗", its tooltip, first among the tags (Team List: right after the series chip, CK-148), never in a copy, the
  * Slate's look (muted, no underline; brighter on hover, pointer); no anchor around the matchup, whose teams are team
  * links (to the Team view) only.
  */
@@ -68,7 +68,7 @@ async function iconChecks(page: Page, host: Locator, link: Locator, look: () => 
   expect(await link.getAttribute('title')).toBe('Open on hoopsjunkie');
   expect(await link.getAttribute('aria-label')).toBe('Open on hoopsjunkie');
   expect(await link.getAttribute('data-capture-exclude')).toBe('true');
-  expect(await link.evaluate((a) => a.parentElement!.classList.contains('ck-tags') && a === a.parentElement!.firstElementChild)).toBe(true);
+  expect(await link.evaluate((a) => a.parentElement!.matches('.ck-row-links') ? !!a.previousElementSibling?.matches('[data-testid="series-chip"]') : a.parentElement!.matches('.ck-tags') && a === a.parentElement!.firstElementChild)).toBe(true);
   // no link-styled matchup (a played game's scores are its own links, .ck-score-link)
   expect(await host.locator('.ck-mlink:not(.ck-score-link)').count()).toBe(0);
   expect(await host.locator('.ck-matchup').evaluate((m) => !!m.closest('a') || !!m.querySelector('a:not([data-team-link]):not(.ck-score-link)'))).toBe(false);
@@ -256,7 +256,7 @@ test('Cup schedule: League and Team rows get the "↗" icon too, no game link ar
           // A final score is its own game link (.ck-score-link, same page); never one around the teams
           const score = r.querySelector<HTMLAnchorElement>('a.ck-score-link');
           const final = r.classList.contains('ck-cg-final');
-          return (decided && links.length !== 1) || !!r.querySelector('.ck-mlink:not(.ck-score-link)') || (final && (!score || score.href !== (links[0] as HTMLAnchorElement | undefined)?.href)) || [...links].some((a) => a.textContent !== '↗' || !a.closest('.ck-tags, .ck-cg-link'));
+          return (decided && links.length !== 1) || !!r.querySelector('.ck-mlink:not(.ck-score-link)') || (final && (!score || score.href !== (links[0] as HTMLAnchorElement | undefined)?.href)) || [...links].some((a) => a.textContent !== '↗' || !a.closest('.ck-tags, .ck-row-links, .ck-cg-link'));
         })
         .map((r) => r.getAttribute('data-game-id')),
     );

@@ -135,9 +135,9 @@ test('team list: dragging to the bottom edge auto-scrolls and selects rows beyon
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.mouse.move(a.x + 10, lb.bottom - 6, { steps: 15 }); // into the bottom edge zone
-  await expect.poll(() => list.evaluate((e) => e.scrollTop), { timeout: 10_000 }).toBeGreaterThan(top0 + lb.height);
+  await expect.poll(() => list.evaluate((e) => e.scrollTop), { timeout: 10_000 }).toBeGreaterThan(top0 + lb.height / 2); // the list ends with its rows (CK-148)
   await page.mouse.move(a.x + 12, lb.bottom - 200, { steps: 5 }); // out of the zone: scrolling stops
-  await page.mouse.wheel(0, 120); // wheel mid-drag: the box follows the content
+  await page.mouse.wheel(0, -120); // wheel mid-drag: the box follows the content
   await page.waitForTimeout(300);
   const end = { x: a.x + 12, y: lb.bottom - 200 };
   await page.mouse.up();

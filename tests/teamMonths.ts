@@ -2,7 +2,7 @@
 // real UI — desktop/tablet: the date picker (its ‹ › months, then the month's first day); phones: the top bar's ‹ ›.
 
 import { fireEvent, screen, within } from '@testing-library/react';
-import { addMonths, hasNationalTv, monthOf, teamGames, type CalendarData } from '../src/data/model';
+import { addDays, addMonths, hasNationalTv, monthOf, teamGames, type CalendarData } from '../src/data/model';
 import { fmtMonth } from '../src/components/widget';
 
 /** The months from a team's first to its last game (TV filter applied). */
@@ -10,6 +10,13 @@ export function teamMonths(data: CalendarData, teamId: number, tvOnly = false): 
   const games = teamGames(data, teamId).filter((g) => !tvOnly || hasNationalTv(g));
   const out: string[] = [];
   for (let m = monthOf(games[0]!.dateEt); m <= monthOf(games.at(-1)!.dateEt); m = addMonths(m, 1)) out.push(m);
+  return out;
+}
+
+/** Every day a Team List row stands for: a game's date, or each day of a stretch of rest days (one line, CK-148). */
+export function rowDays(row: HTMLElement): string[] {
+  const out = [row.dataset.rowDate!];
+  while (row.dataset.restTo && out.at(-1)! < row.dataset.restTo) out.push(addDays(out.at(-1)!, 1));
   return out;
 }
 

@@ -2,7 +2,7 @@
 // Road trips and homestands (data/runs.ts): runs of RUN_MIN_GAMES+ away or home games, counted over the whole schedule;
 // a neutral site or the All-Star break ends one. The views' pieces: the Team List's row marks, the Team Calendar's labels.
 import { describe, expect, it } from 'vitest';
-import { RUN_BREAK_DAYS, RUN_MIN_GAMES, runLabel, runTip, runTipDays, teamRuns } from '../src/data/runs';
+import { RUN_BREAK_DAYS, RUN_MIN_GAMES, runChip, runLabel, runTip, runTipDays, teamRuns } from '../src/data/runs';
 import { rowRunMarks } from '../src/components/TeamListView';
 import { addDays, teamGames } from '../src/data/model';
 import { TEAMS } from '../src/data/teams';
@@ -37,6 +37,7 @@ describe('teamRuns', () => {
     expect(run!.games).toHaveLength(5);
     expect([run!.from, run!.to]).toEqual(['2026-11-28', '2026-12-06']);
     expect(run!.games.map((_, i) => runLabel(run!, i))).toEqual(['Road trip · 1/5', 'Road trip · 2/5', 'Road trip · 3/5', 'Road trip · 4/5', 'Road trip · 5/5']);
+    expect(run!.games.map((_, i) => runChip(run!, i))).toEqual(['Road 1/5', 'Road 2/5', 'Road 3/5', 'Road 4/5', 'Road 5/5']);
     // December's calendar: its first game is the trip's 3rd
     expect(runTip(run!, 2).split('\n')[0]).toBe('Road trip · game 3 of 5');
     render(createElement(TeamMonthGrid, { data: d, teamId: BOS, month: '2026-12', onMonthChange: () => {}, size: { width: 1600, height: 900 }, now: 0, timeZone: 'UTC', runs: true }));

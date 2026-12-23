@@ -79,6 +79,9 @@ export const runName = (kind: RunKind) => (kind === 'road' ? 'Road trip' : 'Home
 /** The label on each game of a run, its place in it: "Road trip · 3/5". */
 export const runLabel = (run: Run, index: number) => `${runName(run.kind)} · ${index + 1}/${run.games.length}`;
 
+/** The Team List row's chip, the same place in the fewest words: "Road 3/5", "Home 4/7". */
+export const runChip = (run: Run, index: number) => `${run.kind === 'road' ? 'Road' : 'Home'} ${index + 1}/${run.games.length}`;
+
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = (iso: string) => `${WEEKDAY[new Date(`${iso}T12:00:00Z`).getUTCDay()]}, ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
