@@ -22,15 +22,6 @@ Rules for the whole site.
 
 Slate tab.
 
-### CK-142 — Notes page: filters at the left, and a line when there are no notes
-**In short:** The Notes page is left-aligned with its filters in a left column and the notes in one wide column, and an empty page says what notes are and where to write them.
-**Batch:** I
-**Sites:** both
-Owner: the big dead space at the sides is fine only "if we had ads there". Layout B of two shown; he is "not particularly sold" on either: show him the result.
-- Left-aligned, Slate card style (CK-139), the date in the rail; the filters (teams, month, All / PRE / LIVE / POST, search) in a left column; one wide column of notes.
-- With no notes yet: one line saying what notes are and where to write them (matters for a new visitor).
-- Tests: e2e: the filters are in the left column; with no notes the line is shown.
-
 Schedule tab: All teams, List.
 
 ### CK-143 — All teams List: the new row

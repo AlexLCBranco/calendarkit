@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-142 — Notes page: filters at the left, and a line when there are no notes (v1.192.0)
+  The Notes page starts at the left edge: the filters in a left column that stays while you scroll, the notes in one wide column of Slate-style cards with the date in the rail; an empty page says what notes are and where to write them. On both sites.
 - CK-141 — Spots page: full width, a game's two rows in one card (v1.191.0)
   The Spots page fills the screen with bigger text: a game's two teams are one rounded card with the Slate's time rail; sorted by another column, or with a count picked, each team is its own row with its opponent. On both sites.
 - CK-140 — Slate page: three columns, tonight's spots as one line (v1.190.0)
