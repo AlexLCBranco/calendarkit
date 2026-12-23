@@ -206,7 +206,8 @@ measurement; open it only when a question needs the backstory.
   **Team List**: one calendar month, records / streaks / scores, a line per stretch of days off, the travel map (1920); no day strip
   (date picker, ‹ › game, Today, load more). Rows (CK-148, `.ck-card-trow` in `styles/team.css`): the rail with date over time, then one
   grid of fixed columns, filled or not: game number, run chip ("Home 4/7"), tags, matchup, tags, series + ↗, Cup / TV, record, streak.
-  The list ends with its rows, so a row near a month's end can't reach the top; the title still goes by the row asked for. **Team Calendar**: month grid or 1–2 week spans; no lines between cells.
+  The list ends with its rows, so a row near a month's end can't reach the top; the title still goes by the row asked for. **Team Calendar**: month grid or 1–2 week spans; no lines between cells; every
+  game cell ends its first line with the "↗" (CK-149), and its matchup is the game link too.
 - Game info everywhere: local tip-off (its full local date on hover; TBD), national TV (NBA TV excluded), Cup / play-in /
   playoff tags, final scores, back-to-backs and 3-in-4 (Fatigue component), rest badge (2 days quiet, ≥ 3 days strong),
   season-series chip and popup, streaks (`StreakChip`: one element, colours and popup everywhere), moneyline odds on the Slate.

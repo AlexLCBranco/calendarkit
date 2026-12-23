@@ -86,6 +86,8 @@ test('the right game in the right place: the Slate, the lists and the bracket', 
     const links = await page.locator(box).evaluateAll((els) => els.flatMap((e) => (e.matches('a') ? [e] : [...e.querySelectorAll('[data-testid="game-link"], [data-testid="score-link"]')]).map((a) => ({ id: (e as HTMLElement).dataset.gameId!, q: new URL((a as HTMLAnchorElement).href).searchParams.get('q') }))));
     expect(links.length, url).toBeGreaterThan(3);
     for (const l of links) expect(l.q, `${url} ${l.id}`).toBe(wanted(l.id));
+    // a team calendar's cells have the "↗" (CK-149), one each, checked above with the matchup's own link
+    if (url === VIEWS.month![0]) await expect(page.locator('.ck-mc-top > .ck-slate-link')).toHaveCount(await page.locator('.ck-mcell[data-game-id]').count());
   }
 });
 

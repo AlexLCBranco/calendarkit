@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-149 — Team calendar: every game cell has its "↗" (v1.197.0)
+  Every game in a team's calendar (month, 1 week, 2 weeks, zoomed days) has the small "↗" to the game's page at the end of its first line, in the month right after the series chip. On both sites.
 - CK-148 — One team, List: the row closes up (v1.196.0)
   A team's list rows are one compact block: date and time at the left, the run as a small chip ("Home 4/7"), each team's chips beside its own name, then series, link, TV, record and streak; days off in a row are one line ("Mon 21 – Tue 22 · 2 days off"), and the list ends with its last row, with no scroll bar when it fits. On both sites.
 - CK-175 — The full check is one command with a time limit that fits it (v1.195.2)

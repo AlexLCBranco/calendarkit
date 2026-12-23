@@ -51,7 +51,9 @@ describe('widgets: a real <a> to the game page (round 5: the matchup; round 16: 
       const win = vi.spyOn(window, 'open').mockImplementation(() => null);
       const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={initial} gameLink={appGameLink} />).container;
       const target = el.querySelector(`${sel}[data-game-id="${late.gameId}"], ${sel}:has([data-game-id="${late.gameId}"])`)!;
-      const links = target.querySelectorAll<HTMLAnchorElement>('a[data-testid="game-link"]');
+      const cell = name === 'Team Calendar';
+      const all = [...target.querySelectorAll<HTMLAnchorElement>('a[data-testid="game-link"]')];
+      const links = cell ? all.filter((x) => x.classList.contains('ck-mlink')) : all;
       expect(links).toHaveLength(1);
       const a = links[0]!;
       expect(a.getAttribute('href')).toBe('https://hoopsjunkie.io/games/2026-11-10/lal-vs-den');
@@ -73,7 +75,14 @@ describe('widgets: a real <a> to the game page (round 5: the matchup; round 16: 
         // calendar cells and week lines: the link is the matchup — both tricodes (or the opponent), nothing hover-only
         expect(a.textContent).toMatch(/DEN/);
         expect(a.classList.contains('ck-mlink')).toBe(true);
-        expect(target.querySelector('.ck-slate-link')).toBeNull();
+        // a team calendar cell has the "↗" as well (CK-149), to the same page, last on its first line
+        const icons = target.querySelectorAll<HTMLAnchorElement>('.ck-slate-link');
+        expect(icons).toHaveLength(cell ? 1 : 0);
+        if (cell) {
+          expect(icons[0]!.href).toBe(a.href);
+          expect(icons[0]!.matches('.ck-mc-top > :last-child')).toBe(true);
+          expect(icons[0]!.dataset.captureExclude).toBe('true');
+        }
       }
       expect(el.querySelector('[data-testid="open-link"], .ck-open-link')).toBeNull();
       // the copy button, fatigue components and records are not inside it

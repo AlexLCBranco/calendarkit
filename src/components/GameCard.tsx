@@ -127,7 +127,7 @@ export interface GameCardProps {
   lines?: ReadonlyMap<number, SeasonLine>;
   /** Team List: the row's date (data-row-date), which the week strip follows while scrolling. */
   rowDate?: string;
-  /** The game page URL, opened in a new tab: by the matchup (teams + scores), or the "↗" with `linkIcon`; no link when it returns undefined. */
+  /** The game page URL, opened in a new tab: by the matchup (teams + scores), or the "↗" with `linkIcon` (team calendar cells: both); no link when it returns undefined. */
   gameLink?: GameLink;
   /**
    * League List, Team List rows: the game page as the Slate's separate "↗" icon (first among the tags) instead
@@ -154,7 +154,7 @@ export interface GameCardProps {
   /** List rows: the star of a holiday or a big NBA date (BigDayMark), last among the tags. */
   bigDay?: ReactNode;
   /**
-   * Team Calendar, Month range (desktop): the cell as four lines — time with the game's Cup / TV chips, the matchup
+   * Team Calendar, Month range (desktop): the cell as four lines — time with the game's Cup / TV chips, series chip and "↗", the matchup
    * with its scores on one evenly spaced line, then a line per team that starts with its logo (streak, tired / rested
    * chips). `fatigue` off leaves the two team lines out; `streak`: the calendar team's (its current one on a game to come).
    */
@@ -514,6 +514,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
   );
 
   if (mc) {
+    const pageUrl = gameLinkProp?.(game);
     const o = month.fatigue ? opp : undefined;
     const ownLine = month.fatigue && (!!month.streak || b2b.length > 0 || !!tif);
     const oppLine = !!o && (!!o.streak || !!o.b2b || !!o.tif || !!o.rest);
@@ -528,6 +529,8 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
           {/* the season-series chip (CK-92): on the time line, the one with room to spare. On the matchup line (no room on
               a played game) or on the team line (the fullest one is already the widest line) it would make the text smaller */}
           <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={teamId} />
+          {/* the game's page (CK-149), after the series chip as in the lists' rail; the matchup stays its link too */}
+          {pageUrl && <GameLinkIcon url={pageUrl} />}
         </span>
         {matchup}
         {ownLine && (

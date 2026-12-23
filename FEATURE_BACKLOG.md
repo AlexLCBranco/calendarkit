@@ -28,15 +28,6 @@ Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches t
 
 Schedule tab: one team.
 
-### CK-149 — Team calendar: every game cell has its "↗"
-**In short:** Every game in a team's calendar has the small "↗" button to the game's page, right after the series chip.
-**Batch:** L
-**Sites:** both
-Owner is "fine with the design" of the month; the one fix: today "i have to click weirdly to go to that games box score".
-- Place: right after the series chip on the cell's first line (time · series · "↗", the same order as the lists' rail). Month cells, and the cells or cards of the 1 week, 2 weeks and zoomed views (CK-150 keeps it).
-- How the click works there today was NOT looked up: check, and keep the cell's other clicks (teams to their schedules) as the click rule says. On the public site the "↗" is the Google search (CK-122).
-- Tests: e2e: a month cell with a game has the "↗" and it leads to the game's page.
-
 ### CK-150 — 1 week, 2 weeks and a zoomed stretch: game cards and rest strips
 **In short:** A team's "1 week", "2 weeks" and any zoomed stretch become one view: a card per game as tall as its content, with narrow strips for the rest days between.
 **Batch:** M

@@ -67,9 +67,10 @@ export function probeCard(data: CalendarData, weekView = false, month?: { teamId
   const opp: OpponentSituation = { teamId: widest.teamId, tricode: WIDEST_TRICODE, record: { wins: 41, losses: 41 }, streak: { kind: 'W', n: 10 }, b2b: { pair, night: 2 }, tif, rest: { days: 10, tier: 'long', tip: '' } };
   if (month) {
     // the month cell: the calendar's own team against the widest tricode, a finished game (its score line is the
-    // widest matchup), every chip of both team lines
+    // widest matchup), every chip of both team lines. Its first line is a Cup quarterfinal's: the Cup Final has no
+    // series chip, so "Cup Final" beside "G4/4" is wider than any real cell and made every month's text smaller (CK-149)
     const own = data.games.flatMap((x) => [x.homeTeam, x.awayTeam]).find((t) => t.teamId === month.teamId) ?? widest;
-    const mGame: ScheduleGame = { ...game, homeTeam: { ...own, score: 188 }, awayTeam: { ...widest, score: 186 } };
+    const mGame: ScheduleGame = { ...game, gameType: 'regular', isCupKnockout: true, isCupGroupGame: false, gameSubLabel: 'Quarterfinal', homeTeam: { ...own, score: 188 }, awayTeam: { ...widest, score: 186 } };
     return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', bothTeams: true, logos: true, scores: true, tvPill: true, size: 'compact', series, month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 } } };
   }
   return { game, teamId: widest.teamId, b2b: [{ pair, night: 1 }], tif, lines, opp, oppShort: !weekView, now: 0, timeZone: 'UTC', bothTeams: true, logos: true, scores: true, tvPill: true, size: 'compact', series };
@@ -249,7 +250,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
       >
         {measuring && (
           <div className="ck-cell ck-team-probe" aria-hidden="true">
-            <GameCard {...probe} timeZone={timeZone} />
+            <GameCard {...probe} timeZone={timeZone} gameLink={gameLink} />
           </div>
         )}
         {wMeasuring && wProbe && (
@@ -259,7 +260,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
                 <span className="ck-daynum ck-zoom-day">Dec 31</span>
                 <RunLabel kind="home" text="Homestand · 10/10" tip="" days="" />
               </span>
-              <ZoomBody data={data} teamId={teamId} date="" hidden={false} now={0} timeZone="UTC" probe={wProbe} />
+              <ZoomBody data={data} teamId={teamId} date="" hidden={false} now={0} timeZone="UTC" gameLink={gameLink} probe={wProbe} />
             </div>
           </div>
         )}

@@ -102,6 +102,10 @@
 .ck-mcell .ck-mc-top {
   min-height: 17px;
 }
+/* the "↗" after the series chip (CK-149): its own padding is most of its gap, so the line stays short */
+.ck-mcell .ck-mc-top > .ck-slate-link {
+  margin: 0 -2px 0 -3px;
+}
 /* the matchup: the cell's biggest text; every piece one equal gap from the next, so a name sits next to its score */
 .ck-team-grid .ck-mcell .ck-matchup,
 .ck-team-grid .ck-mcell .ck-teams,

@@ -1,6 +1,6 @@
 // Game page link in a real browser, desktop widths: a real <a> in every view to the game's hoopsjunkie page; click,
-// middle-click, ctrl-click and Enter open it in a new tab. Team Calendar cells and week lines: the matchup
-// itself is the link, looking like text until hovered (pointer + underline), never link-styled in an image. League List
+// middle-click, ctrl-click and Enter open it in a new tab. Team Calendar cells (which have the "↗" too: ck149.spec.ts)
+// and week lines: the matchup itself is the link, looking like text until hovered (pointer + underline), never link-styled in an image. League List
 // and Team List rows, also in the Cup schedule: the Slate's separate "↗" icon among the tags (muted,
 // brightens on hover, never in a copy); the teams are team links only. A drag that starts on a team or matchup link
 // selects games and opens nothing; one on the "↗" starts no box.
@@ -104,7 +104,7 @@ for (const [name, search, hostSel] of [
     await open(page, context, search);
     const host = page.locator(hostSel).first();
     await host.scrollIntoViewIfNeeded();
-    const link = host.locator('a[data-testid="game-link"]');
+    const link = host.locator(icon ? 'a[data-testid="game-link"]' : 'a.ck-mlink[data-testid="game-link"]');
     await expect(link).toHaveCount(1);
     expect(await page.locator('[data-testid="open-link"], .ck-open-link').count()).toBe(0);
     const id = await host.evaluate((h) => (h.matches('[data-game-id]') ? h : h.querySelector('[data-game-id]'))!.getAttribute('data-game-id')!);
@@ -131,7 +131,7 @@ for (const [name, search, hostSel] of [
       root.classList.remove('ck-capturing');
       return line;
     })).toBe('none');
-    expect(await host.locator('.ck-slate-link').count()).toBe(0);
+    expect(await host.locator('.ck-slate-link').count()).toBe(name === 'Team Calendar' ? 1 : 0);
     }
     // click and keyboard (Enter): each opens the page in a new tab; the app stays
     for (const how of ['click', 'enter'] as const) {

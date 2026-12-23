@@ -218,7 +218,7 @@ export function ZoomBody({ data, teamId, date, game: g, hidden, nights, tif, now
   const move = travel && rest ? restTravel(data, teamId, date) : undefined;
   return (
     <>
-        {probe && <GameCard {...probe.card} series={undefined} />}
+        {probe && <GameCard {...probe.card} series={undefined} gameLink={gameLink} />}
         {g && !probe && (
           <GameCard
             watch
