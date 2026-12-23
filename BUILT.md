@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-144 — All teams List: the selected day is a filled cell (v1.193.1)
+  In the week strip above the league list the selected day is a blue filled cell the size of its neighbours, as in the date picker, instead of a big outlined pill. On both sites.
 - CK-143 — All teams List: the new row (v1.193.0)
   Each row starts with the Slate's time rail (time, link, series chip, TV and Cup tags), records line up at the hyphen and are brighter than the place, "OT" stands beside the score, and nothing is left at the right end; the note mark keeps its own spot there, never under the Share button. On both sites.
 - CK-142 — Notes page: filters at the left, and a line when there are no notes (v1.192.0)

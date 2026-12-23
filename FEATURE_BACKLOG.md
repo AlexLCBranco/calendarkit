@@ -24,12 +24,6 @@ Slate tab.
 
 Schedule tab: All teams, List.
 
-### CK-144 — All teams List: the selected day is a filled cell
-**In short:** In the week strip above the league list the selected day is a filled cell the same size as the others, not a big outlined pill.
-**Batch:** J
-**Sites:** both
-- Tests: e2e: the selected day's cell has the same size as its neighbours.
-
 ### CK-145 — A team's place in the standings is a link to Standings
 **In short:** Clicking "12th E" on a list row, or "1st in the East" beside a team's name, opens Standings with that team highlighted.
 **Batch:** J

@@ -38,3 +38,15 @@
   font-weight: 600;
 }
 
+/* CK-144: the league list's selected day is a cell like its neighbours, filled as in the date picker (no outline, no
+   pill); the Cup's nights strip keeps its own look */
+.ck-league-list > .ck-strip .ck-strip-day {
+  border-radius: 8px;
+}
+.ck-league-list > .ck-strip .ck-strip-selected {
+  background: var(--ck-accent);
+  box-shadow: none;
+}
+.ck-league-list > .ck-strip .ck-strip-selected > span {
+  color: #0b1220;
+}
