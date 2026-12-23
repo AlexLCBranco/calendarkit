@@ -55,6 +55,16 @@
   align-self: stretch;
   justify-content: center;
 }
+/* the public site's ❄ (CK-122) beside the ↗ and the series chip: closer together, so it adds no line to the rail */
+.ck-slate-cards .ck-slate-chips:has(.ck-cold-mark) {
+  column-gap: 1px;
+}
+.ck-slate-cards .ck-slate-chips .ck-cold-mark {
+  line-height: 14px;
+}
+.ck-slate-cards .ck-slate-chips:has(.ck-cold-mark) .ck-slate-link {
+  padding: 0;
+}
 .ck-slate-cards .ck-slate-chips .ck-tag,
 .ck-slate-cards .ck-slate-chips .ck-series,
 .ck-slate-cards .ck-slate-tv-pill {

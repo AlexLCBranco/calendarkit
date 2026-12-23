@@ -2,6 +2,15 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-23 — Batch H: CK-139, CK-140
+Built: CK-139 (v1.189.0) and CK-140 (v1.190.0). Batch H is complete.
+CK-139: on the Slate each game is a separate rounded card, the time and the series chip on a rail at the left, with bigger names, records and chips; with notes shown the rail runs the full height and the note box sits beside it, about 9% narrower than before (the spec said about 7%). The gauntlet's Slate is pixel for pixel what it was.
+CK-140: the side Spots panel and its small map are gone; three columns fill the screen at 1900 px, and a 15-game night fits without scrolling. The night's spots are one line above the cards, notes hidden or shown, without those at 0.
+Choices made without asking: copied pictures of the Slate keep the tight grid, as they are made for the whiteboard; a click on a spot opens the Spots page already showing only that spot's teams, and hovering it names them; three columns need a window of about 1850 px, narrower ones get two; Cup nights stay at two columns, as their cards also hold the Cup squares.
+Checks: 1285 unit tests, lint, types, both builds, the private-content scan, the public site's 71 browser tests and the speed check pass. The private site's browser suite: one of its four parts hit the 10-minute limit with one test unfinished and was run again in two halves; three tests failed once under load (two tabs of notes, map hover, streak pop-up) and passed 5 to 8 times in a row alone.
+Failed on the way: on the public site the cards grew 20 px on very cold nights (the snowflake pushed the chips onto another line); fixed before the push.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches I to Y. To test by hand: whether you like the new look, as only you can judge that.
+
 ## 2026-12-22 — Batch G: CK-136, CK-137, CK-138
 Built: CK-136 (v1.186.0), CK-137 (v1.187.0) and CK-138 (v1.188.0). Batch G is complete (CK-135 shipped earlier today).
 CK-136: a tip-off past midnight reads "00:00" on every page; hovering any tip-off time gives its full local date and time ("Tue Nov 3, 00:30").
