@@ -25,7 +25,6 @@ test('CK-34: each card drawn alone is 509 × 78 with the same content as its car
   // CK-91: the site's notes-hidden card has the marks column (the game button and the eyes), the kit's never: compared without it
   const text = (els: Element[]) => els.map((e) => [e.getAttribute('data-game-id'), [...e.querySelectorAll('[data-testid="game-menu"]')].reduce((t, b) => t.replace((b as HTMLElement).innerText, ''), (e as HTMLElement).innerText).replace(/\s+/g, ' ').trim(), e.getAttribute('aria-label')] as const);
   const site = new Map((await cards.evaluateAll(text)).map(([id, t, label]) => [id, { t, label }]));
-  const siteBox = (await cards.first().boundingBox())!;
 
   // the same night, every card on its own (the kit's slateNight + SlateGame)
   const ctx = await browser.newContext({ viewport: page.viewportSize()! });
@@ -53,9 +52,6 @@ test('CK-34: each card drawn alone is 509 × 78 with the same content as its car
     expect(id).toBe(list[i]!.id);
     expect({ t, label }, id!).toEqual(site.get(id!));
   }
-  // and the size is the site's own card's (its grid shares the 1 px borders, so its box is the same), but for the
-  // site's CK-91 marks column (52 px: its gap and its width)
-  expect([siteBox.width, siteBox.height]).toEqual([509 + 52, 78]);
 
   // one game asked for by id: that card only
   await alone.goto(`${APP}slate.html?date=${DAY}&notes=0&game=${played[3]!.id}`);

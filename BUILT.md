@@ -4,6 +4,13 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-23
+- CK-139 — Slate page: each game its own card with a time rail (v1.189.0)
+  On the Slate each game is a separate rounded card: the time and the series chip on a rail at the left, bigger names, records and chips, and the note box beside the rail. The gauntlet's Slate and copied pictures keep the tight grid. On both sites.
+
+### Internal
+- The Slate's picture comparison now checks the gauntlet's Slate and the copied pictures, no longer the page itself (v1.189.0)
+
 ## 2026-12-22
 - Team List: every row lines up again (v1.188.1)
   The new, longer dates were up to 0.6 px wider than their column, so a few rows sat a hair to the right; the column is now wide enough for any date. On both sites.

@@ -6,7 +6,7 @@ import { lazyPart } from '../lazyPart';
 import { addDays, addMonths, hasNationalTv, isOver, monthOf, nbaToday, oppLabel, seasonMonths, teamGames, weekOf, type CalendarData } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { slateCopyCardWidth, slateCopyColumns, slateCopyZoom, slateImageSize, slateMarkColExtra, slatePixelRatio } from '../slate/layout';
+import { slateCardWidth, slateCopyCardWidth, slateCopyColumns, slateCopyZoom, slateImageSize, slatePixelRatio, slateWideCardWidth, SLATE_CARD_HEIGHT, SLATE_NOTE_HEIGHT } from '../slate/layout';
 import { localNotesStore } from '../slate/notes';
 import type { SlateOdds } from '../slate/odds';
 import type { SlateCold } from '../slate/weather';
@@ -343,19 +343,14 @@ export function ScheduleDestination(p: ScheduleProps) {
   // (this window's shape — the whiteboard's page is the window), SLATE_COPY_GAP apart, sharp at 2× their fitted size.
   const [slateCapture, setSlateCapture] = useState<{ games: ScheduleGame[]; cols: number; card: { width: number; height: number }; onReady: (node: HTMLElement) => void }>();
   const copySlate = (button: HTMLButtonElement, games: ScheduleGame[], out?: CopyOut) => {
-    const cards = [...(root.current?.querySelectorAll<HTMLElement>('[data-testid="slate"] .ck-slate-card') ?? [])];
-    if (!games.length || !cards.length) return Promise.reject(new Error('no games to copy'));
-    // the card size: info-only cards as on screen; with notes no wider than the enlarged info and the label need
-    // (slateCopyCardWidth); rows as tall as the tallest card. The copy draws the info larger (the note box under it keeps
-    // its size), so its cards are that much taller: each card's info height × (zoom − 1) more — an estimate (the note
-    // may wrap narrower than on screen); the real heights follow once drawn
+    if (!games.length) return Promise.reject(new Error('no games to copy'));
+    // The image keeps the tight grid (CK-7), whatever the page's cards look like (CK-139). The card size: info-only cards
+    // their content's width; with notes no wider than the enlarged info and the label need (slateCopyCardWidth). The
+    // height is an estimate (the info drawn larger, the note box as it is); the real heights follow once drawn
     const cup = slateCopyCup(data, games);
-    const onScreen = cards[0]!.getBoundingClientRect().width;
-    // CK-91: the on-screen marks column is the page's only, never in the copy
-    const width = hideNotes ? onScreen - (cards[0]!.classList.contains('ck-with-markcol') ? slateMarkColExtra(true) : 0) : slateCopyCardWidth(onScreen, cup);
+    const width = hideNotes ? slateCardWidth(cup) : slateCopyCardWidth(slateWideCardWidth(size.width, cup), cup);
     const zoom = slateCopyZoom(width, cup, !hideNotes);
-    const grown = (c: HTMLElement) => c.getBoundingClientRect().height + (c.querySelector('.ck-slate-info')?.getBoundingClientRect().height ?? 0) * (zoom - 1);
-    const shown = { width, height: Math.max(...cards.map(grown)) };
+    const shown = { width, height: SLATE_CARD_HEIGHT * zoom + (hideNotes ? 0 : SLATE_NOTE_HEIGHT) };
     const page = { width: window.innerWidth, height: window.innerHeight };
     return new Promise<HTMLCanvasElement>((resolve, reject) => {
       // the columns from the estimated card; once drawn, from the copy's real card height (zoomed text rounds its own

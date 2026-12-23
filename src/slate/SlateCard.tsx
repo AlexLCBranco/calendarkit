@@ -14,7 +14,7 @@ import { dateFormat, finalScore, hasNationalTv, leagueSeasonLines, markers, nati
 import { TEAM_BY_ID } from '../data/teams';
 import { PRIVATE_SITE } from '../gate';
 import { Fatigue } from './Fatigue';
-import { slateCardWidth, slateColumns, slateCopyZoom, slateImageSize, slateInfoColumns, slateInfoWidth, SLATE_CARD_PAD, SLATE_COPY_MARGIN, cupExtra, SLATE_CUP_TRACK, type CupTrackKind, SLATE_ROW_GAP, SLATE_ROW_TRACKS, SLATE_STRIP, SLATE_STRIP_GAP } from './layout';
+import { slateCardWidth, slateColumns, slateCopyZoom, slateImageSize, slateInfoColumns, slateInfoWidth, SLATE_CARD_PAD, SLATE_COPY_MARGIN, cupExtra, SLATE_CUP_TRACK, type CupTrackKind, SLATE_ROW_GAP, SLATE_ROW_TRACKS, SLATE_STRIP, SLATE_STRIP_GAP, slateCardsColumns, SLATE_CARDS_GAP, SLATE_CARDS_PAD, SLATE_CARDS_RAIL, SLATE_CARDS_ROW_GAP, SLATE_CARDS_TRACKS } from './layout';
 import { cupStandingsOf } from '../data/cup';
 import { useCupFates, useCupStakes } from './cupFates';
 import { cupStakesNow, type StakeChip } from '../data/cupStakes';
@@ -73,6 +73,9 @@ export interface SlateDayProps {
   /** CK-91, only without `notes`: each card's marks column at its right end (the game button on top, the eyes under it),
    *  read from and saved to this store. Off by default: the site's own Slate page turns it on, never a host's widget. */
   marksColumn?: SlateNotes;
+  /** CK-139: each game a separate rounded card with a time rail, everything a step bigger (styles/slate-cards.css). Off by
+   *  default: the site's own Slate page turns it on; a host's widget and the copied images keep the tight grid. */
+  cards?: boolean;
 }
 
 /**
@@ -111,12 +114,12 @@ function useNight(data: CalendarData, date: string, tvOnly: boolean, odds?: Slat
   return { nightCold, day, games, fates, chips, cup: cupKind(games, fates, chips) };
 }
 
-export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn }: SlateDayProps) {
+export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn, cards = false }: SlateDayProps) {
   const night = useNight(data, date, tvOnly, odds, cold);
   const { nightCold, day, fates, chips, cup } = night;
   const games = only ? night.games.filter((g) => only(g.gameId)) : night.games;
   const markCol = notes ? undefined : marksColumn;
-  const cols = notes ? slateColumns(width, cup) : slateInfoColumns(width, cup, !!markCol);
+  const cols = cards ? slateCardsColumns(width, cup, !!notes) : notes ? slateColumns(width, cup) : slateInfoColumns(width, cup, !!markCol);
   useEffect(() => (notes ?? markCol)?.listen?.(), [notes, markCol]);
   return (
     <>
@@ -127,7 +130,7 @@ export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = f
           <BigDayLabel data={data} date={date} className=" ck-bigday-slate" plain />
         </p>
       )}
-      <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={slateVars(cols, cup, !!markCol)}>
+      <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}${cards ? ' ck-slate-cards' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={cards ? cardsVars(cols, cup) : slateVars(cols, cup, !!markCol)}>
         {night.games.length > 0 && <SlateHeader date={date} data={data} controls />}
         {games.map((g) => (
           <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(day, g)} live={gameLive(g, day)} cupNight={cup} fates={fates} chips={chips} gameMenu={gameMenu} cold={nightCold?.get(g.gameId)} markCol={markCol} />
@@ -170,6 +173,19 @@ const layoutVars = (cup: CupTrackKind) => ({
 const VARS = [layoutVars(0), layoutVars(1), layoutVars(2), layoutVars(3)] as const;
 const varsOf = (cup: CupTrackKind) => VARS[cup === true ? 1 : cup === false ? 0 : cup];
 const slateVars = (cols: number, cup: CupTrackKind = false, markCol = false) => ({ ...varsOf(cup), ...(markCol ? { '--ck-slate-card-w': `${slateCardWidth(cup, true)}px` } : {}), '--ck-slate-cols': cols }) as CSSProperties;
+
+/** CK-139's sizes, the same variables. The name track gives way first in a narrow window (SLATE_CARDS_SQUEEZE). */
+const C = SLATE_CARDS_TRACKS;
+const cardsVars = (cols: number, cup: CupTrackKind) =>
+  ({
+    '--ck-slate-pad': `${SLATE_CARDS_PAD}px`,
+    '--ck-slate-strip': `${SLATE_CARDS_RAIL}px`,
+    '--ck-slate-strip-gap': `${SLATE_STRIP_GAP}px`,
+    '--ck-slate-row-gap': `${SLATE_CARDS_ROW_GAP}px`,
+    '--ck-slate-cards-gap': `${SLATE_CARDS_GAP}px`,
+    '--ck-slate-tracks': `${C.at}px ${C.logo}px minmax(0, ${C.name}px) ${C.rec}px ${C.streak}px ${cup ? `${SLATE_CUP_TRACK + cupExtra(cup)}px ` : ''}${C.fx}px ${C.odds}px`,
+    '--ck-slate-cols': cols,
+  }) as CSSProperties;
 
 /**
  * The copied image (and a selection's): the cards in `cols` columns, touching (one shared 1 px line between them, CK-7),

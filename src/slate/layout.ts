@@ -69,7 +69,7 @@ export const SLATE_NAME = 110;
 export const SLATE_SCORE = 35;
 export const SLATE_ROW_TRACKS = { at: 13, logo: 28, name: SLATE_NAME + 4 + SLATE_SCORE, rec: 39, streak: 28, fx: PRIVATE_SITE ? 102 : 122, odds: PRIVATE_SITE ? 34 : 0 } as const; // the public site has no odds (CK-121) and a wider B2B badge (CK-131)
 export const SLATE_ROW_GAP = 4;
-const trackSum = (t: Record<string, number>) => Object.values(t).reduce((a, b) => a + b, 0) + (Object.keys(t).length - 1) * SLATE_ROW_GAP;
+const trackSum = (t: Record<string, number>, gap: number = SLATE_ROW_GAP) => Object.values(t).reduce((a, b) => a + b, 0) + (Object.keys(t).length - 1) * gap;
 /** The info block's width: strip, its gap, the team rows. */
 export const SLATE_INFO_WIDTH = SLATE_STRIP + SLATE_STRIP_GAP + trackSum(SLATE_ROW_TRACKS);
 /** Card padding (8 px, was 12 / 14) and border. */
@@ -129,6 +129,38 @@ export const SLATE_MARK_COL = 46;
 export const slateMarkColExtra = (on: boolean) => (on ? SLATE_STRIP_GAP + SLATE_MARK_COL : 0);
 /** An info-only card's width on a Cup night or not, with the CK-91 marks column or not. */
 export const slateCardWidth = (cup: CupTrackKind = false, markCol = false) => slateInfoWidth(cup) + slateMarkColExtra(markCol) + 2 * (SLATE_CARD_PAD + SLATE_CARD_BORDER);
+
+/**
+ * CK-139: the site's own Slate page (SlateDay `cards`) — each game a separate rounded card, a time rail down its left
+ * side (time, ↗, series chip, TV, tags) and everything a step bigger than the tight grid's above, which the gauntlet's
+ * widget and the copied images keep. Same parts, same order; sizes to their widest content again: name 18 px and score
+ * 20 px ("Mavericks" 90.1 + 4 + "128" 38.8), record / streak / odds 13 px (42.2 / 30.1 / 36), Fatigue at 13 px (8.5 em;
+ * the public site 10.15 em). The rail's inside is the strip's 68 px.
+ */
+export const SLATE_CARDS_RAIL = 74;
+export const SLATE_CARDS_PAD = 8;
+/** Between the cards, both ways. */
+export const SLATE_CARDS_GAP = 8;
+export const SLATE_CARDS_TRACKS = { at: 14, logo: 32, name: 144, rec: 43, streak: 31, fx: PRIVATE_SITE ? 111 : 132, odds: PRIVATE_SITE ? 36 : 0 } as const;
+export const SLATE_CARDS_ROW_GAP = 5;
+/** What the name track gives when the window is a little narrow for one more column (the longest name and a score still fit). */
+export const SLATE_CARDS_SQUEEZE = 11;
+/** The grid's 1 px sides and a classic scrollbar beside the cards (0 where they overlay the page): the columns leave room. */
+const CARDS_SIDES = 18;
+/** The width a card's parts need: rail, padding, rows, the marks column (notes hidden), border. */
+export const slateCardsWidth = (cup: CupTrackKind = false, markCol = false) =>
+  SLATE_CARDS_RAIL + 2 * (SLATE_CARDS_PAD + SLATE_CARD_BORDER) + trackSum(SLATE_CARDS_TRACKS, SLATE_CARDS_ROW_GAP) + (cup ? SLATE_CUP_TRACK + SLATE_CARDS_ROW_GAP + cupExtra(cup) : 0) + slateMarkColExtra(markCol);
+/** Columns of those cards: notes hidden, as many as fit (3 on the owner's screen); shown, the tight grid's rule (2 there). */
+export const slateCardsColumns = (width: number, cup: CupTrackKind = false, notes = false) => {
+  const fit = Math.max(1, Math.floor((width - CARDS_SIDES + SLATE_CARDS_GAP) / (slateCardsWidth(cup, !notes) - SLATE_CARDS_SQUEEZE + SLATE_CARDS_GAP)));
+  return notes ? Math.min(fit, slateColumns(width, cup)) : fit;
+};
+
+/** The tight card's height, notes hidden, and what the note box under the info adds (CSS px): the copy's first guess at its own. */
+export const SLATE_CARD_HEIGHT = 78;
+export const SLATE_NOTE_HEIGHT = 85;
+/** The tight grid's card width in `width` px, notes shown: what a copied image's cards never exceed (slateCopyCardWidth). */
+export const slateWideCardWidth = (width: number, cup: CupTrackKind = false) => (width - 1) / slateColumns(width, cup) + 1;
 
 /** The note box's width in a card `card` px wide. */
 export const slateNoteWidth = (card: number, cup: CupTrackKind = false) => card - 2 * (SLATE_CARD_PAD + SLATE_CARD_BORDER) - slateInfoWidth(cup) - SLATE_NOTE_GAP;

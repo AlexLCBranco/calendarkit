@@ -8,9 +8,9 @@ import { setNotes } from './nav';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
 const DATE = '2026-11-16';
-// the info-only card, and the notes-hidden page's marks column with its gap, as before the change (ck91.spec.ts)
+// the info-only card, as before the change
 const CARD = { w: 509, h: 78 };
-const COL = 6 + 46;
+// CK-139: the Slate page's cards fill their columns; no button may change their size (checked without the buttons)
 
 const cards = (page: Page) => page.locator('.ck-slate-card');
 const buttons = (page: Page) => page.getByTestId('game-menu');
@@ -49,7 +49,7 @@ const measure = (page: Page) =>
 const sizes = (page: Page) => cards(page).evaluateAll((cs) => cs.map((c) => [c.getBoundingClientRect().width, c.getBoundingClientRect().height]));
 
 for (const [where, url, extra] of [
-  ['the Slate page, notes hidden', `${APP}?view=league&layout=slate&date=${DATE}`, COL],
+  ['the Slate page, notes hidden', `${APP}?view=league&layout=slate&date=${DATE}`, 'page'],
   ['the Slate part', `${APP}slate.html?date=${DATE}&notes=0`, 0],
   ['the live copy', `${APP}slate.html?date=${DATE}&copy=1&menu=1&notes=0`, undefined],
 ] as const)
@@ -61,7 +61,11 @@ for (const [where, url, extra] of [
     for (const m of await measure(page)) expect(m).toEqual({ w: 22, h: 20, inside: true, covers: [] });
     // (a copy's cards have the copy's width: there, the size without the buttons)
     const now = await sizes(page);
-    if (extra !== undefined) for (const s of now) expect(s).toEqual([CARD.w + extra, CARD.h]);
+    if (extra === 'page') {
+      await buttons(page).evaluateAll((bs) => bs.forEach((b) => b.remove()));
+      expect(now).toEqual(await sizes(page));
+      await open(page, url);
+    } else if (extra !== undefined) for (const s of now) expect(s).toEqual([CARD.w + extra, CARD.h]);
     else {
       await open(page, url.replace('&menu=1', ''));
       await expect(buttons(page)).toHaveCount(0);
@@ -115,7 +119,9 @@ test('a cold game: "❄" in the same box', async ({ page }) => {
   await expect(b).toHaveAttribute('title', /^Very cold at tip-off \(feels like −15 °C\)/);
   expect((await measure(page))[0]).toEqual({ w: 22, h: 20, inside: true, covers: [] });
   expect(await b.evaluate((e) => getComputedStyle(e).color)).toBe('rgb(159, 216, 255)');
-  for (const s of await sizes(page)) expect(s).toEqual([CARD.w + COL, CARD.h]);
+  const cold = await sizes(page);
+  await buttons(page).evaluateAll((bs) => bs.forEach((e) => e.remove()));
+  expect(await sizes(page)).toEqual(cold);
 });
 
 test('a count before the arrow widens the box to the left; nothing else moves', async ({ page }) => {

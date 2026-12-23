@@ -8,10 +8,8 @@ import { APP } from './app';
 import { setNotes } from './nav';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
-// the info-only card (layout.ts slateCardWidth) and the column with its gap (SLATE_STRIP_GAP + SLATE_MARK_COL)
+// the kit's info-only card (layout.ts slateCardWidth); the site's own cards: ck139.spec.ts
 const CARD = 509;
-const COL = 6 + 46;
-const HEIGHT = 78;
 
 const cards = (page: Page) => page.locator('[data-testid="slate"] .ck-slate-card');
 const sizes = (page: Page) => cards(page).evaluateAll((cs) => cs.map((c) => [c.getBoundingClientRect().width, c.getBoundingClientRect().height]));
@@ -25,13 +23,10 @@ test.describe('Slate, notes hidden', () => {
     await setNotes(page, false);
   });
 
-  test('every card: the column with the game button on top and the eyes under it; the size is the reference plus the column', async ({ page }, info) => {
+  test('every card: the column with the game button on top and the eyes under it; one size on every card', async ({ page }, info) => {
     const n = await cards(page).count();
     await expect(page.locator('[data-testid="slate"] [data-testid="mark-col"]')).toHaveCount(n);
-    for (const [w, h] of await sizes(page)) {
-      expect(w).toBe(CARD + COL);
-      expect(h).toBe(HEIGHT);
-    }
+    expect(new Set((await sizes(page)).map(String)).size, 'every card one size').toBe(1);
     // the game button moved out of the away row's "@" cell, into the column's top
     await expect(page.locator('[data-testid="slate"] .ck-slate-at [data-testid="game-menu"]')).toHaveCount(0);
     const card = cards(page).first();

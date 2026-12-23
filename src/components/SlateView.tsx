@@ -115,7 +115,7 @@ export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840
       )}
       <div className="ck-slate-body">
         <div className="ck-slate-scroll" data-testid="slate" data-select-scroller ref={scroll} style={parts && band ? { flex: 'none', width: band.cards + band.scrollbar } : undefined}>
-          <SlateDay data={data} date={date} tvOnly={tvOnly} timeZone={timeZone} gameLink={gameLink} width={width} notes={hideNotes ? undefined : notes} marksColumn={notes} odds={odds} cold={cold} gameMenu only={only} />
+          <SlateDay data={data} date={date} tvOnly={tvOnly} timeZone={timeZone} gameLink={gameLink} width={width} notes={hideNotes ? undefined : notes} marksColumn={notes} odds={odds} cold={cold} gameMenu only={only} cards />
         </div>
         {!!parts && band && <SlatePanel data={data} games={games} band={band.band} width={band.band - band.scrollbar - SLATE_PANEL_GAP} room={band.room} outline={outline} onOutline={setOutline} onAllSpots={onAllSpots} timeZone={timeZone} />}
       </div>

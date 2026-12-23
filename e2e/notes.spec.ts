@@ -30,30 +30,30 @@ const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getI
 /** Waits until the debounced save has written. */
 const saved = (page: Page, id: string, want: Record<string, string>) => expect.poll(async () => (await stored(page))[id]).toMatchObject(want);
 
-test('layout: from the left edge, two columns at 1920 and one at 1280; the info block at its round 14 width; the note box under the team rows across the whole card', async ({ page }, info) => {
+test('layout: from the left edge, two columns at 1920 and one at 1280; the note box under the team rows, from the time rail to the card\'s right side', async ({ page }, info) => {
   await openSlate(page);
   const r = await page.evaluate(() => {
     const grid = document.querySelector<HTMLElement>('.ck-slate-grid')!;
     const root = document.querySelector('.ck-root')!.getBoundingClientRect();
     const cs = [...document.querySelectorAll<HTMLElement>('.ck-slate-card')].map((c) => {
       const cr = c.getBoundingClientRect();
-      const pad = parseFloat(getComputedStyle(c).paddingLeft) + parseFloat(getComputedStyle(c).borderLeftWidth);
+      const rail = c.querySelector('.ck-slate-strip')!.getBoundingClientRect();
       const n = c.querySelector('.ck-gnote')!.getBoundingClientRect();
       const teams = c.querySelector('.ck-slate-teams')!.getBoundingClientRect();
-      return { x: Math.round(cr.left), w: cr.width, inner: cr.width - 2 * pad, noteW: n.width, noteLeft: n.left - cr.left - pad, noteTop: n.top, teamsBottom: teams.bottom, info: c.querySelector('.ck-slate-info')!.getBoundingClientRect().width };
+      return { x: Math.round(cr.left), w: cr.width, noteW: n.width, left: n.left - rail.right, right: cr.right - n.right, noteTop: n.top, teamsBottom: teams.bottom, rail: [rail.top - cr.top, cr.bottom - rail.bottom] };
     });
     return { cols: new Set(cs.map((c) => c.x)).size, left: grid.getBoundingClientRect().left - root.left, right: root.right - grid.getBoundingClientRect().right, cs, vw: innerWidth };
   });
-  console.log(`[notes] ${info.project.name} (${r.vw} px): ${r.cols} column(s), card ${r.cs[0]!.w} px, info ${r.cs[0]!.info} px, note box ${r.cs[0]!.noteW} px`);
+  console.log(`[notes] ${info.project.name} (${r.vw} px): ${r.cols} column(s), card ${r.cs[0]!.w} px, note box ${r.cs[0]!.noteW} px`);
   expect(r.cols).toBe(info.project.name === 'desktop-xl' ? 2 : 1);
   expect(Math.abs(r.left)).toBeLessThan(1);
   expect(r.right).toBeLessThan(1);
   for (const c of r.cs) {
-    expect(c.info).toBe(491); // SLATE_INFO_WIDTH (strip 68 + 6 + the row's fixed tracks)
-    // across the card: the card's full content width (not just under the info column), from its left edge
-    expect(Math.abs(c.noteW - c.inner)).toBeLessThan(1);
-    expect(c.noteW).toBeGreaterThan(c.info + 100);
-    expect(Math.abs(c.noteLeft)).toBeLessThan(1);
+    // CK-139: beside the rail (as tall as the card inside its border), 8 px from it and from the card's right edge
+    expect(c.rail.map(Math.round)).toEqual([1, 1]);
+    expect(Math.round(c.left)).toBe(8);
+    expect(Math.round(c.right)).toBe(9); // and the 1 px border
+    expect(c.noteW).toBeGreaterThan(700);
     // under the team rows
     expect(c.noteTop).toBeGreaterThanOrEqual(c.teamsBottom);
   }
@@ -263,7 +263,7 @@ test('the wheel over a note: scrolls the page until the note is clicked into; th
   expect(await noteTop()).toBe(n0);
 });
 
-test('notes hidden: compact cards — exactly the info block, no room left where the notes were', async ({ page }) => {
+test('notes hidden: compact cards — the team rows, no room left where the notes were', async ({ page }) => {
   await openSlate(page);
   await card(page, 0).getByTestId('note-text').fill('Some note');
   await setNotes(page, false);
@@ -271,20 +271,13 @@ test('notes hidden: compact cards — exactly the info block, no room left where
   await expect(page.getByTestId('note-head')).toHaveCount(0);
   const r = await cards(page).evaluateAll((cs) =>
     cs.map((c) => {
-      const s = getComputedStyle(c);
-      const frame = parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
-      const side = parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
-      const info = c.querySelector('.ck-slate-info')!.getBoundingClientRect();
-      const cr = c.getBoundingClientRect();
-      // CK-91: the marks column after the info (its own width and the card's gap), nothing else
-      const col = c.querySelector('.ck-slate-markcol')?.getBoundingClientRect();
-      return { col: !!col, h: cr.height - frame - info.height, w: cr.width - side - info.width - (col ? col.width + parseFloat(s.columnGap) : 0) };
+      const teams = c.querySelector('.ck-slate-teams')!.getBoundingClientRect();
+      return { col: !!c.querySelector('.ck-slate-markcol'), h: c.getBoundingClientRect().height - 2 - teams.height };
     }),
   );
   for (const c of r) {
     expect(c.col).toBe(true);
     expect(Math.abs(c.h)).toBeLessThan(1);
-    expect(Math.abs(c.w)).toBeLessThan(1);
   }
 });
 

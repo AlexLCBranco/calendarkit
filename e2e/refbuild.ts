@@ -9,9 +9,9 @@ import { buildPerfRef } from '../scripts/perf-ref';
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
 
-/** Builds `commit` if needed and serves it; returns its base URL and the server (close it after). */
-export async function serveRef(commit: string): Promise<{ base: string; server: Server }> {
-  const dir = buildPerfRef(commit);
+/** Builds `commit` if needed (`slate`: with slate.html) and serves it; returns its base URL and the server (close it after). */
+export async function serveRef(commit: string, slate = false): Promise<{ base: string; server: Server }> {
+  const dir = buildPerfRef(commit, slate);
   const server = createServer((q, r) => {
     // a build from v1.28.0 on lives under /calendar/ (its asset and data URLs too): served from the same files
     const path = decodeURIComponent(q.url!.split('?')[0]!).replace(/^\/calendar(?=\/|$)/, '') || '/';

@@ -22,17 +22,6 @@ Rules for the whole site.
 
 Slate tab.
 
-### CK-139 — Slate page: each game its own card with a time rail
-**In short:** On the Slate page each game is a separate rounded card with the time on a rail at the left and bigger names, records and chips; the gauntlet's Slate keeps today's tight grid.
-**Batch:** H
-**Sites:** both
-Style C of three mocks shown to the owner.
-- Each game a separate rounded card: a time rail on the left holding the time and the series chip, two team rows, names / records / chips bigger. Nothing new is added in the odds' place.
-- The gauntlet widget keeps today's tight grid "for the sake of space": split the page's card look from the widget's first; `e2e/slate-same.spec.ts` (pixel pin) stays on the widget.
-- The private site keeps logos and the odds column; the public one has tricode badges and no odds (CK-121).
-- With notes shown: the same card, the rail full height, the note box under the teams (two columns on the owner's screen, about 7% narrower). The PRE label, ⇄, eyes, "switch all" and "Hide all notes" are unchanged: the owner is fine with how the notes view works and looks.
-- Tests: e2e: a Slate card has the rail with the time and the series chip; the widget's pixel pin still passes.
-
 ### CK-140 — Slate page: three columns, tonight's spots as one line
 **In short:** The Spots panel at the right of the Slate is gone, the cards fill the screen in three columns, and tonight's spots are one clickable line above them.
 **Batch:** H

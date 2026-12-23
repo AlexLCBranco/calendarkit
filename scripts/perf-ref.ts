@@ -20,11 +20,11 @@ export const perfRefDir = (commit: string) => resolve('test-output', 'perf-ref',
  */
 export const isFullCommit = (commit: string) => /^[0-9a-f]{40}$/.test(commit);
 
-/** The reference build's folder, built first if it isn't there yet. */
-export function buildPerfRef(commit: string): string {
+/** The reference build's folder, built first if it isn't there yet; `slate`: with slate.html, the gauntlet widget's page. */
+export function buildPerfRef(commit: string, slate = false): string {
   if (!isFullCommit(commit)) throw new Error(`perf-ref: "${commit}" is not a full commit id (CI can't fetch a short one); use git rev-parse`);
   const out = perfRefDir(commit);
-  if (existsSync(join(out, 'index.html'))) return out;
+  if (existsSync(join(out, slate ? 'slate.html' : 'index.html'))) return out;
   try {
     git('cat-file', '-e', `${commit}^{commit}`);
   } catch {
@@ -38,7 +38,9 @@ export function buildPerfRef(commit: string): string {
   // builds the public site, which has no logos to compare
   const key = process.env[PRIVATE_KEY_ENV] ?? loadEnv('production', process.cwd(), 'CK_')[PRIVATE_KEY_ENV];
   try {
-    execFileSync(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'warn'], { cwd: src, stdio: 'inherit', env: { ...process.env, ...(key && { [PRIVATE_KEY_ENV]: key }) } });
+    const vite = (...args: string[]) => execFileSync(process.execPath, [resolve('node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--logLevel', 'warn', ...args], { cwd: src, stdio: 'inherit', env: { ...process.env, ...(key && { [PRIVATE_KEY_ENV]: key }) } });
+    vite('--emptyOutDir');
+    if (slate) vite('--config', 'vite.slate.config.ts');
   } finally {
     git('worktree', 'remove', '--force', src);
   }

@@ -2,10 +2,6 @@
 // CK-12: a finished game's score sits right after the team's name; the card keeps its width.
 
 import { expect, test, type Page } from './fixtures';
-import { slateCardWidth } from '../src/slate/layout';
-
-/** The site's notes-hidden card: the info and the CK-91 marks column. */
-const SLATE_CARD_WIDTH = slateCardWidth(0, true);
 import { APP } from './app';
 import { copySlate } from './slatecopy';
 
@@ -50,7 +46,7 @@ for (const notes of [false, true])
     }
   });
 
-test('CK-12: a final score starts right after the name; cards keep their width', async ({ page }) => {
+test('CK-12: a final score starts right after the name; every card one width', async ({ page }) => {
   await open(page, '2026-11-16');
   const r = await page.locator('.ck-slate-card.ck-slate-final .ck-slate-row').evaluateAll((rows) =>
     rows.map((row) => {
@@ -66,7 +62,7 @@ test('CK-12: a final score starts right after the name; cards keep their width',
     expect(x.gap).toBeLessThanOrEqual(6);
   }
   const widths = await page.locator('.ck-slate-card').evaluateAll((cs) => cs.map((c) => Math.round(c.getBoundingClientRect().width)));
-  for (const w of widths) expect(w).toBe(SLATE_CARD_WIDTH);
+  expect(new Set(widths).size).toBe(1);
 });
 
 test('CK-10: the header line tops the Slate on /calendar and in the gauntlet-style widget page', async ({ page }) => {
@@ -106,7 +102,6 @@ test('CK-15: the game button opens the pop-up with the 4 links; cards keep their
   await open(page, '2026-11-16');
   const sizes = () => page.locator('.ck-slate-card').evaluateAll((cs) => cs.map((c) => [Math.round(c.getBoundingClientRect().width), Math.round(c.getBoundingClientRect().height)]));
   const withButton = await sizes();
-  for (const [w] of withButton) expect(w).toBe(SLATE_CARD_WIDTH);
   const card = page.locator('.ck-slate-card').first();
   await card.getByTestId('game-menu').click();
   const pop = page.getByTestId('game-links-popup');
