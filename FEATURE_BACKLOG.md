@@ -26,18 +26,6 @@ Schedule tab: All teams, List.
 
 Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches take so much longer to build than other batches", then "ok" to the fixes). Read in the runner's status history: calendarkit 98 min a built batch and 65 min an item; bettracker 34 and 15, footykit 14 and 14. Build these two before the looks batches below: every later batch gets shorter.
 
-### CK-175 — The full check is one command with a time limit that fits it
-**In short:** Nothing changes on screen: the final check stops being cut off at 10 minutes and started again in pieces.
-**Batch:** A
-**Why:** REPORTS.md, 2026-12-22 and 2026-12-23: "one of its four parts hit the 10-minute limit ... and was run again in two halves", "two of its parts hit the 10-minute limit". The Batches rule gives every test command 10 minutes; the suite's parts do not fit when the PC is busy.
-**What:**
-- After CK-174, time each part of the full check alone on a quiet PC, three times: lint, types, unit, both builds with the scan, each `e2e:all` group, the speed check, `e2e:public`. Write the slowest of each in CLAUDE.md.
-- One command runs the whole check in that order and gives each part its own limit, twice its slowest time (`scripts/e2e-all.ts` already gives each group a limit: build on it). A part over its limit is stopped and named; nothing is started again by itself.
-- CLAUDE.md: the 10-minute rule stays for every other test command; the full check is run only through this command, once, on a clean tree. If backlogkit BL-76 has shipped, it runs through that lock.
-- The report's check line ends with the minutes the whole check took ("full check 24 min"), so a check that grows is seen.
-**Tests:** unit for the runner script with stand-in parts: a part over its limit is stopped, named, and the command fails; the minutes are printed.
-**Estimate:** build ~30–40 min · suite ~20 min (the three timed rounds)
-
 Schedule tab: one team.
 
 ### CK-148 — One team, List: the row closes up

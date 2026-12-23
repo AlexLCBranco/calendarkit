@@ -15,7 +15,8 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL, trace: 'off', timezoneId: 'America/Sao_Paulo' },
   webServer: {
-    command: `npm run build:public && node node_modules/vite/bin/vite.js preview --mode public --outDir dist-public --port ${process.env.E2E_PUBLIC_PORT} --strictPort`,
+    // the full check has built dist-public/ already (scripts/check-all.ts)
+    command: `${process.env.E2E_PUBLIC_BUILT ? '' : 'npm run build:public && '}node node_modules/vite/bin/vite.js preview --mode public --outDir dist-public --port ${process.env.E2E_PUBLIC_PORT} --strictPort`,
     url: `${baseURL}/calendar/`,
     reuseExistingServer: false,
     timeout: 120_000,

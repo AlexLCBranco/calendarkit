@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-23 — Batch A: CK-174, CK-175
+Built: CK-174 (v1.195.1) and CK-175 (v1.195.2). Batch A is complete. Nothing changes on screen.
+CK-174: your size (1920) runs all 680 browser tests, the 1280 size only the 236 tagged "@size" (it listed 680 before, 386 of which really ran). A test fails if a size check is written without the tag.
+Only ever failed at 1280 in the past, and tagged: the header's controls on one line and the week's date over the "MLK Day" note (v1.182.1), a past season scrolling sideways, a list row's controls at 1280, the Team Calendar score test that timed out there.
+CK-175: "npm run full-check" runs everything once, in order, each part with its own limit (twice its slowest of three timed rounds); a part over its limit is stopped and named. The times are in CLAUDE.md.
+Found by the first round: lint failed because it also read seven leftover session folders in .claude/worktrees (now ignored), and a streak test counted the page's own late logos as requests of the hover (it now waits for them; 1 of 6 runs failed before, 0 of 16 after).
+Choices made without asking: tests that set their own window size are not tagged (they would run twice the same); the full check also runs the list, version and shared-code checks; if a build fails, the tests that need it are not run.
+Checks: two rounds in a row passed whole: 1303 unit tests, lint, types, both builds, the scan, the browser tests at both sizes, 71 public tests, the speed check. After them only the limits and these texts changed; lint, types and unit tests ran again. The second half of the 1920 tests is the longest part (over 9 min). Full check 27 min.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches L to Z. To test by hand: nothing.
+
 ## 2026-12-23 — Batch K: CK-146, CK-147
 Built: CK-146 and CK-147, both in v1.195.0. Batch K is complete. They are one commit: CK-146 asks for CK-147's fixes in the same text and labels.
 CK-146: the map beside the league list is as tall as the list (Canada, Mexico and the Caribbean fill the extra height), with its key right under it. With nothing hovered the key has only the yellow dot (B2B), the grey dot (no B2B) and the list's purple underline; the travel lines' keys come with a hovered or pinned game. "TZ none" is gone and "TZ +1h" reads "clock +1h", on Spots too. The empty map on a first load was real: its file was only asked for once the list was drawn. On a slowed connection it came about 1 second after the list, now under 0.05 s.

@@ -38,6 +38,18 @@ Vercel project, in GitHub Actions secrets and in the owner's untracked `.env.loc
   (CK-124). Take the private thing out; only a word that must appear gets an exact text in `allow`. A new private
   source, link or name goes on the list.
 
+## The full check: one command (CK-175)
+
+`npm run full-check`, in the background, once per batch, on a clean tree (it refuses otherwise). It goes through the PC's
+lock (`scripts/full-check.mjs`) by itself and runs every part once, in order, each stopped and named at twice its slowest
+time. In this repo it replaces wrapping each command by hand and the 10-minute limit for the full check; every other test
+command keeps the 10 minutes. Never start a stopped part again without finding out why. The report's check line ends with
+the minutes from its last line ("full check 27 min").
+Slowest of three rounds alone on a quiet PC (2026-12-23; the numbers behind the limits are `SLOWEST_S` in
+`scripts/check-parts.ts`, change both together): lists and version 15 s, lint 12, types 19, unit tests 219, private build 23,
+public build with its scan 19, browser tests desktop-xl 1/2 269, desktop-xl 2/2 571, desktop 426, speed check 131, public
+browser tests 40. Together about 27 min.
+
 ## Browser tests: the @size tag (CK-174)
 
 The owner's size (`desktop-xl`, 1920) runs every browser test; 1280 px (`desktop`) runs only the tests with `@size` in their title.

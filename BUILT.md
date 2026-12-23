@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-175 — The full check is one command with a time limit that fits it (v1.195.2)
+  Nothing changes on screen: `npm run full-check` runs every part of the final check once, in order, each with its own time limit, and says how many minutes it took.
 - CK-174 — Browser tests run once; the second screen size only where size matters (v1.195.1)
   Nothing changes on screen: at 1280 px the final check runs only the 236 browser tests that a window's size can change, not all 680.
 - CK-147 — Team list map: calmer text, labels off the lines (v1.195.0)

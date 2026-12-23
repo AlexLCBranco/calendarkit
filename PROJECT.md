@@ -268,6 +268,8 @@ measurement; open it only when a question needs the backstory.
   CK-122: a game's link and its hover words go through the gate (`appGameLink`, `GAME_LINK_TIP`…: hoopsjunkie / a Google search).
   CK-123: the bottom line (`SiteFooter`, `PAGE_FOOT`) and its settings are in `src/public/`. CK-131: the B2B badge differs per site (`B2BBadge`).
   CK-124: every public build scans its files (`scripts/scan-public.ts`, `scripts/public-blocklist.ts`) and fails on a hit.
+- **Full check** (before a push, once per batch): `npm run full-check` (`scripts/check-all.ts`, parts and limits in
+  `scripts/check-parts.ts`; CK-175).
 - **Unit**: `npm test` (Vitest, jsdom; `*.tz.test.*` run under America/New_York and America/Sao_Paulo).
 - **Lint**: `npm run lint` (ESLint flat config, typescript-eslint + react-hooks).
 - **E2E**: `npm run e2e:all` — builds once, serves on a free port, runs the groups (desktop-xl halved by test;
