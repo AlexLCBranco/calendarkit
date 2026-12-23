@@ -65,6 +65,13 @@ export interface GameCardProps {
    * played row's do (League List: on a day that has any final score).
    */
   scoreSlots?: boolean;
+  /**
+   * League List: the Slate's time rail at the row's left end (the time, under it the "↗", the series chip, TV and the
+   * competition), the matchup centred in the rest; the right end holds only the note mark, the eyes and, on hover, Share.
+   */
+  rail?: boolean;
+  /** With `rail`: an overtime slot after the home score on this row (the day has an overtime game), so the columns line up. */
+  otSlot?: boolean;
   /** Team List with `fatigueColumns`: both teams' fatigue (leagueFatigue) for the two Fatigue columns. */
   teamFatigue?: ReadonlyMap<number, TeamFatigue>;
   /** Team view: the selected team's back-to-back nights on this game ("1/2 · HA", "2/2 · HA"). */
@@ -309,7 +316,7 @@ function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame[
   );
 }
 
-export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatigueSlots = false, scoreSlots = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut, watch = false, noteMark = watch }: GameCardProps) {
+export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatigueSlots = false, scoreSlots = false, rail = false, otSlot = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut, watch = false, noteMark = watch }: GameCardProps) {
   // live scores (CK-21): the game final once ESPN has it finished; `live` while it is being played
   const { game, live } = useLive(snapshotGame, now);
   const iconUrl = linkIcon ? gameLinkProp?.(game) : undefined;
@@ -358,7 +365,12 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
   const rec = (t: ScheduleGame['homeTeam'], home = false) =>
     records && (
       <TeamLink teamId={recOf(t) ? t.teamId : 0} view="list" className={`ck-rec${home ? ' ck-rec-home' : ''}`} title={recOf(t) ? `${teamListTip(teamLabel(t))} · record ${result ? 'after the game' : 'going in'}` : undefined} data-testid="row-rec">
-        {recText(recOf(t))}
+        {/* two equal slots around the hyphen, so the hyphens line up down the list */}
+        {recOf(t) && (
+          <>
+            <span className="ck-rec-w">{recOf(t)!.wins}</span>-<span className="ck-rec-l">{recOf(t)!.losses}</span>
+          </>
+        )}
       </TeamLink>
     );
   // the current conference position, between the record and the streak (an empty slot when unknown, so rows line up)
@@ -429,6 +441,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
           <span className="ck-side">
             <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game)}</MatchupAt>{' '}
             {score(secondScore, secondWon)}
+            {rail && (ot ? otMark : otSlot && <span className="ck-ot-slot" aria-hidden="true" />)}
             {(shown || scoreSlots) && ' '}
             <TeamLink teamId={second.teamId} className={`ck-team${teamCls(swap)}${loss(swap)}`} title={swap ? undefined : oppRec} data-opp-rec={!swap && oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined} {...badge(second)}>
               {fatigue ? <FatigueMark f={fatigue.get(second.teamId)} component={fx}>{teamLabel(second)}</FatigueMark> : teamLabel(second)}
@@ -444,7 +457,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
         {!side && lines && <StreakChip base="ck-streak ck-lstreak ck-lstreak-home" teamId={second.teamId} gameId={game.gameId} streak={lines.get(second.teamId)?.streak} testId="row-streak" />}
         {fx && <Fatigue f={fatigue!.get(second.teamId)} team={teamLabel(second)} />}
         {/* month cells: on the time line, so the matchup stays one line at the largest size */}
-        {!mc && otMark}
+        {!mc && !rail && otMark}
       </span>
     );
 
@@ -553,9 +566,40 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
     );
   }
 
+  const tags = (
+    <span className="ck-tags">
+      {iconUrl && !cut && <GameLinkIcon url={iconUrl} />}
+      {side && lines && !season && lines.get(side.team.teamId)?.streak && <StreakChip base="ck-streak ck-cstreak" teamId={side.team.teamId} gameId={game.gameId} streak={lines.get(side.team.teamId)?.streak} testId="cell-streak" />}
+      <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={side ? teamId : undefined} />
+      {!cols && b2bLabels}
+      {!cols && tifChip}
+      {!cut && gameChips}
+      {tv.length > 0 && !(tvPill || oneLine) && !cut && (
+        <span
+          className="ck-tag ck-tv"
+          title={tv.length > TV_NAMES_MAX ? undefined : 'US national TV'}
+          data-tip={tv.length > TV_NAMES_MAX ? `US national TV: ${tv.join(' · ')}` : undefined}
+          aria-label={tv.length > TV_NAMES_MAX ? `US national TV: ${tv.join(', ')}` : undefined}
+          role={tv.length > TV_NAMES_MAX ? 'img' : undefined}
+          tabIndex={tv.length > TV_NAMES_MAX ? 0 : undefined}
+          data-testid="tv-badge"
+        >
+          {tv.slice(0, TV_NAMES_MAX).map((n, i) => (
+            <Fragment key={n}>
+              {i > 0 && <span className="ck-tv-sep"> · </span>}
+              <span className="ck-tv-name">{n}</span>
+            </Fragment>
+          ))}
+          {tv.length > TV_NAMES_MAX && <span className="ck-tv-more"> +{tv.length - TV_NAMES_MAX}</span>}
+        </span>
+      )}
+      {bigDay}
+    </span>
+  );
+
   return (
     <article
-      className={`ck-card ck-card-${size}${cols ? ' ck-card-cols' : ''}${logos ? ' ck-card-logos' : ''}${next ? ' ck-card-next' : ''}${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`}
+      className={`ck-card ck-card-${size}${rail ? ' ck-card-rail' : ''}${cols ? ' ck-card-cols' : ''}${logos ? ' ck-card-logos' : ''}${next ? ' ck-card-next' : ''}${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`}
       data-game-id={game.gameId}
       data-row-date={rowDate}
       data-next={next || undefined}
@@ -572,7 +616,14 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
       {copyable && (iconUrl && !cut && shareGame ? shareGame(game) : PRIVATE_SITE && <CopyButton hover label="Copy game as image" of=".ck-card" testId="copy-game" />)}
       {run?.label && <RunLabel kind={run.kind} {...run.label} />}
       {dateLabel && <span className="ck-date">{dateLabel}</span>}
-      {timeEl}
+      {rail ? (
+        <span className="ck-rail" data-testid="row-rail">
+          {timeEl}
+          {tags}
+        </span>
+      ) : (
+        timeEl
+      )}
       {cols && (
         // each team's fatigue on its own side of the away @ home line (CK-135)
         <span className="ck-fat" data-testid={swap ? 'fatigue-opp' : 'fatigue-team'}>
@@ -585,34 +636,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
           <Fatigue f={teamFatigue?.get(second.teamId)} team={teamLabel(second)} focusable />
         </span>
       )}
-      <span className="ck-tags">
-        {iconUrl && !cut && <GameLinkIcon url={iconUrl} />}
-        {side && lines && !season && lines.get(side.team.teamId)?.streak && <StreakChip base="ck-streak ck-cstreak" teamId={side.team.teamId} gameId={game.gameId} streak={lines.get(side.team.teamId)?.streak} testId="cell-streak" />}
-        <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={side ? teamId : undefined} />
-        {!cols && b2bLabels}
-        {!cols && tifChip}
-        {!cut && gameChips}
-        {tv.length > 0 && !(tvPill || oneLine) && !cut && (
-          <span
-            className="ck-tag ck-tv"
-            title={tv.length > TV_NAMES_MAX ? undefined : 'US national TV'}
-            data-tip={tv.length > TV_NAMES_MAX ? `US national TV: ${tv.join(' · ')}` : undefined}
-            aria-label={tv.length > TV_NAMES_MAX ? `US national TV: ${tv.join(', ')}` : undefined}
-            role={tv.length > TV_NAMES_MAX ? 'img' : undefined}
-            tabIndex={tv.length > TV_NAMES_MAX ? 0 : undefined}
-            data-testid="tv-badge"
-          >
-            {tv.slice(0, TV_NAMES_MAX).map((n, i) => (
-              <Fragment key={n}>
-                {i > 0 && <span className="ck-tv-sep"> · </span>}
-                <span className="ck-tv-name">{n}</span>
-              </Fragment>
-            ))}
-            {tv.length > TV_NAMES_MAX && <span className="ck-tv-more"> +{tv.length - TV_NAMES_MAX}</span>}
-          </span>
-        )}
-        {bigDay}
-      </span>
+      {!rail && tags}
       {side && opp && <OpponentLine o={opp} gameId={game.gameId} final={!!result} short={oppShort} />}
       {season?.game && (
         <span className="ck-season" data-tip={seasonText} data-testid="season">

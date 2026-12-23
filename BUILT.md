@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-143 — All teams List: the new row (v1.193.0)
+  Each row starts with the Slate's time rail (time, link, series chip, TV and Cup tags), records line up at the hyphen and are brighter than the place, "OT" stands beside the score, and nothing is left at the right end; the note mark keeps its own spot there, never under the Share button. On both sites.
 - CK-142 — Notes page: filters at the left, and a line when there are no notes (v1.192.0)
   The Notes page starts at the left edge: the filters in a left column that stays while you scroll, the notes in one wide column of Slate-style cards with the date in the rail; an empty page says what notes are and where to write them. On both sites.
 - CK-141 — Spots page: full width, a game's two rows in one card (v1.191.0)

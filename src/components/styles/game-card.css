@@ -231,9 +231,16 @@
 .ck-slots .ck-rec {
   display: inline-block;
   width: 3.3em; /* "41-41" is 35.6 px at 11 px */
+  text-align: center;
+}
+/* two digits each side: the wins against the hyphen, the losses after it */
+.ck-slots .ck-rec-w,
+.ck-slots .ck-rec-l {
+  display: inline-block;
+  width: 2ch;
   text-align: right;
 }
-.ck-slots .ck-rec-home {
+.ck-slots .ck-rec-l {
   text-align: left;
 }
 /* Conference position now ("2nd E"), between the record and the streak; a fixed slot (fits "15th W") in the

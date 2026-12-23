@@ -5,7 +5,7 @@ import { leagueRematches, leagueSeries } from '../data/series';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue } from '../data/fatigue';
-import { addDays, finalScore, hasNationalTv, leagueRecords, leagueSeasonLines, nbaToday, weekOf, type CalendarData, type SeasonLine, type TeamRecord } from '../data/model';
+import { addDays, finalScore, hasNationalTv, leagueRecords, leagueSeasonLines, nbaToday, overtime, weekOf, type CalendarData, type SeasonLine, type TeamRecord } from '../data/model';
 import { CopyButton } from './CopyButton';
 import { PRIVATE_SITE } from '../gate';
 import { GameCard, type GameLink } from './GameCard';
@@ -165,6 +165,8 @@ export const ListDaySection = memo(function ListDaySection({ day, data, compact,
   // A day with any final score keeps the score slots on its other rows too, so every row's names, "@" and records
   // stand in the same columns (a day with none stays tight around the "@")
   const scoreSlots = !compact && day.games.some((g) => !!finalScore(g, g.awayTeam.teamId));
+  // a day with an overtime game keeps an "OT" slot after the home score on every row, for the same reason
+  const otSlot = !compact && day.games.some((g) => !!finalScore(g, g.awayTeam.teamId) && !!overtime(g));
   return (
     <section className="ck-lday" data-day={day.date} aria-label={head}>
       <h3 className="ck-lday-head">
@@ -174,7 +176,7 @@ export const ListDaySection = memo(function ListDaySection({ day, data, compact,
       {PRIVATE_SITE && <CopyButton hover label="Copy day as image" of=".ck-lday" testId="copy-day" />}
       <div className="ck-daylist">
         {day.games.map((g) => (
-          <GameCard key={g.gameId} watch game={g} fatigue={fatigue.get(g.gameId)} fatigueSlots={fatigueSlots} scoreSlots={scoreSlots} now={now} timeZone={timeZone} size={compact ? 'compact' : 'regular'} onOpenGame={onOpenGame} logos scores={!compact} oneLine={!compact} records={records && (records.get(g.gameId) ?? NO_RECORDS)} positions={positions} lines={lines && (lines.get(g.gameId) ?? NO_LINES)} gameLink={gameLink} linkIcon bigDay={<BigDayMark data={data} date={g.dateEt} />} cupTag={cupTag?.(g)} series={series ? leagueSeries(data).get(g.gameId) : undefined} rematch={series ? leagueRematches(data).get(g.gameId) : undefined} copyable />
+          <GameCard key={g.gameId} watch game={g} fatigue={fatigue.get(g.gameId)} fatigueSlots={fatigueSlots} scoreSlots={scoreSlots} rail={!compact} otSlot={otSlot} now={now} timeZone={timeZone} size={compact ? 'compact' : 'regular'} onOpenGame={onOpenGame} logos scores={!compact} oneLine={!compact} records={records && (records.get(g.gameId) ?? NO_RECORDS)} positions={positions} lines={lines && (lines.get(g.gameId) ?? NO_LINES)} gameLink={gameLink} linkIcon bigDay={<BigDayMark data={data} date={g.dateEt} />} cupTag={cupTag?.(g)} series={series ? leagueSeries(data).get(g.gameId) : undefined} rematch={series ? leagueRematches(data).get(g.gameId) : undefined} copyable />
         ))}
       </div>
     </section>

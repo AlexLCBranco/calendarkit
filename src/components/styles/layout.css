@@ -44,44 +44,78 @@
 .ck-league-side .ck-daylist > .ck-card {
   min-height: var(--ck-row-h);
 }
-/* CK-49: a League List row is one line, TV game or not (a TV game: the short "TV" pill, its networks in the hover;
-   short competition labels; LEAGUE_LIST_COLUMN is measured against these gaps and paddings);
-   "↗" and the season-series chip close the line, so they sit at one x on every row */
-.ck-lday > .ck-daylist > .ck-card-regular {
+/* CK-143: a League List row is one line — the Slate's time rail (the time over the "↗", the series chip, TV and the
+   competition's short label, so no taller than a plain row), then the matchup centred in the rest, with or without scores.
+   The right end is three fixed spots, never shared: the note mark, the eyes, and on hover Share (LEAGUE_LIST_COLUMN is
+   measured against these widths). */
+.ck-card.ck-card-rail {
   flex-wrap: nowrap;
-  column-gap: 5px;
-  padding-left: 7px;
-  /* CK-95: room for the hover copy button inside the row, after "↗" (outside the row it made the list scroll
-     left–right): the 20 px button with 4 px either side, after the 7 px. Paid for by the tighter gaps (row 6 → 5 px,
-     matchup parts 5 → 3 px): the season's widest row (a Cup knockout night) then has ~4 px to spare at 925. */
-  padding-right: 31px;
+  gap: 0;
+  min-height: 35px;
+  padding: 0 70px 0 0;
 }
-.ck-lday > .ck-daylist > .ck-card-regular > .ck-matchup {
+.ck-rail {
+  align-self: stretch;
+  flex: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-sizing: border-box;
+  width: 116px;
+  border-right: 1px solid var(--ck-border);
+  border-radius: 7px 0 0 7px;
+  background: rgb(0 0 0 / 0.22);
+}
+.ck-rail > .ck-time {
+  min-width: 0;
+  max-width: none;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.ck-rail > .ck-tags {
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 3px;
 }
-.ck-lday > .ck-daylist > .ck-card-regular > .ck-tags {
-  flex-wrap: nowrap;
-  margin-left: auto;
-  gap: 2px;
-}
-.ck-lday > .ck-daylist > .ck-card-regular .ck-tv-short {
+.ck-rail .ck-tag {
   padding: 0 4px;
+  font-size: 10px;
+  line-height: 14px;
 }
-/* the pills no taller than the row's line (a TV game's row the same height as the others) */
-.ck-lday > .ck-daylist > .ck-card-regular > .ck-tags .ck-tag {
-  line-height: 1.35;
+.ck-rail .ck-slate-link {
+  line-height: 14px;
 }
-.ck-lday > .ck-daylist > .ck-card-regular > .ck-tags > .ck-series {
-  order: 1;
+/* a holiday or a big NBA date: the star in the rail's corner, as on the Slate */
+.ck-rail .ck-bigday-mark {
+  position: absolute;
+  top: 2px;
+  right: 3px;
 }
-.ck-lday > .ck-daylist > .ck-card-regular > .ck-tags > .ck-slate-link {
-  order: 2;
+.ck-card-rail > .ck-matchup {
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 3px;
 }
-/* "↗" ends the row's content; the row's hover copy button sits after it, inside the row's right padding (CK-95: just
-   outside the row it made the list scroll left–right), never over "↗" */
-.ck-lday > .ck-daylist > .ck-card-regular > .ck-copy-hover {
+.ck-card-rail :is(.ck-ot, .ck-ot-slot) {
+  flex: none;
+  width: 21px; /* "2OT" */
+}
+.ck-card-rail .ck-rec {
+  color: var(--ck-text);
+}
+.ck-card-rail .ck-pos {
+  opacity: 0.75;
+  text-align: right;
+}
+.ck-card.ck-card-rail > .ck-watch-mark.ck-watch-mark:not([data-place]) {
+  right: 24px;
+}
+.ck-card-rail > .ck-copy-hover {
   top: 50%;
-  right: 4px;
+  right: 48px;
   transform: translateY(-50%);
 }
 /* Calendar layouts fill the widget's height (desktop/tablet): equal rows share it; the page scrolls only when

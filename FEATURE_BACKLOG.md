@@ -24,20 +24,6 @@ Slate tab.
 
 Schedule tab: All teams, List.
 
-### CK-143 — All teams List: the new row
-**In short:** Each row of the league list gets the Slate's time rail, lines up its records, and has nothing stranded at its right end; the note mark can be clicked again.
-**Batch:** J
-**Sites:** both
-Owner on the row's right end: "we gotta figure out the perfect design here"; then "its fine imma test everything again once its built anyway".
-- The Slate's time rail (CK-139) on each row, no extra height: the time, the series chip and the "↗" in the rail.
-- Nothing at the right end of the row: today a dead gap sits between the home team's chips and "G1/3 ↗". "OT" sits beside the score (today it is drawn after the home chips, far from the score).
-- One fixed row width, sized for the with-scores case, so the map's edge never moves when the first final arrives (a day with any final keeps the score slots on all its rows, `LeagueListView.tsx`).
-- The record brighter than the place in the conference ("12th E" dim, "10-18" bright).
-- Fixed-width record and place columns with equal-width digits: the hyphens line up (wins right-aligned to it, losses left-aligned), the place ("9th E", "13th E") right-aligned in its own column; mirrored on the away side. Today "9-18" and "5-24" beside "11-16" break the alignment.
-- Bug: hovering a row puts the row's Share button exactly where the note mark ("N") is, so the note mark can never be clicked. The two never share a spot: the note mark keeps a fixed place at the right end of the row, the Share button appears on hover to its left. Check the other places a hover button and a note mark can meet (team list, calendar cells, the zoom).
-- Seen on a day with finals in a 1024-wide window, not at full width: team logos missing on played rows except one. Check at full width and fix if it is real.
-- Tests: e2e: the rail holds time, series and "↗"; the row's width is the same with and without scores; with a note on a game, hovering the row leaves the note mark clickable.
-
 ### CK-144 — All teams List: the selected day is a filled cell
 **In short:** In the week strip above the league list the selected day is a filled cell the same size as the others, not a big outlined pill.
 **Batch:** J

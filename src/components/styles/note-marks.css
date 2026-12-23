@@ -288,3 +288,10 @@
   text-decoration: underline;
   outline: none;
 }
+/* a Team List row without the season block (a Cup final) has its mark and eyes at the row's right end: the hover Share
+   button stands left of all three spots there, never over the mark (CK-143) */
+.ck-card:not(.ck-card-rail, .ck-mcell):has(> .ck-note-mark[data-place^='end']) > .ck-copy-hover {
+  top: 50%;
+  right: 74px;
+  transform: translateY(-50%);
+}

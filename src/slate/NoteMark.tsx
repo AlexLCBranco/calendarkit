@@ -82,7 +82,9 @@ export const cardPlaces: MarkPlaces = (m) =>
     ? ['season', 'season2']
     : m.closest('[role="gridcell"], .ck-lane-cell, .ck-mcell')
       ? ['br', 'br2', 'below-r', 'below-r2', 'bl', 'below-l']
-      : ['end', 'end2', 'end3'];
+      : m.closest('.ck-card-rail')
+        ? ['end'] // the League List keeps this spot free: the mark never moves
+        : ['end', 'end2', 'end3'];
 
 /** The box a mark must stay inside and whose text it must not cover: its calendar cell, else its row / square. */
 function boxOf(m: HTMLElement): Element {

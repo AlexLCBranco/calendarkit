@@ -196,8 +196,10 @@ measurement; open it only when a question needs the backstory.
 - **Quick standings popup**: drag the header to move, the edges / corners to resize (min 360 × 200), kept in the
   window; place and size in localStorage `ck:stpop:v1`; "↺" resets. It never starts a selection marquee
   (`data-no-marquee`).
-- **League List**: one game day at a time, week strip, map of the night's games beside it (desktop; see Maps). Rows: time,
-  [away tags] [record] logo AWAY (score) @ (score) HOME logo [record] [home tags] — the tags (Fatigue components) in
+- **League List**: one game day at a time, week strip, map of the night's games beside it (desktop; see Maps). Rows (CK-143): the Slate's
+  time rail (`rail` on GameCard: time over ↗, series chip, TV, Cup), then, centred, [away tags] [streak] [place] [record]
+  logo AWAY (score) @ (score) (OT) HOME logo and the same mirrored; the right end is three fixed spots (hover Share, eyes,
+  note mark; `styles/layout.css`). The tags (Fatigue components) are in
   fixed-width columns on the outside, so names, "@" and records line up down the list; its legend is the Key.
   **League Calendar**: week view, 1 or 2 weeks. **Slate**: a day of games as cards with a note box per game.
   **Team List**: one calendar month, records / streaks / scores, rest rows, the travel map (1920); no day strip
