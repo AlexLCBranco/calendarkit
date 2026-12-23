@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-23 — Batch I: CK-141, CK-142
+Built: CK-141 (v1.191.0) and CK-142 (v1.192.0). Batch I is complete.
+CK-141: the Spots page fills the screen with bigger text; a game's two teams are one rounded card with the Slate's time rail, without the Opp. column. Checked first: until now, sorting by a column kept a game's two teams together; now each team is its own row, in the column's order, with Opp. back.
+CK-142: the Notes page starts at the left edge: the filters in a left column that stays in view while the notes scroll, the notes in one wide column of cards with the date in the rail. With no notes, one line says what notes are and how to write one ("Show notes" on the Slate, then the box on a card).
+Choices made without asking: a count picked above the Spots table ("3+ days rest") also shows single teams with their opponent; "@" (or "N") stands before the home team in a card, as on the Slate; the Spots Key also explains the rail's chips; a game's note mark moved to the right end of its first line; the date in a note's rail has no year, as the month heading above has it.
+Checks: 1286 unit tests, types, both builds, the private-content scan and the public site's 71 browser tests pass; the gauntlet's Slate is pixel for pixel what it was. The private site's browser suite: two of its parts hit the 10-minute limit while another session's gauntlet tests used the PC; their cut-off ends were run again and pass. Three tests failed under that load (overtime marker, TV tag in a pop-up, quick hover on the map) and pass repeated alone.
+Speed check: Team List scrolling failed once and passed on the second run; page load failed both times. Page load and the map hover were then measured in turn against v1.190.0, three rounds each: each version went over the load limit once in three, both passed every hover, so it is this PC and not the change.
+`npm run lint` as it is still fails on this PC because of the 7 leftover worktrees in `.claude/worktrees`; with those left out it is clean.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches J to Z. To test by hand: whether you like the Notes page's layout, as you were not sold on either mock.
+
 ## 2026-12-23 — Batch H: CK-139, CK-140
 Built: CK-139 (v1.189.0) and CK-140 (v1.190.0). Batch H is complete.
 CK-139: on the Slate each game is a separate rounded card, the time and the series chip on a rail at the left, with bigger names, records and chips; with notes shown the rail runs the full height and the note box sits beside it, about 9% narrower than before (the spec said about 7%). The gauntlet's Slate is pixel for pixel what it was.
