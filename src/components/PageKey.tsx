@@ -144,6 +144,11 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
         [<span className="ck-spot-val ck-spot-home">Homestand 2/5</span>, 'the 2nd of 5 home games in a row'],
         [<span className="ck-spot-val ck-spot-far">{distanceText(SPOT_MILES, unit)}</span>, `from the last game’s arena (framed from ${distanceText(SPOT_MILES, unit)}); +1h: the clock changes`],
         [<span className="ck-spot-val ck-spot-edge-plus ck-spot-edge-big">+{SPOT_EDGE_DAYS} days</span>, 'more days of rest than the opponent'],
+        // the chips under a card's time (CK-141)
+        ...SERIES,
+        CUP,
+        TV,
+        NEUTRAL,
         NOTE,
       ];
     case 'league-list':

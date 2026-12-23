@@ -88,9 +88,12 @@ describe('spotRows', () => {
   });
 
   it('sorting keeps a game’s two teams together', () => {
-    expect(sortSpots(rows, 'time', false).map((p) => p.map((r) => r.tricode))).toEqual([['LAL', 'BOS'], ['MIA', 'DEN']]);
-    // most miles first: MIA's game (1,700) before LAL's (190)
-    expect(sortSpots(rows, 'miles', true).map((p) => p.map((r) => r.tricode))).toEqual([['MIA', 'DEN'], ['LAL', 'BOS']]);
-    expect(sortSpots(rows, 'rest', true)[0]!.map((r) => r.tricode)).toEqual(['LAL', 'BOS']);
+    expect(sortSpots(rows, 'time', false, true).map((p) => p.map((r) => r.tricode))).toEqual([['LAL', 'BOS'], ['MIA', 'DEN']]);
+  });
+
+  it('sorted by another column each team is on its own (CK-141), equal ones by tip-off', () => {
+    // most miles first: MIA (1,700), LAL (190), then BOS and DEN, both at home
+    expect(sortSpots(rows, 'miles', true, false).map((c) => c.map((r) => r.tricode))).toEqual([['MIA'], ['LAL'], ['BOS'], ['DEN']]);
+    expect(sortSpots(rows, 'rest', true, false)[0]!.map((r) => r.tricode)).toEqual(['BOS']);
   });
 });

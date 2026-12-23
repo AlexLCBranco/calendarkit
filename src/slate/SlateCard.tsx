@@ -256,6 +256,40 @@ export function SlateGame({ data, game, timeZone, notes, width, gameLink, odds, 
   );
 }
 
+/** A game's chips under its time: the ↗ (none in a picture), the season series, TV, the Cup / play-off tags. The Spots
+    page's cards have the same ones (CK-141). */
+export function RailChips({ data, game, url, cold }: { data: CalendarData; game: ScheduleGame; url?: string; cold?: number }) {
+  const tv = nationalTv(game);
+  return (
+    <span className="ck-slate-chips">
+      {/* The game page is this icon, not the team names; a control, so never in a copy */}
+      {url && (
+        <GameLinkIcon url={url} />
+      )}
+      {/* the public site's game button is a share icon: the cold mark sits here, by the time (CK-122) */}
+      {!PRIVATE_SITE && <ColdMark cold={cold} />}
+      <SeriesChip s={leagueSeries(data).get(game.gameId)} gameId={game.gameId} rematch={leagueRematches(data).get(game.gameId)} />
+      {tv.length > 0 && (
+        <span className="ck-slate-tv-pill" data-tip={tv.join(' · ')} aria-label={`National TV: ${tv.join(', ')}`} title={tv.join(' · ')} data-testid="tv-badge">
+          TV
+        </span>
+      )}
+      {markers(game).map((m) =>
+        m.kind === 'cup' || m.kind === 'cup-final' ? (
+          <CupLabel key={m.kind + m.short} game={game} className={`ck-tag ck-${m.kind}`} long={m.long}>
+            {slateMarkerText(m)}
+          </CupLabel>
+        ) : (
+          <span key={m.kind + m.short} className={`ck-tag ck-${m.kind}`} title={m.long} data-tip={m.long}>
+            {m.short}
+          </span>
+        ),
+      )}
+      {game.ifNecessary === 'true' && <span className="ck-tag">if nec.</span>}
+    </span>
+  );
+}
+
 /** One game as a card. */
 export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLink, notes, odds, live, copy = false, editNotes = false, cupNight = false, fates, chips, gameMenu = false, cold, markCol }: { /** CK-91: the marks column (SlateDayProps.marksColumn); the game button moves into it */ markCol?: SlateNotes; /** Feels-like °C at tip-off (CK-16), when known */ cold?: number; data: CalendarData; game: ScheduleGame; timeZone?: string; gameLink?: GameLink; notes?: SlateNotes; odds?: GameOdds; /** The game being played (CK-21): score so far, period, clock */ live?: GameLive; copy?: boolean; /** The game button (SlateDayProps.gameMenu; SlateCopy passes it only where a host shows the copy live) */ gameMenu?: boolean; /** In the copy layout, notes open for typing on a click (SlateCopy editNotes) */ editNotes?: boolean; /** The night's Cup track (cupKind; true = 1) */ cupNight?: CupTrackKind; /** IN / OUT */ fates?: Decided; /** Tonight's stakes chips */ chips?: Map<number, StakeChip[]> }) {
   const fx = leagueFatigue(data).get(game.gameId);
@@ -264,7 +298,6 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
   const ot = result && overtime(game);
   const tip = tipoff(game, timeZone);
   const tv = nationalTv(game);
-  const marks = markers(game);
   const away = teamLabel(game.awayTeam);
   const home = teamLabel(game.homeTeam);
   const url = gameLink?.(game);
@@ -290,32 +323,7 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
               <TipTime tip={tip} />
             </span>
           )}
-          <span className="ck-slate-chips">
-            {/* The game page is this icon, not the team names; a control, so never in a copy */}
-            {url && (
-              <GameLinkIcon url={url} />
-            )}
-            {/* the public site's game button is a share icon: the cold mark sits here, by the time (CK-122) */}
-            {!PRIVATE_SITE && <ColdMark cold={cold} />}
-            <SeriesChip s={leagueSeries(data).get(game.gameId)} gameId={game.gameId} rematch={leagueRematches(data).get(game.gameId)} />
-            {tv.length > 0 && (
-              <span className="ck-slate-tv-pill" data-tip={tv.join(' · ')} aria-label={`National TV: ${tv.join(', ')}`} title={tv.join(' · ')} data-testid="tv-badge">
-                TV
-              </span>
-            )}
-            {marks.map((m) =>
-              m.kind === 'cup' || m.kind === 'cup-final' ? (
-                <CupLabel key={m.kind + m.short} game={game} className={`ck-tag ck-${m.kind}`} long={m.long}>
-                  {slateMarkerText(m)}
-                </CupLabel>
-              ) : (
-                <span key={m.kind + m.short} className={`ck-tag ck-${m.kind}`} title={m.long} data-tip={m.long}>
-                  {m.short}
-                </span>
-              ),
-            )}
-            {game.ifNecessary === 'true' && <span className="ck-tag">if nec.</span>}
-          </span>
+          <RailChips data={data} game={game} url={url} cold={cold} />
           {/* a holiday or a big NBA date: a star in the strip's corner (it takes no room from the chips) */}
           <BigDayMark data={data} date={game.dateEt} />
         </div>

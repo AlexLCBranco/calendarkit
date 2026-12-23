@@ -22,15 +22,6 @@ Rules for the whole site.
 
 Slate tab.
 
-### CK-141 — Spots page: full width, a game's two rows in one card
-**In short:** The Spots page uses the whole width, and a game's two teams sit in one card with the Slate's time rail.
-**Batch:** I
-**Sites:** both
-- Each game's two rows in one card with the Slate's time rail (CK-139); the Opp. column dropped in that view.
-- Sorted by another column: single-team rows in the same rounded style, with Opp. back. How sorting behaves today was NOT checked on the live page: check it first.
-- Full width (on the owner's screen the table stops at half): the cards stretch, text and chips bigger, like the Slate cards. No second thing beside the table.
-- Tests: e2e: by game, a card holds both teams and no Opp. column; sorted by a column, rows are single teams with Opp.
-
 ### CK-142 — Notes page: filters at the left, and a line when there are no notes
 **In short:** The Notes page is left-aligned with its filters in a left column and the notes in one wide column, and an empty page says what notes are and where to write them.
 **Batch:** I

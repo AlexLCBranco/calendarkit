@@ -117,16 +117,12 @@
 .ck-note-mark[data-place='season2'] {
   right: calc(100% + 34px);
 }
-/* Spots: the game's second line has an empty time cell */
-.ck-spots-time:has(> .ck-note-mark) {
+/* Spots: the right end of the card's first line */
+.ck-spots-edge:has(> .ck-note-mark) {
   position: relative;
 }
 .ck-note-mark[data-place='spot'] {
-  right: 4px;
-}
-.ck-note-mark[data-place='spot-top'] {
-  top: 1px;
-  right: 4px;
+  right: 8px;
 }
 
 /* the pop-up squares (a stretch's days, the season series): the top-left corner (the TV tag has the top-right);
