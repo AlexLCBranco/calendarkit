@@ -52,7 +52,6 @@ for (const [name, [url, badge]] of Object.entries(PAGES))
     await page.waitForLoadState('networkidle');
     if (process.env.SHOTS) await page.screenshot({ path: `test-output/ck131-${name}.png` });
     await check(page, badge);
-    if (name === 'slate') expect(await page.locator('.ck-slate-side .ck-spot-chip').evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent))).toEqual([]);
     // a smaller laptop window
     await page.setViewportSize({ width: 1366, height: 768 });
     await check(page, badge);

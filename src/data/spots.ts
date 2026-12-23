@@ -145,6 +145,8 @@ export function milesFlag(unit: DistanceUnit): { label: string; tip: string } {
   const km = distanceText(SPOT_MILES, 'km');
   return { label: `${km.replace(' km', '+ km')} since last game`, tip: `${km} or more (${SPOT_MILES.toLocaleString('en-US')} miles) from the last game's arena (straight line)` };
 }
+/** The filters as they read in the distance unit chosen. */
+export const spotFlags = (unit: DistanceUnit) => SPOT_FLAGS.map((f) => ({ ...f, ...(f.id === 'miles' ? milesFlag(unit) : {}) }));
 
 /** A flag said in a few words for one row, for the next-7-days list: "2nd night", "4 days rest", "road trip 4/6". */
 export function flagPhrase(r: SpotRow, f: SpotFlag, unit: DistanceUnit = 'mi'): string {

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-140 — Slate page: three columns, tonight's spots as one line (v1.190.0)
+  The Spots panel at the right of the Slate and its small map are gone: the cards fill the screen in three columns (two with notes), and the night's spots are one line above them; a click on one opens the Spots page showing those teams. On both sites.
 - CK-139 — Slate page: each game its own card with a time rail (v1.189.0)
   On the Slate each game is a separate rounded card: the time and the series chip on a rail at the left, bigger names, records and chips, and the note box beside the rail. The gauntlet's Slate and copied pictures keep the tight grid. On both sites.
 

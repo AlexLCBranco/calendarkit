@@ -12,7 +12,7 @@ import { mergedChip, mergedDays, mergedTip, ordinal } from '../data/scheduleTags
 import { restLines } from '../data/rest';
 import { runName, runTip, runTipDays, runTipGames } from '../data/runs';
 import { distanceText, useDistanceUnit } from './distance';
-import { daysText, edgeText, milesFlag, SPOT_EDGE_DAYS, SPOT_FLAGS, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
+import { daysText, edgeText, SPOT_EDGE_DAYS, spotFlags, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
 import { tzLabel } from '../data/tz';
 import { slateGames } from '../slate/SlateCard';
 import { triBadge } from '../gate';
@@ -109,7 +109,7 @@ export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false
     <section className="ck-spots" aria-label="Spots: rest and travel tonight" data-day={date} data-testid="spots">
       <div className="ck-spots-tools" data-capture-exclude={copy ? undefined : 'true'}>
         <span className="ck-spots-chips" role="group" aria-label="Show only">
-          {SPOT_FLAGS.map((flag) => ({ ...flag, ...(flag.id === 'miles' ? milesFlag(unit) : {}) })).map((f) => (
+          {spotFlags(unit).map((f) => (
             <button
               key={f.id}
               type="button"

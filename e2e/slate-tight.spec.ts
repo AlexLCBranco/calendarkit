@@ -82,7 +82,6 @@ for (const size of SIZES) {
       await openSlate(page, busiest[0], true);
       const cards = await cardsOf(page);
       expect(cards).toHaveLength(busiest[1]);
-      // the Slate's width (CK-101: the cards' scroller is narrowed to the cards when the right-hand panel takes the band)
       const width = await page.locator('.ck-slate').evaluate((e) => e.getBoundingClientRect().width);
       const cols = Number(await page.locator('.ck-slate-grid').getAttribute('data-cols'));
       const w = cards[0]!.w;

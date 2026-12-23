@@ -176,91 +176,41 @@
   outline: 2px solid var(--ck-accent);
   outline-offset: 1px;
 }
-/* CK-101: a Spots chip's games outlined from the Slate's right-hand panel (never in a copy) */
-.ck-slate-card.ck-slate-spot {
-  outline: 2px solid var(--ck-accent);
-  outline-offset: -2px;
-}
-/* CK-101: the cards and the right-hand panel side by side; the panel starts at the cards' first row */
-.ck-slate-body {
+/* CK-140: the night's spots on one line above the cards, each a link to the Spots page */
+.ck-slate-spots {
   display: flex;
-  flex: 1 1 auto;
-  min-height: 0;
-  align-items: flex-start;
-}
-.ck-slate-body > .ck-slate-scroll {
-  align-self: stretch;
-}
-.ck-slate-side {
-  flex: none;
-  margin: 8px 0 0 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  overflow: hidden;
-  font-size: 12px;
-}
-.ck-slate-side-head {
-  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: 2px 0;
+  color: var(--ck-muted);
   font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 20px;
 }
-.ck-slate-side-all {
+.ck-slate-spots > .ck-slate-tools-label {
+  margin-right: 10px;
+}
+.ck-slate-spot {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ck-accent);
+  color: inherit;
   font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  cursor: pointer;
   white-space: nowrap;
+  cursor: pointer;
 }
-.ck-slate-side-all:hover,
-.ck-slate-side-all:focus-visible {
-  text-decoration: underline;
-}
-.ck-slate-side-chips {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.ck-slate-side-chips .ck-spot-chip {
-  max-width: 100%;
-  white-space: normal;
-  text-align: left;
-  line-height: 16px;
-}
-.ck-slate-side-teams {
-  margin: 2px 0 0 2px;
-  color: var(--ck-muted);
-  font-size: 11px;
-  line-height: 15px;
-  letter-spacing: 0.02em;
-}
-.ck-slate-side-key {
-  margin-top: 4px;
-  color: var(--ck-muted);
-  font-size: 11px;
-  line-height: 15px;
-}
-.ck-slate-side-key .ck-map-pin {
-  position: static;
+.ck-slate-spot + .ck-slate-spot::before {
+  content: '·';
   display: inline-block;
-  width: 9px;
-  height: 9px;
-  vertical-align: -1px;
+  width: 20px;
+  text-align: center;
+  color: var(--ck-muted);
+}
+.ck-slate-spot > b {
+  color: var(--ck-text);
+}
+.ck-slate-spot:hover,
+.ck-slate-spot:focus-visible {
+  color: var(--ck-accent);
 }
 .ck-slate-nofocus {
   margin: 0 0 8px;

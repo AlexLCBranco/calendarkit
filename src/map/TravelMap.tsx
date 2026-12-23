@@ -72,7 +72,7 @@ interface FocusPoint {
   /** The label drawn at this point: its lines and those of places merged into it (none: merged into another). */
   label?: LabelLine[];
 }
-export interface FocusLine {
+interface FocusLine {
   key: string;
   color: TeamColor;
   kind: 'prev' | 'next';
@@ -406,15 +406,11 @@ export interface TravelMapProps {
   legend: ReactNode;
   /** Shown in the panel with nothing focused. */
   idle: ReactNode;
-  /** CK-101: the map only (no panel, no legend). */
-  bare?: boolean;
-  /** CK-101: lines drawn with nothing focused (the Slate panel's back-to-back trips). */
-  dayLines?: readonly FocusLine[];
-  /** CK-115: the weather store (default: the page's; never on a bare map). */
+  /** CK-115: the weather store (default: the page's). */
   weather?: MapWeather;
 }
 
-export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots, timeZone, testId, label, legend, idle, bare = false, dayLines, weather = bare ? undefined : liveMapWeather() }: TravelMapProps) {
+export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots, timeZone, testId, label, legend, idle, weather = liveMapWeather() }: TravelMapProps) {
   const tv = useMemo(() => (focus ? gameTravel(data, focus) : undefined), [data, focus]);
   const wx = useMapWeather(weather, data, !!focus && width > 0);
   const unit = useDistanceUnit();
@@ -461,7 +457,6 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
               );
             })}
           {layout && <LegLines lines={layout.lines} />}
-          {!layout && !!dayLines?.length && <LegLines lines={dayLines} />}
           {dots?.map((d) => {
             if (!placed(d.loc)) return null;
             const hot = d.game.gameId === focusId;
@@ -536,14 +531,10 @@ export function TravelMap({ data, width, focus, pinned, zoom = true, first, dots
           </div>
         )}
       </div>
-      {!bare && (
-        <>
-          <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} idle={idle} unit={unit} wx={wx} />
-          <div className="ck-map-legend" data-testid="map-legend" style={{ height: LEGEND_H }}>
-            {legend}
-          </div>
-        </>
-      )}
+      <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} idle={idle} unit={unit} wx={wx} />
+      <div className="ck-map-legend" data-testid="map-legend" style={{ height: LEGEND_H }}>
+        {legend}
+      </div>
     </aside>
   );
 }

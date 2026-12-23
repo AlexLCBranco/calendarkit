@@ -145,10 +145,3 @@
 .ck-root .ck-fx-full.ck-fx-mirror > .ck-fx-rest-b {
   justify-self: end;
 }
-/* the wider cards leave the Slate's side panel less room: a chip on two lines keeps them inside its box */
-.ck-root .ck-slate-side .ck-spot-chip {
-  height: auto;
-  min-height: 28px;
-  padding-block: 4px;
-  line-height: 1.25;
-}

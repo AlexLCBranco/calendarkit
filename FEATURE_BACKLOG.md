@@ -22,15 +22,6 @@ Rules for the whole site.
 
 Slate tab.
 
-### CK-140 — Slate page: three columns, tonight's spots as one line
-**In short:** The Spots panel at the right of the Slate is gone, the cards fill the screen in three columns, and tonight's spots are one clickable line above them.
-**Batch:** H
-**Sites:** both
-Owner: the side panel "is ugly". Replaces his 2026-12-16 choice for that space (CK-101).
-- The side Spots panel goes; the cards widen so three columns fill the screen.
-- Tonight's spots as one line above the cards (option B of three shown), each clickable to the Spots page; there with notes hidden and with notes shown; spots with a count of 0 are left out.
-- Tests: e2e: no side panel; the spots line is there, leaves out zero counts, and a click opens Spots.
-
 ### CK-141 — Spots page: full width, a game's two rows in one card
 **In short:** The Spots page uses the whole width, and a game's two teams sit in one card with the Slate's time rail.
 **Batch:** I

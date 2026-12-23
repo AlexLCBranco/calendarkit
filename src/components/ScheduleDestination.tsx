@@ -691,7 +691,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   } else if (spots) {
     body = <SpotsView data={data} date={nearestDay(days, state.date)} tvOnly={state.tvOnly} timeZone={timeZone} gameLink={gameLink} filter={spotsFilter} onFilter={setSpotsFilter} />;
   } else if (slate) {
-    body = <SlateView focusTeam={slateFocusTeam} today={today} data={data} date={nearestDay(days, state.date)} tvOnly={state.tvOnly} timeZone={timeZone} gameLink={gameLink} width={size.width} notes={notes} odds={odds} cold={cold} hideNotes={hideNotes} onHideNotes={setHideNotes} onAllSpots={() => update({ layout: 'spots' })} />;
+    body = <SlateView focusTeam={slateFocusTeam} today={today} data={data} date={nearestDay(days, state.date)} tvOnly={state.tvOnly} timeZone={timeZone} gameLink={gameLink} width={size.width} notes={notes} odds={odds} cold={cold} hideNotes={hideNotes} onHideNotes={setHideNotes} onSpots={(flag) => (setSpotsFilter(flag), update({ layout: 'spots' }))} />;
   } else if (list && leagueSideBySide(size.width)) {
     // The map beside the list (desktop); it stays put while a busy night scrolls
     body = (

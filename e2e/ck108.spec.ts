@@ -61,11 +61,8 @@ test('Slate page, notes shown: the eyes centred under ⇄ on every card in every
   await setNotes(page, true);
   const before = await measure(page);
   expectLinedUp(before, 'Slate page');
-  // a highlighted card (a Spots click / a team's view outlines it): nothing moves
-  await page.locator('.ck-slate-card').evaluateAll((cs) => {
-    cs[1]!.classList.add('ck-slate-focus');
-    cs[2]!.classList.add('ck-slate-spot');
-  });
+  // a highlighted card (a team's view outlines it): nothing moves
+  await page.locator('.ck-slate-card').evaluateAll((cs) => cs[1]!.classList.add('ck-slate-focus'));
   expect(await measure(page)).toEqual(before);
 });
 
