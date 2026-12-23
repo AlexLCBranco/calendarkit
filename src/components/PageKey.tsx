@@ -8,7 +8,7 @@ import { cupNights, cupStageLabel } from '../data/cupSchedule';
 import type { CalendarData } from '../data/model';
 import { SPOT_EDGE_DAYS, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES } from '../data/spots';
 import { PRIVATE_SITE } from '../gate';
-import { B2BPinKey, LegendKeys } from '../map/LegendKeys';
+import { B2BPinKey, LegendKeys, PlainPinKey, STRETCH_TEXT } from '../map/LegendKeys';
 import { CupSquare } from '../slate/CupSquare';
 import { B2BBadge, NightIcon } from '../slate/Fatigue';
 import { AwayIcon, BetIcon, Eyes } from '../slate/MarksSpot';
@@ -104,7 +104,7 @@ const lettersRows: Row[] = [
   [<span className="ck-fm ck-fm-n1">BOS</span>, 'back-to-back, 1st night'],
   [<span className="ck-fm ck-fm-n2">BOS</span>, 'back-to-back, 2nd night'],
   [<span className="ck-key-plane"><PlaneIcon /></span>, 'they change cities between the two nights'],
-  [<span className="ck-fm-key-tif">BOS</span>, '3 games in 4 days'],
+  [<span className="ck-fm-key-tif">BOS</span>, STRETCH_TEXT],
 ];
 const sq = (win: boolean) => <CupSquare g={{ gameId: 'key', opponent: 'BOS', home: win, played: true, win }} tip="" />;
 const CUP_GROUPS: Row[] = [
@@ -142,7 +142,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
         [<span className="ck-spot-val ck-spot-stretch">4in6 · 3rd</span>, `4 games in 6 days, tonight the 3rd (brighter from ${SPOT_STRETCH_GAMES} games)`],
         [<span className="ck-spot-val ck-spot-road">Road trip 2/5</span>, `the 2nd of 5 away games in a row (framed from the ${SPOT_ROAD_GAME}th)`],
         [<span className="ck-spot-val ck-spot-home">Homestand 2/5</span>, 'the 2nd of 5 home games in a row'],
-        [<span className="ck-spot-val ck-spot-far">{distanceText(SPOT_MILES, unit)}</span>, `from the last game’s arena (framed from ${distanceText(SPOT_MILES, unit)}); +1h: the clock changes`],
+        [<span className="ck-spot-val ck-spot-far">{distanceText(SPOT_MILES, unit)}</span>, `from the last game’s arena (framed from ${distanceText(SPOT_MILES, unit)}); clock +1h: how the clock changes`],
         [<span className="ck-spot-val ck-spot-edge-plus ck-spot-edge-big">+{SPOT_EDGE_DAYS} days</span>, 'more days of rest than the opponent'],
         // the chips under a card's time (CK-141)
         ...SERIES,
@@ -153,7 +153,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
       ];
     case 'league-list':
     case 'league-list+map':
-      return [...listRows, [<span className="ck-fm-key-tif">BOS</span>, 'in a stretch of 3 games in 4 days'], [<b>2nd E</b>, '2nd in the East'], ...SERIES, TV, STAR, NEUTRAL, ...ownMarks];
+      return [...listRows, [<span className="ck-fm-key-tif">BOS</span>, STRETCH_TEXT], [<b>2nd E</b>, '2nd in the East'], ...SERIES, TV, STAR, NEUTRAL, ...ownMarks];
     case 'league-list-narrow':
       return [...lettersRows, ...SERIES, TV, STAR, NEUTRAL, ...ownMarks];
     case 'league-week':
@@ -211,6 +211,7 @@ export function PageKey({ id, data, today }: { id: KeyId; data: CalendarData; to
           <div className="ck-map-legend">
             {id === 'league-list+map' ? <LegendKeys a="away" b="home" /> : <LegendKeys a="this team" b="opponent" />}
             {id === 'league-list+map' && <B2BPinKey />}
+            {id === 'league-list+map' && <PlainPinKey />}
           </div>
         </div>
       )}

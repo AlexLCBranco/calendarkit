@@ -24,26 +24,6 @@ Slate tab.
 
 Schedule tab: All teams, List.
 
-### CK-146 — All teams List: the map fills the height, its key sits under it
-**In short:** The map beside the league list is as tall as the list, its key sits right under it and shows only what is on the map, and the purple underline is explained.
-**Batch:** K
-**Sites:** both
-- The map takes the full height of the list; the hover hint and the key sit right under it. Today the map stops at half height, the key is stranded far below, labels pile up in the Northeast.
-- With nothing hovered or pinned the key shows only what is on the map then: the yellow B2B dot, and the grey dot (on the map today with no key: add it). The travel-line keys (away, home, since last game, to next game, straight-line miles) appear only while a game is hovered or pinned.
-- The purple line under a tricode (the team is in a compressed stretch: 3in4, 4in6, 6in9, 7in11) stays and gets explained: an entry in the wide key (`FatigueMark.tsx`: today only the narrow legend has a "3-in-4" key), the key visible on the list page, and the hover on an underlined tricode says why.
-- The travel text under the map for a hovered game takes CK-147's fixes (colour only on the team tag, key numbers bold, labels off the markers), CK-135 and CK-137.
-- Each travel line ends in "TZ none" or "TZ +1h" today (the clock change between the two cities, `src/data/tz.ts`), explained nowhere. Owner: nothing when the clock stays the same, "clock +1h" when it moves. The Spots page uses the same label: check it there.
-- Seen once on 2026-12-20: on a first load the map's half of the page was empty for about 2 s and there in the next capture (it may have been an effect of the viewport being changed). Check that the map is there as soon as the list is.
-- Tests: e2e: with nothing hovered the key has no line entries; hovering a game adds them; a leg with no clock change has no clock text.
-
-### CK-147 — Team list map: calmer text, labels off the lines
-**In short:** Under a team's map the travel text is in the normal colour with only the key numbers bold, and the map's labels no longer sit on the lines or markers.
-**Batch:** K
-**Sites:** both
-- The travel text: the colour only on the team tag and its stripe, the text in the normal colour, only the key numbers bold (miles, days of rest). Today whole lines are saturated pink and green.
-- The labels must not sit on the lines or the markers ("Boston −1°", "DET @ BOS", "BOS already here since…" on the line and the marker; "Oklahoma City" on the dashed line).
-- Tests: unit for the label placement on a fixture where labels overlap today.
-
 Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches take so much longer to build than other batches", then "ok" to the fixes). Read in the runner's status history: calendarkit 98 min a built batch and 65 min an item; bettracker 34 and 15, footykit 14 and 14. Build these two before the looks batches below: every later batch gets shorter.
 
 ### CK-174 — Browser tests run once; the second screen size only where size matters

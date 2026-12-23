@@ -1,7 +1,7 @@
 // The maps' shared drawing pieces (League map, Team map): the outline, % positions, arcs.
 
 import { memo } from 'react';
-import { CANADA, MAP_H, MAP_W, MEXICO, STATES } from './basemap';
+import { CANADA, MAP_H, MAP_W, MEXICO, OTHERS, STATES } from './basemap';
 import { STATE_ZONE } from './zones';
 
 export const pct = (v: number, of: number) => `${(v / of) * 100}%`;
@@ -12,6 +12,7 @@ export const Basemap = memo(function Basemap() {
     <svg className="ck-map-svg" viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
       <path className="ck-map-land" d={CANADA} data-country="CA" />
       <path className="ck-map-land" d={MEXICO} data-country="MX" />
+      <path className="ck-map-land" d={OTHERS} />
       {STATES.map(([st, d]) => (
         <path key={st} className={`ck-map-state ck-tz-${STATE_ZONE[st] ?? 'none'}`} d={d} data-state={st} />
       ))}

@@ -2,7 +2,7 @@
 // the team box.
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { lazyPart } from '../lazyPart';
+import { LeagueMap, TeamMap } from '../map/parts';
 import { addDays, addMonths, hasNationalTv, isOver, monthOf, nbaToday, oppLabel, seasonMonths, teamGames, weekOf, type CalendarData } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
@@ -46,7 +46,7 @@ import { createValueStore, useValue, type ValueStore } from './valueStore';
 import { WeekPicker } from './WeekPicker';
 import { conferencePositions } from '../data/standings';
 import { PLACE_LINK_TIP, TeamLink } from '../slate/teamLink';
-import { fmtMonth, fmtRange, isCompact, LEAGUE_MAP_GAP, LEAGUE_MAP_MIN, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, type WidgetSize } from './widget';
+import { fmtMonth, fmtRange, HEAD_ROOM, isCompact, LEAGUE_MAP_GAP, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, teamMapFits, type WidgetSize } from './widget';
 
 const NO_GAMES: readonly ScheduleGame[] = [];
 /** The Slate section's pages (CK-100). */
@@ -55,12 +55,6 @@ const SLATE_PAGES: ['slate' | 'spots' | 'notes', string][] = [
   ['spots', 'Spots'],
   ['notes', 'Notes'],
 ];
-/** The League List's map, its own chunk (outline + styles), loaded after the list is on screen. */
-const LeagueMap = lazyPart(() => import('../map/LeagueMap'));
-/** The Team List's map: the selected team's road trip, beside the list on desktop. */
-const TeamMap = lazyPart(() => import('../map/TeamMap'));
-/** The Team List keeps its 1110 px column; the map comes where LEAGUE_MAP_MIN is left beside it (1920: ~706 px; 1280: none). */
-const teamMapFits = (width: number) => width >= TEAM_LIST_MAX_WIDTH + LEAGUE_MAP_GAP + LEAGUE_MAP_MIN;
 
 /**
  * Which Schedule view the state shows at this size. The shell reads it too: the root's sizing and the top bar's
@@ -701,7 +695,7 @@ export function ScheduleDestination(p: ScheduleProps) {
         <div className="ck-map-slot">
           <NextFrame>
             <Suspense fallback={null}>
-              <LeagueMap data={data} games={listDay?.games ?? NO_GAMES} room={{ width: size.width - listWidth - LEAGUE_MAP_GAP, height: size.height - 48 }} hover={mapHover} pin={mapPin} timeZone={timeZone} />
+              <LeagueMap data={data} games={listDay?.games ?? NO_GAMES} room={{ width: size.width - listWidth - LEAGUE_MAP_GAP, height: size.height - HEAD_ROOM }} hover={mapHover} pin={mapPin} timeZone={timeZone} />
             </Suspense>
           </NextFrame>
         </div>

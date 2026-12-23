@@ -48,7 +48,7 @@ test("beside the Team List at 1920, never over it; BOS's next game by default, t
   await expect(teams).toHaveCount(2);
   await expect(teams.first()).toHaveAttribute('data-team', 'BOS');
   // BOS in colour a (pink) whichever side it plays
-  expect(await teams.first().evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 122, 184)');
+  expect(await teams.first().locator('.ck-tv-tri').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 122, 184)');
   await expect(teams.first().locator('[data-leg="this"]')).toContainText(next.home ? /this [A-Z]{3} @ BOS/ : /this BOS @ [A-Z]{3}/);
   // the focused game's own dot lights its row
   await map(page).locator(`[data-map-game="${next.id}"] .ck-map-pin`).hover({ force: true });

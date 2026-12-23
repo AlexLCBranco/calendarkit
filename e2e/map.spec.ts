@@ -267,8 +267,8 @@ test('the panel: last / this / next per team in its colour; rest = the row\'s re
   await expect(last).toHaveAttribute('data-tz', '−1h');
   await expect(last).toContainText(/Sun, Nov 1 \d\d:\d\d/);
   await expect(bos.locator('[data-leg="this"]')).toContainText('this BOS @ HOU · Mon, Nov 2');
-  // the team's colour: its lines and its text in the panel
-  const [line, text] = [await map(page).locator('path[data-leg="BOS:prev"]').evaluate((e) => getComputedStyle(e).stroke), await bos.evaluate((e) => getComputedStyle(e).color)];
+  // the team's colour: its lines on the map and its name in the panel
+  const [line, text] = [await map(page).locator('path[data-leg="BOS:prev"]').evaluate((e) => getComputedStyle(e).stroke), await bos.locator('.ck-tv-tri').evaluate((e) => getComputedStyle(e).color)];
   expect(line).toBe(text);
   expect(line).toBe('rgb(255, 122, 184)'); // away: pink
   // rest days = the rest chip in the row, for every game of a day and both teams

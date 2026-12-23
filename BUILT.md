@@ -5,6 +5,10 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-147 — Team list map: calmer text, labels off the lines (v1.195.0)
+  Under a team's map (and the league's) the travel text is in the normal colour, only the team's name keeps its colour and only the miles and days of rest are bold; the map's labels stand beside the lines and dots instead of on them. On both sites.
+- CK-146 — All teams List: the map fills the height, its key sits under it (v1.195.0)
+  The map is as tall as the list with its key right under it: the two dots, the list's purple underline, and the travel lines only while a game is hovered or pinned; a clock change reads "clock +1h", none says nothing; the map comes up with the list. On both sites.
 - CK-145 — A team's place in the standings is a link to Standings (v1.194.0)
   A click on "12th E" on a list row, or on "1st in the East" beside a team's name, opens this season's Standings with that team's row highlighted in blue. On both sites.
 - CK-144 — All teams List: the selected day is a filled cell (v1.193.1)

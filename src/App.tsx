@@ -19,6 +19,7 @@ import { TEAMS, TEAM_BY_ID } from './data/teams';
 import { pageTitle } from './pageTitle';
 import { cupPageUrl } from './slate/cupLink';
 import type { CupFocus } from './data/cupPopup';
+import { preloadMap } from './map/parts';
 import { parseZoom, zoomParam, type ZoomSpan } from './data/zoom';
 import { SPOT_FLAGS, type SpotFlag } from './data/spots';
 
@@ -341,6 +342,8 @@ export function App() {
     loadCalendarData().then(setData, (e: Error) => setError(e.message));
   };
   useEffect(load, []);
+  // the map beside the list the page opens on comes with the schedule, not after it
+  useEffect(() => preloadMap(initial, size.width), []); // eslint-disable-line react-hooks/exhaustive-deps -- the page it opens on, once
 
   return (
     <div className="app" ref={appRef}>

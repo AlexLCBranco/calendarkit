@@ -30,7 +30,9 @@
 /* the zoomed part: one transform; --k (the zoom) moves with it so everything inside keeps its screen size */
 .ck-map-stage {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
   transform-origin: 0 0;
   transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1), --k 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -111,6 +113,14 @@
 .ck-map-label .ck-tc-a,
 .ck-map-label .ck-tc-b {
   color: var(--tc);
+}
+/* a day label standing away from its dot: the thin line back to it */
+.ck-map-leader {
+  position: absolute;
+  height: 1px;
+  transform-origin: 0 50%;
+  background: var(--ck-muted);
+  pointer-events: none;
 }
 .ck-map-unknown {
   position: absolute;
@@ -202,7 +212,7 @@
   color: color-mix(in srgb, var(--tc) 75%, #0d1016);
 }
 
-/* the panel under the map: the game, then one block per team in its colour */
+/* the panel under the map: the game, then one block per team; its colour is only the team's name and the stripe */
 .ck-tv-panel {
   margin-top: 8px;
   font-size: 12.5px;
@@ -238,9 +248,9 @@
   border-left: 3px solid var(--tc);
   padding-left: 7px;
   margin-top: 4px;
-  color: var(--tc);
 }
 .ck-tv-tri {
+  color: var(--tc);
   font-weight: 800;
   font-size: 14px;
 }
@@ -284,8 +294,26 @@
   white-space: nowrap;
   overflow: hidden;
 }
+/* under the League map: the hint and the map's own keys, then the list's underline on a line of its own */
+.ck-map-legend.ck-map-legend-lines {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  line-height: 19px;
+  gap: 0 12px;
+}
+.ck-map-legend-lines > .ck-map-key-list {
+  flex-basis: 100%;
+}
 .ck-map-key {
   white-space: nowrap;
+}
+.ck-map-key-list,
+.ck-map-legend-lines .ck-tv-hint {
+  white-space: normal;
+}
+.ck-map-key-list .ck-fm-key-tif {
+  font-weight: 700;
+  color: var(--ck-text);
 }
 .ck-map-key.ck-tc-a,
 .ck-map-key.ck-tc-b {
@@ -361,6 +389,10 @@
 .ck-tv-row .ck-wx,
 .ck-map-label .ck-wx {
   color: #b9c2d3;
+}
+/* in the panel only the miles and the days of rest are bold; a marked one keeps its chip */
+.ck-tv-row .ck-wx:not(.ck-wx-strong) {
+  font-weight: 400;
 }
 .ck-wx.ck-wx-strong {
   font-weight: 800;

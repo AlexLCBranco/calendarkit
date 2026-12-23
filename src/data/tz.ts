@@ -36,5 +36,8 @@ export function tzChange(a: ScheduleGame, b: ScheduleGame): number | undefined {
   return utcOffset(zy, when(b)) - utcOffset(zx, when(b));
 }
 
+/** What a page says about the clock: "clock +1h"; nothing when it doesn't move (or nobody knows). */
+export const clockText = (h: number | undefined) => (h ? `clock ${tzLabel(h)}` : '');
+
 /** "+3h", "−2h", "+0.5h", "none"; undefined → "?". */
 export const tzLabel = (h: number | undefined) => (h === undefined ? '?' : h === 0 ? 'none' : `${h > 0 ? '+' : '−'}${Math.abs(h)}h`);

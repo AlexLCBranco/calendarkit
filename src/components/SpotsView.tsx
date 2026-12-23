@@ -14,7 +14,7 @@ import { restLines } from '../data/rest';
 import { runName, runTip, runTipDays, runTipGames } from '../data/runs';
 import { distanceText, useDistanceUnit } from './distance';
 import { daysText, edgeText, SPOT_EDGE_DAYS, spotFlags, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
-import { tzLabel } from '../data/tz';
+import { clockText } from '../data/tz';
 import { RailChips, slateGames } from '../slate/SlateCard';
 import { triBadge } from '../gate';
 import { TeamLogo, TipTime } from '../slate/parts';
@@ -249,9 +249,9 @@ function SpotLine({ data, r, first, byGame, timeZone, url }: { data: CalendarDat
       </td>
       <td className="ck-spots-miles">
         {r.miles !== undefined && (
-          <span className={`ck-spot-val${r.miles >= SPOT_MILES ? ' ck-spot-far' : ''}`} data-tip={r.miles ? `${distanceText(r.miles, unit)} (straight line) from the last game's arena; clock ${tzLabel(r.tz)}` : 'Same arena as the last game'}>
+          <span className={`ck-spot-val${r.miles >= SPOT_MILES ? ' ck-spot-far' : ''}`} data-tip={r.miles ? `${distanceText(r.miles, unit)} (straight line) from the last game's arena${r.tz ? `; ${clockText(r.tz)}` : ''}` : 'Same arena as the last game'}>
             {r.miles ? distanceText(r.miles, unit) : 'same arena'}
-            {!!r.tz && <span className="ck-spots-tz"> {tzLabel(r.tz)}</span>}
+            {!!r.tz && <span className="ck-spots-tz"> {clockText(r.tz)}</span>}
           </span>
         )}
       </td>

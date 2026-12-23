@@ -25,9 +25,19 @@ export function LegendKeys({ a, b }: { a: string; b: string }) {
   );
 }
 
+/** The league map's grey dot: neither team is on a back-to-back. */
+export const PlainPinKey = () => (
+  <span className="ck-map-key" data-testid="map-key-plain">
+    <span className="ck-map-pin" aria-hidden="true" /> no B2B
+  </span>
+);
+
+/** The list's purple underline (CK-146: explained on the page, by the map's key). */
+export const STRETCH_TEXT = 'in a packed stretch: 3 games in 4 days, 4 in 6, 6 in 9 or 7 in 11';
+
 /** The league map's yellow dot. */
 export const B2BPinKey = () => (
-  <span className="ck-map-key">
+  <span className="ck-map-key" data-testid="map-key-b2b">
     <span className="ck-map-pin ck-map-key-b2b" aria-hidden="true" /> B2B
   </span>
 );

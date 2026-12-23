@@ -45,6 +45,8 @@ export function leagueZoom(width: number): number {
 /** Room beside the list for the map: LEAGUE_MAP_MIN px at least, after a LEAGUE_MAP_GAP gap. */
 export const LEAGUE_MAP_MIN = 260;
 export const LEAGUE_MAP_GAP = 24;
+/** What the pinned header (92 px on every page) and the gap under it take of the page's height: the rest is the list's, and its map's (CK-146). */
+export const HEAD_ROOM = 98;
 /** Desktop League List: left-aligned column with the map on its right, when the map gets LEAGUE_MAP_MIN; else (tablets) the centered list. */
 export const leagueSideBySide = (width: number) => width >= LEAGUE_LIST_COLUMN * leagueZoom(width) + LEAGUE_MAP_GAP + LEAGUE_MAP_MIN;
 
@@ -56,6 +58,8 @@ export const leagueSideBySide = (width: number) => width >= LEAGUE_LIST_COLUMN *
  * 2026-10-28: 1110, so the matchup slot fits an overtime marker ("MEM 188 @ MEM 188 2OT", 242.5 px; slot 214 → 244).
  */
 export const TEAM_LIST_MAX_WIDTH = 1110;
+/** The Team List keeps its 1110 px column; the map comes where LEAGUE_MAP_MIN is left beside it (1920: ~706 px; 1280: none). */
+export const teamMapFits = (width: number) => width >= TEAM_LIST_MAX_WIDTH + LEAGUE_MAP_GAP + LEAGUE_MAP_MIN;
 
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
