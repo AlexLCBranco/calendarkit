@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-23 — Batch L: CK-149
+Built: CK-149 (v1.197.0). Batch L is complete (CK-148 shipped earlier today as v1.196.0).
+CK-149: every game in a team's calendar has the small "↗" to the game's page at the end of its first line: month, 1 week, 2 weeks and zoomed days. On the public site it is the Google search.
+Why the click was awkward: the names open their teams and the "@" opens the two teams' schedules, so only the score or the gaps between led to the game, and a game not played yet had almost nothing to click.
+Choices made without asking: the matchup and its score still lead to the game too, as the click rule says. In the week and zoomed views the series chip is in the lines at the bottom of the cell, so there the "↗" follows the time and the Cup / TV tags.
+Text size: the "↗" first made the month's text 5 to 9% smaller, because the size was worked out from a cell no real game can have (a Cup Final with a series chip). It now uses a real one: of the four teams measured, the text is the same or at most 2% smaller, and unchanged in the week and zoomed views.
+Tests: new browser tests check every game cell of the Warriors' December in the four views, the click for a played and an unplayed game, and that a drag from the "↗" selects nothing.
+Checks: 1305 unit tests, lint, types, both builds, the private-content scan, the browser tests at both sizes, 71 public tests and the speed check pass. Full check 29 min.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches M to Z. To test by hand: nothing.
+
 ## 2026-12-23 — Batch L: CK-148
 Built: CK-148 (v1.196.0). Batch L is not complete: CK-149 (the "↗" in every game cell of a team's calendar) is left, not started. The session's context was summarised once, so by the batch rule it stopped after CK-148.
 CK-148: a team's list rows are one compact block: date over time in the rail, game number, the run as a small chip ("Home 4/7"), each team's chips beside its own name, then series, "↗", TV, record and streak; nothing at the far right. Days off in a row are one line ("Mon 21 – Tue 22 · 2 days off"), a holiday keeps its label on it. The list ends with its last row and has no scroll bar when it fits.
