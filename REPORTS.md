@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-23 — Batch L: CK-148
+Built: CK-148 (v1.196.0). Batch L is not complete: CK-149 (the "↗" in every game cell of a team's calendar) is left, not started. The session's context was summarised once, so by the batch rule it stopped after CK-148.
+CK-148: a team's list rows are one compact block: date over time in the rail, game number, the run as a small chip ("Home 4/7"), each team's chips beside its own name, then series, "↗", TV, record and streak; nothing at the far right. Days off in a row are one line ("Mon 21 – Tue 22 · 2 days off"), a holiday keeps its label on it. The list ends with its last row and has no scroll bar when it fits.
+Choices made without asking: with no empty space under the list, a next game near a month's end is on screen but no longer at the very top, and the same for a picked day; long TV names ("Peacock · NBC Sports Network") take two lines inside the row; a stretch of days off is split at a month's edge, and a single day reads "Thu 24 · 1 day off"; a month with a played game keeps room for scores on all its rows, so the columns stay in line; in windows too narrow for the new block the old row stays.
+Tests: a new browser test checks a season of rows at 1280 and 1900; about 20 older tests that described the old rows (next game at the top, one row per day off) were rewritten.
+Checks: 1305 unit tests, lint, types, both builds, the private-content scan, the browser tests at both sizes, 71 public tests and the speed check pass. Full check 30 min (waited 1 min for selfchat's check).
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: CK-149 of Batch L, then M to Z. To test by hand: whether you like the new row, as you said you would test it once built.
+
 ## 2026-12-23 — Batch A: CK-174, CK-175
 Built: CK-174 (v1.195.1) and CK-175 (v1.195.2). Batch A is complete. Nothing changes on screen.
 CK-174: your size (1920) runs all 680 browser tests, the 1280 size only the 236 tagged "@size" (it listed 680 before, 386 of which really ran). A test fails if a size check is written without the tag.
