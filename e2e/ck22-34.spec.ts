@@ -12,7 +12,7 @@ const nightOf = (date: string) => nightGames(date).map((g) => ({ id: g.gameId, s
 const DAY = '2026-11-02'; // 15 games, played: final scores, records, streaks, B2Bs
 const NOW = new Date('2026-11-15T15:00:00Z');
 
-test('CK-34: each card drawn alone is 509 × 78 with the same content as its card in the site’s Slate; the night’s list is in start order with exact instants', async ({ page, browser }) => {
+test('CK-34: each card drawn alone is 509 × 78 with the same content as its card in the site’s Slate; the night’s list is in start order with exact instants @size', async ({ page, browser }) => {
   const played = nightOf(DAY);
   const noOdds = (p: Page) => p.route('**/api/odds**', (r) => r.fulfill({ json: { date: DAY, games: {} } }));
 

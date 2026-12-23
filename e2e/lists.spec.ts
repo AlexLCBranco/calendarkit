@@ -86,7 +86,7 @@ const rowsWithoutLogosDiffer = (page: Page) =>
   });
 const prevDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 
-test('List | Calendar switch: both options in League and Team, four views, layout kept and in the URL', async ({ page }, info) => {
+test('List | Calendar switch: both options in League and Team, four views, layout kept and in the URL @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const cdn = collectCdn(page);
   const project = info.project.name;
@@ -169,7 +169,7 @@ const shownList = (page: Page) =>
   }));
 
 // One day on screen; only the arrows, the arrow keys, the date picker, Today and the day strip change it.
-test('league list: one day at a time, never changed by scrolling, every navigation lands on the right day', async ({ page }, info) => {
+test('league list: one day at a time, never changed by scrolling, every navigation lands on the right day @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const cdn = collectCdn(page);
   const project = info.project.name;
@@ -226,7 +226,7 @@ test('league list: one day at a time, never changed by scrolling, every navigati
 });
 
 // On a busy night the list scrolls within that day only.
-test('league list: a 15-game night scrolls within the day only', async ({ page }, info) => {
+test('league list: a 15-game night scrolls within the day only @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths');
   const width = page.viewportSize()!.width;
   await page.setViewportSize({ width, height: 640 }); // a short window, so the 15 rows can't fit
@@ -250,7 +250,7 @@ test('league list: a 15-game night scrolls within the day only', async ({ page }
 });
 
 // The list starts at the page's left edge; the right side is free for the map.
-test('league list: left-aligned at 1280 and 1920, right side free', async ({ page }, info) => {
+test('league list: left-aligned at 1280 and 1920, right side free @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths');
   await open(page, '');
   const r = await page.evaluate(() => {
@@ -266,7 +266,7 @@ test('league list: left-aligned at 1280 and 1920, right side free', async ({ pag
   expect(r.root[1] - r.right).toBeGreaterThan(260);
 });
 
-test('team list: every game in order, opens at the next game, earlier games above, markers and B2B', async ({ page }, info) => {
+test('team list: every game in order, opens at the next game, earlier games above, markers and B2B @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   await open(page, '?view=team&layout=list&team=LAL');
   const list = page.getByTestId('team-list');
@@ -350,7 +350,7 @@ test('team list: every game in order, opens at the next game, earlier games abov
   expect(errors).toEqual([]);
 });
 
-test('team list season line: game number + record + streak on the right (after a final game, going in before), final score beside the names', async ({ page }, info) => {
+test('team list season line: game number + record + streak on the right (after a final game, going in before), final score beside the names @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   await open(page, '?view=team&layout=list&team=BOS');
   const list = page.getByTestId('team-list');

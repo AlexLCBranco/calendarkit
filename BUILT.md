@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-174 — Browser tests run once; the second screen size only where size matters (v1.195.1)
+  Nothing changes on screen: at 1280 px the final check runs only the 236 browser tests that a window's size can change, not all 680.
 - CK-147 — Team list map: calmer text, labels off the lines (v1.195.0)
   Under a team's map (and the league's) the travel text is in the normal colour, only the team's name keeps its colour and only the miles and days of rest are bold; the map's labels stand beside the lines and dots instead of on them. On both sites.
 - CK-146 — All teams List: the map fills the height, its key sits under it (v1.195.0)

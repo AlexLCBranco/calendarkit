@@ -79,7 +79,7 @@ for (const date of [DAY, PLAYED]) {
   });
 }
 
-test('nothing between the cards: no background on the widget, its grid or around it', async ({ page }) => {
+test('nothing between the cards: no background on the widget, its grid or around it @size', async ({ page }) => {
   await openWidget(page, `date=${DAY}&width=1800`);
   const bg = await page.evaluate(() => {
     const w = document.querySelector('[data-testid="slate-widget"]')!;

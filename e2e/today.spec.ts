@@ -74,7 +74,7 @@ test('Team Calendar: the current month', async ({ page }) => {
   await expect(today(page)).toBeDisabled();
 });
 
-test('Team List: scrolls back to the next game not over, disabled there', async ({ page }) => {
+test('Team List: scrolls back to the next game not over, disabled there @size', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=BOS');
   const list = '[data-testid="team-list"]';
   expect(Math.abs(await offsetInList(page, list, '[data-next]'))).toBeLessThan(1);

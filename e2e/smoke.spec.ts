@@ -18,7 +18,7 @@ const weekView = (project: string) => project === 'desktop' || project === 'desk
 
 const shot = (page: Page, name: string, project: string) => page.screenshot({ path: `e2e/screenshots/${project}-${name}.png`, fullPage: true });
 
-test('league view and team view render without console errors', async ({ page }, info) => {
+test('league view and team view render without console errors @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   await page.clock.setFixedTime(new Date('2026-11-15T15:00:00Z')); // a night with games (the real clock may land on a day without any)
   await page.goto('/calendar/');
@@ -53,7 +53,7 @@ test('league view and team view render without console errors', async ({ page },
   expect(errors).toEqual([]);
 });
 
-test('league week view: every game listed with local logos, no broken images, no sideways scroll', async ({ page }, info) => {
+test('league week view: every game listed with local logos, no broken images, no sideways scroll @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const cdn: string[] = [];
   page.on('request', (r) => r.url().includes('cdn.nba.com') && cdn.push(r.url()));
@@ -216,7 +216,7 @@ test('live: /calendar/api/odds answers (200 for a day, 400 without a date)', asy
 
 // CK-120: the private site wears a small "PRIVATE" mark in the header's corner, on every page, covering nothing; its
 // name is CalendarKit. (This build is private only with the private key: CI's secret, the owner's .env.local.)
-test('the private site: CalendarKit, with the PRIVATE mark in the header corner', async ({ page }) => {
+test('the private site: CalendarKit, with the PRIVATE mark in the header corner @size', async ({ page }) => {
   await page.goto('/calendar/');
   await expect(page).toHaveTitle(/— CalendarKit$/);
   await expect(page.getByTestId('app-name')).toHaveText('CalendarKit');

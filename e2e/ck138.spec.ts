@@ -15,7 +15,7 @@ for (const [name, search] of [
   ['team calendar', '?view=team&layout=calendar&team=BOS'],
   ['Standings', '?view=standings'],
 ] as const)
-  test(`${name}: the picker's cells`, async ({ page }) => {
+  test(`${name}: the picker's cells @size`, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-22T15:00:00Z'));
     await page.goto(`/calendar/${search}`);
     await page.getByTestId('date-pick').click();

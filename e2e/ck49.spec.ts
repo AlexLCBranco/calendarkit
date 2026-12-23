@@ -18,7 +18,7 @@ const rows = (page: Page) =>
     }),
   );
 
-test('a week of nights: every row one line, the same height; TV games show a short pill; ↗ and the series chip in the rail', async ({ page }) => {
+test('a week of nights: every row one line, the same height; TV games show a short pill; ↗ and the series chip in the rail @size', async ({ page }) => {
   let tvRows = 0;
   for (let d = 9; d <= 15; d++) {
     const date = `2026-11-${String(d).padStart(2, '0')}`;
@@ -52,7 +52,7 @@ test('hovering the TV pill names the networks in full', async ({ page }) => {
   expect(await pill.evaluate((p) => [getComputedStyle(p).color, getComputedStyle(p).borderTopColor])).toEqual(['rgb(63, 182, 139)', 'rgb(63, 182, 139)']);
 });
 
-test("a row's hover copy button covers neither ↗ nor the map (v1.104.1 put it over the map's edge at 1920)", async ({ page }) => {
+test("a row's hover copy button covers neither ↗ nor the map (v1.104.1 put it over the map's edge at 1920) @size", async ({ page }) => {
   await page.goto(`${APP}?view=league&layout=list&date=2026-11-02`);
   await expect(page.locator('[data-testid="league-map"] .ck-map-svg')).toBeVisible();
   const card = page.locator('[data-testid="league-list"] .ck-card').first();

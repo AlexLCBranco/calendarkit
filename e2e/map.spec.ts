@@ -42,7 +42,7 @@ const feedDay = (page: Page, date: string) =>
 
 test.beforeEach(({}, info) => test.skip(!desktop(info.project.name) && !info.title.startsWith('no map on'), 'desktop widths'));
 
-test('placement: right of the list, inside the window, never over list content; stays put while a busy night scrolls', async ({ page }, info) => {
+test('placement: right of the list, inside the window, never over list content; stays put while a busy night scrolls @size', async ({ page }, info) => {
   await open(page, '2026-11-02');
   await expect(map(page).locator('.ck-map-svg')).toBeVisible();
   const r = await page.evaluate(() => {
@@ -73,7 +73,7 @@ test('placement: right of the list, inside the window, never over list content; 
   expect(await map(page).boundingBox()).toEqual(before);
 });
 
-test('one dot per game, at the feed\'s arena (inside its state), labeled AWAY @ HOME (+ city) where it fits; yellow = a back-to-back', async ({ page }) => {
+test('one dot per game, at the feed\'s arena (inside its state), labeled AWAY @ HOME (+ city) where it fits; yellow = a back-to-back @size', async ({ page }) => {
   for (const date of ['2026-11-02', '2026-11-15', '2027-01-07']) {
     await open(page, date);
     await expect(map(page).locator('.ck-map-svg')).toBeVisible();
@@ -155,7 +155,7 @@ test('every game in the served season resolves to a place on the map, an edge ma
   console.log(`[map] ${feed.length} games, ${feed.filter(([n]) => !n).length} without an arena in the feed`);
 });
 
-test('the map is in no copy: the view copy and a day are the list only', async ({ page, context }) => {
+test('the map is in no copy: the view copy and a day are the list only @size', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page, '2026-11-02');
   await expect(map(page)).toHaveAttribute('data-capture-exclude', 'true');
@@ -295,7 +295,7 @@ test('the panel: last / this / next per team in its colour; rest = the row\'s re
   await expect(page.getByTestId('map-panel').locator('[data-leg="prev"]').first()).toHaveText('last none (season opener)');
 });
 
-test('click pins: stays while the pointer moves onto the map; another row shows for a moment; unpin by clicking again, Esc, empty map, another day', async ({ page }) => {
+test('click pins: stays while the pointer moves onto the map; another row shows for a moment; unpin by clicking again, Esc, empty map, another day @size', async ({ page }) => {
   await open(page, '2026-11-02');
   await expect(map(page).locator('.ck-map-svg')).toBeVisible();
   const ids = await page.getByTestId('league-list').locator('.ck-card[data-game-id]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.gameId!));
@@ -357,7 +357,7 @@ test('click pins: stays while the pointer moves onto the map; another row shows 
   await expect(page.locator('style[data-map-pin]')).toHaveText('');
 });
 
-test('zoom to fit: every place of the focused game\'s legs and every label inside the map box; nothing focused = the whole map; TOR @ DET zooms in', async ({ page }) => {
+test('zoom to fit: every place of the focused game\'s legs and every label inside the map box; nothing focused = the whole map; TOR @ DET zooms in @size', async ({ page }) => {
   for (const date of ['2026-11-02', '2026-11-15', '2027-01-07']) {
     await open(page, date);
     await expect(map(page).locator('.ck-map-svg')).toBeVisible();
@@ -389,7 +389,7 @@ test('zoom to fit: every place of the focused game\'s legs and every label insid
   expect(k).toBeGreaterThan(1);
 });
 
-test('nothing focused, busy days: no two labels overlap, none covers a dot, all inside the map', async ({ page }) => {
+test('nothing focused, busy days: no two labels overlap, none covers a dot, all inside the map @size', async ({ page }) => {
   for (const date of ['2026-11-02', '2026-11-15', '2026-12-26', '2027-01-07']) {
     await open(page, date);
     await expect(map(page).locator('.ck-map-svg')).toBeVisible();
@@ -407,7 +407,7 @@ test('nothing focused, busy days: no two labels overlap, none covers a dot, all 
   }
 });
 
-test('hover rows quickly: no long task (the travel view is worked out once per game)', async ({ page }, info) => {
+test('hover rows quickly: no long task (the travel view is worked out once per game) @size', async ({ page }, info) => {
   await open(page, '2026-11-02');
   await expect(map(page).locator('.ck-map-svg')).toBeVisible();
   await page.evaluate(() => {
@@ -467,7 +467,7 @@ test('hover feels instant: pointer → highlight painted, row → dot and dot �
   expect(med(dotTimes)).toBeLessThan(50);
 });
 
-test('hover a dot: its row lit (scrolled into view on a busy night); rows never move; the highlight never in a copy', async ({ page }) => {
+test('hover a dot: its row lit (scrolled into view on a busy night); rows never move; the highlight never in a copy @size', async ({ page }) => {
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 640 }); // the 15 rows don't fit
   await open(page, '2026-11-02');
   await expect(map(page).locator('.ck-map-svg')).toBeVisible();

@@ -68,7 +68,7 @@ test('every team × every month: the rows are exactly that month’s games (+ re
   expect(checked).toBeGreaterThan(30 * 6);
 });
 
-test('opens on the month of the next game, that game at the top; the top bar stays one row at 1920', async ({ page }, info) => {
+test('opens on the month of the next game, that game at the top; the top bar stays one row at 1920 @size', async ({ page }, info) => {
   const compact = info.project.name === 'phone';
   await open(page, 'LAL');
   const snap = await snapshot(page);
@@ -115,7 +115,7 @@ test.describe('desktop and tablet: picker, Today (no day strip)', () => {
     await expect(page.getByTestId('today')).toBeDisabled();
   });
 
-  test('scrolling stays inside the month: the bottom shows the month’s last row, never the next month’s', async ({ page }) => {
+  test('scrolling stays inside the month: the bottom shows the month’s last row, never the next month’s @size', async ({ page }) => {
     await open(page, 'BOS');
     const list = page.getByTestId('team-list');
     await list.hover();
@@ -133,7 +133,7 @@ test.describe('desktop and tablet: picker, Today (no day strip)', () => {
     expect(await page.getByTestId('team-list').evaluate((l) => l.scrollTop)).toBe(0);
   });
 
-  test('month change: click → next frame (printed), guarded', async ({ page }, info) => {
+  test('month change: click → next frame (printed), guarded @size', async ({ page }, info) => {
     await open(page, 'LAL');
     // across the Nov → Dec edge and back, with the bar's ‹ › (previous / next month, CK-96): November's last row at the top
     await page.getByTestId('team-list').evaluate((l) => (l.scrollTop = l.scrollHeight));

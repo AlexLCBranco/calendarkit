@@ -11,7 +11,7 @@ test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info
 
 const NOW = new Date('2026-11-06T15:00:00Z'); // Fri Nov 6: a Cup night (9 group games)
 
-test('Cup night: the squares, the record; same card height; 2 columns at 1920; links; nothing cut off', async ({ page }, info) => {
+test('Cup night: the squares, the record; same card height; 2 columns at 1920; links; nothing cut off @size', async ({ page }, info) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.clock.setFixedTime(NOW);
   // the card height on a night without Cup games (Nov 7), to compare

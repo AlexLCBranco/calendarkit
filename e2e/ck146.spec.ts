@@ -80,7 +80,7 @@ test('the map is there as soon as the list is', async ({ page }) => {
   expect(mapAsked).toBeLessThan(scheduleSent);
 });
 
-test('Spots: a leg across time zones says "clock +1h", in words', async ({ page }) => {
+test('Spots: a leg across time zones says "clock +1h", in words @size', async ({ page }) => {
   await page.clock.setFixedTime(new Date(`${DAY}T15:00:00Z`));
   await page.goto(`/calendar/?view=league&layout=spots&date=${DAY}`);
   const tz = page.locator('.ck-spots-tz');

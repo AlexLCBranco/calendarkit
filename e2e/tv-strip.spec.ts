@@ -24,7 +24,7 @@ async function stripWithTv(page: Page) {
 }
 
 for (const hideScores of [false, true]) {
-  test(`a stretch pop-up marks its national TV games${hideScores ? ' (results hidden by the host)' : ''}`, async ({ page }) => {
+  test(`a stretch pop-up marks its national TV games${hideScores ? ' (results hidden by the host)' : ''} @size`, async ({ page }) => {
     await page.clock.setFixedTime(NOW);
     await page.goto('/calendar/?view=team&layout=list&team=LAL');
     await page.waitForFunction(() => !!document.querySelector('[data-game-id]'));

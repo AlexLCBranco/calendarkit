@@ -31,7 +31,7 @@ async function open(page: Page, search: string) {
   await page.waitForFunction(() => [...document.images].every((i) => i.complete) && !!document.querySelector('[data-game-id]'));
 }
 
-test('League List: compact strip, fixed week on a click, ‹ › weeks', async ({ page }, info) => {
+test('League List: compact strip, fixed week on a click, ‹ › weeks @size', async ({ page }, info) => {
   await open(page, '?view=league&layout=list&date=2026-11-17');
   const strip = page.getByTestId('week-strip');
   const h = (await strip.boundingBox())!.height;
@@ -48,7 +48,7 @@ test('League List: compact strip, fixed week on a click, ‹ › weeks', async (
   expect(await dates()).not.toEqual(week);
 });
 
-test('Team List: no day strip; the title follows the wheel, rows untouched; picker and Today still move it', async ({ page }, info) => {
+test('Team List: no day strip; the title follows the wheel, rows untouched; picker and Today still move it @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths');
   await open(page, '?view=team&layout=list&team=LAL');
   const list = page.getByTestId('team-list');

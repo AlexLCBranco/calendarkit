@@ -80,7 +80,7 @@ const xmasTeam = teamOn(XMAS);
 
 for (const n of [2, 14])
   for (const layout of ['calendar', 'list'] as const)
-    test(`Christmas, ${n} days (${layout}): the label clears the "since…" line and costs no text size`, async ({ page }) => {
+    test(`Christmas, ${n} days (${layout}): the label clears the "since…" line and costs no text size @size`, async ({ page }) => {
       test.skip(!xmasTeam, 'no game on 25 Dec in the data');
       const without = await zoom(page, xmasTeam!, addDays(XMAS, 1 - n), XMAS, layout, true);
       await expect(page.locator(`[data-testid="zoom-cell"][data-date="${XMAS}"] [data-testid="big-day"]`)).toBeHidden();
@@ -93,7 +93,7 @@ for (const n of [2, 14])
     });
 
 for (const layout of ['calendar', 'list'] as const)
-  test(`every big-day label of the season (${layout}): clear of its box's lines, no smaller text`, async ({ page }) => {
+  test(`every big-day label of the season (${layout}): clear of its box's lines, no smaller text @size`, async ({ page }) => {
     test.setTimeout(300_000);
     const days = [...bigDays(data).keys()].filter((d) => teamOn(d)).sort();
     expect(days.length).toBeGreaterThan(5);

@@ -58,7 +58,7 @@ const geometry = (page: Page, lineSel: string) =>
 for (const [name, search] of [
   ['week view, 1 week', '?view=league&layout=calendar&date=2027-01-03'],
 ] as const) {
-  test(`${name}: marks take no width, plane clear of "@" / TV / tricodes, colours, tooltip, legend`, async ({ page }, info) => {
+  test(`${name}: marks take no width, plane clear of "@" / TV / tricodes, colours, tooltip, legend @size`, async ({ page }, info) => {
     await open(page, search);
     const r = await geometry(page, '.ck-month-game');
     console.log(`[league-fatigue] ${info.project.name} ${name}: ${r.marks} marks, line widths ${r.widths.join(', ')}`);

@@ -26,20 +26,6 @@ Schedule tab: All teams, List.
 
 Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches take so much longer to build than other batches", then "ok" to the fixes). Read in the runner's status history: calendarkit 98 min a built batch and 65 min an item; bettracker 34 and 15, footykit 14 and 14. Build these two before the looks batches below: every later batch gets shorter.
 
-### CK-174 — Browser tests run once; the second screen size only where size matters
-**In short:** Nothing changes on screen: the final check before a push runs each browser test once instead of twice, so a batch finishes sooner.
-**Batch:** A
-**Why:** see the lines above. Read in the code (Claude chat): `playwright.config.ts` runs every test of `e2e/` in two projects, `desktop` (1280 x 900) and `desktop-xl`, so about 520 tests are over 1,000 runs, two at a time, in the four groups of `scripts/e2e-all.ts`. The owner always uses a full-size window (about 1900 x 870).
-**What:**
-- `desktop-xl` (the owner's size) keeps the whole suite.
-- `desktop` (1280 x 900) runs only the tests where the size can change the result: anything that reads a size, a position, a scroll bar, a wrapped line, "fits the screen", or compares pixels. Mark them in one way only (a `@size` tag in the test's title, and the project picks by it), so a new test is in or out by its name. When in doubt a test is in.
-- Go through every spec once and tag. The report says how many tests each size runs now, and names anything that only ever failed at 1280 in the past (search REPORTS.md) so it is surely tagged.
-- `scripts/e2e-all.ts` GROUPS and the CI workflow that mirrors it follow (fewer or smaller groups). The parked tablet and phone projects, the speed check and `e2e/public/` are not touched.
-- CLAUDE.md says the rule in two lines, so later items tag their size tests.
-**Not in this item:** deleting or rewriting any test.
-**Tests:** a unit or script check that fails when a spec with a size word in an expectation (`boundingBox`, `scrollWidth`, `toHaveScreenshot`, `viewport`) has no `@size` test; the full check passes at both sizes.
-**Estimate:** build ~45–60 min · suite as today (the last long one)
-
 ### CK-175 — The full check is one command with a time limit that fits it
 **In short:** Nothing changes on screen: the final check stops being cut off at 10 minutes and started again in pieces.
 **Batch:** A

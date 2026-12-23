@@ -64,7 +64,7 @@ function checkEyes(m: Awaited<ReturnType<typeof measure>>[number], where: string
   }
 }
 
-test('site Slate: the faint eyes are 24px, just above the note box; the cards keep their heights', async ({ page }) => {
+test('site Slate: the faint eyes are 24px, just above the note box; the cards keep their heights @size', async ({ page }) => {
   await page.goto(`${APP}?view=league&layout=slate&date=2026-11-15`);
   await expect(page.getByTestId('slate')).toBeVisible();
   await setNotes(page, true);
@@ -74,7 +74,7 @@ test('site Slate: the faint eyes are 24px, just above the note box; the cards ke
   expect(ms.map((m) => m.card.b - m.card.t)).toEqual(await heightsWithout(page));
 });
 
-test('site Slate with marks set: eyes 24px above the note, the other marks beside them, clear of the corner', async ({ page }) => {
+test('site Slate with marks set: eyes 24px above the note, the other marks beside them, clear of the corner @size', async ({ page }) => {
   await page.goto(`${APP}?view=league&layout=slate&date=2026-11-15`);
   await expect(page.getByTestId('slate')).toBeVisible();
   await setNotes(page, true);
@@ -108,7 +108,7 @@ test('kit live copy (the whiteboard): the same place and size; three marks fit t
   expect(after.map((m) => m.card)).toEqual(before.map((m) => m.card));
 });
 
-test('copied image: the set eyes are 24px, just above the note box, and clear of the odds', async ({ page }) => {
+test('copied image: the set eyes are 24px, just above the note box, and clear of the odds @size', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.route('**/api/odds**', (r) => r.fulfill({ json: { date: '2026-11-15', games: {} } }));
   await page.goto(`${APP}?view=league&layout=slate&date=2026-11-15`);

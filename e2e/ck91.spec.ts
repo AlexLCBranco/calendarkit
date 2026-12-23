@@ -23,7 +23,7 @@ test.describe('Slate, notes hidden', () => {
     await setNotes(page, false);
   });
 
-  test('every card: the column with the game button on top and the eyes under it; one size on every card', async ({ page }, info) => {
+  test('every card: the column with the game button on top and the eyes under it; one size on every card @size', async ({ page }, info) => {
     const n = await cards(page).count();
     await expect(page.locator('[data-testid="slate"] [data-testid="mark-col"]')).toHaveCount(n);
     expect(new Set((await sizes(page)).map(String)).size, 'every card one size').toBe(1);
@@ -42,7 +42,7 @@ test.describe('Slate, notes hidden', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
-  test('the eyes open the marks menu; a mark sticks after a reload; stay away / one bet show on the top line', async ({ page }) => {
+  test('the eyes open the marks menu; a mark sticks after a reload; stay away / one bet show on the top line @size', async ({ page }) => {
     const card = cards(page).nth(1);
     const id = await card.getAttribute('data-game-id');
     const before = await sizes(page);
@@ -77,7 +77,7 @@ test.describe('Slate, notes hidden', () => {
   });
 });
 
-test('the kit Slate (the whiteboard widget) has no column', async ({ page }, info) => {
+test('the kit Slate (the whiteboard widget) has no column @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only');
   await page.clock.setFixedTime(NOW);
   await page.goto(`${APP}slate.html?date=2026-11-16&notes=0`);
@@ -106,7 +106,7 @@ const bosGames = (page: Page) =>
       .map((g) => ({ id: g.gameId, date: g.gameDateEst.slice(0, 10) }));
   });
 
-test('a watch mark shows on the team calendar (month, 2 weeks, 1 week, zoom), the Team List and the League List', async ({ page }, info) => {
+test('a watch mark shows on the team calendar (month, 2 weeks, 1 week, zoom), the Team List and the League List @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only: the week views and zoom');
   await page.clock.setFixedTime(NOW);
   await page.goto('/calendar/?view=team&layout=calendar&team=BOS&date=2026-11-12');

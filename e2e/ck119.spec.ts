@@ -53,7 +53,7 @@ for (const [where, url, extra] of [
   ['the Slate part', `${APP}slate.html?date=${DATE}&notes=0`, 0],
   ['the live copy', `${APP}slate.html?date=${DATE}&copy=1&menu=1&notes=0`, undefined],
 ] as const)
-  test(`${where}: the arrow, no "⋯", a 22 × 20 box covering nothing, the card's size as before; it opens the links`, async ({ page }) => {
+  test(`${where}: the arrow, no "⋯", a 22 × 20 box covering nothing, the card's size as before; it opens the links @size`, async ({ page }) => {
     await open(page, url);
     expect(await buttons(page).count()).toBe(await cards(page).count());
     await expect(page.getByText('⋯')).toHaveCount(0);
@@ -79,7 +79,7 @@ for (const [where, url, extra] of [
     await expect(page.getByTestId('game-links-popup').locator('.ck-game-links a')).toHaveCount(4);
   });
 
-test('notes shown: the button in the away row, covering nothing, also on a Cup night and a night with late tip-offs', async ({ page }) => {
+test('notes shown: the button in the away row, covering nothing, also on a Cup night and a night with late tip-offs @size', async ({ page }) => {
   for (const date of [DATE, '2026-11-27', '2026-12-25']) {
     await open(page, `${APP}?view=league&layout=slate&date=${date}`);
     await setNotes(page, true);
@@ -91,7 +91,7 @@ test('notes shown: the button in the away row, covering nothing, also on a Cup n
   }
 });
 
-test('with stay away and one bet beside it, the button still covers nothing', async ({ page }) => {
+test('with stay away and one bet beside it, the button still covers nothing @size', async ({ page }) => {
   await open(page, `${APP}?view=league&layout=slate&date=${DATE}`);
   const card = cards(page).first();
   await card.getByTestId('marks-spot').click();
@@ -105,7 +105,7 @@ test('with stay away and one bet beside it, the button still covers nothing', as
   expect(b!.x).toBeGreaterThanOrEqual(odds!.x + odds!.width);
 });
 
-test('a cold game: "❄" in the same box', async ({ page }) => {
+test('a cold game: "❄" in the same box @size', async ({ page }) => {
   await page.route('https://api.open-meteo.com/**', async (route) => {
     const n = new URL(route.request().url()).searchParams.get('latitude')!.split(',').length;
     const hours = Array.from({ length: 72 }, (_, i) => new Date(Date.parse(`${DATE}T00:00:00Z`) + i * 3_600_000).toISOString().slice(0, 16));
@@ -124,7 +124,7 @@ test('a cold game: "❄" in the same box', async ({ page }) => {
   expect(await sizes(page)).toEqual(cold);
 });
 
-test('a count before the arrow widens the box to the left; nothing else moves', async ({ page }) => {
+test('a count before the arrow widens the box to the left; nothing else moves @size', async ({ page }) => {
   await open(page, `${APP}slate.html?date=${DATE}&copy=1&menu=1&notes=0`);
   const others = () => page.locator('.ck-slate-card, .ck-slate-card *:not(.ck-game-menu, .ck-game-menu *)').evaluateAll((es) => es.map((e) => JSON.stringify(e.getBoundingClientRect())));
   const [before, was] = [await others(), (await buttons(page).first().boundingBox())!];

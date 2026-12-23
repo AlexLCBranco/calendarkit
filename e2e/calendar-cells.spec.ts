@@ -8,7 +8,7 @@ const NOW = new Date('2026-11-15T15:00:00Z');
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
-test('Team Calendar: merged "4in6 · 2nd" chip and "TV" pill with full-text tooltips; Team List unchanged', async ({ page }, info) => {
+test('Team Calendar: merged "4in6 · 2nd" chip and "TV" pill with full-text tooltips; Team List unchanged @size', async ({ page }, info) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/calendar/?view=team&layout=calendar&team=LAL');
   await expect(page.locator('.ck-team-grid[data-scale]')).toBeVisible();

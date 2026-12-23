@@ -53,7 +53,7 @@ async function pair(page: Page, apart: number) {
   throw new Error(`no two games ${apart} days apart`);
 }
 
-test('select games 9 days apart: the zoom view shows those days; Back lands on the List', async ({ page }) => {
+test('select games 9 days apart: the zoom view shows those days; Back lands on the List @size', async ({ page }) => {
   await teamList(page);
   const [from, to] = await pair(page, 9);
   await pick(page, from);
@@ -82,7 +82,7 @@ test('select games 9 days apart: the zoom view shows those days; Back lands on t
   await expect(page).toHaveURL(/layout=list/);
 });
 
-test('Back without a reload: the List keeps its scroll place', async ({ page }) => {
+test('Back without a reload: the List keeps its scroll place @size', async ({ page }) => {
   await teamList(page);
   const [from, to] = await pair(page, 9);
   await pick(page, to);
@@ -108,7 +108,7 @@ test('Back without a reload: the List keeps its scroll place', async ({ page }) 
     .toBe(before.date);
 });
 
-test('a 20-day selection greys the button', async ({ page }) => {
+test('a 20-day selection greys the button @size', async ({ page }) => {
   await teamList(page);
   const [from, to] = await pair(page, 19);
   await pick(page, from);

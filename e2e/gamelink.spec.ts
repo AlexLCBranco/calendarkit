@@ -100,7 +100,7 @@ for (const [name, search, hostSel] of [
   ['week view', '?view=league&layout=calendar&date=2026-11-16', '.ck-month-game'],
 ] as const) {
   const icon = name.endsWith('List');
-  test(`${name}: ${icon ? 'a "↗" icon' : 'the matchup'} is the link — new tab on click, middle-click, ctrl-click and Enter; its hover look`, async ({ page, context, browser }) => {
+  test(`${name}: ${icon ? 'a "↗" icon' : 'the matchup'} is the link — new tab on click, middle-click, ctrl-click and Enter; its hover look @size`, async ({ page, context, browser }) => {
     await open(page, context, search);
     const host = page.locator(hostSel).first();
     await host.scrollIntoViewIfNeeded();
@@ -208,7 +208,7 @@ async function drag(page: Page, context: BrowserContext, from: Locator, to: { x:
   return opened;
 }
 
-test('a drag that starts on a team link of a List row selects games and opens nothing (a click is not a drag)', async ({ page, context }) => {
+test('a drag that starts on a team link of a List row selects games and opens nothing (a click is not a drag) @size', async ({ page, context }) => {
   await open(page, context, '?view=team&layout=list&team=LAL');
   // the list opens at the next game (earlier rows are above, under the top bar); start a few rows lower, clear of the
   // band near the list's top edge where a drag auto-scrolls: from the 4th row's opponent (a team link; The
@@ -222,7 +222,7 @@ test('a drag that starts on a team link of a List row selects games and opens no
   await expect(page.getByTestId('team-list')).toBeVisible(); // no team switch either
 });
 
-test('a drag that starts on a week line (the matchup game link) selects games and opens nothing', async ({ page, context }) => {
+test('a drag that starts on a week line (the matchup game link) selects games and opens nothing @size', async ({ page, context }) => {
   await open(page, context, '?view=league&layout=calendar&date=2026-11-16');
   const lines = page.locator('.ck-month-game:has(a[data-testid="game-link"])');
   const from = lines.nth(1).locator('a[data-testid="game-link"] .ck-at').first();
@@ -233,7 +233,7 @@ test('a drag that starts on a week line (the matchup game link) selects games an
   expect(page.url()).not.toContain('hoopsjunkie');
 });
 
-test('a press on a List row\'s "↗" starts no box (a control, like the Slate\'s)', async ({ page, context }) => {
+test('a press on a List row\'s "↗" starts no box (a control, like the Slate\'s) @size', async ({ page, context }) => {
   await open(page, context, '?view=team&layout=list&team=LAL');
   const rows = page.locator('[data-testid="team-list"] .ck-card[data-next], [data-testid="team-list"] .ck-card[data-next] ~ .ck-card');
   const c = (await rows.nth(5).boundingBox())!;

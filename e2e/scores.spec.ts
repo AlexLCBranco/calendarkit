@@ -49,7 +49,7 @@ test('League List: every final game shows "AWAY a @ h HOME", winner bold', async
 });
 
 {
-  test('week view: score in its own slot (fits), logos kept, no TV pill, "@" column straight', async ({ page }, info) => {
+  test('week view: score in its own slot (fits), logos kept, no TV pill, "@" column straight @size', async ({ page }, info) => {
     await open(page, '?view=league&layout=calendar&date=2026-10-20');
     const all = (await finals(page)).filter((g) => g.date >= '2026-10-20' && g.date <= '2026-10-26') // Oct 20–26 on show (CK-59);
     expect(all.length).toBeGreaterThan(10);
@@ -90,7 +90,7 @@ test('League List: every final game shows "AWAY a @ h HOME", winner bold', async
   });
 }
 
-test('Team Calendar: every team with a final game, every final cell; scale printed', async ({ page }, info) => {
+test('Team Calendar: every team with a final game, every final cell; scale printed @size', async ({ page }, info) => {
   test.setTimeout(240_000); // every final game of the season, twice: 45 s alone on Dec 19, and it grows each night
   await open(page, '?view=team&layout=calendar&team=BOS');
   const all = await finals(page);
@@ -123,7 +123,7 @@ test('Team Calendar: every team with a final game, every final cell; scale print
 // Overtime: "OT" / "2OT" after the final score, in the snapshot's own "Final/OT" games. The marker
 // must not change any width budget: League List and Team List rows stay one line, the Team List matchup (worst case
 // written in: widest tricodes, 3-digit scores, "3OT") stays inside its fixed slot, week-view lines keep their width.
-test('overtime marker: League List, Team List (worst case in its slot), week view', async ({ page }, info) => {
+test('overtime marker: League List, Team List (worst case in its slot), week view @size', async ({ page }, info) => {
   await open(page, '?view=league&layout=list');
   const ots = (await finals(page)).filter((g) => g.ot);
   expect(ots.length, 'the snapshot has overtime games').toBeGreaterThan(0);

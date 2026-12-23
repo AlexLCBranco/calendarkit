@@ -11,7 +11,7 @@ async function openWeek(page: Page, date = '2026-12-18') {
   await page.waitForFunction(() => [...document.images].every((i) => i.complete));
 }
 
-test('CK-117: Dec 18–24, only B2B and 3in4 on the lines; the rest in the hover; the legend has no other mark', async ({ page }, info) => {
+test('CK-117: Dec 18–24, only B2B and 3in4 on the lines; the rest in the hover; the legend has no other mark @size', async ({ page }, info) => {
   await openWeek(page);
   const week = page.locator('.ck-week-view');
   await expect(week.locator('[role="gridcell"]').first()).toHaveAttribute('data-date', '2026-12-18');

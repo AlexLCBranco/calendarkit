@@ -48,7 +48,7 @@ test('December 2026 (BOS): the four boxes next door show their days and games, d
   for (const d of NEXT_DOOR) for (const o of await cell(page, d).locator('.ck-copy-hover').evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity))) expect(o, d).toBe('0');
 });
 
-test('the page and the month boxes keep their size (against the last build)', async ({ page }) => {
+test('the page and the month boxes keep their size (against the last build) @size', async ({ page }) => {
   test.setTimeout(240_000); // the first run builds BEFORE
   ref ??= await serveRef(BEFORE);
   const measure = () =>

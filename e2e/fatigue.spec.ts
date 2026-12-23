@@ -17,7 +17,7 @@ async function open(page: Page, search: string) {
 
 const TRICODES = ['ATL', 'BKN', 'BOS', 'CHA', 'CHI', 'CLE', 'DAL', 'DEN', 'DET', 'GSW', 'HOU', 'IND', 'LAC', 'LAL', 'MEM', 'MIA', 'MIL', 'MIN', 'NOP', 'NYK', 'OKC', 'ORL', 'PHI', 'PHX', 'POR', 'SAC', 'SAS', 'TOR', 'UTA', 'WAS'];
 
-test('fatigue columns: all 30 teams, fixed x, left-aligned, one line, nothing clipped', async ({ page }, info) => {
+test('fatigue columns: all 30 teams, fixed x, left-aligned, one line, nothing clipped @size', async ({ page }, info) => {
   test.setTimeout(240_000);
   const xs = { self: new Set<number>(), oppCol: new Set<number>(), tags: new Set<number>(), teamCol: new Set<number>(), logo1: new Set<string>(), vsat: new Set<string>(), oppRight: new Set<string>(), logo2: new Set<string>() };
   const bad: string[] = [];
@@ -114,7 +114,7 @@ test('fatigue columns: all 30 teams, fixed x, left-aligned, one line, nothing cl
   expect(sideways).toBeLessThanOrEqual(0);
 });
 
-test('fatigue tooltips on hover and focus (round 5: on the Fatigue components): details line by line, opponent too', async ({ page }) => {
+test('fatigue tooltips on hover and focus (round 5: on the Fatigue components): details line by line, opponent too @size', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=BOS');
   const tip = page.getByTestId('tooltip');
   const own = page.locator('[data-testid="fatigue-team"] [data-testid="fatigue"][data-tif][data-night]').first();

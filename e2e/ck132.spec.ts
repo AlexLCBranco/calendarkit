@@ -30,7 +30,7 @@ const WITH_KEY: Record<string, [string, RegExp]> = {
 };
 const WITHOUT_KEY = { notes: '?view=league&layout=notes', 'past season': '?view=standings&season=2016', 'cup history': '?view=cup&cup=history' };
 
-test('Options and Key say what they are; the Key opens the key of the page that is open', async ({ page }) => {
+test('Options and Key say what they are; the Key opens the key of the page that is open @size', async ({ page }) => {
   test.setTimeout(120_000);
   const pop = page.getByTestId('key-button-pop');
   for (const [name, [search, line]] of Object.entries(WITH_KEY)) {
@@ -76,7 +76,7 @@ test('All teams List: the Key holds the chips of the rows, drawn the same', asyn
   await expect(pop.locator('.ck-key-row', { has: page.locator('.ck-bigday-mark') })).toContainText('a game on a big day, such as Christmas');
 });
 
-test('the bottom line: time zone and data time at its left, the version at its right end, over nothing', async ({ page }) => {
+test('the bottom line: time zone and data time at its left, the version at its right end, over nothing @size', async ({ page }) => {
   await open(page, `?view=league&layout=list&date=${DAY}`);
   const foot = page.getByTestId('site-footer');
   await expect(foot.getByTestId('tz-note')).toHaveText('Times in your time zone (America/Sao_Paulo)');

@@ -19,7 +19,7 @@ async function highlights(page: Page, team: string) {
   expect(await bg(`[data-testid="standings-table"] tbody tr:not([aria-current]) > td`)).not.toBe('rgba(78, 161, 255, 0.16)');
 }
 
-test('a click on a list row’s place opens Standings with the team highlighted; back returns, forward brings it back', async ({ page }) => {
+test('a click on a list row’s place opens Standings with the team highlighted; back returns, forward brings it back @size', async ({ page }) => {
   await page.goto(`${APP}?view=league&layout=list&date=2026-12-10`);
   const row = page.locator('[data-testid="league-list"] .ck-card').nth(1);
   let last = '';
@@ -54,7 +54,7 @@ test('the place beside a team’s name does the same: its List, its Calendar', a
   await highlights(page, 'LAL');
 });
 
-test('its address opens the same page, and it is this season’s full tables whatever was left open', async ({ page }) => {
+test('its address opens the same page, and it is this season’s full tables whatever was left open @size', async ({ page }) => {
   await page.goto(`${APP}?view=standings&team=MIA`);
   await highlights(page, 'MIA');
   await page.getByTestId('race-toggle').click();

@@ -44,7 +44,7 @@ const PAGES: [string, string, string][] = [
   ['standings-2015-16', '?view=standings&season=2016', '[data-testid="nba-history"]'],
 ];
 
-test('every main page: the header is there, the same height, and still at the top after scrolling; screenshot for the report', async ({ page }, info) => {
+test('every main page: the header is there, the same height, and still at the top after scrolling; screenshot for the report @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const heights: number[] = [];
   for (const [name, search, sel] of PAGES) {
@@ -141,7 +141,7 @@ test('every section, team, part and How option navigates; the address round-trip
   expect(errors).toEqual([]);
 });
 
-test('no layout shift on load and after navigating', async ({ page }) => {
+test('no layout shift on load and after navigating @size', async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { __cls: number }).__cls = 0;
     new PerformanceObserver((l) => {

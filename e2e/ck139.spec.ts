@@ -45,7 +45,7 @@ const measure = (page: Page) =>
   );
 
 for (const notes of [false, true])
-  test(`separate rounded cards, the time and the series chip on a full-height rail, bigger text (notes ${notes ? 'shown' : 'hidden'})`, async ({ page }) => {
+  test(`separate rounded cards, the time and the series chip on a full-height rail, bigger text (notes ${notes ? 'shown' : 'hidden'}) @size`, async ({ page }) => {
     await open(page, DAY, notes);
     const cards = await measure(page);
     expect(cards).toHaveLength(15);
@@ -88,7 +88,7 @@ test("the owner's screen (1900 × 870): two columns with notes, the busiest nigh
   expect(await page.getByTestId('slate').evaluate((s) => [s.scrollHeight - s.clientHeight, s.scrollWidth - s.clientWidth])).toEqual([0, 0]);
 });
 
-test('the columns leave every card the width its parts need, with room for a scrollbar', () => {
+test('the columns leave every card the width its parts need, with room for a scrollbar @size', () => {
   for (const cup of [0, 1, 2, 3] as const)
     for (const notes of [false, true])
       for (let w = 960; w <= 2600; w += 7) {

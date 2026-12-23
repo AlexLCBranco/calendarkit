@@ -57,7 +57,7 @@ async function openSlate(page: Page, date?: string) {
 }
 const cards = (page: Page) => page.locator('[data-testid="slate"] .ck-slate-card');
 
-test('streak after the record on every card, as of that night; columns line up across cards', async ({ page }) => {
+test('streak after the record on every card, as of that night; columns line up across cards @size', async ({ page }) => {
   await openSlate(page);
   const snap = await snapshot(page);
   // nights with results behind them: every day of the season so far with a final game, plus today and the next night
@@ -164,7 +164,7 @@ async function tabOpenedBy(browser: Browser, act: () => Promise<unknown>): Promi
   return url;
 }
 
-test('the link is a "↗" after the time: tooltip, no underline (brightens), click / middle / ctrl open the game page; names are no link; never in a copy', async ({ page, context, browser }, info) => {
+test('the link is a "↗" after the time: tooltip, no underline (brightens), click / middle / ctrl open the game page; names are no link; never in a copy @size', async ({ page, context, browser }, info) => {
   await context.route('https://hoopsjunkie.io/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
   // a night not played yet in the served snapshot (a played night's final scores are links too): never a fixed date,
   // the daily snapshot plays them out

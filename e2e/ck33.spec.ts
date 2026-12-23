@@ -155,7 +155,7 @@ const PAGES: [string, string][] = [
   ['Standings, a past season', '?view=standings&season=2016'],
 ];
 for (const [name, search] of PAGES) {
-  test(`${name}: the controls are in the header's second row, on one line`, async ({ page }) => {
+  test(`${name}: the controls are in the header's second row, on one line @size`, async ({ page }) => {
     await open(page, search);
     await page.waitForTimeout(400);
     const h = await header(page);

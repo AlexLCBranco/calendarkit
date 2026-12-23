@@ -13,7 +13,7 @@ async function open(page: Page, span = '') {
 }
 const pageOverflow = (page: Page) => page.evaluate(() => document.scrollingElement!.scrollHeight - document.scrollingElement!.clientHeight);
 
-test('GSW December: the Nov 29 box shows G2/4, its hover opens the series popup, no page scroll', async ({ page }) => {
+test('GSW December: the Nov 29 box shows G2/4, its hover opens the series popup, no page scroll @size', async ({ page }) => {
   await open(page);
   const cell = page.locator('.ck-team-grid [data-date="2026-11-29"]');
   const chip = cell.getByTestId('series-chip');
@@ -39,7 +39,7 @@ test('GSW December: the Nov 29 box shows G2/4, its hover opens the series popup,
 });
 
 for (const span of ['1w', '2w'])
-  test(`GSW ${span}: every game shows its series chip, no page scroll`, async ({ page }) => {
+  test(`GSW ${span}: every game shows its series chip, no page scroll @size`, async ({ page }) => {
     await open(page, `&span=${span}`);
     const games = await page.locator('.ck-team-grid [data-game-id]').count();
     expect(games).toBeGreaterThan(0);

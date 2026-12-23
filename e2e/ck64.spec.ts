@@ -100,7 +100,7 @@ test('All teams and the team box are one control; Injuries and the team place on
   expect(look.color).toBe('rgb(78, 161, 255)');
 });
 
-test('1280 wide: the row still fits, its controls overlap nothing', async ({ page }, info) => {
+test('1280 wide: the row still fits, its controls overlap nothing @size', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'at 1280');
   for (const [name, search] of PAGES) {
     await open(page, search);

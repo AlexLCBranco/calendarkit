@@ -56,7 +56,7 @@ const rowsOnPage = (page: Page) =>
 const nextOffset = (page: Page) =>
   page.getByTestId('team-list').evaluate((el) => el.querySelector('[data-next]')!.getBoundingClientRect().top - el.getBoundingClientRect().top);
 
-test('show rest days: on by default, order and dates vs snapshot, half-height rows, nothing clipped, next game', async ({ page }, info) => {
+test('show rest days: on by default, order and dates vs snapshot, half-height rows, nothing clipped, next game @size', async ({ page }, info) => {
   await open(page, '?view=team&layout=list&team=BOS');
   const toggle = page.getByLabel('Show rest days');
   await expect(toggle).toBeChecked();

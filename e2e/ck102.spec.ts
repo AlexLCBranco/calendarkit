@@ -7,7 +7,7 @@ import { expect, test } from './fixtures';
 const desktop = (p: string) => p === 'desktop' || p === 'desktop-xl';
 test.beforeEach(({}, info) => test.skip(!desktop(info.project.name), 'the League map: desktop widths'));
 
-test('WAS @ BOS: one "already here" label, 394 mi → 634 km, time zones named', async ({ page }, info) => {
+test('WAS @ BOS: one "already here" label, 394 mi → 634 km, time zones named @size', async ({ page }, info) => {
   await page.clock.setFixedTime(new Date('2026-12-16T15:00:00Z'));
   await page.goto('/calendar/?view=league&layout=list&date=2026-12-16');
   const map = page.getByTestId('league-map');

@@ -21,7 +21,7 @@ const card = (page: Page, i: number) => page.locator('[data-testid="slate"] .ck-
 const spot = (page: Page, i: number) => card(page, i).getByTestId('marks-spot');
 const heights = (page: Page) => page.locator('[data-testid="slate"] .ck-slate-card').evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect().height));
 
-test('both marks set, replace and clear; the hover says what they mean; a part beside the planned one only', async ({ page }) => {
+test('both marks set, replace and clear; the hover says what they mean; a part beside the planned one only @size', async ({ page }) => {
   await spot(page, 0).click();
   const menu = page.getByTestId('marks-menu');
   expect(await menu.evaluate((m) => m.getBoundingClientRect().width)).toBe(236);
@@ -49,7 +49,7 @@ test('both marks set, replace and clear; the hover says what they mean; a part b
   await expect(spot(page, 0)).not.toHaveAttribute('data-marks');
 });
 
-test('half-closed eyes differ from the other four states at the card size; the cards keep their heights', async ({ page }) => {
+test('half-closed eyes differ from the other four states at the card size; the cards keep their heights @size', async ({ page }) => {
   const before = await heights(page);
   // the six states stored on the first six cards (the menu path is the test above)
   const ids = await page.locator('[data-testid="slate"] .ck-slate-card').evaluateAll((cs, n) => cs.slice(0, n).map((c) => c.getAttribute('data-game-id')!), STATES.length);

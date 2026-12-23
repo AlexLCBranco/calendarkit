@@ -27,7 +27,7 @@ const feedDates = (page: Page, tri: string) =>
   }, tri);
 
 for (const span of [1, 2] as const) {
-  test(`team calendar ${span} week(s): every week of the season for BOS, LAL, ORL — nothing clipped, no page scroll`, async ({ page }, info) => {
+  test(`team calendar ${span} week(s): every week of the season for BOS, LAL, ORL — nothing clipped, no page scroll @size`, async ({ page }, info) => {
     test.setTimeout(240_000);
     const scales = new Set<number>();
     for (const tri of ['BOS', 'LAL', 'ORL']) {

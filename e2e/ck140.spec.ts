@@ -22,7 +22,7 @@ async function countsOf(page: Page) {
   return page.locator('[data-testid^="spot-chip-"]').evaluateAll((bs) => Object.fromEntries(bs.map((b) => [b.getAttribute('data-testid')!.replace('spot-chip-', ''), Number(b.getAttribute('data-count'))])));
 }
 
-test('no side panel; the spots line above the cards with the Spots page\'s counts, zeros left out, notes hidden and shown', async ({ page }) => {
+test('no side panel; the spots line above the cards with the Spots page\'s counts, zeros left out, notes hidden and shown @size', async ({ page }) => {
   const counts = await countsOf(page);
   const want = Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0));
   expect(Object.keys(want).length).toBeGreaterThan(0);

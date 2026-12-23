@@ -14,7 +14,7 @@ const metaTime = async (page: Page) => {
 const expected = (iso: string) =>
   `Data updated ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Sao_Paulo' }).format(Date.parse(iso))}, ${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(Date.parse(iso))}`;
 
-test('stamp in the viewer\'s zone on the bottom line, muted while fresh; orange with a strip after 36 h', async ({ page }) => {
+test('stamp in the viewer\'s zone on the bottom line, muted while fresh; orange with a strip after 36 h @size', async ({ page }) => {
   const time = await metaTime(page);
   await page.clock.setFixedTime(Date.parse(time) + 2 * H);
   await page.goto('/calendar/');

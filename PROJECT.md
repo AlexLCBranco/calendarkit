@@ -270,8 +270,8 @@ measurement; open it only when a question needs the backstory.
   CK-124: every public build scans its files (`scripts/scan-public.ts`, `scripts/public-blocklist.ts`) and fails on a hit.
 - **Unit**: `npm test` (Vitest, jsdom; `*.tz.test.*` run under America/New_York and America/Sao_Paulo).
 - **Lint**: `npm run lint` (ESLint flat config, typescript-eslint + react-hooks).
-- **E2E**: `npm run e2e:all` — builds once, serves on a free port, runs the desktop groups (desktop-xl and desktop,
-  each halved by test), merges the reports. `npx playwright test --project=desktop-xl` for one project. Specs import
+- **E2E**: `npm run e2e:all` — builds once, serves on a free port, runs the groups (desktop-xl halved by test;
+  desktop, 1280 px, only the tests tagged `@size` in their title: CK-174, guard `tests/size-tags.test.ts`), merges the reports. `npx playwright test --project=desktop-xl` for one project. Specs import
   `test` from `./fixtures` (it hands a URL's `date=` to the app's test hook), except `open-today.spec.ts`.
   Parked narrow projects: `E2E_NARROW=1 npx playwright test --project=tablet --project=phone`.
 - **Test tiers.** Every view is either *settled* or *in flux*:
@@ -289,8 +289,8 @@ measurement; open it only when a question needs the backstory.
 - **Perf guard**: `npm run perf` (alone on the machine; compares main-thread time against a reference build run in the
   same session, `scripts/perf-ref.ts`; frame baselines per OS in `e2e/perf-baseline.json`).
 - **Live**: `npm run e2e:live -- https://gauntlet-home.vercel.app` (move, smoke, version against the deployed site).
-- **CI** (`.github/workflows/ci.yml`, on `main` and `claude/**`): `unit` (version check, lint, tests, build), `e2e` ×4
-  (desktop-xl ½ ½, desktop ½ ½), `perf`, and on `main` pushes `live` (waits for the deploy, then live e2e + data
+- **CI** (`.github/workflows/ci.yml`, on `main` and `claude/**`): `unit` (version check, lint, tests, build), `e2e` ×3
+  (desktop-xl ½ ½, desktop), `perf`, and on `main` pushes `live` (waits for the deploy, then live e2e + data
   freshness).
 - **Deploy**: push to `main` → Vercel project `calendarkit` (calendarkit-brown.vercel.app), served to users at
   **https://gauntlet-home.vercel.app/calendar/** through the gauntlet's rewrite (one origin with the whiteboard, so

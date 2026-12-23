@@ -125,7 +125,7 @@ test('the map is in no copy: the view copy is the Team List only', async ({ page
   expect(w).toBeLessThan(1110 + 100);
 });
 
-test('no team map at 1280 and below: the Team List keeps its width', async ({ page }, info) => {
+test('no team map at 1280 and below: the Team List keeps its width @size', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop-xl', 'narrower widths');
   await open(page, 'BOS');
   await page.waitForTimeout(300);

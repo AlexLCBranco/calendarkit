@@ -76,7 +76,7 @@ function expectInside({ pop }: Awaited<ReturnType<typeof open>>) {
 }
 
 for (const p of POPUPS) {
-  test(`${p.name}: --slate-pop-scale 0.5 draws it half as wide, next to its element; none leaves it as it was`, async ({ page }) => {
+  test(`${p.name}: --slate-pop-scale 0.5 draws it half as wide, next to its element; none leaves it as it was @size`, async ({ page }) => {
     await load(page, p.url);
     const plain = await open(page, p, 'first');
     expect(plain.pop.transform).toBe('none');
@@ -94,7 +94,7 @@ for (const p of POPUPS) {
     expect(back.pop.width).toBeCloseTo(plain.pop.width, 0);
   });
 
-  test(`${p.name}: scaled, near the window's right edge it stays fully visible`, async ({ page }) => {
+  test(`${p.name}: scaled, near the window's right edge it stays fully visible @size`, async ({ page }) => {
     await load(page, p.url);
     for (const s of ['0.5', '1.5']) {
       await setScale(page, s);
@@ -105,7 +105,7 @@ for (const p of POPUPS) {
   });
 }
 
-test('the property set on a parent reaches the popup; a bad value counts as none', async ({ page }) => {
+test('the property set on a parent reaches the popup; a bad value counts as none @size', async ({ page }) => {
   await load(page, PART);
   await page.evaluate(() => document.body.style.setProperty('--slate-pop-scale', '0.5'));
   const half = await open(page, POPUPS[2], 'first');

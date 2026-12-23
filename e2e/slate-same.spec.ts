@@ -129,7 +129,7 @@ const diff = (page: Page, a: string, b: string) =>
   );
 
 for (const variant of ['notes', 'empty', 'hidden'] as Variant[]) {
-  test(`The Slate widget and the site's copies = v${REF.version}, pixel for pixel (${variant === 'notes' ? 'with notes' : variant === 'empty' ? 'no notes' : 'Hide all notes'})`, async ({ browser }, info) => {
+  test(`The Slate widget and the site's copies = v${REF.version}, pixel for pixel (${variant === 'notes' ? 'with notes' : variant === 'empty' ? 'no notes' : 'Hide all notes'}) @size`, async ({ browser }, info) => {
     test.setTimeout(300_000);
     const viewport = info.project.use.viewport!;
     for (const n of SIZES) {

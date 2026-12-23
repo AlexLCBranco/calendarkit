@@ -38,6 +38,11 @@ Vercel project, in GitHub Actions secrets and in the owner's untracked `.env.loc
   (CK-124). Take the private thing out; only a word that must appear gets an exact text in `allow`. A new private
   source, link or name goes on the list.
 
+## Browser tests: the @size tag (CK-174)
+
+The owner's size (`desktop-xl`, 1920) runs every browser test; 1280 px (`desktop`) runs only the tests with `@size` in their title.
+A test that reads a size, a position, a scroll bar, a wrapped line or pixels gets `@size` at the end of its title; when in doubt, tag it.
+
 ## Feature backlog, built list and ideas (owner's standing workflow, updated 2026-11-15)
 
 Three lists, never mixed:

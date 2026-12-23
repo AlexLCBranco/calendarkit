@@ -18,7 +18,7 @@ async function openSlate(page: Page) {
 }
 const card = (page: Page, i: number) => page.locator('[data-testid="slate"] .ck-slate-card').nth(i);
 
-test('every note box is 3 lines, empty or not: a short and a long note give the same card height; a long note scrolls inside and is saved whole', async ({ page }) => {
+test('every note box is 3 lines, empty or not: a short and a long note give the same card height; a long note scrolls inside and is saved whole @size', async ({ page }) => {
   await openSlate(page);
   const c = card(page, 0);
   const t = c.getByTestId('note-text');

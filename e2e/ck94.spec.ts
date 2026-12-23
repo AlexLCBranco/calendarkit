@@ -30,7 +30,7 @@ async function open(page: Page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-test('WAS | BOS: the "@" in one column per side, scores or not; away @ home, no "vs"; own team underlined', async ({ page }) => {
+test('WAS | BOS: the "@" in one column per side, scores or not; away @ home, no "vs"; own team underlined @size', async ({ page }) => {
   await open(page);
   for (const side of ['away', 'home']) {
     const rows = await page.locator(`.ck-mlist-${side} .ck-mlist-game .ck-card`).evaluateAll((cs) =>
@@ -68,7 +68,7 @@ test('WAS | BOS: the "@" in one column per side, scores or not; away @ home, no 
   expect(await page.getByTestId('matchup-lists').innerText()).not.toMatch(/\bvs\b/);
 });
 
-test('WAS | BOS: road-trip / homestand labels inside their rows, over nothing; "Rest" centred; no page scroll', async ({ page }) => {
+test('WAS | BOS: road-trip / homestand labels inside their rows, over nothing; "Rest" centred; no page scroll @size', async ({ page }) => {
   await open(page);
   const labels = await page.locator('.ck-mlists .ck-card').evaluateAll((cs) =>
     cs.flatMap((c) => {

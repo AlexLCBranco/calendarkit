@@ -83,7 +83,7 @@ const imagePixels = (page: Page, png: string, ratio: number, points: { x: number
 test.describe('Standings view', () => {
   test.beforeEach(({}, info) => test.skip(!desktop(info.project.name), 'desktop only'));
 
-  test('West and East side by side: every W / L from the snapshot, seeds in order, lines after 6 and 10 in both', async ({ page }) => {
+  test('West and East side by side: every W / L from the snapshot, seeds in order, lines after 6 and 10 in both @size', async ({ page }) => {
     const want = await (await page.goto(`${APP}?view=standings`), snapshotRecords(page));
     await expect(page.getByTestId('standings-table')).toHaveCount(2);
     for (const conf of CONFS) {
@@ -193,7 +193,7 @@ test.describe('Standings view', () => {
   });
 
   for (const set of ['main', 'schedule'] as const)
-    test(`copy as image (${SET_LABEL[set]}): both conferences in the current set, every row and both lines in each`, async ({ page }) => {
+    test(`copy as image (${SET_LABEL[set]}): both conferences in the current set, every row and both lines in each @size`, async ({ page }) => {
       mkdirSync(OUT, { recursive: true });
       await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
       await openStandings(page, set);

@@ -68,7 +68,7 @@ const cases = [
 ];
 
 for (const k of cases) {
-  test(`${k.name}: Shift + click selects like a box`, async ({ page, context }) => {
+  test(`${k.name}: Shift + click selects like a box @size`, async ({ page, context }) => {
     test.setTimeout(120_000);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await open(page, k.search);
@@ -125,7 +125,7 @@ for (const k of cases) {
   });
 }
 
-test('the Slate: Shift + click on three cards shows "3 games selected"', async ({ page }) => {
+test('the Slate: Shift + click on three cards shows "3 games selected" @size', async ({ page }) => {
   await open(page, '?view=league&layout=slate&date=2026-11-15');
   const games = await shown(page, '.ck-slate-card[data-game-id]');
   for (const g of games.slice(0, 3)) await shiftClick(page, g);

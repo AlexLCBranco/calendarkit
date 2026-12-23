@@ -30,7 +30,7 @@ const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getI
 /** Waits until the debounced save has written. */
 const saved = (page: Page, id: string, want: Record<string, string>) => expect.poll(async () => (await stored(page))[id]).toMatchObject(want);
 
-test('layout: from the left edge, two columns at 1920 and one at 1280; the note box under the team rows, from the time rail to the card\'s right side', async ({ page }, info) => {
+test('layout: from the left edge, two columns at 1920 and one at 1280; the note box under the team rows, from the time rail to the card\'s right side @size', async ({ page }, info) => {
   await openSlate(page);
   const r = await page.evaluate(() => {
     const grid = document.querySelector<HTMLElement>('.ck-slate-grid')!;
@@ -59,7 +59,7 @@ test('layout: from the left edge, two columns at 1920 and one at 1280; the note 
   }
 });
 
-test('the space label and ⇄: in the card\'s top-right corner beside the odds, outside the note box, small and visible', async ({ page }) => {
+test('the space label and ⇄: in the card\'s top-right corner beside the odds, outside the note box, small and visible @size', async ({ page }) => {
   await openSlate(page);
   const r = await cards(page).evaluateAll((cs) =>
     cs.map((c) => {
@@ -215,7 +215,7 @@ test('two tabs: typing and switching in one shows up in the other; the typing ta
   await other.close();
 });
 
-test('the wheel over a note: scrolls the page until the note is clicked into; then the note; after leaving it, the page again', async ({ page }) => {
+test('the wheel over a note: scrolls the page until the note is clicked into; then the note; after leaving it, the page again @size', async ({ page }) => {
   // a 15-game night, so the Slate scrolls (900 px tall: the tight grid, CK-7, made the night ~100 px shorter)
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 900 });
   await openSlate(page);
@@ -263,7 +263,7 @@ test('the wheel over a note: scrolls the page until the note is clicked into; th
   expect(await noteTop()).toBe(n0);
 });
 
-test('notes hidden: compact cards — the team rows, no room left where the notes were', async ({ page }) => {
+test('notes hidden: compact cards — the team rows, no room left where the notes were @size', async ({ page }) => {
   await openSlate(page);
   await card(page, 0).getByTestId('note-text').fill('Some note');
   await setNotes(page, false);
@@ -281,7 +281,7 @@ test('notes hidden: compact cards — the team rows, no room left where the note
   }
 });
 
-test('export → clear → import: the same notes and slots; merge rule; a malformed file is refused, storage untouched', async ({ page }, info) => {
+test('export → clear → import: the same notes and slots; merge rule; a malformed file is refused, storage untouched @size', async ({ page }, info) => {
   await openSlate(page);
   const ids = await cards(page).evaluateAll((cs) => cs.slice(0, 2).map((c) => c.getAttribute('data-game-id')!));
   await card(page, 0).getByTestId('note-text').fill('A pre');

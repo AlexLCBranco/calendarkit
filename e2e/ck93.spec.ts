@@ -24,7 +24,7 @@ const layout = (page: Page) =>
   );
 const scrollbars = (page: Page) => page.evaluate(() => ({ v: Math.max(0, document.scrollingElement!.scrollHeight - document.scrollingElement!.clientHeight), h: Math.max(0, document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth) }));
 
-test('1 week: the zoomed days\' cells, content down to the lower third, rest days with their place and the trip, no scrollbars', async ({ page }) => {
+test('1 week: the zoomed days\' cells, content down to the lower third, rest days with their place and the trip, no scrollbars @size', async ({ page }) => {
   await open(page, '1w');
   const cells = await layout(page);
   expect(cells.map((c) => c.date)).toEqual(['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19']);
@@ -51,7 +51,7 @@ test('1 week: the zoomed days\' cells, content down to the lower third, rest day
   if (test.info().project.name === 'desktop-xl') await page.locator('.ck-team-grid').screenshot({ path: 'test-output/ck93/gsw-1w.png' });
 });
 
-test('2 weeks: the same cells on both rows, today\'s outline kept, the trip home on a day off, no scrollbars', async ({ page }) => {
+test('2 weeks: the same cells on both rows, today\'s outline kept, the trip home on a day off, no scrollbars @size', async ({ page }) => {
   await open(page, '2w');
   const cells = await layout(page);
   expect(cells).toHaveLength(14);

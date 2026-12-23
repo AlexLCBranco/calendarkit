@@ -184,7 +184,7 @@ test.describe('Cup schedule', () => {
   });
 
   for (const data of ['real', 'full Cup'] as const)
-    test(`By group (${data} data): each panel = its group's 10 games in date order, dates / teams / results right; the knockout column`, async ({ page }) => {
+    test(`By group (${data} data): each panel = its group's 10 games in date order, dates / teams / results right; the knockout column @size`, async ({ page }) => {
       if (data === 'full Cup') await fullCup(page);
       await openSchedule(page);
       const s = await snapshot(page);
@@ -223,7 +223,7 @@ test.describe('Cup schedule', () => {
       expect(await rowIds(page.getByTestId('cup-league'))).not.toContain(EXTRA_ID);
     });
 
-  test('By date: the strip = the Cup and knockout nights, all as dates; every night = its Cup games grouped by group, pills beside the teams, no game twice', async ({ page }) => {
+  test('By date: the strip = the Cup and knockout nights, all as dates; every night = its Cup games grouped by group, pills beside the teams, no game twice @size', async ({ page }) => {
     await fullCup(page);
     await openSchedule(page, 'date');
     const s = await snapshot(page);
@@ -324,7 +324,7 @@ test.describe('Cup schedule', () => {
     }
   });
 
-  test('the tooltip: each team’s group game number and the season series, no chip on the row', async ({ page }) => {
+  test('the tooltip: each team’s group game number and the season series, no chip on the row @size', async ({ page }) => {
     await openSchedule(page);
     const s = await snapshot(page);
     const count: Record<string, number> = {};

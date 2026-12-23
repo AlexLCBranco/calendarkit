@@ -20,7 +20,7 @@ const firstRow = (page: Page) =>
 const yOf = (page: Page, date: string) => page.locator(`.ck-daylist > [data-row-date="${date}"]`).evaluate((e) => e.getBoundingClientRect().top);
 const months = (page: Page) => page.locator('[data-testid="team-list"] [data-row-date]').evaluateAll((rs) => [...new Set(rs.map((r) => r.getAttribute('data-row-date')!.slice(0, 7)))]);
 
-test('load earlier / more: the row on screen stays where it was; one month per click; the map still follows', async ({ page }) => {
+test('load earlier / more: the row on screen stays where it was; one month per click; the map still follows @size', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto(`${APP}?view=team&layout=list&team=BOS`);
   await expect(page.getByTestId('team-list')).toBeVisible();

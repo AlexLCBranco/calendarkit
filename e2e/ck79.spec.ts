@@ -40,7 +40,7 @@ async function zoomTen(page: Page) {
   return monthCell;
 }
 
-test('10 days of BOS: two rows of 5 big cells, no page scroll, each game with the opponent record and series game', async ({ page }) => {
+test('10 days of BOS: two rows of 5 big cells, no page scroll, each game with the opponent record and series game @size', async ({ page }) => {
   const monthCell = await zoomTen(page);
   const view = page.getByTestId('zoom-view');
   await expect(view).toHaveAttribute('data-from', '2026-12-10');

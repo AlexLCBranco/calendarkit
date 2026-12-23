@@ -4,7 +4,7 @@ import { expect, test } from './fixtures';
 
 const WHY = 'Christmas Eve: the NBA plays no games tonight, everybody is at home';
 
-test('CK-118: the empty Thu 24 column of the Dec 18–24 week says "Christmas Eve"; the header counts to Christmas', async ({ page }, info) => {
+test('CK-118: the empty Thu 24 column of the Dec 18–24 week says "Christmas Eve"; the header counts to Christmas @size', async ({ page }, info) => {
   await page.clock.setFixedTime(new Date('2026-12-18T15:00:00Z'));
   await page.goto('/calendar/?view=league&layout=calendar&date=2026-12-18');
   const cell = page.locator('.ck-week-view [data-date="2026-12-24"]');

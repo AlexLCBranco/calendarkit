@@ -74,7 +74,7 @@ const words = (page: Page, i: number) =>
     return out;
   });
 
-test('colour two words: only they change; saved on click-away; a reload keeps them', async ({ page }) => {
+test('colour two words: only they change; saved on click-away; a reload keeps them @size', async ({ page }) => {
   await openSlate(page);
   const id = (await card(page, 0).getAttribute('data-game-id'))!;
   await field(page, 0).click();
@@ -174,7 +174,7 @@ test('an old plain note opens unchanged; each space keeps its own styled text', 
   expect(n.pre).toBe(old.pre);
 });
 
-test('copy as image shows the colours', async ({ page }) => {
+test('copy as image shows the colours @size', async ({ page }) => {
   await openSlate(page);
   await field(page, 0).click();
   await page.keyboard.type('GREEN words here');

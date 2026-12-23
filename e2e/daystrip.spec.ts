@@ -6,7 +6,7 @@ import { expect, test } from './fixtures';
 const NOW = new Date('2026-11-15T15:00:00Z');
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
-test('hover a strip, move onto a game square, click: its hoopsjunkie page; never over the top bar', async ({ page, context }) => {
+test('hover a strip, move onto a game square, click: its hoopsjunkie page; never over the top bar @size', async ({ page, context }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/calendar/?view=team&layout=list&team=BOS');
   const label = page.locator('[data-testid="run-label"][data-tip-games]').first();

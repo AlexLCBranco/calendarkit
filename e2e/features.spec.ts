@@ -54,7 +54,7 @@ const cellSizes = (page: Page, sel: string) =>
     return { n: cells.length, wSpread: Math.max(...w) - Math.min(...w), hSpread: Math.max(...h) - Math.min(...h), h: Math.min(...h), w: Math.min(...w) };
   }, sel);
 
-test('the team box: logos, mouse and keyboard, team change; no title row, no chips', async ({ page }, info) => {
+test('the team box: logos, mouse and keyboard, team change; no title row, no chips @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const p = info.project.name;
   await open(page, '?view=team&layout=list&team=BOS');
@@ -91,7 +91,7 @@ test('the team box: logos, mouse and keyboard, team change; no title row, no chi
   expect(errors).toEqual([]);
 });
 
-test('team views: list and calendar = away @ home (CK-81, CK-135); two loaded logos per game', async ({ page }, info) => {
+test('team views: list and calendar = away @ home (CK-81, CK-135); two loaded logos per game @size', async ({ page }, info) => {
   const p = info.project.name;
   const games = (await (async () => {
     await open(page, '?view=team&layout=list&team=ORL');
@@ -139,7 +139,7 @@ test('team views: list and calendar = away @ home (CK-81, CK-135); two loaded lo
   }
 });
 
-test('uniform cells; Team Calendar fills the window without page scroll (5- and 6-week months)', async ({ page }, info) => {
+test('uniform cells; Team Calendar fills the window without page scroll (5- and 6-week months) @size', async ({ page }, info) => {
   const p = info.project.name;
   for (const [month, weeks, nexts] of [['November 2026', 5, 0], ['January 2027', 6, 2]] as const) {
     await open(page, '?view=team&layout=calendar&team=ORL');
@@ -169,7 +169,7 @@ test('uniform cells; Team Calendar fills the window without page scroll (5- and 
   }
 });
 
-test('team calendar: content scaled to the cell, nothing clipped in any cell — every team, every month', async ({ page }, info) => {
+test('team calendar: content scaled to the cell, nothing clipped in any cell — every team, every month @size', async ({ page }, info) => {
   const p = info.project.name;
   test.skip(p !== 'desktop-xl' && p !== 'desktop', 'desktop widths (phone cells keep their size)');
   test.setTimeout(300_000);
@@ -224,7 +224,7 @@ test('team calendar: content scaled to the cell, nothing clipped in any cell —
   for (const [weeks, s] of seen) console.log(`[${p}] team calendar ${weeks}-week months: fullest cell ${s.cell}, content ${s.used.toFixed(1)} of ${s.room.toFixed(1)} px`);
 });
 
-test('league week view: 7 equal columns, counts match the data, prev/next, month popup, day header → list', async ({ page }, info) => {
+test('league week view: 7 equal columns, counts match the data, prev/next, month popup, day header → list @size', async ({ page }, info) => {
   test.skip(!weekView(info.project.name), 'count grid below the width cutoff');
   const errors = collectErrors(page);
   const p = info.project.name;
@@ -268,7 +268,7 @@ test('league week view: 7 equal columns, counts match the data, prev/next, month
   expect(errors).toEqual([]);
 });
 
-test('league week view fits without page scroll (1920×1080 and 1280×900): every week of the season', async ({ page }, info) => {
+test('league week view fits without page scroll (1920×1080 and 1280×900): every week of the season @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths');
   const P = info.project.name;
   test.setTimeout(240_000);
@@ -355,7 +355,7 @@ test('CK-58: the league calendar has no 1 week / 2 weeks switch; a team\'s calen
   expect(errors).toEqual([]);
 });
 
-test('week view width cutoff: full-size lines at the cutoff, count grid one pixel below', async ({ page }, info) => {
+test('week view width cutoff: full-size lines at the cutoff, count grid one pixel below @size', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one width sweep is enough');
   await page.setViewportSize({ width: 1300, height: 900 });
   await open(page, '?view=league&layout=calendar&date=2026-11-02');
@@ -390,7 +390,7 @@ test('week view width cutoff: full-size lines at the cutoff, count grid one pixe
   expect(await sideways(page)).toBeLessThanOrEqual(0);
 });
 
-test('back-to-back pairs: labels on both cells and no line between them, plane, tooltips, list bracket', async ({ page }, info) => {
+test('back-to-back pairs: labels on both cells and no line between them, plane, tooltips, list bracket @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const p = info.project.name;
   await open(page, '?view=team&layout=calendar&team=ORL');
@@ -506,7 +506,7 @@ test('back-to-back pairs: labels on both cells and no line between them, plane, 
   expect(errors).toEqual([]);
 });
 
-test('lists capped at ~960 px (Team List 1110 px) and centered — the desktop League List left-aligned at 925 × zoom (round 8, CK-49); calendars full width', async ({ page }, info) => {
+test('lists capped at ~960 px (Team List 1110 px) and centered — the desktop League List left-aligned at 925 × zoom (round 8, CK-49); calendars full width @size', async ({ page }, info) => {
   const p = info.project.name;
   for (const [search, sel] of [['?view=league&layout=list', '.ck-league-list'], ['?view=team&layout=list&team=ORL', '.ck-team-list']] as const) {
     await open(page, search);

@@ -1,13 +1,12 @@
 // The whole functional e2e suite in one command, `npm run e2e:all` — no manual splitting.
 // Builds once and serves the build (the shards reuse the server: Playwright's webServer would rebuild per process),
 // then runs the functional suite as the groups below one after another, each its own Playwright process with its own
-// time limit (default 300 s, so no single process can hang a terminal), the blob reports merged at the end into the
-// list + html reports. Groups are by project (a plain --shard of all projects came out uneven), the two desktop
-// projects halved by test (`fullyParallel` in
-// playwright.config.ts). CI runs the same groups as parallel jobs (GROUPS is the one list; ci.yml mirrors it). The perf
+// time limit (default 600 s, so no single process can hang a terminal), the blob reports merged at the end into the
+// list + html reports. Groups are by project (a plain --shard of all projects came out uneven): desktop-xl
+// halved by test (`fullyParallel` in playwright.config.ts), desktop whole (only the @size tests, CK-174). CI runs the same groups as parallel jobs (GROUPS is the one list; ci.yml mirrors it). The perf
 // guard is separate (`npx playwright test --project=perf --no-deps`): it must run alone.
 // The public site's tests (e2e/public/, their own build) run last, as `npm run e2e:public` does.
-//   npm run e2e:all                 every group, 300 s each
+//   npm run e2e:all                 every group, 600 s each
 //   npm run e2e:all -- 240          240 s each
 //   npm run e2e:all -- 300 -g Slate     extra arguments go to Playwright
 
@@ -16,12 +15,11 @@ import { mkdirSync, rmSync } from 'node:fs';
 import { freePort } from './free-port';
 
 const [limitArg, ...rest] = process.argv.slice(2);
-const LIMIT_S = Number(limitArg ?? 300);
+const LIMIT_S = Number(limitArg ?? 600);
 const GROUPS = [
   ['--project=desktop-xl', '--shard=1/2'],
   ['--project=desktop-xl', '--shard=2/2'],
-  ['--project=desktop', '--shard=1/2'],
-  ['--project=desktop', '--shard=2/2'],
+  ['--project=desktop'],
 ];
 const killTree = (pid?: number) => (process.platform === 'win32' && pid ? spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' }) : undefined);
 const BLOB = 'test-output/blob-report';

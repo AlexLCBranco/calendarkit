@@ -39,7 +39,7 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
 
 const count = (page: Page, n: number) => expect(page.getByTestId('selection-count')).toHaveText(`${n} game${n === 1 ? '' : 's'} selected`);
 
-test('Team List: from 40 px left of the list into it, and from under the last row upwards', async ({ page }) => {
+test('Team List: from 40 px left of the list into it, and from under the last row upwards @size', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=BOS');
   const games = await shown(page);
   const [a, b] = [games[0]!, games[2]!];
@@ -64,7 +64,7 @@ test('Team List: from 40 px left of the list into it, and from under the last ro
   await count(page, 2);
 });
 
-test('a press on "Load more games" is never a box', async ({ page }) => {
+test('a press on "Load more games" is never a box @size', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=BOS');
   const more = (await page.getByTestId('load-more').boundingBox())!;
   const games = await shown(page);
@@ -84,7 +84,7 @@ for (const [name, query] of [
   ['Slate', '?view=league&layout=slate&date=2026-12-14'],
   ['Cup Schedule', '?view=cup&cup=schedule&cl=league&by=date'],
 ] as const)
-  test(`${name}: a box from the window's left margin selects the games it touches`, async ({ page }) => {
+  test(`${name}: a box from the window's left margin selects the games it touches @size`, async ({ page }) => {
     await open(page, query);
     const left = await page.evaluate(() => document.querySelector('.ck-root')!.getBoundingClientRect().left);
     expect(left).toBeGreaterThan(12);

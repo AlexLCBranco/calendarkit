@@ -7,7 +7,7 @@ import { destination } from './nav';
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'one desktop project: no layout here'));
 
-test('a part whose code file is gone: one reload, then the line with Reload under the header; Reload brings it back', async ({ page }) => {
+test('a part whose code file is gone: one reload, then the line with Reload under the header; Reload brings it back @size', async ({ page }) => {
   let gone = true;
   await page.route(/\/assets\/Standings-[^/]*\.js$/, (r) => (gone ? r.fulfill({ status: 404, body: 'gone' }) : r.continue()));
   let loads = 0;
@@ -34,7 +34,7 @@ test('a part whose code file is gone: one reload, then the line with Reload unde
   expect(loads).toBe(3);
 });
 
-test('a failed load once (a new version): the reload alone brings the part, no line', async ({ page }) => {
+test('a failed load once (a new version): the reload alone brings the part, no line @size', async ({ page }) => {
   let fails = 1;
   await page.route(/\/assets\/Standings-[^/]*\.js$/, (r) => (fails-- > 0 ? r.fulfill({ status: 404, body: 'gone' }) : r.continue()));
   await page.goto(`${APP}?view=league&layout=list`);

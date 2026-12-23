@@ -261,7 +261,7 @@ test('whole view: team calendar and the whole Team List month', async ({ page },
   expect(rr.height / withRest.target.ratio, 'taller with the rest rows').toBeGreaterThan(r.height / view.target.ratio);
 });
 
-test('whole view and a day: team calendar in 1 and 2 weeks', async ({ page }) => {
+test('whole view and a day: team calendar in 1 and 2 weeks @size', async ({ page }) => {
   for (const span of ['1w', '2w']) {
     await open(page, `?view=team&layout=calendar&team=LAL&span=${span}`);
     await expect(page.locator('.ck-team-month')).toHaveAttribute('data-span', span);
@@ -300,7 +300,7 @@ test('whole view: league list copies the day on show, at its on-screen size', as
   expect(rowH).toBeCloseTo(52, 0);
 });
 
-test('a single day: week view cell, team calendar cell, league list day', async ({ page }) => {
+test('a single day: week view cell, team calendar cell, league list day @size', async ({ page }) => {
   await open(page, `?view=league&layout=calendar&date=${AHEAD}`);
   // a day with a TV pill still on show (a final line drops its pill, so a fixed date stops having one once played)
   const cell = page.locator('.ck-month-cell:has(.ck-tv-pill)').first();
@@ -497,7 +497,7 @@ async function copySelectionImage(page: Page, how: 'button' | 'keys' = 'button')
   return { png, target: { ...stage, ratio: Number(ratio) }, stage };
 }
 
-test('selection images: only the selected games, in on-screen order, as drawn in the view', async ({ page }) => {
+test('selection images: only the selected games, in on-screen order, as drawn in the view @size', async ({ page }) => {
   test.setTimeout(180_000);
   const cases: { name: string; search: string; sel: string; from: number; to: number; heads: boolean }[] = [
     { name: 'team-list', search: '?view=team&layout=list&team=ORL&rest=1', sel: '.ck-team-rows > .ck-card', from: 0, to: 4, heads: false },
@@ -537,7 +537,7 @@ test('selection images: only the selected games, in on-screen order, as drawn in
   }
 });
 
-test('selection image of the Team List: the B2B bracket only when both nights are selected', async ({ page }) => {
+test('selection image of the Team List: the B2B bracket only when both nights are selected @size', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=ORL');
   await page.waitForFunction(() => [...document.images].every((i) => i.complete));
   // on-screen rows (clear of the auto-scroll zones), with their bracket

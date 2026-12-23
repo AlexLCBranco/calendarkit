@@ -55,7 +55,7 @@ plain('opens on today (the clock) with no date in the URL, on the URL’s date w
   await expect(page.getByTestId('where-slate')).toHaveAttribute('aria-current', 'page');
 });
 
-test('columns of cards (round 9: 2 at 1920, 1 at 1280 — notes.spec.ts); every game of the day, in order, with the League List row\'s facts', async ({ page }) => {
+test('columns of cards (round 9: 2 at 1920, 1 at 1280 — notes.spec.ts); every game of the day, in order, with the League List row\'s facts @size', async ({ page }) => {
   await openSlate(page, '2026-11-15');
   const want = (await snapshot(page))['2026-11-15']!.map((g) => g.gameId);
   expect((await ids(page)).sort()).toEqual([...want].sort());
@@ -130,7 +130,7 @@ test('cards: full team names, "@" before the home team, time or final score with
   expect(await page.locator('.ck-countdown').count()).toBe(0);
 });
 
-test('the day changes only with ← / → (keyboard and top bar), never by scrolling', async ({ page }) => {
+test('the day changes only with ← / → (keyboard and top bar), never by scrolling @size', async ({ page }) => {
   await openSlate(page, '2026-11-15');
   const all = await snapshot(page);
   const days = Object.keys(all).sort();

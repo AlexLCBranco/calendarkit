@@ -14,7 +14,7 @@ async function openAt(page: Page, now: string, search = '') {
   await expect(page.locator('.ck-month-game').first()).toBeVisible();
 }
 
-test('CK-61: national TV and Cup lines carry a bar and a brighter line; a Cup game on TV carries both, on one line', async ({ page }) => {
+test('CK-61: national TV and Cup lines carry a bar and a brighter line; a Cup game on TV carries both, on one line @size', async ({ page }) => {
   await openAt(page, '2026-12-11T15:00:00Z'); // the Cup final (SAS @ BOS, Prime Video) is on Dec 11
   const r = await page.evaluate(() => {
     const look = (l: Element) => {
@@ -61,7 +61,7 @@ test('CK-61: a holiday on screen tints its column and counts down; past ones sho
   await expect(page).toHaveURL(/2027-01-18/);
 });
 
-test('CK-61: the next big day off screen within 14 days is a note in the header row; a click opens its week; the row keeps its height', async ({ page }) => {
+test('CK-61: the next big day off screen within 14 days is a note in the header row; a click opens its week; the row keeps its height @size', async ({ page }) => {
   await openAt(page, '2027-01-06T15:00:00Z'); // MLK Day in 12 days
   const note = page.getByTestId('next-bigday');
   await expect(note).toHaveText('MLK Day in 12 days');

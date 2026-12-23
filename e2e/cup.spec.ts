@@ -84,7 +84,7 @@ async function openCup(page: Page) {
 test.describe('Cup view', () => {
   test.beforeEach(({}, info) => test.skip(!desktop(info.project.name), 'desktop only'));
 
-  test('3 × 2 group cards with every team’s W, L and DIFF from the snapshot; markers; panels', async ({ page }) => {
+  test('3 × 2 group cards with every team’s W, L and DIFF from the snapshot; markers; panels @size', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await openCup(page);
@@ -171,7 +171,7 @@ test.describe('Cup view', () => {
     expect(errors).toEqual([]);
   });
 
-  test('copy as image: the group grid (not the panels) on the clipboard, game slots included', async ({ page }) => {
+  test('copy as image: the group grid (not the panels) on the clipboard, game slots included @size', async ({ page }) => {
     mkdirSync(OUT, { recursive: true });
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await allPlayed(page); // every slot played: 120 W / L slots to find in the image

@@ -37,7 +37,7 @@ test('unset spot: very faint, back to 0.32 only while its card is hovered', asyn
   await expect.poll(op).toBeCloseTo(0.08, 2);
 });
 
-test('the four set states look different at the card size; the cards keep their heights', async ({ page }) => {
+test('the four set states look different at the card size; the cards keep their heights @size', async ({ page }) => {
   const before = await heights(page);
   for (const [i, id] of STATES.entries()) await mark(page, i, id);
   await page.mouse.move(2, 2);

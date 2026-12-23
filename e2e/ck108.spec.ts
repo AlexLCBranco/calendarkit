@@ -56,7 +56,7 @@ function expectLinedUp(rows: Row[], where: string) {
   expect(rows[0]!.gap, `${where}: the eyes under the ⇄, not over it`).toBeGreaterThanOrEqual(0);
 }
 
-test('Slate page, notes shown: the eyes centred under ⇄ on every card in every watch state, a highlighted card too', async ({ page }) => {
+test('Slate page, notes shown: the eyes centred under ⇄ on every card in every watch state, a highlighted card too @size', async ({ page }) => {
   await seed(page, `/calendar/?view=league&layout=slate&date=${DATE}`);
   await setNotes(page, true);
   const before = await measure(page);
@@ -67,7 +67,7 @@ test('Slate page, notes shown: the eyes centred under ⇄ on every card in every
 });
 
 for (const scale of [1, 0.6, 1.6]) {
-  test(`the whiteboard widget's live copy at scale ${scale}: the eyes centred under ⇄ on every card in every watch state`, async ({ page }) => {
+  test(`the whiteboard widget's live copy at scale ${scale}: the eyes centred under ⇄ on every card in every watch state @size`, async ({ page }) => {
     await seed(page, `${APP}slate.html?date=${DATE}&copy=1`);
     if (scale !== 1)
       await page.evaluate((s) => {

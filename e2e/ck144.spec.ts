@@ -2,7 +2,7 @@
 import { expect, test } from './fixtures';
 import { APP } from './app';
 
-test('the selected day is a filled cell, the same size as the others', async ({ page }) => {
+test('the selected day is a filled cell, the same size as the others @size', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-15T15:00:00Z'));
   for (const day of ['2026-12-15', '2026-12-16']) {
     await page.goto(`${APP}?view=league&layout=list&date=${day}`);

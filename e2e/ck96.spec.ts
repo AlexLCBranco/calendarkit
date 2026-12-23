@@ -33,7 +33,7 @@ const scrollToRow = async (page: Page, date: string) => {
 };
 const rowDates = (page: Page) => list(page).evaluate((el) => [...el.querySelectorAll<HTMLElement>('.ck-team-rows > [data-row-date]')].map((r) => r.dataset.rowDate!));
 
-test('the date box shows the month at the top: steady within December, January once scrolled there, › to February, a picked day outlined', async ({ page }) => {
+test('the date box shows the month at the top: steady within December, January once scrolled there, › to February, a picked day outlined @size', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=BOS');
   await expect(title(page)).toHaveText('December 2026');
   await expect(page.getByRole('button', { name: 'Previous month', exact: true })).toBeVisible();
