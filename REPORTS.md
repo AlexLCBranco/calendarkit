@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-23 — Batch K: CK-146, CK-147
+Built: CK-146 and CK-147, both in v1.195.0. Batch K is complete. They are one commit: CK-146 asks for CK-147's fixes in the same text and labels.
+CK-146: the map beside the league list is as tall as the list (Canada, Mexico and the Caribbean fill the extra height), with its key right under it. With nothing hovered the key has only the yellow dot (B2B), the grey dot (no B2B) and the list's purple underline; the travel lines' keys come with a hovered or pinned game. "TZ none" is gone and "TZ +1h" reads "clock +1h", on Spots too. The empty map on a first load was real: its file was only asked for once the list was drawn. On a slowed connection it came about 1 second after the list, now under 0.05 s.
+CK-147: under both maps only the team's name and stripe are coloured, and only the miles and days of rest are bold. City labels stand clear of the lines on about 96% of the season's games (4% before). The rest are crowded trips where a label still touches a line.
+Choices made without asking: a hovered game's text takes the lower part of the map, so the key never moves; in a crowded corner a label stands off with a thin line to its dot ("UTA @ NYK" instead of "NYK"); at 1280 px the map stops short of the list's height, as a narrow map would be mostly Canada; the team list's map keeps its size, as only the league's was asked for.
+Checks: 1295 unit tests, lint, types, both builds, the private-content scan, the private site's whole browser suite, the public site's 71 browser tests and the speed check pass. The quick-hover map test still fails now and then on this PC: 3 of 8 runs on this version, 4 of 8 on the one before.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batch A (CK-174, CK-175), then L to Z. To test by hand: whether you like the taller map.
+
 ## 2026-12-23 — Batch J: CK-143, CK-144, CK-145
 Built: CK-143 (v1.193.0), CK-144 (v1.193.1) and CK-145 (v1.194.0). Batch J is complete.
 CK-143: each row of the league list starts with the Slate's time rail (time, "↗", series chip, TV and Cup tags); records line up at the hyphen and are brighter than the place; "OT" stands right after the home score; nothing is stranded at the right end; the row is one size with and without scores. The note mark has its own spot at the right end, then the eyes, then Share on hover. The same clash was found in one more place, a Cup final's row in a team's list, and fixed.
