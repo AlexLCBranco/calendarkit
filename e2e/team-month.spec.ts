@@ -200,11 +200,11 @@ test('"Fatigue info" in Options: off hides the team lines and the text grows; a 
   await expect(page.locator('.ck-team-grid [data-testid="team-line"]').first()).toBeVisible();
 });
 
-test('the week ranges: no month line; the zoomed days\' cells (CK-93)', async ({ page }) => {
+test('the week ranges: no month line; the stretch cards (CK-150)', async ({ page }) => {
   await open(page, `${LAKERS}&span=2w`);
   await expect(page.locator('.ck-team-grid [data-game-id]').first()).toBeVisible();
   await expect(page.locator('[data-testid="team-month-head"]')).toHaveCount(0);
-  await expect(page.locator('.ck-team-grid .ck-zoom-cell [data-testid="zoom-opp"]').first()).toBeVisible();
+  await expect(page.locator('.ck-stretch [data-testid="opp-rec"]').first()).toBeVisible();
 });
 
 // CK-41: every page that shows team logos

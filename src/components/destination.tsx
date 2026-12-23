@@ -99,6 +99,7 @@ interface SelectionCaptureState {
   ids: ReadonlySet<string>;
   cellWidth?: number;
   teamScale?: number;
+  stretchRail?: string;
   weekStyle?: string;
   onReady: (node: HTMLElement) => void;
 }
@@ -111,12 +112,13 @@ export function useSelectionCopy(root: RefObject<HTMLDivElement | null>, selecti
   const [capture, setCapture] = useState<SelectionCaptureState>();
   const copy = (button: HTMLButtonElement, out?: CopyOut) => {
     const el = root.current!;
-    const cell = el.querySelector('.ck-team-grid .ck-day-cell, .ck-week-grid .ck-month-cell');
+    const cell = el.querySelector('.ck-stretch .ck-scell[data-date]') ?? el.querySelector('.ck-team-grid .ck-day-cell, .ck-week-grid .ck-month-cell');
     return new Promise<HTMLCanvasElement>((resolve, reject) =>
       setCapture({
         ids: selection.get(),
         cellWidth: cell ? cell.getBoundingClientRect().width : undefined,
         teamScale: Number(el.querySelector<HTMLElement>('.ck-team-grid')?.dataset.scale ?? 1),
+        stretchRail: el.querySelector<HTMLElement>('.ck-stretch')?.dataset.rail,
         weekStyle: el.querySelector('.ck-week-view')?.getAttribute('style') ?? undefined,
         onReady: (node) => {
           // the size copied (CSS px) and the pixel ratio used: data-captured="1840x1010@4"
@@ -144,7 +146,7 @@ export function SelectionCopyStage({ capture, kind, list, team, teamId, cup = fa
         {note && <span className="ck-note">{note}</span>}
       </div>
       {team && <TeamHeader teamId={teamId} compact={compact} />}
-      <SelectionCapture kind={kind} data={data} ids={capture.ids} teamId={teamId} tvOnly={state.tvOnly && !cup} cup={cup} size={size} now={now} timeZone={timeZone} cellWidth={capture.cellWidth} teamScale={capture.teamScale} teamMonth={state.teamSpan === 'month'} weekStyle={capture.weekStyle} />
+      <SelectionCapture kind={kind} data={data} ids={capture.ids} teamId={teamId} tvOnly={state.tvOnly && !cup} cup={cup} size={size} now={now} timeZone={timeZone} cellWidth={capture.cellWidth} teamScale={capture.teamScale} stretchRail={capture.stretchRail} weekStyle={capture.weekStyle} />
     </CaptureStage>
   );
 }

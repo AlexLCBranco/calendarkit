@@ -62,7 +62,7 @@ test('WAS @ BOS: one "already here" label, 394 mi → 634 km, time zones named @
 test('zoomed days: "miles since last game" follows Distances too', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-16T15:00:00Z'));
   await page.goto('/calendar/?view=team&layout=calendar&team=BOS&zoom=2026-12-13..2026-12-14');
-  const trip = page.locator('[data-testid="zoom-cell"][data-date="2026-12-14"]').getByTestId('zoom-miles');
+  const trip = page.locator('[data-testid="stretch-card"][data-date="2026-12-14"]').getByTestId('zoom-miles');
   const mi = Number(await trip.getAttribute('data-miles'));
   expect(mi).toBeGreaterThan(100); // Brooklyn → Boston
   await expect(trip).toContainText(`${mi} mi`);

@@ -266,7 +266,7 @@ test('whole view and a day: team calendar in 1 and 2 weeks @size', async ({ page
     await open(page, `?view=team&layout=calendar&team=LAL&span=${span}`);
     await expect(page.locator('.ck-team-month')).toHaveAttribute('data-span', span);
     const view = await copyView(page);
-    // every game card of the shown weeks is in the image: every logo of its zoomed-day cell (CK-93: the matchup's two
+    // every game card of the shown weeks is in the image: every logo of its card (CK-150: the matchup's two
     // and each team line's), + the team header's
     const cards = await page.locator('.ck-team-grid .ck-card').count();
     expect(cards).toBeGreaterThan(span === '1w' ? 1 : 4);
@@ -505,6 +505,7 @@ test('selection images: only the selected games, in on-screen order, as drawn in
     { name: 'team-calendar-month', search: '?view=team&layout=calendar&team=LAL', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 2, to: 5, heads: true },
     { name: 'team-calendar-1w', search: '?view=team&layout=calendar&team=LAL&span=1w', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 0, to: 2, heads: true },
     { name: 'team-calendar-2w', search: '?view=team&layout=calendar&team=LAL&span=2w', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 1, to: 4, heads: true },
+    { name: 'team-calendar-zoom', search: '?view=team&layout=calendar&team=LAL&zoom=2026-11-10..2026-11-19', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 1, to: 3, heads: true },
     { name: 'league-week-1w', search: '?view=league&layout=calendar&date=2026-11-15', sel: '.ck-week-grid .ck-month-game', from: 2, to: 7, heads: true },
   ];
   for (const [i, k] of cases.entries()) {

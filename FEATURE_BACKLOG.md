@@ -28,17 +28,6 @@ Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches t
 
 Schedule tab: one team.
 
-### CK-150 — 1 week, 2 weeks and a zoomed stretch: game cards and rest strips
-**In short:** A team's "1 week", "2 weeks" and any zoomed stretch become one view: a card per game as tall as its content, with narrow strips for the rest days between.
-**Batch:** M
-**Sites:** both
-Owner: "1 week mode is disgusting"; "lets go with ur suggestion"; "yes for everything". Mock shown for 1 week only. He tests it once built.
-- Today (1 week): seven full-height day columns, a game's information in three pieces with voids between, a whole empty column per rest day; in an 11-day zoom, 6 of the 11 cells were full-size rest-day boxes.
-- New, no calendar grid: each game day is a card as tall as its content: the lists' rail (date, time, series, "↗"), TV and holiday on the rail, the run chip ("Home 4/7", "Road 1/6": today the tag is cut to "Homest…" and the 4/7 is lost), the matchup "away @ home", the opponent's line (record, streak, chips), the team's line, the series status, the "Same arena since…" line. Nothing in today's cell is lost. The note mark, watch marks and hover Share keep working on a card.
-- Rest days are narrow strips between the cards ("Mon–Tue · 2 days off"; a holiday keeps its label).
-- One design with three ways in: 1 week, 2 weeks, any dragged stretch up to 14 days. 2 weeks: one row per week, the cards more compact if needed. Today's 2-week page was NOT looked at by anyone and no mock was shown: show the owner the result, and what today's 2-week page has that the card lacks must be kept.
-- Tests: e2e: a 1-week page has one card per game and a strip per run of rest days; a zoomed stretch uses the same cards.
-
 ### CK-151 — Stretch views: summary line, route on the map, own entry in the switch
 **In short:** A team's week or stretch gets a one-line summary in its title, its route on a map under the cards, and its own entry in the "1 week · 2 weeks · Month" switch.
 **Batch:** M

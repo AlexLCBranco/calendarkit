@@ -57,14 +57,17 @@ export const useSelection = (store: SelectionStore) => useSyncExternalStore(stor
 export const useSelectionDays = (store: SelectionStore) => useSyncExternalStore(store.subscribe, store.days, store.days);
 
 /** A Team Calendar's day cells (the zoom's days: CK-79); the measuring probe is no day. */
-export const DAY_CELL = '.ck-team-grid > .ck-day-cell[data-date]';
+export const DAY_CELL = '.ck-team-grid .ck-day-cell[data-date]';
+
+/** A cell's days: its date, or every day of a stretch view's rest strip (CK-150: `data-dates`). */
+const daysOfCell = (el: HTMLElement) => el.dataset.dates?.split(' ') ?? [el.dataset.date!];
 
 /** The dates of the day cells in `root` that the box (client px) touches. */
 export function daysTouching(root: ParentNode, box: Box): string[] {
   const out: string[] = [];
   for (const el of root.querySelectorAll<HTMLElement>(DAY_CELL)) {
     const r = el.getBoundingClientRect();
-    if (r.width && r.height && touches(box, r)) out.push(el.dataset.date!);
+    if (r.width && r.height && touches(box, r)) out.push(...daysOfCell(el));
   }
   return out;
 }

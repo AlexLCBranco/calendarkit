@@ -169,6 +169,23 @@ export interface GameCardProps {
 export interface MonthCell {
   fatigue: boolean;
   streak?: SeasonLine['streak'];
+  /** The stretch views' card (1 week, 2 weeks, a zoomed stretch; CK-150) instead of the four lines. */
+  stretch?: StretchParts;
+}
+
+/**
+ * A stretch view's card: a rail with the day, the time, the series chip and "↗", the Cup / TV chips and the holiday;
+ * beside it the run chip, the matchup, a line per team (the opponent's starts with its tricode and record), the series'
+ * status and the miles since the previous game. These are the parts the host draws.
+ */
+export interface StretchParts {
+  day: ReactNode;
+  bigDay?: ReactNode;
+  run?: ReactNode;
+  /** The season series in words ("MEM leads 3–0"). */
+  status?: ReactNode;
+  /** "631 mi since CLE". */
+  trip?: ReactNode;
 }
 
 /** A Team List row's place in a road trip or homestand: the band's stripe joins the rows; `label` on each game row. */
@@ -307,6 +324,9 @@ export function OpponentLine({ o, gameId, final, short }: { o: OpponentSituation
     </span>
   );
 }
+
+/** Pieces that stay together where a stretch card's line wraps; as they are in a month cell. */
+const Part = ({ on, className, children }: { on: boolean; className: string; children: ReactNode }) => (on ? <span className={className}>{children}</span> : <>{children}</>);
 
 /** A team's own line in a month cell: its logo first (what tells the two lines apart), then its streak and chips. */
 function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame['homeTeam']; testId: string; tip?: string; label?: string; children: ReactNode }) {
@@ -519,48 +539,93 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
     const ownLine = month.fatigue && (!!month.streak || b2b.length > 0 || !!tif);
     const oppLine = !!o && (!!o.streak || !!o.b2b || !!o.tif || !!o.rest);
     const when = o?.now ? 'now' : result ? 'after the game' : 'going in';
+    const st = month.stretch;
     const said = o && [o.record && `record ${o.record.wins}-${o.record.losses} ${when}`, o.streak && `${o.streak.kind}${o.streak.n}`, o.b2b && `back-to-back night ${o.b2b.night} (${o.b2b.pair.code})`, o.tif && mergedChip(o.tif.merged), o.rest && `${o.rest.days} days off`].filter(Boolean).join(', ');
-    return (
-      <article className={`ck-card ck-card-${size} ck-mcell${logos ? ' ck-card-logos' : ''}${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`} data-game-id={game.gameId} data-b2b={bracket} data-tip={seriesTip} data-fatigue={month.fatigue ? 'on' : 'off'} aria-label={label}>
-        <span className="ck-mc-top">
-          {timeEl}
-          {gameChips}
-          {otMark}
-          {/* the season-series chip (CK-92): on the time line, the one with room to spare. On the matchup line (no room on
-              a played game) or on the team line (the fullest one is already the widest line) it would make the text smaller */}
-          <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={teamId} />
-          {/* the game's page (CK-149), after the series chip as in the lists' rail; the matchup stays its link too */}
-          {pageUrl && <GameLinkIcon url={pageUrl} />}
-        </span>
-        {matchup}
-        {ownLine && (
-          <MonthLine team={side.team} testId="team-line">
-            {month.streak && <StreakChip base="ck-streak ck-cstreak" teamId={side.team.teamId} gameId={game.gameId} streak={month.streak} testId="cell-streak" />}
-            {b2bLabels}
-            {tifChip}
-          </MonthLine>
+    const ownRow = ownLine && (
+      <MonthLine team={side.team} testId="team-line">
+        {month.streak && <StreakChip base="ck-streak ck-cstreak" teamId={side.team.teamId} gameId={game.gameId} streak={month.streak} testId="cell-streak" />}
+        <Part on={!!st} className="ck-sc-chips">
+          {b2bLabels}
+          {tifChip}
+        </Part>
+      </MonthLine>
+    );
+    const oppRow = (oppLine || (!!st && !!o)) && o && (
+      <MonthLine team={side.opponent} testId="opp-line" tip={o.tip} label={`Opponent ${o.tricode}${said ? `: ${said}` : ''}`}>
+        <Part on={!!st} className="ck-sc-who">
+        {st && (
+          <span className="ck-sc-rec" data-testid="opp-rec" data-record={o.record ? `${o.record.wins}-${o.record.losses}` : undefined}>
+            <b>{o.tricode}</b> {o.record ? `${o.record.wins}-${o.record.losses}` : 'no record yet'}
+          </span>
         )}
-        {oppLine && o && (
-          <MonthLine team={side.opponent} testId="opp-line" tip={o.tip} label={`Opponent ${o.tricode}${said ? `: ${said}` : ''}`}>
-            {o.streak && <StreakChip base="ck-streak ck-cstreak" teamId={o.teamId} gameId={game.gameId} streak={o.streak} testId="opp-streak" />}
-            {/* the opponent's marks have their own classes and test ids: ".ck-b2b-label" and "tif" stay the calendar's team's */}
-            {o.b2b && (
-              <span className={`ck-opp-b2b${o.b2b.night === 2 ? ' ck-opp-b2b-n2' : ''}`} data-testid="opp-b2b" data-night={o.b2b.night} data-code={o.b2b.pair.code} data-tip={`${o.tricode}: ${o.b2b.pair.tip}`}>
-                {legText(o.b2b.night)}
-                {o.b2b.pair.travels && <PlaneIcon />}
+        {o.streak && <StreakChip base="ck-streak ck-cstreak" teamId={o.teamId} gameId={game.gameId} streak={o.streak} testId="opp-streak" />}
+        {st && o.record && <span className="ck-sc-muted">{o.now ? 'now' : result ? 'after' : 'going in'}</span>}
+        </Part>
+        <Part on={!!st} className="ck-sc-chips">
+        {/* the opponent's marks have their own classes and test ids: ".ck-b2b-label" and "tif" stay the calendar's team's */}
+        {o.b2b && (
+          <span className={`ck-opp-b2b${o.b2b.night === 2 ? ' ck-opp-b2b-n2' : ''}`} data-testid="opp-b2b" data-night={o.b2b.night} data-code={o.b2b.pair.code} data-tip={`${o.tricode}: ${o.b2b.pair.tip}`}>
+            {legText(o.b2b.night)}
+            {o.b2b.pair.travels && <PlaneIcon />}
+          </span>
+        )}
+        {o.tif && (
+          <span className={`ck-opp-tif${o.tif.merged.position >= 3 ? ' ck-opp-tif-3' : ''}`} data-testid="opp-tif" data-tip={`${o.tricode}: ${mergedChip(o.tif.merged)}: ${mergedTip(o.tif.merged)}`} data-tip-days={mergedDays(o.tif.merged)} data-tip-games={o.tif.merged.ids.join(' ')}>
+            {mergedLabel(o.tif.merged)}
+          </span>
+        )}
+        {o.rest && (
+          <span className={`ck-opp-rest${o.rest.tier === 'short' ? ' ck-opp-rest-short' : ''}`} data-testid="opp-rest" data-days={o.rest.days} data-tip={`${o.tricode}: ${o.rest.tip}`}>
+            {o.rest.days}d
+          </span>
+        )}
+        </Part>
+      </MonthLine>
+    );
+    const seriesEl = <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={teamId} />;
+    return (
+      <article className={`ck-card ck-card-${size} ck-mcell${st ? ' ck-scard' : ''}${logos ? ' ck-card-logos' : ''}${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`} data-game-id={game.gameId} data-b2b={bracket} data-tip={seriesTip} data-fatigue={month.fatigue ? 'on' : 'off'} aria-label={label}>
+        {st ? (
+          <>
+            <span className="ck-srail" data-testid="row-rail">
+              {st.day}
+              {timeEl}
+              <span className="ck-srail-line">
+                {seriesEl}
+                {pageUrl && <GameLinkIcon url={pageUrl} />}
               </span>
-            )}
-            {o.tif && (
-              <span className={`ck-opp-tif${o.tif.merged.position >= 3 ? ' ck-opp-tif-3' : ''}`} data-testid="opp-tif" data-tip={`${o.tricode}: ${mergedChip(o.tif.merged)}: ${mergedTip(o.tif.merged)}`} data-tip-days={mergedDays(o.tif.merged)} data-tip-games={o.tif.merged.ids.join(' ')}>
-                {mergedLabel(o.tif.merged)}
+              <span className="ck-srail-line">
+                {gameChips}
+                {otMark}
               </span>
-            )}
-            {o.rest && (
-              <span className={`ck-opp-rest${o.rest.tier === 'short' ? ' ck-opp-rest-short' : ''}`} data-testid="opp-rest" data-days={o.rest.days} data-tip={`${o.tricode}: ${o.rest.tip}`}>
-                {o.rest.days}d
-              </span>
-            )}
-          </MonthLine>
+              {st.bigDay}
+            </span>
+            <span className="ck-sbody">
+              {st.run}
+              {matchup}
+              {oppRow}
+              {ownRow}
+              {st.status}
+              {st.trip}
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="ck-mc-top">
+              {timeEl}
+              {gameChips}
+              {otMark}
+              {/* the season-series chip (CK-92): on the time line, the one with room to spare. On the matchup line (no room
+                  on a played game) or on the team line (the fullest one is already the widest line) it would make the
+                  text smaller */}
+              {seriesEl}
+              {/* the game's page (CK-149), after the series chip as in the lists' rail; the matchup stays its link too */}
+              {pageUrl && <GameLinkIcon url={pageUrl} />}
+            </span>
+            {matchup}
+            {ownRow}
+            {oppRow}
+          </>
         )}
         {PRIVATE_SITE && canOpen && (
           <button type="button" className="ck-open" onClick={() => onOpenGame!(game.gameId)} data-testid="open-game" title="Open rotations in rotationkit">

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- CK-150 — 1 week, 2 weeks and a zoomed stretch: game cards and rest strips (v1.198.0)
+  A team's 1 week, 2 weeks and any stretch you drag show a card per game, as tall as its content, with narrow strips for the days off between ("2 days off", the holiday, where the team goes next); 2 weeks is one row per week. On both sites.
 - CK-149 — Team calendar: every game cell has its "↗" (v1.197.0)
   Every game in a team's calendar (month, 1 week, 2 weeks, zoomed days) has the small "↗" to the game's page at the end of its first line, in the month right after the series chip. On both sites.
 - CK-148 — One team, List: the row closes up (v1.196.0)

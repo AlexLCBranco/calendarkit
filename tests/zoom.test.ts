@@ -1,9 +1,9 @@
 // CK-79: the zoomed stretch — the grid's row split, a stretch over a month edge, the header's day and game counts,
-// rest days' place in their break, the address form and the miles from the previous game.
+// the cards and strips of a row (CK-150), rest days' place in their break, the address form and the miles from the previous game.
 import { describe, expect, it } from 'vitest';
 import { daysBetween, teamGames } from '../src/data/model';
 import { TEAMS } from '../src/data/teams';
-import { addDaysToSpan, milesSincePrev, parseZoom, restPlace, spanOf, zoomDayHead, zoomDays, zoomGames, zoomParam, zoomRange, zoomRows, zoomTitle, ZOOM_MAX_DAYS } from '../src/data/zoom';
+import { addDaysToSpan, milesSincePrev, parseZoom, restPlace, spanOf, stretchItems, stripDays, zoomDayHead, zoomDays, zoomGames, zoomParam, zoomRange, zoomRows, zoomTitle, ZOOM_MAX_DAYS } from '../src/data/zoom';
 import { data } from './feed';
 
 const id = (tri: string) => TEAMS.find((t) => t.tricode === tri)!.id;
@@ -86,5 +86,26 @@ describe('rest days and travel', () => {
     expect(milesSincePrev(data, BOS, games[home2]!)?.miles).toBe(0);
     const away = games.findIndex((g, k) => k > 0 && g.awayTeam.teamId === BOS && games[k - 1]!.homeTeam.teamId === BOS);
     expect(milesSincePrev(data, BOS, games[away]!)?.miles).toBeGreaterThan(50);
+  });
+});
+
+describe('stretch rows (CK-150)', () => {
+  const days = (from: string, to: string) => zoomDays({ from, to });
+  it('a card per game, one strip per run of days off, the days in order', () => {
+    const items = stretchItems(data, 1610612738, days('2026-12-01', '2026-12-14'));
+    expect(items.flatMap((i) => i.dates)).toEqual(days('2026-12-01', '2026-12-14'));
+    const played = new Set(data.games.filter((g) => [g.homeTeam.teamId, g.awayTeam.teamId].includes(1610612738)).map((g) => g.dateEt));
+    for (const i of items) for (const d of i.dates) expect(played.has(d)).toBe(i.kind === 'game');
+    for (let k = 1; k < items.length; k++) expect(items[k]!.kind === 'rest' && items[k - 1]!.kind === 'rest').toBe(false);
+  });
+  it('a filtered game is its own strip, never counted as a day off; before the season there is no game', () => {
+    const items = stretchItems(data, 1610612738, days('2026-12-01', '2026-12-14'), () => false);
+    expect(new Set(items.map((i) => i.kind))).toEqual(new Set(['hidden', 'rest']));
+    expect(stretchItems(data, 1610612738, days('2026-08-01', '2026-08-03'))).toEqual([{ kind: 'none', dates: days('2026-08-01', '2026-08-03') }]);
+  });
+  it('a strip names its days', () => {
+    expect(stripDays(['2026-12-21'])).toEqual({ week: 'Mon', date: 'Dec 21' });
+    expect(stripDays(['2026-12-21', '2026-12-22'])).toEqual({ week: 'Mon–Tue', date: 'Dec 21–22' });
+    expect(stripDays(['2026-12-31', '2027-01-01'])).toEqual({ week: 'Thu–Fri', date: 'Dec 31 – Jan 1' });
   });
 });

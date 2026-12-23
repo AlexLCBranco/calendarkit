@@ -67,7 +67,7 @@ test('select games 9 days apart: the zoom view shows those days; Back lands on t
   await expect(view).toBeVisible();
   await expect(view).toHaveAttribute('data-from', from);
   await expect(view).toHaveAttribute('data-to', to);
-  await expect(page.getByTestId('zoom-cell')).toHaveCount(daysApart(from, to) + 1);
+  expect((await page.locator('.ck-stretch .ck-day-cell').evaluateAll((els) => els.flatMap((e) => (e as HTMLElement).dataset.dates?.split(' ') ?? [''])))).toHaveLength(daysApart(from, to) + 1);
   await expect(page).toHaveURL(/layout=list/);
   await expect(page).toHaveURL(new RegExp(`zoom=${from}\\.\\.${to}`));
   await expect(page.getByTestId('zoom-back')).toHaveText('← Back to list');

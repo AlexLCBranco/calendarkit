@@ -1,7 +1,8 @@
 // CK-84: in a zoomed stretch (CK-79, and from the List: CK-83) a day's big-day label ("Christmas") never covers another
 // line of its box, the "Same arena since…" / "N mi since…" line included. It used to keep the month cell's rule (pinned
 // to the cell's bottom-right corner), over the box's last line. Now it stays in that corner only where the corner is
-// clear, else it goes in the day line; either way the text is never smaller than without the label.
+// clear, else it goes in the day line; either way the text is never smaller than without the label. Since CK-150 it is
+// the last line of a card's rail, and a line of a rest strip.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
@@ -34,7 +35,7 @@ function teamOn(date: string): string | undefined {
 const overlaps = (page: Page) =>
   page.evaluate(() => {
     const bad: string[] = [];
-    for (const cell of document.querySelectorAll<HTMLElement>('[data-testid="zoom-cell"]')) {
+    for (const cell of document.querySelectorAll<HTMLElement>('.ck-stretch .ck-day-cell')) {
       const label = cell.querySelector<HTMLElement>('[data-testid="big-day"]');
       if (!label) continue;
       const a = label.getBoundingClientRect();
@@ -58,7 +59,7 @@ async function zoom(page: Page, team: string, from: string, to: string, layout: 
   await expect(page.getByTestId('zoom-view')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(100);
-  return Number(await page.locator('.ck-zoom-grid').getAttribute('data-scale'));
+  return Number(await page.locator('.ck-stretch').getAttribute('data-scale'));
 }
 
 test.beforeEach(async ({ page }) => {
@@ -83,9 +84,9 @@ for (const n of [2, 14])
     test(`Christmas, ${n} days (${layout}): the label clears the "since…" line and costs no text size @size`, async ({ page }) => {
       test.skip(!xmasTeam, 'no game on 25 Dec in the data');
       const without = await zoom(page, xmasTeam!, addDays(XMAS, 1 - n), XMAS, layout, true);
-      await expect(page.locator(`[data-testid="zoom-cell"][data-date="${XMAS}"] [data-testid="big-day"]`)).toBeHidden();
+      await expect(page.locator(`[data-testid="stretch-card"][data-date="${XMAS}"] [data-testid="big-day"]`)).toBeHidden();
       const scale = await zoom(page, xmasTeam!, addDays(XMAS, 1 - n), XMAS, layout);
-      const cell = page.locator(`[data-testid="zoom-cell"][data-date="${XMAS}"]`);
+      const cell = page.locator(`[data-testid="stretch-card"][data-date="${XMAS}"]`);
       await expect(cell.getByTestId('big-day')).toHaveText('Christmas');
       await expect(cell.getByTestId('zoom-miles')).toContainText('since');
       expect(await overlaps(page)).toEqual([]);
@@ -101,7 +102,7 @@ for (const layout of ['calendar', 'list'] as const)
     for (const d of days) {
       const without = await zoom(page, teamOn(d)!, addDays(d, -1), d, layout, true);
       const scale = await zoom(page, teamOn(d)!, addDays(d, -1), d, layout);
-      await expect(page.locator(`[data-testid="zoom-cell"][data-date="${d}"] [data-testid="big-day"]`)).toBeVisible();
+      await expect(page.locator(`[data-testid="stretch-card"][data-date="${d}"] [data-testid="big-day"]`)).toBeVisible();
       bad.push(...(await overlaps(page)));
       if (scale !== without) bad.push(`${d}: text at ${scale}, ${without} without the label`);
     }

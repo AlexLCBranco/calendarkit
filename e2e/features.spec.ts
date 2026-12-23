@@ -350,7 +350,7 @@ test('CK-58: the league calendar has no 1 week / 2 weeks switch; a team\'s calen
   const span = page.getByRole('tablist', { name: 'Span' });
   for (const name of ['1 week', '2 weeks', 'Month']) await expect(span.getByRole('tab', { name, exact: true })).toBeVisible();
   await span.getByRole('tab', { name: '2 weeks', exact: true }).click();
-  await expect(page.locator('.ck-team-grid')).toHaveAttribute('data-weeks', '2');
+  await expect(page.getByTestId('week-view')).toHaveAttribute('data-span', '2w');
   await expect(page).toHaveURL(/span=2w/);
   expect(errors).toEqual([]);
 });

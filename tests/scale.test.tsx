@@ -4,6 +4,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
+import { TeamStretchView } from '../src/components/TeamStretchView';
 import { CalendarView, LeagueWeekView, TeamMonthGrid, TEAM_SCALE_MAX } from '../src/components/CalendarView';
 import { SCORE3_EM, busiestDayHeight, columnHeight, MONTH_LINE, MONTH_LINE_WIDTH, monthCellInner, scaleLine, timeGroups, WEEK_HEAD_H, WEEK_SCALE_FILL, WEEK_SCALE_MAX, weekScale, lineWidth, FX_COMPACT_EM, ONE_LINE, ONE_LINE_MIN_FONT, oneLineScale, oneLineWidth, scaleOneLine, seasonHeights, TRI_ROUNDING_ROOM, WIDEST_TRI_PX } from '../src/components/dayflow';
 import { FATIGUE_LEGEND_H } from '../src/components/FatigueMark';
@@ -121,11 +122,10 @@ describe('week view sizes', () => {
 
 describe('team calendar sizes', () => {
   it('desktop: cell content scaled (--ck-team-scale); the measuring probe is gone after render', () => {
-    // a week range has the zoomed days' cells (CK-93): their own fit, no probe, the cards not scaled twice
-    const wk = render(<TeamMonthGrid data={data} teamId={1610612747} month="2026-11" onMonthChange={() => {}} size={XL} now={NOW} timeZone="UTC" weeks={1} start="2026-11-01" />);
+    // a stretch has its own cards (CK-150): their own fit, the cards not scaled twice
+    const wk = render(<TeamStretchView data={data} teamId={1610612747} span={{ from: '2026-11-01', to: '2026-11-07' }} weeks={1} size={XL} now={NOW} timeZone="UTC" />);
     const wg = wk.container.querySelector<HTMLElement>('.ck-team-grid')!;
-    expect(wg.classList.contains('ck-week-zoom')).toBe(true);
-    expect(wg.dataset.spread).toBe('on');
+    expect(wg.classList.contains('ck-stretch')).toBe(true);
     expect(wg.style.getPropertyValue('--ck-team-scale')).toBe('1');
     expect(wg.style.getPropertyValue('--ck-zoom-scale')).toBe(wg.dataset.scale);
     expect(wk.container.querySelector('.ck-team-probe')).toBeNull();

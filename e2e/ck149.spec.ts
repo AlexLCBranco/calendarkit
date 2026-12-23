@@ -1,5 +1,5 @@
-// CK-149: every game in a team's calendar has the "↗" to its page, on the cell's first line right after the series chip:
-// the month, 1 week, 2 weeks and a zoomed stretch. The cell's other clicks stay: names to their teams, the matchup and
+// CK-149: every game in a team's calendar has the "↗" to its page, right after the series chip, on the cell's first line
+// (the month) or in the card's rail (1 week, 2 weeks and a zoomed stretch: CK-150). The cell's other clicks stay: names to their teams, the matchup and
 // its score to the game's page.
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
@@ -22,7 +22,7 @@ async function open(page: Page, search: string) {
 }
 
 for (const [name, search] of Object.entries(VIEWS))
-  test(`${name}: every game cell has one "↗", last on its first line, inside the cell @size`, async ({ page }) => {
+  test(`${name}: every game cell has one "↗", right after the series chip, inside the cell @size`, async ({ page }) => {
     await open(page, search);
     const cells = await page.locator('.ck-mcell[data-game-id]').evaluateAll((els) =>
       els.map((c) => {
@@ -34,7 +34,7 @@ for (const [name, search] of Object.entries(VIEWS))
         return {
           id: (c as HTMLElement).dataset.gameId,
           icons: icons.length,
-          last: !!a?.matches('.ck-mc-top > :last-child'),
+          last: !!a?.matches(':is(.ck-mc-top, .ck-srail-line) > :last-child'),
           afterChip: !!a?.previousElementSibling?.matches('[data-testid="series-chip"]'),
           samePage: a?.href === c.querySelector<HTMLAnchorElement>('a.ck-mlink')?.href && /^https:\/\/hoopsjunkie\.io\/games\/\d{4}-\d\d-\d\d\/[a-z]{3}-vs-[a-z]{3}$/.test(a?.href ?? ''),
           inside: !!r && r.width > 0 && r.right <= box.right && r.left >= box.left,
@@ -45,7 +45,7 @@ for (const [name, search] of Object.entries(VIEWS))
       }),
     );
     expect(cells.length).toBeGreaterThan(2);
-    for (const c of cells) expect(c).toEqual({ id: c.id, icons: 1, last: true, afterChip: name === 'month', samePage: true, inside: true, clear: true, hit: true });
+    for (const c of cells) expect(c).toEqual({ id: c.id, icons: 1, last: true, afterChip: true, samePage: true, inside: true, clear: true, hit: true });
   });
 
 test('month: a click on the "↗" opens the game’s page, played or not; the names still open their teams', async ({ page, context }) => {

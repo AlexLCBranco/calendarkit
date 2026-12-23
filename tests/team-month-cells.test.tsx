@@ -168,15 +168,15 @@ describe('the game cell (CK-39)', () => {
     expect(c.querySelector('[data-testid="team-line"], [data-testid="opp-line"]')).toBeNull();
   });
 
-  it('the week ranges have the zoomed days\' cell (CK-93): both team lines, the opponent\'s record, a day off\'s place in its break', () => {
+  it('the week ranges have the stretch cards (CK-150): both team lines with the opponent\'s record, a strip per run of days off', () => {
     const c = open({ teamSpan: 2 });
-    const games = c.querySelectorAll('.ck-team-grid .ck-zoom-cell [data-game-id].ck-mcell').length;
+    const games = c.querySelectorAll('.ck-stretch [data-testid="stretch-card"] [data-game-id].ck-mcell').length;
     expect(games).toBeGreaterThan(0);
-    expect(c.querySelectorAll('.ck-team-grid [data-testid="zoom-opp"]')).toHaveLength(games);
+    expect(c.querySelectorAll('.ck-team-grid [data-testid="opp-rec"]')).toHaveLength(games);
     expect(c.querySelector('.ck-team-grid .ck-oppline')).toBeNull();
     const rest = [...c.querySelectorAll<HTMLElement>('.ck-team-grid [data-testid="zoom-rest"]')];
     expect(rest.length).toBeGreaterThan(0);
-    for (const r of rest) if (r.dataset.day) expect(r.textContent).toMatch(/^Rest · day \d+ of \d+$/);
+    for (const r of rest) if (r.dataset.day) expect(r.textContent).toMatch(/^\d+ days? off$/);
   });
 });
 

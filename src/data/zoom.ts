@@ -65,6 +65,43 @@ export function zoomRange(z: ZoomSpan): string {
   return `${md(z.from)} – ${z.from.slice(0, 7) === z.to.slice(0, 7) ? Number(z.to.slice(8)) : md(z.to)}`;
 }
 
+/**
+ * One piece of a stretch view's row (CK-150): a game's card, or a strip for a run of days without one: days off in a
+ * break, days whose game the TV filter hides, or days outside the team's season.
+ */
+export interface StretchItem {
+  kind: 'game' | 'rest' | 'hidden' | 'none';
+  dates: string[];
+  game?: ScheduleGame;
+}
+
+/** A row's days, in order, as cards and strips (`keep`: the games the filter shows). */
+export function stretchItems(data: CalendarData, teamId: number, dates: readonly string[], keep: (g: ScheduleGame) => boolean = () => true): StretchItem[] {
+  const byDate = new Map(teamGames(data, teamId).map((g) => [g.dateEt, g]));
+  const out: StretchItem[] = [];
+  for (const date of dates) {
+    const g = byDate.get(date);
+    if (g && keep(g)) {
+      out.push({ kind: 'game', dates: [date], game: g });
+      continue;
+    }
+    const kind = g ? 'hidden' : restPlace(data, teamId, date) ? 'rest' : 'none';
+    const last = out.at(-1);
+    if (last?.kind === kind) last.dates.push(date);
+    else out.push({ kind, dates: [date] });
+  }
+  return out;
+}
+
+/** A strip's days: weekdays ("Mon–Tue") and dates ("Dec 21–22", "Dec 31 – Jan 1"). */
+export function stripDays(dates: readonly string[]): { week: string; date: string } {
+  const [a, b] = [dates[0]!, dates.at(-1)!];
+  const wd = (d: string) => fmt(d, { weekday: 'short' });
+  const md = (d: string) => fmt(d, { month: 'short', day: 'numeric' });
+  if (a === b) return { week: wd(a), date: md(a) };
+  return { week: `${wd(a)}–${wd(b)}`, date: a.slice(0, 7) === b.slice(0, 7) ? `${md(a)}–${Number(b.slice(8))}` : `${md(a)} – ${md(b)}` };
+}
+
 /** The team's games inside the stretch (`tvOnly`: national TV games only, as the calendar shows them). */
 export function zoomGames(data: CalendarData, teamId: number, z: ZoomSpan, keep: (g: ScheduleGame) => boolean = () => true): ScheduleGame[] {
   return teamGames(data, teamId).filter((g) => g.dateEt >= z.from && g.dateEt <= z.to && keep(g));

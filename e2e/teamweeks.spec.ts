@@ -44,8 +44,9 @@ for (const span of [1, 2] as const) {
           return {
             title: document.querySelector('[data-testid="period-title"]')!.textContent!,
             span: g.closest('.ck-team-month')!.getAttribute('data-span'),
+            cut: [...g.querySelectorAll('.ck-srow:not(.ck-srow-probe) :is(.ck-scard, .ck-srail, .ck-sbody, .ck-bigday)')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
             scale: Number((g as HTMLElement).dataset.scale),
-            dates: cells.map((c) => c.dataset.date!),
+            dates: cells.flatMap((c) => c.dataset.dates?.split(' ') ?? [c.dataset.date!]),
             withGame: cells.filter((c) => c.querySelector('.ck-card')).map((c) => c.dataset.date!),
             clipped: cells.filter((c) => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1).map((c) => c.dataset.date),
             outside: cells.filter((c) => {
@@ -67,6 +68,7 @@ for (const span of [1, 2] as const) {
         expect(r.withGame, name).toEqual(r.dates.filter((d) => dates.has(d)));
         expect(r.clipped, name).toEqual([]);
         expect(r.outside, name).toBe(0);
+        expect(r.cut, `${name}: text cut short`).toBe(0);
         expect(r.scroll, `${name}: page scroll beyond the page rows`).toBeLessThanOrEqual(await scrollAway(page));
         expect(r.sideways, name).toBeLessThanOrEqual(0);
         expect(r.connectors, name).toBe(0);
@@ -80,8 +82,7 @@ for (const span of [1, 2] as const) {
     }
     console.log(`[teamweeks] ${info.project.name} ${span} week(s): scale ${[...scales]}`);
     expect(scales.size).toBe(1);
-    // CK-93: the zoomed-day text is sized by the fullest possible cell, so it is one size all season; seven columns of
-    // 1280 are narrower than that cell at 1x, so there it sits at the zoom floor (0.8), at 1920 above 1x
+    // the text is sized by a row of the fullest cards (CK-150), so it is one size all season
     expect([...scales][0]!).toBeGreaterThanOrEqual(info.project.name === 'desktop' ? 0.8 : 1);
   });
 }

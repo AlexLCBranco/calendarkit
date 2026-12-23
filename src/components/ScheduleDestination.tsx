@@ -38,7 +38,7 @@ import { TeamListView, type TeamListHandle, type TeamListOpen } from './TeamList
 import { TeamMonthGrid } from './TeamMonthGrid';
 import { AllTeamsButton, InjuriesLink, TeamPicker, type TeamPickerHandle } from './TeamPicker';
 import { TeamMonthHead } from './TeamMonthHead';
-import { TeamZoomView } from './TeamZoomView';
+import { TeamStretchView, weekSpan } from './TeamStretchView';
 import { addDaysToSpan, parseZoom, spanLength, zoomRange, type ZoomSpan } from '../data/zoom';
 import { setFatigueInfo, useFatigueInfo } from './fatigueInfo';
 import { PageRow } from './Header';
@@ -664,7 +664,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   let body: ReactNode;
   if (team) {
     body = zoomOn ? (
-      <TeamZoomView data={data} teamId={state.teamId} span={zoomOn} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} tvOnly={state.tvOnly} onBack={zoomBack} backLabel={list ? 'Back to list' : state.teamSpan === 'month' ? 'Back to month' : `Back to ${state.teamSpan === 1 ? 'week' : '2 weeks'}`} />
+      <TeamStretchView data={data} teamId={state.teamId} span={zoomOn} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} tvOnly={state.tvOnly} onBack={zoomBack} backLabel={list ? 'Back to list' : state.teamSpan === 'month' ? 'Back to month' : `Back to ${state.teamSpan === 1 ? 'week' : '2 weeks'}`} />
     ) : teamMap ? (
       <div className="ck-league-split" {...hoverHandlers(mapHover, mapPin)}>
         <TeamListView {...teamListProps} />
@@ -678,8 +678,10 @@ export function ScheduleDestination(p: ScheduleProps) {
       </div>
     ) : list ? (
       <TeamListView {...teamListProps} />
+    ) : teamWeeks ? (
+      <TeamStretchView data={data} teamId={state.teamId} span={weekSpan(teamWeek, teamWeeks)} weeks={teamWeeks} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} tvOnly={state.tvOnly} />
     ) : (
-      <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings(state.teamId) : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
+      <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} today={today} runs={!compact} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings(state.teamId) : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
     );
   } else if (notesPage) {
     body = <NotesView data={data} filter={notesFilter} onFilter={setNotesFilter} onOpenNight={openNight} onSlate={() => update({ layout: 'slate' })} />;
@@ -718,7 +720,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       )}
       {PRIVATE_SITE && selCapture && selKind && selKind !== 'league-slate' && <SelectionCopyStage capture={selCapture} kind={selKind} list={list && !zoomOn} team={team} teamId={state.teamId} period={nav?.title} p={p} />}
       {capture && (
-        <CaptureStage onReady={capture} width={(list && !zoomOn ? (team ? Math.min(size.width, TEAM_LIST_MAX_WIDTH) : listWidth) : size.width) + 2 * CAPTURE_PAD} className={`${compact ? ' ck-compact' : ''}${list && !zoomOn ? ' ck-root-fill' : ' ck-root-grow'}`} minHeight={(list && !zoomOn) || compact ? undefined : size.height}>
+        <CaptureStage onReady={capture} width={(list && !zoomOn ? (team ? Math.min(size.width, TEAM_LIST_MAX_WIDTH) : listWidth) : size.width) + 2 * CAPTURE_PAD} className={`${compact ? ' ck-compact' : ''}${list && !zoomOn ? ' ck-root-fill' : ' ck-root-grow'}`} minHeight={list || zoomOn || teamWeeks || compact ? undefined : size.height}>
           <div className="ck-capture-head">
             {title && <span className="ck-title">{title}</span>}
             {capturePeriod && <span className="ck-capture-period">{capturePeriod}</span>}
@@ -729,11 +731,13 @@ export function ScheduleDestination(p: ScheduleProps) {
           {team && <TeamHeader teamId={state.teamId} compact={compact} period={teamListShown ? teamListPeriod : undefined} position={teamListShown ? conferencePositions(data).get(state.teamId) : undefined} />}
           {spots ? null : team ? (
             zoomOn ? (
-              <TeamZoomView data={data} teamId={state.teamId} span={zoomOn} size={size} now={now} today={today} timeZone={timeZone} tvOnly={state.tvOnly} />
+              <TeamStretchView data={data} teamId={state.teamId} span={zoomOn} size={size} now={now} today={today} timeZone={timeZone} tvOnly={state.tvOnly} />
             ) : list ? (
               <TeamListView data={data} teamId={state.teamId} tvOnly={state.tvOnly} showRest={state.showRest && !compact} size={fullHeight} now={now} timeZone={timeZone} month={teamListMonth} monthTo={teamListTo} runs={!compact} />
+            ) : teamWeeks ? (
+              <TeamStretchView data={data} teamId={state.teamId} span={weekSpan(teamWeek, teamWeeks)} weeks={teamWeeks} size={size} now={now} today={today} timeZone={timeZone} tvOnly={state.tvOnly} />
             ) : (
-              <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} tvOnly={state.tvOnly} nav={false} weeks={teamWeeks} start={teamWeek} today={today} runs={!compact} />
+              <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} tvOnly={state.tvOnly} nav={false} today={today} runs={!compact} />
             )
           ) : list ? (
             <section className={`ck-league-list${listStyle ? ' ck-league-side' : ''}`} aria-label="League schedule" style={listStyle}>
