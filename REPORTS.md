@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Batch O: CK-153
+Built: CK-153 (v1.201.0). Batch O is not complete: CK-154 (the third layout, "Grid") is left, not started. The session's context was summarised once, so by the batch rule it stopped after CK-153.
+CK-153: in the All teams Calendar a game is one line, the two teams together around the "@", then the score or "TV". At 1920 the team letters are 16.3 px (10.6 before) and the season's busiest day, 15 games, fits with no scroll bar. A team on its 2nd night of a back-to-back is filled yellow, on its 1st outlined, in 3 games in 4 days underlined; the key is under the grid.
+Choices made without asking: scores moved after the teams ("OKC @ CHA 109–121"), so the teams stay together on every line; the logos stay, on the outside; the bar and tint on TV and Cup lines stay; longer stretches ("4in6") are only in the hover; a click on the empty part of a line opens the game; on Hoops Calendar the yellow covers the team's colour. At 1280 px the letters are slightly smaller than before (about 10.6 px, 11 before).
+Tests: three new browser tests for the line, the marks and the size, one for a live game in the week; about 12 older test files that described the old lines were updated.
+Checks: the full check (28 min) did not pass as one run: 2 browser tests failed, both timing how fast a pop-up closes on the Slate (101 and 103 ms, limit 100). Repeated in turns with the version before, the new one passed 20 of 20 and the old one 19 of 20 (115 ms once), so it is not this change; the limit was not changed. Everything else passed. The week loads as fast as before (median 399 against 409 ms).
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: CK-154 of Batch O, then Batches P to Z and AA. To test by hand: whether the new week reads well to you.
+
 ## 2026-12-24 — Batch N: CK-152
 Built: CK-152 (v1.200.0). Batch N is complete.
 CK-152: under a team's month a line says "Drag over days to zoom in"; a click on a "Homestand" or "Road trip" tag opens that whole run; "Pick days", beside the 1 week / 2 weeks / Month switch, opens the days between two clicks; the bar of a dragged box names its days ("Zoom on Dec 10 – 19 (10 days)").
