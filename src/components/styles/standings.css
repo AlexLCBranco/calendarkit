@@ -289,3 +289,110 @@ a.ck-st-g:focus-visible {
   background: none;
   box-shadow: none;
 }
+
+/* CK-156: the last 5 and next 3 games as squares ("Games", the set Standings opens on); taller rows hold two lines */
+.ck-st-capture[data-set='games'] .ck-st-table td {
+  height: 34px;
+}
+/* the scores need the width: closer columns, no headings over them */
+.ck-st-capture[data-set='games'] .ck-st-table th:not(.ck-st-conf),
+.ck-st-capture[data-set='games'] .ck-st-table td {
+  padding: 0 3px;
+}
+/* the last pixels: the longest name with a clinch letter still fits at 1900 */
+.ck-st-capture[data-set='games'] .ck-st-pair {
+  gap: 10px;
+}
+.ck-st-capture[data-set='games'] .ck-st-teamcell {
+  gap: 5px;
+}
+.ck-st-capture[data-set='games'] .ck-st-movecol {
+  width: 22px;
+}
+.ck-st-capture[data-set='games'] .ck-st-cols .ck-st-seed {
+  letter-spacing: 0;
+}
+.ck-sqs {
+  display: inline-grid;
+  grid-template-columns: repeat(5, var(--ck-sq-w, 47px)) 4px repeat(3, var(--ck-sq-w, 47px));
+  gap: 2px;
+  vertical-align: middle;
+}
+.ck-sq {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 13px;
+  text-decoration: none;
+}
+a.ck-sq:hover,
+a.ck-sq:focus-visible {
+  outline: 1.5px solid rgb(255 255 255 / 0.85);
+  outline-offset: -1.5px;
+}
+.ck-sq-w {
+  background: #1f8f5f;
+}
+.ck-sq-l {
+  background: #b8403a;
+}
+.ck-sq-next {
+  background: rgb(255 255 255 / 0.09);
+  color: var(--ck-text);
+}
+.ck-sq-next .ck-sq-res {
+  color: var(--ck-muted);
+  font-weight: 500;
+}
+.ck-sq-at {
+  font-weight: 500;
+  opacity: 0.8;
+}
+.ck-sq-res {
+  font-size: 10.5px;
+  letter-spacing: -0.2px;
+}
+.ck-sq-by {
+  display: none;
+}
+/* no room for the scores beside each other: the team without its city, the margin in place of the score (the hover has it) */
+@media (max-width: 1799px) {
+  .ck-st-capture[data-set='games'] .ck-st-city,
+  :is(.ck-sq-w, .ck-sq-l) .ck-sq-res {
+    display: none;
+  }
+  .ck-sq-by {
+    display: inline;
+  }
+  .ck-sqs {
+    --ck-sq-w: 35px;
+  }
+  .ck-sq {
+    font-size: 10px;
+    letter-spacing: -0.2px;
+  }
+  .ck-sq-next .ck-sq-res {
+    font-size: 9.5px;
+  }
+}
+@media (max-width: 1535px) {
+  .ck-sqs {
+    --ck-sq-w: 33px;
+  }
+  .ck-sq {
+    font-size: 9.5px;
+  }
+}
+.ck-sq-key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -2px;
+}

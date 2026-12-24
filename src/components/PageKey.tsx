@@ -36,6 +36,7 @@ export type KeyId =
   | 'matchup-list'
   | 'matchup-calendar'
   | 'standings'
+  | 'standings-games'
   | 'standings-ratings'
   | 'standings-ratings-past'
   | 'playoff-race'
@@ -204,7 +205,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
 /** The key of one page: one mark a row, then the map's own line where a map is beside the list. */
 export function PageKey({ id, data, today }: { id: KeyId; data: CalendarData; today: string }) {
   const unit = useDistanceUnit();
-  if (id.startsWith('standings')) return <StandingsLegend ratings={id !== 'standings'} past={id === 'standings-ratings-past'} />;
+  if (id.startsWith('standings')) return <StandingsLegend games={id === 'standings-games'} ratings={id.startsWith('standings-ratings')} past={id === 'standings-ratings-past'} />;
   return (
     <>
       <dl className="ck-key-rows ck-fm-legend ck-fx-legend">

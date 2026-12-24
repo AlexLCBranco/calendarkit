@@ -6,6 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CalendarData } from '../data/model';
+import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { addDays, dateFormat } from '../data/model';
 import { cellGames, CLINCH_TEXT, fmtPct, fmtRec, leagueStandings, MOVE_DAYS, placesMoved, PLAY_IN_SEEDS, PLAYOFF_SEEDS, standingsDates, standingsOn, tieText, type CellGamesKey, type Rec, type SeededTeam, type SeedMove } from '../data/standings';
 import { DatePickButton, DatePicker } from './DatePicker';
@@ -25,6 +26,7 @@ import { LogoImg, PRIVATE_SITE } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import { TeamLink } from '../slate/teamLink';
 import { COLUMN_SETS, type StandingsSet } from './standingsSets';
+import { TeamSquares } from './StandingsSquares';
 import { StandingsLegend } from './StandingsLegend';
 import './styles/standings.css';
 import { StreakChip } from '../slate/streakPopup';
@@ -35,16 +37,21 @@ const fmtGb = (gb: number) => (gb === 0 ? '—' : gb.toFixed(1).replace(/\.0$/, 
 const fmt1 = (n: number) => n.toFixed(1);
 const signed1 = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n < 0 ? `−${(-n).toFixed(1)}` : '0.0');
 const recPct = (r: Rec) => (r.w + r.l ? r.w / (r.w + r.l) : -1);
-const name = (id: number) => {
-  const t = TEAM_BY_ID.get(id);
-  return t ? `${t.city} ${t.name}` : String(id);
-};
 
 /**
  * A standings line plus its ratings, once ratings.json has loaded, and, on a past date, the game its streak ends with
  * (the streak's popup lists the games up to it).
  */
 type Team = SeededTeam & { rating?: TeamRating; streakGame?: string };
+
+/** What a cell needs beside its team. */
+interface CellContext {
+  /** The schedule as of the table. */
+  games: readonly ScheduleGame[];
+  gameLink?: GameLink;
+  timeZone?: string;
+  onTeam?: (teamId: number) => void;
+}
 
 interface Column {
   key: string;
@@ -53,12 +60,14 @@ interface Column {
   tip: string;
   /** Group header above it. */
   group: string;
-  cell: (t: Team) => ReactNode;
+  cell: (t: Team, x: CellContext) => ReactNode;
   /** Sort value, higher = better. */
   sort: (t: Team) => number;
   /** Lower is better (GB, L, points against): the first click sorts ascending. */
   asc?: boolean;
   className?: string;
+  /** Nothing to sort by: a plain header. */
+  unsorted?: boolean;
 }
 
 const rec = (key: string, label: string, group: string, tip: string, get: (t: SeededTeam) => Rec): Column => ({ key, label, group, tip, cell: (t) => fmtRec(get(t)), sort: (t) => recPct(get(t)) * 1000 + get(t).w });
@@ -104,6 +113,7 @@ const COLUMNS: Column[] = [
   num('ppg', 'PF', 'Per game', 'Points for, per game', (t) => t.ppg, { cell: (t) => fmt1(t.ppg) }),
   num('oppg', 'PA', 'Per game', 'Points against, per game', (t) => t.oppg, { cell: (t) => fmt1(t.oppg), asc: true }),
   num('diff', 'Diff', 'Per game', 'Point differential, per game', (t) => t.diffPg, { cell: (t) => <span className={t.diffPg > 0 ? 'ck-st-good' : t.diffPg < 0 ? 'ck-st-bad' : ''}>{signed1(t.diffPg)}</span> }),
+  { key: 'squares', label: 'Last 5 · next 3', group: '', tip: 'The last 5 games, newest at the right, then the next 3', cell: (t, x) => <TeamSquares teamId={t.teamId} {...x} />, sort: () => 0, unsorted: true },
   num('left', 'Left', 'Remaining', 'Regular-season games left on the schedule', (t) => t.left.total, { asc: true }),
   num('leftHome', 'Home', 'Remaining', 'Home games left', (t) => t.left.home),
   num('leftRoad', 'Road', 'Remaining', 'Road games left', (t) => t.left.road, { asc: true }),
@@ -165,7 +175,8 @@ function TeamCell({ t }: { t: SeededTeam }) {
     <span className="ck-st-teamcell">
       <Logo teamId={t.teamId} />
       <TeamLink teamId={t.teamId} className="ck-st-name">
-        {name(t.teamId)}
+        <span className="ck-st-city">{`${TEAM_BY_ID.get(t.teamId)?.city} `}</span>
+        {TEAM_BY_ID.get(t.teamId)?.name ?? t.tricode}
       </TeamLink>
       {t.clinch && (
         <span className={`ck-st-clinch${t.clinch === 'o' ? ' ck-st-out' : ''}`} data-tip={CLINCH_TEXT[t.clinch]} data-testid="clinch">
@@ -188,6 +199,8 @@ export interface StandingsViewProps {
   /** The game page of the cells' game lists (CK-18); none: plain rows. */
   gameLink?: GameLink;
   timeZone?: string;
+  /** Opens a team's schedule (a click on a square of its row). */
+  onTeam?: (teamId: number) => void;
   /** Today (ET date): the newest date the table can show, and what "Today" goes back to. */
   today?: string;
   /** The past date shown; none: today's table. */
@@ -212,7 +225,7 @@ export interface SimControl {
 const CELL_GAMES: Partial<Record<string, CellGamesKey>> = { wl: 'wl', w: 'wl', l: 'wl', left: 'left', leftHome: 'leftHome', leftRoad: 'leftRoad', leftB2b: 'leftB2b', b2b1: 'b2b1', b2b2: 'b2b2' };
 
 /** West and East side by side, one column set for both, one sort for both (each within its own conference). */
-export default function StandingsView({ data, set, team, gameLink, timeZone, today, date, onDate, playoff, race }: StandingsViewProps) {
+export default function StandingsView({ data, set, team, gameLink, timeZone, onTeam, today, date, onDate, playoff, race }: StandingsViewProps) {
   // a past date is worked out when it is opened (cached per date), never ahead of it
   const dated = date ? standingsOn(data, date) : undefined;
   const games = dated?.games ?? data.games;
@@ -257,12 +270,14 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, tod
     if (team) marked.current?.scrollIntoView?.({ block: 'nearest' });
   }, [team]);
   const groups: { group: string; span: number; start: number }[] = [];
+  const groupOf = (c: Column) => (COLUMN_SETS[set].plain ? '' : c.group);
   cols.forEach((c, i) => {
     const last = groups[groups.length - 1];
-    if (last && last.group === c.group) last.span++;
-    else groups.push({ group: c.group, span: 1, start: i });
+    if (last && last.group === groupOf(c)) last.span++;
+    else groups.push({ group: groupOf(c), span: 1, start: i });
   });
-  const gstart = (i: number) => i > 0 && cols[i - 1]!.group !== cols[i]!.group;
+  const cellCtx: CellContext = { games, gameLink, timeZone, onTeam };
+  const gstart = (i: number) => i > 0 && (cols[i]!.key === 'squares' || groupOf(cols[i - 1]!) !== groupOf(cols[i]!));
   const click = (key: string, asc: boolean) => setSort((cur) => (cur.key === key ? { key, asc: !cur.asc } : { key, asc }));
   const aria = (key: string) => (sort.key === key ? (sort.asc ? 'ascending' : 'descending') : undefined);
   const arrow = (key: string) => (sort.key === key ? (sort.asc ? ' ▲' : ' ▼') : '');
@@ -414,10 +429,16 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, tod
                   <th className="ck-st-team">Team</th>
                   {cols.map((c, i) => (
                     <th key={c.key} aria-sort={aria(c.key)} className={gstart(i) ? 'ck-st-gstart' : undefined}>
-                      <button type="button" onClick={() => click(c.key, !!c.asc)} data-tip={c.tip} data-col={c.key}>
-                        {c.label}
-                        {arrow(c.key)}
-                      </button>
+                      {c.unsorted ? (
+                        <span data-tip={c.tip} data-col={c.key}>
+                          {c.label}
+                        </span>
+                      ) : (
+                        <button type="button" onClick={() => click(c.key, !!c.asc)} data-tip={c.tip} data-col={c.key}>
+                          {c.label}
+                          {arrow(c.key)}
+                        </button>
+                      )}
                     </th>
                   ))}
                 </tr>
@@ -438,10 +459,10 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, tod
                       <td key={c.key} data-col={c.key} className={gstart(j) ? 'ck-st-gstart' : undefined}>
                         {CELL_GAMES[c.key] ? (
                           <span className="ck-st-games" {...{ [CELL_ATTR]: `${t.teamId}:${CELL_GAMES[c.key]}` }} tabIndex={0} role="button" aria-label={`${t.tricode} ${c.tip}: show the games`}>
-                            {c.cell(t)}
+                            {c.cell(t, cellCtx)}
                           </span>
                         ) : (
-                          c.cell(t)
+                          c.cell(t, cellCtx)
                         )}
                       </td>
                     ))}
@@ -451,7 +472,7 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, tod
             </table>
           ))}
         </div>
-        <StandingsLegend ratings={set === 'ratings'} past={!!date} />
+        <StandingsLegend games={set === 'games'} ratings={set === 'ratings'} past={!!date} />
         </>
         )}
       </div>

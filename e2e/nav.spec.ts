@@ -125,12 +125,12 @@ test('every section, team, part and How option navigates; the address round-trip
     await roundTrip(page, `How Cup ${name}`);
   }
   await where('Standings').click();
-  for (const name of ['Splits', 'Extended', 'Form & scoring', 'Schedule & B2B', 'Ratings', 'Main']) {
+  for (const name of ['Splits', 'Extended', 'Form & scoring', 'Schedule & B2B', 'Ratings', 'Main', 'Games']) {
     await how('Standings columns', name).click();
     await expect(how('Standings columns', name)).toHaveAttribute('aria-selected', 'true');
     await roundTrip(page, `How Standings ${name}`);
   }
-  await expect(page).toHaveURL(/view=standings$/); // Main: no set= in the address
+  await expect(page).toHaveURL(/view=standings$/); // Games: no set= in the address
   // the Cup History's seasons and views (the old trail's last parts), on its own page
   await open(page, '?view=cup&cup=history');
   await page.getByTestId('cup-history').getByRole('tab', { name: '2023', exact: true }).click();

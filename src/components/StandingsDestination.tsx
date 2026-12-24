@@ -15,7 +15,7 @@ import { usePageKey } from './PageKey';
 import { DestinationFrame, type DestinationApi, type DestinationProps } from './destination';
 import { PageRow } from './Header';
 import { Segmented } from './Segmented';
-import { COLUMN_SETS, SET_OPTIONS, type StandingsSet } from './standingsSets';
+import { COLUMN_SETS, FIRST_SET, SET_OPTIONS, type StandingsSet } from './standingsSets';
 
 /** The standings view, its own chunk (shared with the shell's Quick standings popup), loaded on first use. */
 const StandingsView = lazyPart(() => import('./Standings'));
@@ -62,10 +62,10 @@ function SeasonStrip({ value, onChange }: { value?: number; onChange: (y: number
 
 export const isStandingsSet = (x: unknown): x is StandingsSet => typeof x === 'string' && Object.hasOwn(COLUMN_SETS, x);
 
-export function StandingsDestination(p: DestinationProps & { initial?: StandingsSet; initialSeason?: number; initialSeries?: string; initialTeam?: number; api: RefObject<StandingsApi | undefined> }) {
+export function StandingsDestination(p: DestinationProps & { initial?: StandingsSet; initialSeason?: number; initialSeries?: string; initialTeam?: number; /** A team's schedule (a click on a square). */ openTeam?: (teamId: number) => void; api: RefObject<StandingsApi | undefined> }) {
   const { active, data, today, root, slots, gameLink, timeZone } = p;
   // The column set both conference tables show — in the address and the page history, never stored
-  const [stSet, setStSet] = useState<StandingsSet>(p.initial ?? 'main');
+  const [stSet, setStSet] = useState<StandingsSet>(p.initial ?? FIRST_SET);
   // the past date this season's table shows (none: today); not in the address: a fresh visit opens on today
   const [date, setDate] = useState<string>();
   // "If the season ended today": on or off, and its picks (kept while another page is on show)
@@ -88,7 +88,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   // a new column set is a new page (its address, back / forward)
   useEffect(() => p.rendered());
   // a past season's page has no marks to explain
-  usePageKey(p.pageKey, active, season ? undefined : race ? 'playoff-race' : playoff ? 'playoff-picture' : PRIVATE_SITE && stSet === 'ratings' ? (date && date < today ? 'standings-ratings-past' : 'standings-ratings') : 'standings');
+  usePageKey(p.pageKey, active, season ? undefined : race ? 'playoff-race' : playoff ? 'playoff-picture' : PRIVATE_SITE && stSet === 'ratings' ? (date && date < today ? 'standings-ratings-past' : 'standings-ratings') : stSet === 'games' ? 'standings-games' : 'standings');
 
   p.api.current = {
     set: stSet,
@@ -110,7 +110,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
       setRace(false);
     },
     lookingAt: () => seasonDay(data, today),
-    label: () => (season ? `NBA ${seasonLabel(season)}` : race ? 'Playoff race' : stSet === 'main' ? 'Standings' : `Standings · ${COLUMN_SETS[stSet].label}`),
+    label: () => (season ? `NBA ${seasonLabel(season)}` : race ? 'Playoff race' : stSet === FIRST_SET ? 'Standings' : `Standings · ${COLUMN_SETS[stSet].label}`),
     // the heading, both conference tables in the current column set and the legend, as on screen
     copy: (button, out) => {
       const node = root.current?.querySelector<HTMLElement>(season ? '[data-testid="nba-history"]' : '[data-testid="standings-capture"]');
@@ -145,7 +145,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </Suspense>
       ) : (
         <Suspense fallback={<p className="ck-empty">Loading the standings…</p>}>
-          <StandingsView data={data} set={stSet} team={team} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: (o) => (setPlayoff(o), o && setRace(false)), onPicks: setPlayoffPicks, scenarios: playoffScenarios, sim: { on: simOn, onOn: setSimOn, state: sim, onState: setSim } }} race={{ open: race, onOpen: (o) => (setRace(o), o && setPlayoff(false)) }} />
+          <StandingsView data={data} set={stSet} onTeam={p.openTeam} team={team} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: (o) => (setPlayoff(o), o && setRace(false)), onPicks: setPlayoffPicks, scenarios: playoffScenarios, sim: { on: simOn, onOn: setSimOn, state: sim, onState: setSim } }} race={{ open: race, onOpen: (o) => (setRace(o), o && setPlayoff(false)) }} />
         </Suspense>
       )}
     </DestinationFrame>

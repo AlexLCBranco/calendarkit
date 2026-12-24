@@ -49,7 +49,7 @@ import { NotesBackup } from './NotesBackup';
 import { sectionsShown, setHideCupTab, useHideCupTab } from './cupTab';
 import { entry, SECTIONS, teamEntries, type SearchEntry, type Section } from './nav';
 import { cupTabs, CUP_SEASONS } from './CupDestination';
-import { SET_OPTIONS, type StandingsSet } from './standingsSets';
+import { FIRST_SET, SET_OPTIONS, type StandingsSet } from './standingsSets';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
 import { createKeyStore, KeyButton } from './PageKey';
 import { PageArrows } from './TopBar';
@@ -490,7 +490,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     onStateChange?.(s);
     scheduleApi.current!.restore(snap);
     cupApi.current!.restore(snap.cup);
-    standingsApi.current!.setSet(snap.st ?? 'main');
+    standingsApi.current!.setSet(snap.st ?? FIRST_SET);
     standingsApi.current!.setSeason(snap.sy);
     standingsApi.current!.setTeam(snap.hl);
     matchupApi.current!.restore(snap.mu);
@@ -693,7 +693,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         <ScheduleDestination {...shared} openStandings={openPlace} size={scheduleSize} active={destination === 'schedule'} odds={odds} cold={cold} teamDate={initial?.teamDate} initialSnap={initial?.snap} initialZoom={initial?.zm} initialSpots={initial?.sf} openTeam={openTeamStable} onTop={onTop} api={scheduleApi} />
         <CupDestination {...shared} active={cup} initial={initial?.cup} api={cupApi} />
         <MatchupDestination {...shared} active={matchup} initial={initial?.snap?.mu ?? initial?.mu} api={matchupApi} />
-        <StandingsDestination {...shared} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} initialTeam={initial?.hl ?? initial?.snap?.hl} api={standingsApi} />
+        <StandingsDestination {...shared} openTeam={openTeamStable} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} initialTeam={initial?.hl ?? initial?.snap?.hl} api={standingsApi} />
         {tooltip.node}
         {series.node}
         {streakPop.node}

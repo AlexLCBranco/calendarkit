@@ -58,7 +58,7 @@ describe('with the public gate', () => {
     expect(MARK_FILTERS.map((f) => f.id)).not.toContain('bet');
     expect(normalizeMarks(['one-bet', 'will-live'])).toEqual(['will-live']);
     const { SET_OPTIONS } = await import('../src/components/standingsSets');
-    expect(SET_OPTIONS.map(([k]) => k)).toEqual(['main', 'splits', 'extended', 'form', 'schedule']);
+    expect(SET_OPTIONS.map(([k]) => k)).toEqual(['games', 'main', 'splits', 'extended', 'form', 'schedule']);
     const { cupTabs, CUP_SEASONS } = await import('../src/components/CupDestination');
     expect(cupTabs.map(([k]) => k)).toEqual(['standings', 'bracket', 'schedule', 'simulator']);
     expect(CUP_SEASONS).toEqual([]);

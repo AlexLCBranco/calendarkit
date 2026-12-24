@@ -6,7 +6,7 @@ import { liveColdStore } from './slate/weather';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { isViewSnapshot } from './components/calendarState';
 import { isHistoryYear, isStandingsSet } from './components/StandingsDestination';
-import type { StandingsSet } from './components/standingsSets';
+import { FIRST_SET, type StandingsSet } from './components/standingsSets';
 import { CalendarView, type CalendarHandle, type CalendarState, type CupState, type PageHistory, type PageHistoryLabels, type TeamTarget, type ViewSnapshot } from './components/CalendarView';
 import { createValueStore } from './components/valueStore';
 import { appGameLink, openGameHandler, PRIVATE_SITE, SiteFooter } from './gate';
@@ -133,7 +133,7 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
     p.set('layout', s.layout === 'calendar' ? 'calendar' : 'list');
   }
   if (s.mode === 'standings' && snap.sy) p.set('season', String(snap.sy));
-  else if (s.mode === 'standings' && snap.st && snap.st !== 'main') p.set('set', snap.st);
+  else if (s.mode === 'standings' && snap.st && snap.st !== FIRST_SET) p.set('set', snap.st);
   if (s.mode === 'standings' && !snap.sy && snap.hl) p.set('team', TEAM_BY_ID.get(snap.hl)?.tricode ?? '');
   if (s.mode === 'cup') {
     p.set('cup', snap.cup.tab);

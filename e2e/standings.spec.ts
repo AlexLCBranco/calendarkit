@@ -27,10 +27,11 @@ const snapshotRecords = (page: Page) =>
     return t;
   }, APP);
 
-type SetKey = 'main' | 'splits' | 'extended' | 'form' | 'schedule' | 'ratings';
-const SET_LABEL: Record<SetKey, string> = { main: 'Main', splits: 'Splits', extended: 'Extended', form: 'Form & scoring', schedule: 'Schedule & B2B', ratings: 'Ratings' };
+type SetKey = 'games' | 'main' | 'splits' | 'extended' | 'form' | 'schedule' | 'ratings';
+const SET_LABEL: Record<SetKey, string> = { games: 'Games', main: 'Main', splits: 'Splits', extended: 'Extended', form: 'Form & scoring', schedule: 'Schedule & B2B', ratings: 'Ratings' };
 /** What each column set shows after seed and team: header labels, the cells' column keys, the group row (after the conference title). */
 const SETS: Record<SetKey, { heads: string[]; keys: string[]; groups: string[] }> = {
+  games: { heads: ['W', 'L', 'Pct', 'GB', 'L10', 'Strk', 'Diff', 'Last 5 · next 3'], keys: ['w', 'l', 'pct', 'gb', 'l10', 'streak', 'diff', 'squares'], groups: [''] },
   main: { heads: ['W', 'L', 'Pct', 'GB', 'Conf', 'Home', 'Road', 'L10', 'Strk', 'Diff'], keys: ['w', 'l', 'pct', 'gb', 'conf', 'home', 'road', 'l10', 'streak', 'diff'], groups: ['', 'Splits', 'Form', 'Per game'] },
   splits: { heads: ['W-L', 'Home', 'Road', 'Conf', 'Div', '.500+', 'Close', 'OT'], keys: ['wl', 'home', 'road', 'conf', 'div', 'over500', 'close', 'ot'], groups: ['', 'Splits', 'Games'] },
   extended: { heads: ['W-L', '3-pt', '10-pt', '.500+', '<.500', 'OT', 'Close'], keys: ['wl', 'close3', 'ten', 'over500', 'under500', 'ot', 'close'], groups: ['', 'Games'] },
@@ -47,7 +48,7 @@ const pickSet = async (page: Page, set: SetKey) => {
 const openStandings = async (page: Page, set: SetKey = 'main') => {
   await page.goto(`${APP}?view=standings`);
   await expect(page.getByTestId('standings-table')).toHaveCount(2);
-  if (set !== 'main') await pickSet(page, set);
+  if (set !== 'games') await pickSet(page, set);
 };
 const colValues = (page: Page, conf: 'West' | 'East', key: string) => table(page, conf).locator(`tbody td[data-col="${key}"]`).allTextContents();
 const lineRows = (page: Page, conf: 'West' | 'East') =>
@@ -105,7 +106,7 @@ test.describe('Standings view', () => {
   test('no West / East / League toggle and no League view any more', async ({ page }) => {
     await openStandings(page);
     await expect(page.getByRole('tablist', { name: 'Standings table' })).toHaveCount(0);
-    await expect(page.getByRole('tablist', { name: 'Standings columns' }).getByRole('tab')).toHaveText(['Main', 'Splits', 'Extended', 'Form & scoring', 'Schedule & B2B', 'Ratings']);
+    await expect(page.getByRole('tablist', { name: 'Standings columns' }).getByRole('tab')).toHaveText(['Games', 'Main', 'Splits', 'Extended', 'Form & scoring', 'Schedule & B2B', 'Ratings']);
     await expect(page.locator('[data-testid="standings"]').getByRole('tab')).toHaveCount(0);
     await expect(page.locator('[data-table]')).toHaveCount(0);
     expect(await page.getByTestId('standings-table').evaluateAll((ts) => ts.map((t) => t.getAttribute('data-conference')))).toEqual(['West', 'East']);
@@ -158,7 +159,7 @@ test.describe('Standings view', () => {
     }
   });
 
-  // every state in the address (NAV_PATTERN.md, CK-25): a reload or a shared link keeps the set; a plain visit opens on Main
+  // every state in the address (NAV_PATTERN.md, CK-25): a reload or a shared link keeps the set; a plain visit opens on Games
   test('the column set is kept while the page is open and in its address (a reload keeps it), never stored', async ({ page }) => {
     await openStandings(page, 'schedule');
     await destination(page, 'Schedule').click();
@@ -168,7 +169,7 @@ test.describe('Standings view', () => {
     await page.reload();
     await expect(page.getByTestId('standings-capture')).toHaveAttribute('data-set', 'schedule');
     await page.goto(`${APP}?view=standings`);
-    await expect(page.getByTestId('standings-capture')).toHaveAttribute('data-set', 'main');
+    await expect(page.getByTestId('standings-capture')).toHaveAttribute('data-set', 'games');
     expect(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage))).not.toMatch(/schedule|splits|form/);
   });
 
@@ -192,7 +193,7 @@ test.describe('Standings view', () => {
     await expect(page).toHaveURL(new RegExp(`team=${tri}`));
   });
 
-  for (const set of ['main', 'schedule'] as const)
+  for (const set of ['games', 'main', 'schedule'] as const)
     test(`copy as image (${SET_LABEL[set]}): both conferences in the current set, every row and both lines in each @size`, async ({ page }) => {
       mkdirSync(OUT, { recursive: true });
       await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -250,7 +251,7 @@ test.describe('Standings fit the window', () => {
         await page.evaluate(() => document.fonts.ready);
         // the longest team name in the league in each table's first row, and a clinch marker in every row (the widest a name cell gets)
         await page.evaluate(() => {
-          for (const t of document.querySelectorAll('[data-testid="standings-table"]')) t.querySelector('tbody tr .ck-st-name')!.textContent = 'Minnesota Timberwolves';
+          for (const t of document.querySelectorAll('[data-testid="standings-table"]')) t.querySelector('tbody tr .ck-st-name')!.innerHTML = '<span class="ck-st-city">Minnesota </span>Timberwolves';
           for (const r of document.querySelectorAll('[data-testid="standings-table"] tbody .ck-st-teamcell')) {
             if (r.querySelector('.ck-st-clinch')) continue;
             const m = document.createElement('span');
@@ -273,7 +274,7 @@ test.describe('Standings fit the window', () => {
             pageScrollX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             tableScrollX: Math.max(cap.scrollWidth - cap.clientWidth, cap.parentElement!.scrollWidth - cap.parentElement!.clientWidth),
             rowHeights: [...new Set(rows.map((x) => Math.round(x.getBoundingClientRect().height)))],
-            multiLine: cells.filter((c) => [...c.querySelectorAll<HTMLElement>('span, button, a')].concat(c).some((e) => e.getClientRects().length > 1 || (e.textContent && e.getBoundingClientRect().height > 26 && e.tagName !== 'TD' && e.tagName !== 'TH'))).map((c) => c.textContent),
+            multiLine: cells.filter((c) => [...c.querySelectorAll<HTMLElement>('span, button, a')].concat(c).some((e) => e.getClientRects().length > 1 || (e.textContent && e.getBoundingClientRect().height > (e.matches('.ck-sqs, .ck-sq') ? 30 : 26) && e.tagName !== 'TD' && e.tagName !== 'TH'))).map((c) => c.textContent),
             cellFont: [...new Set(rows.flatMap((x) => [...x.querySelectorAll('td')].map((c) => getComputedStyle(c).fontSize)))],
             headFont: [...new Set(ts.flatMap((t) => [...t.querySelectorAll('thead th:not(.ck-st-conf)')].map((c) => getComputedStyle(c).fontSize)))],
             confFont: [...new Set(ts.map((t) => getComputedStyle(t.querySelector('.ck-st-conf')!).fontSize))],
@@ -286,12 +287,12 @@ test.describe('Standings fit the window', () => {
         expect(r.pageScroll).toBeLessThanOrEqual(0);
         expect(r.pageScrollX).toBeLessThanOrEqual(0);
         expect(r.tableScrollX).toBeLessThanOrEqual(0);
-        expect(r.rowHeights).toEqual([30]);
+        expect(r.rowHeights).toEqual([set === 'games' ? 34 : 30]); // two lines in a square
         expect(r.multiLine).toEqual([]);
         expect(r.cellFont).toEqual(['13px']);
         expect(r.headFont).toEqual(['11px']);
         expect(r.confFont).toEqual(['13px']);
-        expect(r.nameWidth).toBeGreaterThan(140);
+        expect(r.nameWidth).toBeGreaterThan(set === 'games' && size.width < 1800 ? 70 : 140); // Games drops the city there (CK-156)
         await page.screenshot({ path: `test-output/standings-${set}-${size.width}x${size.height}.png` });
       });
 });
