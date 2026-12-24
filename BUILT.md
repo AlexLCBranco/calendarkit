@@ -6,7 +6,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 ## 2026-12-24
 - Hover pop-ups with day squares stay open while you move to a game (v1.202.1)
-  The pop-up of a run or a stretch no longer closes on the way to its squares, at a calm hand's speed or with a short stop, and it stays while the pointer is over its text; moving away still closes it at once. On both sites.
+  The pop-up of a run or a stretch no longer closes on the way to its squares, at a calm hand's speed or with a short stop, and it stays while the pointer is over its text; moving away still closes it at once. A two-digit streak ("W10") no longer pushes the record beside it out of line in a team's list. On both sites.
 - CK-154 — All teams: a third layout, Grid (teams by days) (v1.202.0)
   All teams has a third layout, "Grid": one row per team, one column per day of the week, all 30 teams on one screen; a cell is the opponent (lighter at home, "@ BOS" away), a back-to-back is outlined then filled yellow, and the last column counts the week's games. On both sites.
 - CK-153 — All teams Calendar: the week you can read (v1.201.0)

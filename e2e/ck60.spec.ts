@@ -3,6 +3,7 @@
 // Window: 1920 × 1080 with the bookmarks bar on, a 1920 × 913 viewport.
 
 import { expect, test, type Page } from './fixtures';
+import { asOf } from './snapshot';
 
 const REACHED = 16; // 10.56 before CK-153 took the chips off the line
 const VIEW = { width: 1920, height: 913 };
@@ -122,6 +123,7 @@ test('CK-60: the loser’s letters and score stay readable (contrast 4.5 : 1 or 
 });
 
 test('CK-60: a day with no score keeps the teams close around the "@" (no empty score slots)', async ({ page }) => {
+  await asOf(page, '2026-12-11');
   await page.clock.setFixedTime(new Date('2026-12-11T15:00:00Z'));
   await openWeek(page, '2026-12-18');
   const r = await page.evaluate(() => {

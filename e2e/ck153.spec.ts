@@ -2,6 +2,7 @@
 // one and a half times CK-117's; tiredness is marked on the letters, with its key under the grid; "TV" ends the line.
 
 import { expect, test, type Page } from './fixtures';
+import { asOf } from './snapshot';
 
 const OWNER = { width: 1900, height: 870 };
 
@@ -12,6 +13,7 @@ async function open(page: Page, date: string, now = '2026-12-18T15:00:00Z') {
 }
 
 test('CK-153: one line per game, the two teams against the "@", played or not; scores and "TV" after them @size', async ({ page }) => {
+  await asOf(page, '2026-12-21'); // the week from Dec 18: three days played, then games to come
   await open(page, '2026-12-18');
   const lines = await page.locator('.ck-week-view .ck-month-game').evaluateAll((els) =>
     els.map((l) => {
