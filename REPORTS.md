@@ -2,6 +2,15 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Pop-up fix (asked for directly, no backlog item)
+Built: hover pop-ups with day squares stay open on the way to a game (v1.202.1); a two-digit streak keeps the record in line in a team's list (v1.202.2).
+Pop-up, the cause: it closed 80 ms after the pointer left its label, and only the game squares counted as being on it, not its text or dates. A quick move worked, a calm one lost it. This is the browser test that failed now and then in the last report.
+Pop-up, now: its whole box counts, and a move towards it waits 300 ms, so a short stop on the way is fine. Any other move still closes it after 80 ms. Clicks on its text still go through to the page. Four new browser tests fail on the old version.
+Choice made without asking: what lies under an open pop-up of this kind opens nothing by hover while the pointer is over it.
+Streak: Boston's 10th win in a row pushed the record beside it 2.5 px to the left of the others.
+Checks: two full checks, neither passed as one run. The first (29 min) had 4 failing browser tests, all from the Dec 23 scores that arrived that day: they pass with the day before's data. Three expected games still to play and now keep their own day in the schedule; the fourth found the streak flaw. The second (31 min, waited 5 min for bettracker's check) had two failures: the version number, which I had not raised for the streak fix, and a map test that allows no moment over 80 ms while hovering rows at 1280 px. Repeated in turns on a quiet PC, that one failed 9 of 15 times on v1.202.0 and 5 of 15 on the new version, so it is not from this change; the limit was not changed. Everything else passed. After it only the version number and the lists changed; the version check, both builds and the pop-up tests were run again.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches P to Z and AA.
+
 ## 2026-12-24 — Batch O: CK-154
 Built: CK-154 (v1.202.0). Batch O is complete (CK-153 shipped earlier today as v1.201.0).
 CK-154: All teams has a third layout, "Grid", beside List and Calendar: one row per team, one column per day, the same seven days as the Calendar. A cell is the opponent: lighter and alone at home, "@ BOS" away, empty on a day off. A back-to-back is outlined on its 1st night and filled yellow on its 2nd. The last column counts the week's games. At 1900 x 870 all 30 teams fit with no scrolling, in letters of 14.6 px.
