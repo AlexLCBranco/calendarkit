@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Batch M: CK-150, CK-151
+Built: CK-150 (v1.198.0, by the session before, which stopped at its speed check) and CK-151 (v1.199.0). Batch M is complete; both go live with this push.
+CK-150: 1 week, 2 weeks and any stretch you drag are one view: a card per game as tall as its content, a narrow strip per run of days off, 2 weeks as one row per week.
+CK-151: the title sums the days up ("BOS · Dec 20 – 30 · 11 days · 5 games · 4 home, 1 away · 851 miles · 6 days off"), the trips are drawn on a map under the cards, and a cut stretch is its own entry in the switch ("Dec 20 – 30 ✕"); ✕ goes back to where it was cut from.
+The spec's example is Boston, Dec 20 – 30, and all its numbers match the schedule but one: Boston has no back-to-back near those days.
+Choices made without asking: a back-to-back counts with either of its nights in the stretch, as the cards' B2B chips do; the miles include the trip to the first game; a neutral-court game is counted as "neutral"; the counts are the whole schedule also with "TV games only" on, which adds "(1 on national TV)"; days in one arena say "no travel" and the map is the whole country with that place marked; "Back to month" stays beside the title. From CK-150: a cut stretch's text is smaller than before (one size for the three views), and at 1280 px the date and time sit on top of the card.
+Tests: the counts for every team and week of the season; new browser tests for the title, the map, the switch and ✕.
+Checks: the full check (40 min) did not pass as one run. The PC was slow and 5 of its tests ran out of time while a page loaded: 1 unit test, 3 browser tests, the page-load speed test. The other parts passed. Those 5 were run again alone on the same build and all passed. Loaded in turns with the live version, the new one is as fast (league list 385 against 387 ms, week 411 / 382, team month 403 / 385, fastest runs equal or better). The load limits are close to this PC's normal time now (379 of 396 ms, 397 of 403 ms), so this check will fail again on a busy PC. The limits were not changed.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches N to Z and AA. To test by hand: whether you like the cards (you said you would test them once built) and the map under them.
+
 ## 2026-12-23 — Batch L: CK-149
 Built: CK-149 (v1.197.0). Batch L is complete (CK-148 shipped earlier today as v1.196.0).
 CK-149: every game in a team's calendar has the small "↗" to the game's page at the end of its first line: month, 1 week, 2 weeks and zoomed days. On the public site it is the Google search.
