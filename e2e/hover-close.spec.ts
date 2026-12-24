@@ -163,3 +163,75 @@ test('a fast sweep across every card of the night leaves no popup open, never tw
   await expect(page.locator(POPUPS)).toHaveCount(0);
   expect((await state(page)).max).toBeLessThanOrEqual(1);
 });
+
+// The report of 2026-12-24: at a calm hand's speed the strip closed on the way (80 ms after the label, and its text and
+// dates counted as having left), so the click landed on the row behind it.
+for (const ms of [150, 400, 900])
+  test(`a day strip stays open on the way to its first and its nearest game, a ${ms} ms trip, and while the pointer rests on its text; then it closes at once`, async ({ page, context }) => {
+    await context.route('https://hoopsjunkie.io/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
+    await page.clock.setFixedTime(new Date('2026-11-15T15:00:00Z'));
+    await page.goto(`${APP}?view=team&layout=list&team=BOS`);
+    const label = page.locator('[data-testid="run-label"][data-tip-games]').first();
+    await expect(label).toBeAttached();
+    await watch(page);
+    const from = await center(label);
+    const tip = page.getByTestId('tooltip');
+    /** A straight move that takes `t` ms, however slow the PC. */
+    const travel = async (a: { x: number; y: number }, b: { x: number; y: number }, t: number) => {
+      const t0 = Date.now();
+      for (let k = 0; k < 1; ) {
+        k = Math.min(1, (Date.now() - t0) / t);
+        await page.mouse.move(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k);
+      }
+    };
+    for (const which of ['first', 'nearest'] as const) {
+      await page.mouse.move(from.x, from.y);
+      await expect(tip.getByTestId('tip-days')).toBeVisible();
+      const text = (await tip.textContent())!;
+      const squares = await tip.locator('a[data-testid="tip-game"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 })));
+      const to = which === 'first' ? squares[0]! : squares.reduce((p, q) => (Math.abs(q.x - from.x) < Math.abs(p.x - from.x) ? q : p));
+      await reset(page);
+      await travel(from, to, ms);
+      const [tab] = await Promise.all([context.waitForEvent('page', { timeout: 5000 }), page.mouse.click(to.x, to.y)]);
+      expect(tab.url()).toMatch(/^https:\/\/hoopsjunkie\.io\/games\//);
+      await tab.close();
+      // its text, over other rows' chips: still this strip, nothing else opens
+      const box = (await tip.boundingBox())!;
+      await travel(to, { x: box.x + box.width - 6, y: box.y + 6 }, ms);
+      await page.waitForTimeout(300);
+      expect(await tip.textContent()).toBe(text);
+      expect((await state(page)).max).toBe(1);
+      // away: gone
+      await page.mouse.move(5, page.viewportSize()!.height - 5);
+      await expect(page.locator(POPUPS)).toHaveCount(0, { timeout: 1000 });
+    }
+  });
+
+test('a day strip waits for a hand that stops between its element and the strip, and closes at once when it turns back', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-15T15:00:00Z'));
+  await page.goto(`${APP}?view=team&layout=list&team=BOS`);
+  const label = page.locator('[data-testid="run-label"][data-tip-games]').first();
+  await expect(label).toBeAttached();
+  await watch(page);
+  const from = await center(label);
+  const tip = page.getByTestId('tooltip');
+  await page.mouse.move(from.x, from.y);
+  await expect(tip.getByTestId('tip-days')).toBeVisible();
+  const el = (await label.boundingBox())!;
+  const box = (await tip.boundingBox())!;
+  const gap = (box.y + box.height + el.y) / 2; // between the two: on neither
+  expect(el.y - gap).toBeGreaterThan(1);
+  await page.mouse.move(from.x, gap);
+  await page.waitForTimeout(150);
+  await page.mouse.move(from.x, box.y + box.height - 4);
+  await page.waitForTimeout(400);
+  await expect(tip).toHaveCount(1);
+  // back into the gap, then away from the strip
+  await page.mouse.move(from.x, gap);
+  await reset(page);
+  await page.evaluate(() => window.addEventListener('mousemove', () => ((window as unknown as { __pop: Watch }).__pop.left = performance.now()), { once: true, capture: true }));
+  await page.mouse.move(5, page.viewportSize()!.height - 5);
+  await expect.poll(async () => (await state(page)).gone, { timeout: 2000 }).toBeGreaterThan(0);
+  const s = await state(page);
+  expect(s.gone - s.left).toBeLessThan(150);
+});

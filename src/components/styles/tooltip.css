@@ -20,7 +20,7 @@
   cursor: help;
 }
 /* A tip with a day strip (3-in-4 stretch, road trip): wider than a text tip; its game squares are links (it stays
-   while the pointer is on one, tooltip.tsx) */
+   while the pointer is over the tip or on its way to it, tooltip.tsx) */
 .ck-tooltip.ck-tooltip-days {
   max-width: calc(100vw - 16px);
 }

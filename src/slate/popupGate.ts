@@ -9,17 +9,20 @@ export const POPUP_GRACE_MS = 80;
 
 let active: (() => void) | undefined;
 let activePinned = false;
+/** The holder's own word that the pointer is over it now (`holdPopup`). */
+let activeHold: (() => boolean) | undefined;
 
 /**
  * `close` (a hook's own, stable) asks for the gate; the previous holder closes. A hover (`force` false) is refused while
- * another hook's popup is pinned: returns false, and the caller opens nothing.
+ * another hook's popup is pinned or under the pointer (`holdPopup`): returns false, and the caller opens nothing.
  */
 export function claimPopup(close: () => void, force = false): boolean {
   if (active && active !== close) {
-    if (activePinned && !force) return false;
+    if ((activePinned || activeHold?.()) && !force) return false;
     const prev = active;
     active = undefined;
     activePinned = false;
+    activeHold = undefined;
     prev();
   }
   active = close;
@@ -31,11 +34,20 @@ export function pinPopup(close: () => void, pinned: boolean) {
   if (active === close) activePinned = pinned;
 }
 
+/**
+ * A popup that lets the pointer through to the page (the tooltip) says when the pointer is over it: what lies under it
+ * then opens nothing by hover.
+ */
+export function holdPopup(close: () => void, held: (() => boolean) | undefined) {
+  if (active === close) activeHold = held;
+}
+
 /** `close` gives the gate up (its popup closed). */
 export function releasePopup(close: () => void) {
   if (active === close) {
     active = undefined;
     activePinned = false;
+    activeHold = undefined;
   }
 }
 
