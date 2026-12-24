@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-24
+- Standings › Games: a home game’s square reads "vs DEN", an away game’s "@ DEN" (v1.205.1)
+  The squares of the last five and next three games say "vs" for a home game, where only the opponent is written. On both sites.
 - CK-158 — Standings: one Season menu instead of 26 chips (v1.205.0)
   The row of season chips is one button, "Season: 2026-27 ▾"; its menu lists every season back to 2001-02, all in view, on every Standings page. On the private site only
 - CK-157 — Standings: short sets packed beside the team, a readable key, the first click back goes back a day (v1.204.1)

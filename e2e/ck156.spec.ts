@@ -34,7 +34,7 @@ test('Standings opens on Games: its columns, and every team’s 5 + 3 squares fr
       const line = (g: (typeof gs)[number], played: boolean) => {
         const home = g.homeTeam.teamTricode === tri;
         const [me, opp] = home ? [g.homeTeam, g.awayTeam] : [g.awayTeam, g.homeTeam];
-        const at = (g as { isNeutral?: boolean }).isNeutral ? 'N\u00a0' : home ? '' : '@';
+        const at = (g as { isNeutral?: boolean }).isNeutral ? 'N\u00a0' : home ? 'vs\u00a0' : '@\u00a0';
         return `${played ? (me.score! > opp.score! ? 'w' : 'l') : 'next'} ${at}${opp.teamTricode} ${played ? `${me.score}-${opp.score}` : day(g.gameDateEst, { month: 'short', day: 'numeric' })}`;
       };
       const before = gs.filter((g) => g.gameDateEst.slice(0, 10) < DAY && g.gameStatus === 3);
@@ -85,7 +85,7 @@ test('the hover: the game on one line, what the clicks do on the other', async (
   await expect(page).toHaveURL(/set=main/);
 });
 
-for (const [w, h] of [[1900, 870], [1536, 730]] as const)
+for (const [w, h] of [[1900, 870], [1860, 870], [1536, 730]] as const)
   test(`${w} × ${h}: both tables side by side, no sideways scroll, every square’s words inside it @size`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-xl', 'its own window size: once');
     await open(page, w, h);
@@ -107,6 +107,6 @@ for (const [w, h] of [[1900, 870], [1536, 730]] as const)
     expect(r).toEqual({ beside: true, inside: true, scroll: 0, out: 0 });
     // the score where there is room, the margin where there is not
     const s = page.locator('[data-testid="st-square"]').first();
-    await expect(s.locator('.ck-sq-res')).toBeVisible({ visible: w >= 1800 });
-    await expect(s.locator('.ck-sq-by')).toBeVisible({ visible: w < 1800 });
+    await expect(s.locator('.ck-sq-res')).toBeVisible({ visible: w >= 1860 });
+    await expect(s.locator('.ck-sq-by')).toBeVisible({ visible: w < 1860 });
   });

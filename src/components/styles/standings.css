@@ -371,7 +371,7 @@ a.ck-sq:focus-visible {
   display: none;
 }
 /* no room for the scores beside each other: the team without its city, the margin in place of the score (the hover has it) */
-@media (max-width: 1799px) {
+@media (max-width: 1859px) {
   .ck-st-pair[data-set='games'] .ck-st-city,
   :is(.ck-sq-w, .ck-sq-l) .ck-sq-res {
     display: none;
@@ -388,6 +388,12 @@ a.ck-sq:focus-visible {
   }
   .ck-sq-next .ck-sq-res {
     font-size: 9.5px;
+  }
+  /* "vs DEN" inside the narrower square */
+  .ck-sq-at {
+    margin-right: -1.5px;
+    font-size: 8.5px;
+    letter-spacing: -0.4px;
   }
 }
 @media (max-width: 1535px) {

@@ -49,7 +49,8 @@ function Square({ g, teamId, gameLink, timeZone, onTeam }: SquareProps) {
   useEffect(() => () => clearTimeout(timer.current), []);
   const r = finalScore(g, teamId);
   const home = g.homeTeam.teamId === teamId;
-  const at = oppMark(g, home);
+  // only the opponent is written here: "vs DEN" at home, "@ DEN" away, "N DEN" on a neutral court (CK-179's rule)
+  const at = oppMark(g, home) || 'vs';
   const tip = squareTip(g, teamId, timeZone);
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // ctrl / middle click: the browser's own (the game's page in a new tab)
@@ -63,7 +64,7 @@ function Square({ g, teamId, gameLink, timeZone, onTeam }: SquareProps) {
   const body = (
     <>
       <span className="ck-sq-opp">
-        {at && <span className="ck-sq-at">{at === '@' ? at : `${at}\u00a0`}</span>}
+        <span className="ck-sq-at">{`${at}\u00a0`}</span>
         {teamLabel(home ? g.awayTeam : g.homeTeam)}
       </span>
       <span className="ck-sq-res">{r ? `${r.score}-${r.oppScore}` : shortDay(g.dateEt)}</span>

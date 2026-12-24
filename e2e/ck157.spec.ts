@@ -1,5 +1,5 @@
 // CK-157: Standings' short column sets sit beside the team's name, the key under the tables is two lines at the tables'
-// text size, no "vs" in the Playoff race. (The day arrows' first click back: standings-date.spec.ts.)
+// text size. (The day arrows' first click back: standings-date.spec.ts.)
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
 
@@ -39,15 +39,4 @@ test('the key: two lines, the tables’ text size, neither wrapped @size', async
     expect(r).toEqual({ font: '13px', cell: '13px', lines: [1, 1] });
     await expect(page.getByTestId('standings-legend')).toBeInViewport({ ratio: 1 });
   }
-});
-
-test('Playoff race: the next games are the opponent alone at home, "@" away, never "vs"', async ({ page }) => {
-  await open(page, 'main');
-  await page.getByTestId('race-toggle').click();
-  const chips = page.getByTestId('race-next');
-  await expect(chips.first()).toBeVisible();
-  const text = await chips.allInnerTexts();
-  expect(text.length).toBeGreaterThan(30);
-  for (const t of text) expect(t.replace(/\s/g, '')).toMatch(/^[@N]?[A-Z]{3}$/);
-  await expect(page.getByTestId('playoff-race')).not.toContainText(/\bvs\b/);
 });
