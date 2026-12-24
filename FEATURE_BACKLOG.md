@@ -296,3 +296,13 @@ From I-26. Owner, 2026-12-22, after a sketch in chat at the cell's real width: "
 **What:** In One team · List the month break stops being a row of a day's height. It becomes a thin line across the list with the month's name small at the far right (or a narrow tab on the left rail), with no height of its own beyond a few pixels, so the day rows on both sides touch like any two days. It must not look like a "Rest" line (CK-171) in colour, height or wording. When the last day of a month and the first of the next are both game days, the B2B chip is still on the second one as today. Built after CK-148 and CK-171 if they are still waiting: same rows.
 **Tests:** e2e: the break's height is under a third of a day row's; Dec 31 and Jan 1 rows are closer than a row's height apart; a B2B across the month end keeps its chip.
 **Estimate:** build ~15 min · suite ~5 min
+
+### CK-176 — Games not played yet: the two teams sit right beside the "@"
+**In short:** In a list of one team's games, a game with no score has no empty gap between the team names and the "@".
+**Batch:** AA
+**Sites:** both
+**Why (owner, 2026-12-24, on a team's list where played games read "DAL 124 @ 118 BKN" and the next ones "SAS        @        BKN"):** "the team abbreaviations should be closer to the scores or the @ when theres no games there shouldnt be dead space between them here it looks ugly". Same rule he gave on 2026-10-30 for days with no score.
+**Read in the code (Claude chat):** `TeamListView.tsx` keeps the score slots on every row as soon as one shown row has a score ("every row keeps the score slots"), which is what leaves the gap. The team's week pop-up (CK-170) and any other list built on the same row follow.
+**What:** A row with no score closes up: abbreviation, "@", abbreviation with the normal small space, centred on the same "@" column as the played rows, so the "@" still lines up down the list. Logos and rest chips move in with their team. Played rows do not change. Known cost, accepted by the ask: the abbreviations of played and unplayed rows no longer start at the same x.
+**Tests:** e2e on a saved schedule with played and unplayed rows: on an unplayed row the gap between an abbreviation and the "@" is the same as between a score and the "@" on a played row; every "@" has the same x.
+**Estimate:** build ~20 min · suite ~5 min
