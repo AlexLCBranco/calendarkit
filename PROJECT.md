@@ -213,6 +213,8 @@ measurement; open it only when a question needs the backstory.
   Title: the range and its counts (CK-151, `stretchSummary` / `summaryText`: the whole schedule whatever the TV filter shows; miles = the cards'
   `milesSincePrev` added up; a back-to-back counts with either night in). Under the cards the route (`src/map/StretchMap.tsx`, lazy, in the height
   the cards leave, never in a copy). A cut stretch is its own entry in the span switch (`span-zoom`), ✕ = `zoomBack`.
+  Other ways in (CK-152), from the month: a run tag's click opens the whole run (up to `STRETCH_MAX_DAYS`, 21; the season's longest is 16) and
+  "Pick days" takes a first and a last day (`pickDays.tsx`; `ZOOM_MAX_DAYS`, 14, as the marquee). The line under the month says which click is next.
   One text size per window (a hidden probe row of the fullest cards; `fitStretch`), rows at most 55 % of the height; at 1280 px the
   rail sits on top of the card. A strip is one `.ck-day-cell` with all its days in `data-dates` (the marquee takes them all).
 - Game info everywhere: local tip-off (its full local date on hover; TBD), national TV (NBA TV excluded), Cup / play-in /

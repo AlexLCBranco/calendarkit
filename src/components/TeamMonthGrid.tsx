@@ -1,9 +1,9 @@
 // Team → Calendar: one team's month, a game per day cell; content scaled to the cell.
 
 import { seriesLine } from '../slate/series';
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { hasNationalTv, isOver, leagueSeasonLines, monthGridDays, monthOf, nationalTv, opponentSecondNight, seasonMonths, teamGames, type B2BPair, type CalendarData } from '../data/model';
+import { daysBetween, hasNationalTv, isOver, leagueSeasonLines, monthGridDays, monthOf, nationalTv, opponentSecondNight, seasonMonths, teamGames, type B2BPair, type CalendarData } from '../data/model';
 import { teamThreeInFour, type ThreeInFour } from '../data/scheduleTags';
 import { leagueRematches, leagueSeries, type SeriesGame } from '../data/series';
 import { opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
@@ -13,7 +13,9 @@ import { CopyButton } from './CopyButton';
 import { PRIVATE_SITE } from '../gate';
 import { BigDayLabel } from '../slate/bigDay';
 import { GameCard, RunLabel, type GameLink } from './GameCard';
-import { runLabel, runTip, runTipDays, runTipGames, teamRuns } from '../data/runs';
+import { runLabel, runTip, runTipDays, runTipGames, teamRuns, type Run } from '../data/runs';
+import { MonthHint, PickStyle, type DayPick } from './pickDays';
+import { createValueStore } from './valueStore';
 import { monthNav, PeriodNav } from './PeriodNav';
 import { fmtDate, isCompact, useTeamB2B, WEEKDAYS, type WidgetSize } from './widget';
 
@@ -97,9 +99,13 @@ export interface TeamMonthGridProps {
   runs?: boolean;
   /** Month range (desktop): the line above the weekday names (team, record, standing, month). Not in a copy. */
   head?: ReactNode;
+  /** A click on a run's tag opens the whole run (CK-152); with it, the line under the month on how to zoom in. */
+  onRun?: (run: Run) => void;
+  /** "Pick days" is on: a click on a day picks it, and nothing else in the month reacts. */
+  pick?: DayPick;
 }
 
-export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, timeZone, onOpenGame, gameLink, tvOnly = false, nav = true, today, runs = false, head }: TeamMonthGridProps) {
+export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, timeZone, onOpenGame, gameLink, tvOnly = false, nav = true, today, runs = false, head, onRun, pick }: TeamMonthGridProps) {
   const compact = isCompact(size);
   const byDate = useMemo(() => new Map(teamGames(data, teamId).filter((g) => !tvOnly || hasNationalTv(g)).map((g) => [g.dateEt, g])), [data, teamId, tvOnly]);
   const b2b = useTeamB2B(data, teamId);
@@ -193,6 +199,26 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
     setScale({ key, s: Math.max(TEAM_SCALE_MIN, s) });
   });
   const s = compact ? 1 : scale.s;
+  // the day under the pointer while picking
+  const [over] = useState(() => createValueStore(''));
+  const dayAt = (e: SyntheticEvent) => (e.target as Element).closest<HTMLElement>('.ck-day-cell')?.dataset.date;
+  const picking = pick && {
+    onClickCapture: (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const date = dayAt(e);
+      if (date) pick.onDay(date);
+    },
+    onKeyDown: (e: KeyboardEvent) => {
+      const date = dayAt(e);
+      if (!date || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      pick.onDay(date);
+    },
+    onMouseOver: (e: MouseEvent) => over.set(dayAt(e) ?? ''),
+    onMouseLeave: () => over.set(''),
+    onFocus: (e: FocusEvent) => over.set(dayAt(e) ?? ''),
+  };
 
   return (
     <section className="ck-team-month" aria-label={`${TEAM_BY_ID.get(teamId)?.name ?? 'Team'} schedule`} data-span="month">
@@ -200,7 +226,8 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
       {monthCell && head}
       <div
         ref={grid}
-        className="ck-grid ck-team-grid"
+        {...picking}
+        className={`ck-grid ck-team-grid${pick ? ' ck-picking' : ''}`}
         role="grid"
         data-weeks={weeks}
         data-scale={s}
@@ -226,7 +253,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
             if (g) setSelected(date);
           };
           return (
-            <div key={date} className={cls} role="gridcell" data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} data-goto-month={outside(date) && months.has(monthOf(date)) ? monthOf(date) : undefined} style={place(i)} onClick={onClick}>
+            <div key={date} className={cls} role="gridcell" tabIndex={pick ? 0 : undefined} data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} data-goto-month={outside(date) && months.has(monthOf(date)) ? monthOf(date) : undefined} style={place(i)} onClick={onClick}>
               {/* a month's dimmed boxes say their month ("Nov 30") */}
               <span className="ck-daynum">{dayLabel(date)}</span>
               {g && <GameCard {...cardProps(g)} watch bothTeams={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
@@ -237,10 +264,12 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
         })}
         {runTags.map((t) => (
           <div key={`tag${t.i}`} className={`ck-run-tag${outside(cells[t.i]!) ? ' ck-run-wide-num' : ''}${outside(cells[t.i]!) ? ' ck-run-outside' : ''}`} data-run={t.run.kind} style={place(t.i)}>
-            <RunLabel kind={t.run.kind} text={runLabel(t.run, t.index)} tip={runTip(t.run, t.index)} days={runTipDays(t.run, t.index)} games={runTipGames(t.run)} />
+            <RunLabel kind={t.run.kind} text={runLabel(t.run, t.index)} tip={runTip(t.run, t.index) + (onRun ? `\nClick: these ${daysBetween(t.run.from, t.run.to) + 1} days` : '')} days={runTipDays(t.run, t.index)} games={runTipGames(t.run)} onOpen={onRun && (() => onRun(t.run))} />
           </div>
         ))}
       </div>
+      {pick?.first && <PickStyle first={pick.first} over={over} />}
+      {onRun && <MonthHint pick={pick} over={over} />}
       {compact && selectedGame && (
         <div className="ck-detail">
           <div className="ck-detail-date">{fmtDate(selectedGame.dateEt, { weekday: 'short', month: 'short', day: 'numeric' })}</div>

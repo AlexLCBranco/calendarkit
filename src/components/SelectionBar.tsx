@@ -10,11 +10,11 @@ import { SHARE_FEEDBACK_MS } from './ShareMenu';
 import { CopyButton } from './CopyButton';
 import { PRIVATE_SITE } from '../gate';
 import { useSelection, useSelectionDays, type SelectionStore } from './selection';
-import { spanLength, spanOf, ZOOM_MAX_DAYS, type ZoomSpan } from '../data/zoom';
+import { spanLength, spanOf, zoomRange, ZOOM_MAX_DAYS, type ZoomSpan } from '../data/zoom';
 import { plural } from './widget';
 
 /**
- * `zoom` (the Team Calendar, CK-79): "Zoom on these days" once the marquee touched two or more day cells — the stretch
+ * `zoom` (the Team Calendar, CK-79): "Zoom on Dec 9 – 19 (11 days)" once the marquee touched two or more day cells — the stretch
  * from the first to the last, rest days included; greyed past ZOOM_MAX_DAYS. `daysOf` (the Team List, CK-83): the stretch
  * is from the first to the last selected game's day instead.
  */
@@ -47,7 +47,7 @@ function Bar({ n, store, copy, span, zoom }: { n: number; store: SelectionStore;
   return (
     <div ref={ref} className="ck-selbar" role="toolbar" aria-label="Selection" data-capture-exclude="true" data-testid="selection-bar">
       <span className="ck-selbar-count" data-testid="selection-count">
-        {n ? `${plural(n)} selected` : `${len} days`}
+        {n ? `${plural(n)} selected` : 'No games'}
       </span>
       {PRIVATE_SITE && n > 0 && <CopyButton label="Copy selected games as image" copy={(b) => copy(b, pictureOut(true))} testId="copy-selection" />}
       {n > 0 && <SelectionLink store={store} />}
@@ -64,7 +64,7 @@ function Bar({ n, store, copy, span, zoom }: { n: number; store: SelectionStore;
             zoom(span);
           }}
         >
-          {tooLong ? `${ZOOM_MAX_DAYS} days at most` : 'Zoom on these days'}
+          {tooLong ? `${ZOOM_MAX_DAYS} days at most` : `Zoom on ${zoomRange(span)} (${len} days)`}
         </button>
       )}
       <button type="button" className="ck-selbar-clear" onClick={() => store.clear()} aria-label="Clear selection" title="Clear selection (Esc)">

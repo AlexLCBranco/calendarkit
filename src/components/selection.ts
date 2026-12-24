@@ -82,6 +82,8 @@ export const MAX_SCROLL_STEP = 28;
 /** The matchup links (GameCard MatchLink): a press on one is a click or the start of a marquee. */
 // a game link (the matchup) or a team link (team names and logos, which a marquee could start on before)
 const GAME_LINK = '.ck-mlink, a.ck-tlink';
+/** A drag may start on these too (their click opens something, so the click that ends a drag is dropped): CK-152's run tags. */
+const DRAG_THROUGH = `${GAME_LINK}, [data-tip-act]`;
 const INTERACTIVE = 'button, a, input, label, select, textarea, [role="tab"], [role="option"], [role="listbox"], [data-capture-exclude="true"], [data-no-marquee], .ck-toolbar, .ck-header';
 /** Selectable items: games (list rows, week-view lines, the game in a team calendar cell). Never days or rest rows. */
 export const ITEM = '[data-game-id]';
@@ -326,8 +328,8 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
         update(); // the last position counts
       }
       finish();
-      // the click that ends a drag started on a game link must not open it, nor a Shift + click anything under it
-      if ((drawing && pressed.closest(GAME_LINK)) || shiftGame) swallowNextClick(area);
+      // the click that ends a drag started on a game link or a run tag must not open it, nor a Shift + click anything under it
+      if ((drawing && pressed.closest(DRAG_THROUGH)) || shiftGame) swallowNextClick(area);
       if (!drawing && shiftGame) {
         window.getSelection()?.removeAllRanges();
         toggleGame(store, shiftGame);

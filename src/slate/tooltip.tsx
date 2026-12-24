@@ -149,6 +149,7 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
  * fires the next mouseover before React re-renders. One popup at a time across every hook (popupGate).
  * CK-88: a click on the element pins its tip — it stays when the pointer leaves, until Escape, a click outside it or
  * another click on the element; a click on another tipped element moves the pin; a click on a link pins nothing.
+ * CK-152: an element whose click does something of its own (`data-tip-act`) closes its tip instead of pinning it.
  * While pinned, a scroll moves it with its element (it closes when the element is gone).
  */
 export function useTooltip(games?: StripGames) {
@@ -212,7 +213,7 @@ export function useTooltip(games?: StripGames) {
     if (ref.current?.contains(target) || onLink(target)) return;
     const el = tipOf(target);
     if (!el) return;
-    if (pinned.current === el) return hide();
+    if (pinned.current === el || el.hasAttribute('data-tip-act')) return hide();
     claimPopup(hide, true);
     keep();
     place(el);

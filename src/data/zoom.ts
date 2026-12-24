@@ -8,8 +8,13 @@ import { distanceText, type DistanceUnit } from './distance';
 import { addDays, dateFormat, daysBetween, teamB2BPairs, teamGames, type CalendarData } from './model';
 import { TEAM_BY_ID } from './teams';
 
-/** The longest stretch that can be zoomed on (the owner's cap). */
+/** The longest stretch that can be picked or dragged (the owner's cap). */
 export const ZOOM_MAX_DAYS = 14;
+/**
+ * The longest stretch a page can hold: a road trip or homestand opens whole from its tag (CK-152), and a few of the
+ * season's run a day or two past ZOOM_MAX_DAYS (16 days, 8 games: still two readable rows).
+ */
+export const STRETCH_MAX_DAYS = 21;
 
 /** A zoomed stretch: its first and last day (YYYY-MM-DD), both inclusive. */
 export interface ZoomSpan {
@@ -38,7 +43,7 @@ export const addDaysToSpan = (z: ZoomSpan, n: number): ZoomSpan => ({ from: addD
 
 export const spanLength = (z: ZoomSpan) => daysBetween(z.from, z.to) + 1;
 
-/** A valid stretch from an address or a stored page: two real days in order, at most ZOOM_MAX_DAYS. */
+/** A valid stretch from an address or a stored page: two real days in order, at most STRETCH_MAX_DAYS. */
 export function parseZoom(v: unknown): ZoomSpan | undefined {
   const day = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T12:00:00Z`));
   if (typeof v === 'string') {
@@ -48,7 +53,7 @@ export function parseZoom(v: unknown): ZoomSpan | undefined {
   const z = v as Partial<ZoomSpan> | undefined;
   if (!z || !day(z.from) || !day(z.to) || z.to < z.from) return undefined;
   const n = spanLength(z as ZoomSpan);
-  return n >= 2 && n <= ZOOM_MAX_DAYS ? { from: z.from, to: z.to } : undefined;
+  return n >= 2 && n <= STRETCH_MAX_DAYS ? { from: z.from, to: z.to } : undefined;
 }
 
 /** The address form: "2026-12-10..2026-12-22". */

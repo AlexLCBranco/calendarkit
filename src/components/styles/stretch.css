@@ -225,6 +225,47 @@
   font-size: 0.78em;
   font-weight: 500;
 }
+/* CK-152: the line under a team's month, the run tags' click and "Pick days" */
+.ck-month-hint {
+  flex: none;
+  margin: 0;
+  padding-top: 4px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--ck-muted);
+}
+.ck-month-hint-on {
+  color: var(--ck-text);
+  font-weight: 600;
+}
+.ck-run-label[data-tip-act] {
+  cursor: pointer;
+}
+.ck-run-label[data-tip-act]:hover {
+  background-image: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.14));
+}
+.ck-pick-days-on {
+  border-color: var(--ck-accent);
+  background: var(--ck-accent);
+  color: #06121f;
+}
+/* picking: a day takes the click whatever is drawn in it */
+.ck-picking .ck-day-cell {
+  cursor: pointer;
+}
+.ck-picking .ck-day-cell *,
+.ck-picking .ck-run-label {
+  pointer-events: none;
+}
+.ck-picking .ck-copy-hover {
+  visibility: hidden;
+}
+.ck-picking .ck-day-cell:hover,
+.ck-picking .ck-day-cell:focus-visible {
+  outline: 2px solid var(--ck-accent);
+  outline-offset: -2px;
+}
 /* CK-151: the route under the cards */
 .ck-stretch-map {
   flex: none;

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-24
+- CK-152 — Picking a stretch: hint line, run tags, "Pick days" (v1.200.0)
+  In a team's month a line says "Drag over days to zoom in", a click on a "Homestand" or "Road trip" tag opens that whole run, "Pick days" opens the days between two clicks (14 at most), and the bar of a dragged box names its days ("Zoom on Dec 10 – 19 (10 days)"). On both sites.
 - CK-151 — Stretch views: summary line, route on the map, own entry in the switch (v1.199.0)
   A team's week, two weeks or cut stretch says in its title how many days, games, home and away, back-to-backs, miles and days off it has, draws the trips on a map under the cards, and a cut stretch is its own entry in the switch ("Dec 20 – 30 ✕"), whose ✕ goes back. On both sites.
 

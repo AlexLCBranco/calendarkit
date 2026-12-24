@@ -26,6 +26,7 @@ import { MonthNavigator } from './MonthNavigator';
 import { NextFrame } from './NextFrame';
 import { monthNav, PeriodNav, type PeriodNavProps } from './PeriodNav';
 import { Segmented } from './Segmented';
+import { pickDay } from './pickDays';
 import { SelectionBar } from './SelectionBar';
 import type { SelectionKind } from './SelectionCapture';
 import { PRIVATE_SITE } from '../gate';
@@ -40,7 +41,7 @@ import { TeamMonthGrid } from './TeamMonthGrid';
 import { AllTeamsButton, InjuriesLink, TeamPicker, type TeamPickerHandle } from './TeamPicker';
 import { TeamMonthHead } from './TeamMonthHead';
 import { TeamStretchView, weekSpan } from './TeamStretchView';
-import { addDaysToSpan, parseZoom, spanLength, zoomRange, zoomShort, type ZoomSpan } from '../data/zoom';
+import { addDaysToSpan, parseZoom, spanLength, zoomRange, zoomShort, ZOOM_MAX_DAYS, type ZoomSpan } from '../data/zoom';
 import { setFatigueInfo, useFatigueInfo } from './fatigueInfo';
 import { PageRow } from './Header';
 import { createValueStore, useValue, type ValueStore } from './valueStore';
@@ -138,6 +139,9 @@ export function ScheduleDestination(p: ScheduleProps) {
   const [notesFilter, setNotesFilter] = useState<NotesFilter>({});
   const [zoom, setZoom] = useState<ZoomSpan | undefined>(() => (snap0 ? parseZoom(snap0.zm) : state.mode === 'team' ? p.initialZoom : undefined));
 
+  // CK-152: "Pick days" is on (the Team Calendar's month), and the first day once it is clicked
+  const [pickDays, setPickDays] = useState<{ first?: string }>();
+
   const pickTeam = (teamId: number) => {
     setZoom(undefined);
     update({ teamId });
@@ -195,13 +199,21 @@ export function ScheduleDestination(p: ScheduleProps) {
   // month of the first shown day. 1 ↔ 2 weeks keeps the first day.
   const setTeamSpan = (teamSpan: TeamSpan) => {
     setZoom(undefined);
+    setPickDays(undefined);
     if (teamSpan !== 'month' && state.teamSpan === 'month') setTeamWeek(weekOf(monthOf(today) === teamMonth ? today : `${teamMonth}-01`)[0]!);
     if (teamSpan === 'month' && state.teamSpan !== 'month') setTeamMonth(monthOf(teamWeek));
     update({ teamSpan });
   };
   const teamList = useRef<TeamListHandle>(null);
   // the picker closes when the view changes; Escape puts the focus back on its icon
-  useEffect(() => (setDatePick(false), setPicking(false)), [state.mode, state.layout, state.teamId]);
+  useEffect(() => (setDatePick(false), setPicking(false), setPickDays(undefined)), [state.mode, state.layout, state.teamId]);
+  const picksDays = !!pickDays;
+  useEffect(() => {
+    if (!picksDays) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPickDays(undefined);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [picksDays]);
   const datePickOpen = useRef(false);
   datePickOpen.current = datePick || picking;
   const closeDatePick = (keyboard: boolean) => {
@@ -463,6 +475,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       setTeamOpen(sTeam && sList && snap.top ? { date: snap.top } : undefined);
       setPicking(false);
       setDatePick(false);
+      setPickDays(undefined);
       setZoom(parseZoom(snap.zm));
       setSpotsFilter(snap.sf);
     },
@@ -629,6 +642,22 @@ export function ScheduleDestination(p: ScheduleProps) {
           )}
         </span>
       )}
+      {/* CK-152: from a week it goes to the month first, where the days are clicked */}
+      {team && !compact && !list && !zoomOn && (
+        <button
+          type="button"
+          className={`ck-button ck-pick-days${pickDays ? ' ck-pick-days-on' : ''}`}
+          data-testid="pick-days"
+          aria-pressed={!!pickDays}
+          title={pickDays ? 'Stop picking (Esc)' : `Click a first and a last day to zoom on them (up to ${ZOOM_MAX_DAYS} days)`}
+          onClick={() => {
+            if (state.teamSpan !== 'month') setTeamSpan('month');
+            setPickDays(pickDays ? undefined : {});
+          }}
+        >
+          Pick days
+        </button>
+      )}
     </PageRow>
   );
   const options = (
@@ -669,7 +698,16 @@ export function ScheduleDestination(p: ScheduleProps) {
   // CK-83: zoom from the List remembers its top row; Back (zoomBack) puts that row at the top again
   const zoomTo = (span: ZoomSpan) => {
     if (list) zoomListTop.current = teamTop.get();
+    setPickDays(undefined);
     setZoom(span);
+  };
+  const pickOn = pickDays && {
+    first: pickDays.first,
+    onDay: (date: string) => {
+      const next = pickDay(pickDays.first, date);
+      if ('span' in next) zoomTo(next.span);
+      else if (!('tooFar' in next)) setPickDays(next);
+    },
   };
 
   // CK-107: a game's night from the Notes page: the league Slate on its day, its card lit and in view (the TV filter
@@ -699,7 +737,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     ) : teamWeeks ? (
       <TeamStretchView data={data} teamId={state.teamId} span={weekSpan(teamWeek, teamWeeks)} weeks={teamWeeks} size={size} now={now} today={today} timeZone={timeZone} gameLink={gameLink} tvOnly={state.tvOnly} route />
     ) : (
-      <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} today={today} runs={!compact} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings(state.teamId) : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
+      <TeamMonthGrid data={data} teamId={state.teamId} month={teamMonth} onMonthChange={setTeamMonth} size={size} now={now} timeZone={timeZone} onOpenGame={onOpenGame} gameLink={gameLink} tvOnly={state.tvOnly} nav={false} today={today} runs={!compact} onRun={compact ? undefined : (run) => zoomTo({ from: run.from, to: run.to })} pick={compact ? undefined : pickOn} head={<TeamMonthHead data={data} teamId={state.teamId} month={teamMonth} onTeam={() => teamPicker.current?.open()} onStandings={() => (p.openStandings ? p.openStandings(state.teamId) : update({ mode: 'standings' }))} onMonth={() => setDatePick((o) => !o)} />} />
     );
   } else if (notesPage) {
     body = <NotesView data={data} filter={notesFilter} onFilter={setNotesFilter} onOpenNight={openNight} onSlate={() => update({ layout: 'slate' })} />;

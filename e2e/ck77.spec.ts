@@ -1,7 +1,7 @@
 // CK-77: a team's month calendar fills the empty boxes of its first and last week with the days of the months next
 // door, dimmed, with their games. December 2026 for BOS: Nov 29, Nov 30, Jan 1, Jan 2. Their games are the ones the
 // November and January months show on those days. The page and the month's boxes keep their size: compared with the
-// last build before CK-7 (BEFORE, built and served in this run by refbuild.ts). A click on a dimmed box's empty part
+// last build before CK-7 (BEFORE, built and served in this run by refbuild.ts), but for the line under the month (CK-152). A click on a dimmed box's empty part
 // moves the month.
 import type { Server } from 'node:http';
 import { expect, test, type Page } from './fixtures';
@@ -55,7 +55,9 @@ test('the page and the month boxes keep their size (against the last build) @siz
     page.evaluate(() => {
       const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
       const c = r('.ck-team-grid [data-date="2026-12-02"]');
-      return { page: document.documentElement.scrollHeight, inner: window.innerHeight, grid: Math.round(r('.ck-team-grid').height), cell: [Math.round(c.width), Math.round(c.height)], scale: document.querySelector('.ck-team-grid')!.getAttribute('data-scale') };
+      // the height of CK-152's line, taken from the month's five weeks
+      const line = document.querySelector('[data-testid="month-hint"]')?.getBoundingClientRect().height ?? 0;
+      return { page: document.documentElement.scrollHeight, inner: window.innerHeight, grid: Math.round(r('.ck-team-grid').height + line), cell: [Math.round(c.width), Math.round(c.height + line / 5)], scale: document.querySelector('.ck-team-grid')!.getAttribute('data-scale') };
     });
   await month(page, '2026-12-01', ref.base);
   const before = await measure();

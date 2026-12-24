@@ -1,7 +1,7 @@
 // One game. Self-contained widget: inputs are the game, a few precomputed facts and a size; it never opens URLs.
 // "Open" actions are raised through onOpenGame(gameId) and the host decides what that means.
 
-import { Fragment, useContext, type ReactNode } from 'react';
+import { Fragment, useContext, type KeyboardEvent, type ReactNode } from 'react';
 import { GameShareContext } from './share';
 import { SeriesChip } from '../slate/series';
 import type { Rematch, SeriesGame } from '../data/series';
@@ -26,10 +26,20 @@ import { atMark, MatchupAt, oppMark } from '../slate/matchupLink';
 import { WatchMark } from './WatchMark';
 import { cardPlaces, NoteMark } from '../slate/NoteMark';
 
-/** A road trip / homestand game's label ("Road trip · 3/5"); its tooltip names that game's place, the dates and the cities. */
-export function RunLabel({ kind, text, tip, days, games }: { kind: RunKind; text: string; tip: string; days: string; /** the run's game ids (the strip's matchups) */ games?: string }) {
+/** A road trip / homestand game's label ("Road trip · 3/5"); its tooltip names that game's place, the dates and the cities. `onOpen`: a click opens the whole run (CK-152). */
+export function RunLabel({ kind, text, tip, days, games, onOpen }: { kind: RunKind; text: string; tip: string; days: string; /** the run's game ids (the strip's matchups) */ games?: string; onOpen?: () => void }) {
+  const open = onOpen && {
+    role: 'button',
+    'data-tip-act': true,
+    onClick: onOpen,
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      onOpen();
+    },
+  };
   return (
-    <span className="ck-run-label" data-run={kind} data-tip={tip} data-tip-days={days} data-tip-games={games} data-testid="run-label" tabIndex={0} aria-label={tip.replace(/\n/g, ', ')}>
+    <span {...open} className="ck-run-label" data-run={kind} data-tip={tip} data-tip-days={days} data-tip-games={games} data-testid="run-label" tabIndex={0} aria-label={tip.replace(/\n/g, ', ')}>
       {text}
     </span>
   );

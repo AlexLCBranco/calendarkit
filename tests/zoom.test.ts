@@ -43,7 +43,9 @@ describe('the stretch', () => {
     expect(parseZoom(zoomParam(z))).toEqual(z);
     expect(parseZoom('2026-12-10..2026-12-10')).toBeUndefined();
     expect(parseZoom('2026-12-22..2026-12-10')).toBeUndefined();
-    expect(parseZoom('2026-12-01..2026-12-15')).toBeUndefined(); // 15 days
+    // a whole run may be longer than what can be picked (CK-152)
+    expect(parseZoom('2026-12-01..2026-12-21')).toEqual({ from: '2026-12-01', to: '2026-12-21' });
+    expect(parseZoom('2026-12-01..2026-12-22')).toBeUndefined();
     expect(parseZoom('2026-12-01..2026-12-14')).toEqual({ from: '2026-12-01', to: '2026-12-14' });
     expect(daysBetween('2026-12-01', '2026-12-14') + 1).toBe(ZOOM_MAX_DAYS);
     expect(parseZoom('junk')).toBeUndefined();

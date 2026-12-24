@@ -26,19 +26,6 @@ Schedule tab: All teams, List.
 
 Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches take so much longer to build than other batches", then "ok" to the fixes). Read in the runner's status history: calendarkit 98 min a built batch and 65 min an item; bettracker 34 and 15, footykit 14 and 14. Build these two before the looks batches below: every later batch gets shorter.
 
-Schedule tab: one team.
-
-### CK-152 — Picking a stretch: hint line, run tags, "Pick days"
-**In short:** A team's month says how to zoom in, a click on a Homestand or Road trip tag opens that whole run, and a "Pick days" button lets you click a first and a last day.
-**Batch:** N
-**Sites:** both
-Owner: "we just need a better way of selecting specific stretches"; "whatever u suggest man". The marquee drag stays as one more way; Shift + click already works (CK-111).
-- One line under the month: "Drag over days to zoom in". Today the zoom is a drag nobody on the public site will guess.
-- A click on a run tag ("Homestand · 4/7", "Road trip · 1/6") opens that whole run as a stretch.
-- A "Pick days" button by the 1 week · 2 weeks · Month switch: click the first day, click the last day, the stretch opens (up to 14 days).
-- Seen live: a drag that touched 11 days said "2 games selected" and then zoomed on the 11 days. The selection bar says the days it will zoom on.
-- Tests: e2e: a click on a run tag opens the run's days; Pick days with two clicks opens that stretch; the bar names the days.
-
 Schedule tab: All teams, Calendar.
 
 ### CK-153 — All teams Calendar: the week you can read
