@@ -2,6 +2,15 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Batch N: CK-152
+Built: CK-152 (v1.200.0). Batch N is complete.
+CK-152: under a team's month a line says "Drag over days to zoom in"; a click on a "Homestand" or "Road trip" tag opens that whole run; "Pick days", beside the 1 week / 2 weeks / Month switch, opens the days between two clicks; the bar of a dragged box names its days ("Zoom on Dec 10 – 19 (10 days)").
+Long runs: 5 of the season's 363 runs last 15 or 16 days. A tag opens them whole, on two rows; Pick days and the drag keep the 14-day limit. A run that crosses a month's edge opens whole too, and "Back to month" returns to the month you were in.
+Choices made without asking: the two days can be clicked in either order and in two different months; the days between are tinted as you point, days too far away are dimmed, and the line under the month says the range; Esc, or the button again, stops; from 1 week or 2 weeks the button goes to the month first; a click on a tag no longer pins its pop-up (pointing at it still shows it, with the line "Click: these 15 days"); only the month's tags open the run, not the small chips in the list or the week cards. The new line takes 22 px, so the month's boxes are 4 to 5 px shorter.
+Tests: new browser tests for the tags, the long runs, Pick days and the bar; new unit tests for the clicks and for every run of the season.
+Checks: the full check (30 min) did not pass as one run: 3 browser tests failed. One expected the switch at the row's right edge, where "Pick days" now stands: the test was updated and passes. The other two (typing a note in two tabs; a quick hover over the league map) passed 5 of 5 and 10 of 10 when repeated on the same build, and both have failed on a busy PC before. Everything else passed. Only that test and this report changed after the full check.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches O to Z and AA. To test by hand: whether Pick days feels right.
+
 ## 2026-12-24 — Batch M: CK-150, CK-151
 Built: CK-150 (v1.198.0, by the session before, which stopped at its speed check) and CK-151 (v1.199.0). Batch M is complete; both go live with this push.
 CK-150: 1 week, 2 weeks and any stretch you drag are one view: a card per game as tall as its content, a narrow strip per run of days off, 2 weeks as one row per week.
