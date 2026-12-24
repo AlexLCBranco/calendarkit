@@ -1,14 +1,14 @@
 // The Standings destination: West | East side by side in one of the column sets (desktop); or a past season (CK-24):
-// its final standings, play-in and playoff bracket, picked in the What row's season strip.
+// its final standings, play-in and playoff bracket, picked in the What row's season menu.
 
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Suspense, useEffect, useState, type RefObject } from 'react';
 import { lazyPart } from '../lazyPart';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
 import type { PlayoffPicks } from '../data/playoffPicture';
 import { standingsCodec } from '../data/scenarios';
 import { NO_SIM, type SimState } from '../data/standingsSim';
 import { useScenarios } from './ScenarioBar';
-import { PRIVATE_SITE } from '../gate';
+import { PRIVATE_SITE, SeasonMenu } from '../gate';
 import { seasonDay } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
 import { usePageKey } from './PageKey';
@@ -39,26 +39,6 @@ export interface StandingsApi extends DestinationApi {
 }
 
 export const isHistoryYear = (y: unknown): y is number => PRIVATE_SITE && typeof y === 'number' && HISTORY_YEARS.includes(y);
-
-/** What: the seasons as one strip — this season, then every past one, newest first; the one on show scrolled into view. */
-function SeasonStrip({ value, onChange }: { value?: number; onChange: (y: number | undefined) => void }) {
-  const box = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = box.current;
-    const on = el?.querySelector<HTMLElement>('[aria-checked="true"]');
-    if (el && on) el.scrollLeft = on.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2;
-  }, [value]);
-  const opts: [number | undefined, string, string][] = [[undefined, 'This season', 'This season: standings so far'], ...HISTORY_YEARS.map((y): [number, string, string] => [y, seasonLabel(y), `${seasonLabel(y)}: final standings, play-in and playoffs`])];
-  return (
-    <div ref={box} className="ck-season-strip" role="radiogroup" aria-label="Season" data-testid="season-strip">
-      {opts.map(([y, text, tip]) => (
-        <button key={text} type="button" role="radio" aria-checked={value === y} className={`ck-chip-btn${value === y ? ' ck-chip-on' : ''}`} data-text={text} title={tip} data-year={y ?? 'now'} onClick={() => value !== y && onChange(y)}>
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 export const isStandingsSet = (x: unknown): x is StandingsSet => typeof x === 'string' && Object.hasOwn(COLUMN_SETS, x);
 
@@ -127,8 +107,8 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
       slots={slots}
       what={
         // the public site has this season only (CK-121): nothing to pick
-        PRIVATE_SITE && <PageRow label="What" className=" ck-prow-what ck-prow-strip">
-          <SeasonStrip value={season} onChange={setSeason} />
+        PRIVATE_SITE && <PageRow label="What" className=" ck-prow-what">
+          <SeasonMenu value={season} onChange={setSeason} />
         </PageRow>
       }
       sub={

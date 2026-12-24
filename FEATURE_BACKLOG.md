@@ -30,14 +30,6 @@ Schedule tab: All teams, Calendar.
 
 Standings tab.
 
-### CK-158 — Standings: one Season menu instead of 26 chips
-**In short:** The row of 26 season chips in Standings becomes one "Season: 2026-27 ▾" menu.
-**Batch:** Q
-**Sites:** private only
-Private only: past seasons are out of the public build (CK-121). From a mock of two; owner: "proposed one is better" (not recent seasons as chips plus "More ▾").
-- Today the chips stop at 2011-12 on the tables page because the column-set switch takes the right end, and run off the right edge on "If the season ended today" and "Playoff race" with nothing saying there is more.
-- Tests: e2e: the menu lists every season and picking one opens it.
-
 The Cup's looks: last, because the Cup is over until next season.
 
 ### CK-159 — Cup: one title style, and a tidy Bracket

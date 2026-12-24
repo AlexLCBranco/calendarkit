@@ -1,20 +1,5 @@
-/* CK-24: the Standings' season strip (What) and a past season (NbaHistory.tsx): its tables reuse the standings'
+/* CK-24: a past season (NbaHistory.tsx): its tables reuse the standings'
    look (standings.css); this adds the play-in, the bracket and the champions table. */
-.ck-bar-what:has(> .ck-prow-strip) {
-  flex: 1 1 100%;
-}
-.ck-prow-strip {
-  flex: 1 1 100%;
-  min-width: 0;
-}
-.ck-season-strip {
-  display: flex;
-  gap: 6px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  padding-bottom: 2px;
-}
 .ck-nh {
   --ck-logo: 18px;
   display: flex;
@@ -185,4 +170,50 @@
 }
 .ck-nh-mvp b {
   color: var(--ck-text);
+}
+
+/* CK-158: the season menu in the header (src/private/SeasonMenu.tsx; its styles are here because the browser tests load
+   src/private in Node, which reads no CSS) */
+.ck-season-menu {
+  position: relative;
+  display: inline-flex;
+}
+.ck-season-menu .ck-season-list {
+  left: 0;
+  right: auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  width: max-content;
+  gap: 1px 6px;
+  padding: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.ck-season-list button {
+  all: unset;
+  box-sizing: border-box;
+  min-width: 96px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ck-season-list button:hover,
+.ck-season-list button:focus-visible {
+  background: var(--ck-surface-2);
+}
+.ck-season-list button:focus-visible {
+  outline: 1px solid var(--ck-accent);
+}
+.ck-season-list button[aria-selected='true'] {
+  color: var(--ck-accent);
+  font-weight: 700;
+}
+.ck-season-now {
+  color: var(--ck-muted);
+  font-weight: 400;
+}
+/* the column sets stay at the row's right end, where they were beside the chips */
+.ck-hrow:has(.ck-season-menu) .ck-bar-sub {
+  margin-left: auto;
 }

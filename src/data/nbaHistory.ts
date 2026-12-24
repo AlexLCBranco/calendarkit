@@ -3,7 +3,7 @@
 
 import { CALENDARKIT_BASE } from './address';
 
-/** The seasons kept, by the year they end (2002 = 2001-02 … 2026 = 2025-26). Written out so the season strip needs
+/** The seasons kept, by the year they end (2002 = 2001-02 … 2026 = 2025-26). Written out so the season menu needs
  * no request; a unit test keeps them equal to index.json. */
 export const HISTORY_FIRST = 2002;
 export const HISTORY_LAST = 2026;

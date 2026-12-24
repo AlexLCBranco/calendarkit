@@ -181,8 +181,8 @@ measurement; open it only when a question needs the backstory.
   lit), "Go anywhere" (Ctrl+K: places, views, every team as
   Calendar and List, Cup views and seasons, column sets), then Options, Key (CK-132) and Share (CK-103), all in words. Row 2: the open section's parts at the left, then
   the page's own controls (`.ck-hrow`, test id `head-controls`), one line that never wraps: **What** = "All teams" +
-  the team box (+ Injuries ↗ on a team's pages; the Slate: the box alone); the Cup's pages; Standings: the season strip,
-  scrolling inside the room left; **How** = the view switch (List · Calendar, All teams also Grid; the Cup's list switches and, on its Team
+  the team box (+ Injuries ↗ on a team's pages; the Slate: the box alone); the Cup's pages; Standings: the season menu
+  ("Season: 2026-27 ▾", private, `src/private/SeasonMenu.tsx`, CK-158); **How** = the view switch (List · Calendar, All teams also Grid; the Cup's list switches and, on its Team
   schedule, All teams + the team box — its "All teams" opens the Cup's League list; the standings' column sets); then weeks or span and the date block (a
   month's name has a fixed width, so its arrows never move). No `<select>` anywhere. The standings' column set is in
   the address (`set=`) and page history.

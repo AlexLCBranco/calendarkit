@@ -155,22 +155,6 @@
   margin-left: 0;
   font-size: 15px;
 }
-/* the Standings' seasons: the strip takes the room left and scrolls inside it */
-.ck-hrow .ck-bar-what:has(> .ck-prow-strip) {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.ck-hrow .ck-prow-strip {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.ck-hrow .ck-season-strip {
-  scrollbar-width: none;
-  padding-bottom: 0;
-}
-.ck-hrow:has(.ck-prow-strip) .ck-bar-date {
-  flex: none;
-}
 /* CK-48: the parts in the header: underlined tabs (footykit's FK-106 look), the open one lit */
 .ck-hrow .ck-parts {
   height: 32px;

@@ -37,8 +37,8 @@ test('Options and Key say what they are; the Key opens the key of the page that 
     await open(page, search);
     await expect(page.getByTestId('options-button'), name).toHaveText('Options');
     await expect(page.getByTestId('key-button'), name).toHaveText('Key');
-    // nothing in the header pushed out by the words (the season strip scrolls)
-    expect(await page.getByTestId('top-bar').evaluate((e) => [...e.querySelectorAll('button, input')].filter((b) => !b.closest('.ck-season-strip') && b.getBoundingClientRect().right > document.documentElement.clientWidth).length), name).toBe(0);
+    // nothing in the header pushed out by the words
+    expect(await page.getByTestId('top-bar').evaluate((e) => [...e.querySelectorAll('button, input')].filter((b) => b.getBoundingClientRect().right > document.documentElement.clientWidth).length), name).toBe(0);
     await page.getByTestId('key-button').click();
     await expect(pop, name).toContainText(line);
     const box = (await pop.boundingBox())!;

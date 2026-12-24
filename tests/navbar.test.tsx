@@ -301,9 +301,11 @@ describe('the pinned header: the two rows and Go anywhere', () => {
     goTo('Standings');
     click('Standings columns', 'Splits');
     expect(selected('Standings columns', 'Splits')).toBe(true);
-    fireEvent.click(within(screen.getByTestId('season-strip')).getByText('2015-16'));
-    expect(screen.getByTestId('season-strip').querySelector('[aria-checked="true"]')!.textContent).toBe('2015-16');
-    expect(inHeader(screen.getByTestId('season-strip'))).toBe(true);
+    fireEvent.click(screen.getByTestId('season-menu'));
+    fireEvent.click(within(screen.getByTestId('season-list')).getByText('2015-16'));
+    expect(screen.getByTestId('season-menu').textContent).toBe('Season: 2015-16 ▾');
+    expect(screen.queryByTestId('season-list')).toBeNull();
+    expect(inHeader(screen.getByTestId('season-menu'))).toBe(true);
   });
 
   it('Go anywhere: Ctrl+K opens it; typing finds teams, views, Cup seasons and column sets; Enter goes there', async () => {

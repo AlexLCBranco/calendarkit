@@ -16,6 +16,8 @@ export const SiteFooter: typeof Gate.SiteFooter = foot.SiteFooter;
 export const PAGE_FOOT: typeof Gate.PAGE_FOOT = foot.PAGE_FOOT;
 /** "Add to my calendar" in a game's menu (CK-130). */
 export const AddToCalendar: typeof Gate.AddToCalendar = addCal.AddToCalendar;
+/** This season only (CK-121, CK-158). */
+export const SeasonMenu: typeof Gate.SeasonMenu = () => null;
 export const openGameHandler: typeof Gate.openGameHandler = () => undefined;
 /** Tricode badges on the team's color instead of the logos (CK-121). */
 export const LogoImg: typeof Gate.LogoImg = badge.LogoImg;

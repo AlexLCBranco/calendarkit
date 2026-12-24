@@ -95,7 +95,7 @@ test('the season-series popup is this season only', async ({ page }) => {
 test('Standings: six column sets, this season only; the Cup has no History — also from an old address', async ({ page }) => {
   await open(page, '?view=standings&set=ratings');
   await expect(page.getByRole('tablist', { name: 'Standings columns' }).getByRole('tab')).toHaveText(['Games', 'Main', 'Splits', 'Extended', 'Form & scoring', 'Schedule & B2B']);
-  await expect(page.getByTestId('season-strip')).toHaveCount(0);
+  await expect(page.getByTestId('season-menu')).toHaveCount(0);
   // CK-156: a square is the game's Google search here, and its hover says so
   const square = page.getByTestId('st-square').first();
   await expect(square).toHaveAttribute('href', /^https:\/\/www\.google\.com\/search/);
