@@ -12,7 +12,7 @@ Build order (owner's yes, 2026-12-20): Batch A, the fixes; Batches B to E, Hoops
 
 Two sites: "private" is CalendarKit at gauntlet-home.vercel.app/calendar, "public" is Hoops Calendar. `**Sites:** both` on a looks item means the change is drawn on both; until CK-120 ships there is only the private site and the item is simply built there. The gauntlet's Slate widget keeps today's look unless an item says otherwise (`e2e/slate-same.spec.ts` stays on the widget).
 
-Rules that hold in every item below: a game is written "away @ home", never "vs" (CK-135); dates read "Sun, Dec 20" (CK-137); no "(+1)" (CK-136). An item built before those three still follows them in what it draws new.
+Rules that hold in every item below: a game is written "away @ home", never "A vs B" (CK-135), and where only the opponent is written on one team's row a home game is "vs NOP" and an away game "@ NYK" (CK-179, owner 2026-12-24); dates read "Sun, Dec 20" (CK-137); no "(+1)" (CK-136). An item built before those three still follows them in what it draws new.
 
 Hoops Calendar v1 (owner, 2026-12-20: "lets build the public version of calendarkit following all the prevention steps on backlogkit it wont be public right away obviously but like a need a v1 for the public version"). CK-120 to CK-125, CK-130 and CK-131 are the "prevention" steps of `GO_PUBLIC.md` as the review changed them, nothing else: the public site's extra features (phone version, favourites, hide scores, settings, shortcuts, touch, time zones) are NOT in v1 and stay steps there. Nothing in these items changes what the owner sees at gauntlet-home.vercel.app/calendar, except the PRIVATE mark of CK-120. v1 keeps today's data (the daily NBA schedule copy): the BALLDONTLIE decision stays the owner's, open in `GO_PUBLIC.md`, and must be made before the address is shown to anyone. Owner's rule for anything not listed (2026-12-20): "if something gets me in trouble just leave it out of the public version".
 
@@ -36,23 +36,23 @@ Standings tab.
 **Sites:** both
 Owner: "i want the standings to have the footykit design of past games and future games"; then "every tab stays just add the new one and make that one the one that shows up first when that tab opens". Footykit's league table (`LeagueTablePage.tsx`, `Square`) is the model. Mock A of two.
 - A new column set, first in the row of buttons and the one Standings opens on: "Games" (owner's pick of four names). Its columns: W, L, Pct, GB, L10, Strk, Diff, then "Last 5 · next 3". It is Main less Conf / Home / Road, plus the squares. Main stays as it is today with its ten columns; every other set stays.
-- Each game a small square: the opponent's tricode over the score for a played game (green won, red lost) or over the date for a game to come (grey); a gap between the 5 and the 3. A home game is the opponent alone ("DEN"), an away game "@DEN" (CK-135).
+- Each game a small square: the opponent's tricode over the score for a played game (green won, red lost) or over the date for a game to come (grey); a gap between the 5 and the 3. A home game is "vs DEN", an away game "@ DEN" (CK-179; changed 2026-12-24, was the opponent alone).
 - The fit at 1900 wide was estimated, not measured: confirm both conferences' tables fit side by side at the owner's size and say so in the report.
 - Clicks (owner's three picks): one click on a square opens the schedule of the team whose row it is ("DEN 118-109" in the Spurs' row opens the Spurs' schedule), not the two-schedules page; a double click opens the game page: hoopsjunkie on the private site, the Google search on the public one (CK-122).
 - Hover, two lines (owner: yes): a played game "Sat, Dec 19 · SAS 118, DEN 109 · home"; a game to come "Tue, Dec 22, 21:00 · SAS @ DEN"; then "Click: Spurs' schedule · double click: game page".
 - The key under the tables gets one entry for the squares (green won, red lost, grey to come).
 - Tests: e2e: Standings opens on Games; a row has 5 + 3 squares with the right opponents; a click opens the row team's schedule; the hover has both lines.
 
-### CK-157 — Standings: packed columns, no "vs" in Playoff race, readable key, first click back
-**In short:** Standings' short column sets sit close to the team's name, Playoff race's chips lose the "vs", the key under the tables is readable, and the back arrow's first click really goes back a day.
+### CK-157 — Standings: packed columns, readable key, first click back
+**In short:** Standings' short column sets sit close to the team's name, the key under the tables is readable, and the back arrow's first click really goes back a day.
 **Batch:** Q
 **Sites:** both
 - Packed columns (owner: "whatever u think is best man"): the sets with few columns (Ratings 4, Form & scoring 6, Schedule & B2B 7) are stretched over the same width as Main's 10 today. Every set's columns sit close together after the team at their natural width; the right part of a short set's table stays empty. Ratings is NOT merged into Form & scoring: "every tab stays".
-- Playoff race, "Next 3": the chips say "vs NOP" and "@ BKN" today. A home game is the opponent alone ("NOP"), an away game "@ BKN".
+- Playoff race, "Next 3": the chips say "vs NOP" and "@ BKN" today and stay so (owner, 2026-12-24: the "vs" was only meant to go where two teams are written, CK-179; this line asked for the opposite until that day).
 - The key under the tables is one long line of very small text: the table's text size, two short lines (lines and marks; notes).
 - The day arrows, seen live on a Sunday before any game: the page opens on "Standings · Through Sat, Dec 19 · 414 games"; one click on ◀ gives "Standings on Dec 19 · Through Sat, Dec 19", the same table, so Dec 18 takes two clicks. When today has no finished game, the first click back goes to the day before the last day shown. Owner: "ur proposal is fine".
 - Nothing else changes: the Main tables, "If the season ended today" and "Playoff race" looked right at 1900 wide.
-- Tests: e2e: a short set's last column is close to the team; no "vs" in Playoff race; on a day with no finished game one click back shows the day before the last day shown.
+- Tests: e2e: a short set's last column is close to the team; on a day with no finished game one click back shows the day before the last day shown.
 
 ### CK-158 — Standings: one Season menu instead of 26 chips
 **In short:** The row of 26 season chips in Standings becomes one "Season: 2026-27 ▾" menu.
@@ -247,4 +247,89 @@ From I-26. Owner, 2026-12-22, after a sketch in chat at the cell's real width: "
 **Read (Claude chat, 2026-12-24):** every link seen on that site opens its front page ("Tonight") with a view switch; no address for another day or for one game was seen, so it cannot go in a game's menu (CK-165) and cannot follow the Slate's date.
 **What:** In the Slate's header, beside the date, only when the Slate shows today's NBA day: a link "NBA Nightly ↗" (new tab). Other days show nothing. Private code (`src/private/`, through the gate), and the address goes on `scripts/public-blocklist.ts`. It is not in the copied image. The gauntlet's Slate widget keeps today's look (no link there) unless the owner asks.
 **Tests:** e2e: today's Slate has the link with that address; another day has none; the public build has neither the link nor the address (the scan).
+**Estimate:** build ~15 min · suite ~5 min
+
+The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
+
+### CK-178 — Hovering a B2B mark: day squares, not sentences
+**In short:** The pop-up on a B2B mark draws the games as day squares, like the 3-in-4 one, so the previous and next game are seen, not read.
+**Batch:** AB
+**Sites:** both
+**Why (owner, 2026-12-24, on the pop-up "WAS — 1/2 · HA (1st night of a back-to-back) · Dec 26 POR @ WAS (home) → Dec 27 WAS @ CLE (away) · Travels Washington → Cleveland · 3 days off, last played Wed, Dec 23, CLE @ WAS · Record going in: 11-20"):** "hovering b2b labels should always give me pop ups with game squares i dont wanna have to read the next or previous matchup on these cases".
+**Read in the code (Claude chat):** the pop-up's lines are built in `src/data/fatigue.ts` (`tip`): for a back-to-back, a sentence with the two games; for a break, `restLines` ("3 days off, last played …"). `src/slate/tooltip.tsx` already draws one square per day for a 3-in-4 and for a road trip or homestand (`mergedDays`, `runTipDays`). A back-to-back and a break get words only.
+**What:**
+1. A pop-up that names another game of the team draws a row of day squares instead of the sentence: from the game before tonight's to the game after it when the pop-up speaks of them (the other night of the back-to-back, the "last played" game, the "plays again" game), every day between as its own square, a day off an empty square. So "3 days off" is three empty squares, not a number to read.
+2. A square is what the 3-in-4 squares are: the opponent with "vs" or "@" (CK-179) over the day ("Dec 26"), tonight's outlined, a played game with its score in the win or loss colour. The two nights of the back-to-back carry the app's B2B yellow.
+3. A back-to-back inside a 3-in-4 or a run: ONE row over all the days, never two rows of the same days.
+4. What stays in words: the first line ("WAS — 1/2 · HA (1st night of a back-to-back)"), "Travels Washington → Cleveland", and the record. The sentences with dates and matchups go.
+5. Never more than nine squares: a longer gap shows the nearest days and "… 6 days off" in the middle.
+6. Everywhere the mark is hovered: Slate cards, the lists, calendar cells, the Grid, the two-schedules page, and the opponent's mark. The pop-up is the Slate kit's, so the whiteboard gets it when the gauntlet takes the new kit; the cards themselves do not change (`e2e/slate-same.spec.ts` stays green).
+**Tests:** unit: the squares for a B2B first night after three days off (Dec 23 game, 24 and 25 empty, 26 and 27 the pair); a B2B inside a 3-in-4 gives one row; a 12-day gap is cut to nine. e2e: hover a B2B mark on the Slate and on the Grid: the squares show, the "Dec 26 POR @ WAS (home) →" sentence does not.
+**Estimate:** build ~45 min · suite ~5 min
+
+### CK-179 — "vs" is back where only the opponent is written
+**In short:** On one team's row, square or chip a home game reads "vs NOP" again and an away game "@ NYK"; "A @ B" stays wherever both teams are written.
+**Batch:** AB
+**Sites:** both
+**Why (owner, 2026-12-24):** on a team's day squares reading "NOP · @ NYK · @ POR": "show vs for home games here". On the Grid: "show vs for home games here too when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs am i making sense".
+**Read in the code (Claude chat):** CK-135 (v1.185.0, "no vs anywhere") took the "vs" out of both cases. `oppLabel` (`src/data/model.ts`) now gives the opponent alone for a home game ("NOP"), "@ NYK" away, "N NOP" on a neutral court; the Grid's cells and its key ("BOS home game against BOS") and the pop-ups' day squares use it or the same rule.
+**What:**
+1. Opponent alone, on one team's row: home "vs NOP", away "@ NYK", neutral "N NOP" as today. Places known: the pop-ups' day squares (3-in-4, road trip, homestand, CK-178), the All teams Grid's cells and its key ("vs BOS home game"), Standings' Playoff race "Next 3" chips, Standings' Games squares when CK-156 is built. Go through every caller of `oppLabel` and every place an opponent stands alone and list in the report where it changed.
+2. Both teams written ("DAL 124 @ 118 BKN", "SAS @ BKN", titles, hovers, copied pictures' captions): unchanged, never "vs".
+3. In the Grid "vs BOS" is centred like "@ BOS" and the row height and text size do not change; confirm at 1900 wide that the longest cell still fits and say so.
+**Tests:** unit: `oppLabel` home, away, neutral. e2e: a home cell in the Grid reads "vs …", the key too; a home square in a 3-in-4 pop-up reads "vs …"; a team list row still reads "A @ B" with no "vs" in it.
+**Estimate:** build ~25 min · suite ~5 min
+
+### CK-180 — Grid: every second row a shade lighter
+**In short:** In the All teams Grid every second team's row has a slightly lighter band, as in Excel, so a row in the middle can be followed across.
+**Batch:** AC
+**Sites:** both
+**Why (owner, 2026-12-24, on the Grid):** "u know on excel when they have slightly different colors on even and uneven rows so i get to follow rows better i think we should have something similar here cause middleish teams get lost in the shuffle on grid view".
+**Read in the code (Claude chat):** `LeagueGridView.tsx` and `styles/league-grid.css`: 30 rows of one colour, 2 px apart; only the row under the pointer is lit.
+**What:** Every second row (the 2nd, the 4th, the 6th and so on, by position) has a band a shade lighter than the page, from the logo to the "Games" number, behind the empty cells too. Game cells keep their own colours (plain, first night, second night, TV); the band is only what shows between and behind them. The row under the pointer stays clearly stronger than the band. The copied picture has the bands too.
+**Tests:** e2e: rows 1 and 3 have the same background, row 2 another; a second-night cell has the same yellow on an odd and an even row; the hovered row differs from both.
+**Estimate:** build ~15 min · suite ~5 min
+
+### CK-181 — Grid: drag sideways to move the days one at a time
+**In short:** Press anywhere on the Grid and drag left or right: the days slide one column at a time, so you can pull yesterday back in or look a few days ahead.
+**Batch:** AC
+**Sites:** both
+**Why (owner, 2026-12-24, on the Grid):** "i should be able to click and drag around to move the days one by 1 cause sometimes i wanna see the dyas that already happened it varies".
+**Read in the code (Claude chat):** the Grid draws seven days from one start day (`leagueWeek(start)`, `state.date`); the start moves only with the arrows and the date picker.
+**What:**
+1. Press on the Grid and drag sideways: the columns follow the pointer; on release they settle on whole days. Dragging right brings earlier days in from the left. Any start day is allowed, not only the week's first.
+2. One drag is one step of ← → and one address change, made on release.
+3. A press that moves less than 5 px is still a click (a cell opens its game, a day's head opens that day, a team its schedule).
+4. The cursor is a hand over the Grid's empty parts and while dragging.
+5. The drag-a-box selection (marquee) on the Grid then needs Shift held, only on this page; the Share menu's words for it say so. Every other page keeps its marquee as it is.
+6. The arrows keep today's step. The season's first and last day stop the drag.
+
+Claude chat's choice, not the owner's words: Shift for the marquee on this page, so that a plain drag can move the days. Say so in the report.
+**Tests:** e2e: drag right by two columns' width, the first column is two days earlier and the address has that day; ← undoes it in one step; a click on a cell still opens the game; Shift + drag draws the selection box.
+**Estimate:** build ~45 min · suite ~5 min
+
+### CK-182 — Slate: a note for the whole day
+**In short:** A day's Slate gets one note of its own, for words about the night and not about one game.
+**Batch:** AD
+**Sites:** both
+**Why (owner, 2026-12-24, on the Slate of Fri, Dec 25):** "i should be able to make a general note for slate".
+**Read in the code (Claude chat):** `src/slate/notes.ts`: a note belongs to a GAME (`{ [gameId]: { pre, live, post, shown } }` under `ck:notes:v1`); nothing belongs to a day.
+**What:**
+1. One strip between the Slate's header line and the first row of cards, the Slate's full width, one line tall when empty ("Note for the night…", grey) and growing with its text to three lines, then scrolling inside.
+2. Click to type, saved like a game's note (the same delay, on blur, on leaving). One text per NBA day, no PRE / LIVE / POST.
+3. Kept with the games' notes: same storage key family, in "Export notes" / "Import notes" and their merge, and in the Notes page's list under its day.
+4. "Hide notes" hides it with the others. It is in the copied picture only when the cards' notes are, and only when it has text.
+5. The cards keep their size and place: the strip adds its own height above them.
+6. In the Slate kit, so the whiteboard's Slate widget can show the same text later; the widget itself does not change in this item (`e2e/slate-same.spec.ts` stays green).
+**Tests:** unit: a day note in the export file and the merge (theirs wins when ours is empty). e2e: type a day note, reload, it is there; another day has none; "Hide notes" hides it; the first card's size is what it was.
+**Estimate:** build ~40 min · suite ~5 min
+
+### CK-183 — Options: temperature in Celsius or Fahrenheit
+**In short:** Options gets "Temperature: °C / °F", and the cold mark's degrees follow it.
+**Batch:** AD
+**Sites:** both
+**Why (owner, 2026-12-24, on the Options box):** "settings should have temperature on either celsius or fharhenheit".
+**Read in the code (Claude chat):** the only temperature on the site is the Slate's cold-weather mark (CK-16): feels-like degrees at tip-off, always written in °C (`fmtTemp` in `src/data/cold.ts`). Options has "Distances: miles / km" (`DistanceSwitch.tsx`) and no word on temperature.
+**What:** In Options, under Distances, the same kind of switch: "Temperature: °C · °F", °C first chosen as today, kept after a reload the way Distances is. Every place `fmtTemp` writes follows it, whole degrees ("−14 °C" is "7 °F"). The mark's rule (how cold it must be) does not move: it stays measured in °C inside. A copied picture is written in the unit chosen.
+**Tests:** unit: `fmtTemp` in both units, a negative and the rounding. e2e: choose °F, a cold mark's hover reads °F; reload, still °F.
 **Estimate:** build ~15 min · suite ~5 min
