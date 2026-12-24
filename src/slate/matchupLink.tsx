@@ -58,5 +58,5 @@ export function matchupTarget(target: EventTarget | null): string | undefined {
  * opens (App.tsx urlOf) with the default options, under `base` (calendarkit's root).
  */
 export function matchupUrl(gameId: string, base = '/calendar/'): string {
-  return `${base}?${new URLSearchParams({ view: 'matchup', game: gameId, layout: 'calendar' })}`;
+  return `${base}?${new URLSearchParams({ view: 'matchup', game: gameId, layout: 'list' })}`;
 }

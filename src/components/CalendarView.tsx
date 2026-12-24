@@ -327,9 +327,9 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     update({ mode: 'matchup', layout: lastMatchupView.current });
     matchupApi.current!.open(gameId);
   };
-  // the matchup page's view (CK-63: List or Calendar), as last left: the next "@" opens it
-  const lastMatchupView = useRef<'list' | 'calendar'>(state.mode === 'matchup' && state.layout === 'list' ? 'list' : 'calendar');
-  if (state.mode === 'matchup') lastMatchupView.current = state.layout === 'list' ? 'list' : 'calendar';
+  // the matchup page's view (List first, CK-155), as last left: the next "@" opens it
+  const lastMatchupView = useRef<'list' | 'calendar'>(state.mode === 'matchup' && state.layout === 'calendar' ? 'calendar' : 'list');
+  if (state.mode === 'matchup') lastMatchupView.current = state.layout === 'calendar' ? 'calendar' : 'list';
   const openMatchupRef = useRef(openMatchup);
   openMatchupRef.current = openMatchup;
   const openCupRef = useRef(openCup);

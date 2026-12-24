@@ -28,20 +28,6 @@ Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches t
 
 Schedule tab: All teams, Calendar.
 
-Schedule tab: the two-schedules page.
-
-### CK-155 — Two-schedules page: List first, summary line, essentials-only Calendar
-**In short:** The two-schedules page opens on its List, starts with one line comparing both teams' situation that night, and its Calendar shows only the essentials in each cell.
-**Batch:** P
-**Sites:** both
-Seen live at 1900 wide (POR @ BOS, Dec 16 to 29). Owner: "yes".
-- List is the default layout (dates down the middle, each team's game on its side); Calendar stays as the second layout. The List at 1900 wide was NOT seen by anyone: show the owner.
-- A summary line at the top for the game that was opened, plain facts for both teams side by side: "POR: 2 days rest, road game 4 of 6 · BOS: 3 days rest, home game 5 of 7" (plus B2B / stretch when there is one). The page exists to compare the two situations on that night.
-- Calendar, essentials only: fourteen day columns leave about 125 px a day and the cells are filled as if they had three times that (chips wrap into two-line blobs, the run tag is cut to "Home · …", a cell stacks up to eight things). New, per cell: time or score, the opponent, tiredness marked on the tricode (as CK-153); the rest (streak, rest days, the opponent's record and chips, the run, TV) in the hover.
-- A fix: the date-range box in the menu is cut on both sides ("c 19, 2026 – Jan 1, 20"; the same fault CK-105 fixed on the zoom).
-- The site-wide rules apply here: no "vs" (the "Both schedules (vs)" label too), no "(+1)", the short run chip of CK-148, the "↗" of CK-149, one date format.
-- Tests: e2e: the page opens on List; the summary line names both teams' rest and run; a Calendar cell holds at most time or score and the opponent; the date box shows the whole range.
-
 Standings tab.
 
 ### CK-156 — Standings: the "Games" set with last 5 and next 3 squares

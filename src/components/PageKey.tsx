@@ -102,7 +102,7 @@ const RUNS: Row[] = [
   [<span data-run="road"><span className="ck-run-label">Road trip · 2/5</span></span>, 'the 2nd of 5 away games in a row'],
   [<span data-run="home"><span className="ck-run-label">Homestand · 2/5</span></span>, 'the 2nd of 5 home games in a row'],
 ];
-/** The Team List's own short chips (CK-148). */
+/** The lists' short chips (CK-148). */
 const RUN_CHIPS: Row[] = [
   [<span data-run="road"><span className="ck-run-label">Road 2/5</span></span>, 'road trip: the 2nd of 5 away games in a row'],
   [<span data-run="home"><span className="ck-run-label">Home 2/5</span></span>, 'homestand: the 2nd of 5 home games in a row'],
@@ -174,9 +174,9 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
     case 'team-calendar':
       return [STREAK, ...calendarRows, ...RUNS, ...SERIES, CUP, TV, TV_LINE, BIG_DAY, NEUTRAL, ...ownMarks];
     case 'matchup-list':
-      return [...listRows, ...RUNS, CUP, TV, NEUTRAL, NOTE];
+      return [...listRows, ...RUN_CHIPS, CUP, TV, NEUTRAL, NOTE];
     case 'matchup-calendar':
-      return [STREAK, ...calendarRows, ...RUNS, CUP, TV, NEUTRAL, NOTE];
+      return [...WEEK_MARKS.map(([cls, text]): Row => [<span className={`ck-fm ${cls}`}>BOS</span>, `the opponent: ${text}`]), NEUTRAL, NOTE];
     case 'playoff-race':
       return [
         [<><span className="ck-race-res ck-race-w ck-key-sq">W</span> <span className="ck-race-res ck-race-l ck-key-sq">L</span></>, 'won, lost: the newest at the right'],

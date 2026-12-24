@@ -38,7 +38,7 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
   return {
     mode: view === 'team' ? 'team' : view === 'league' ? 'league' : view === 'cup' ? 'cup' : view === 'standings' ? 'standings' : view === 'matchup' && p.get('game') ? 'matchup' : undefined,
     // the Grid is All teams' alone (CK-154)
-    layout: layout === 'list' || layout === 'calendar' || (layout === 'grid' && view !== 'team' && view !== 'matchup') || layout === 'slate' || layout === 'spots' || layout === 'notes' ? layout : view === 'team' || (view === 'matchup' && layout === 'grid') ? 'calendar' : undefined,
+    layout: layout === 'list' || layout === 'calendar' || (layout === 'grid' && view !== 'team' && view !== 'matchup') || layout === 'slate' || layout === 'spots' || layout === 'notes' ? layout : view === 'team' ? 'calendar' : view === 'matchup' ? 'list' : undefined,
     teamId: team?.id,
     date: p.get('date') ?? undefined,
     tvOnly: p.get('tv') === '1' ? true : undefined,
@@ -130,7 +130,7 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
   if (s.mode === 'team' && (s.layout === 'calendar' || s.layout === 'list') && snap.zm) p.set('zoom', zoomParam(snap.zm));
   if (s.mode === 'matchup' && snap.mu) {
     p.set('game', snap.mu.game);
-    p.set('layout', s.layout === 'list' ? 'list' : 'calendar');
+    p.set('layout', s.layout === 'calendar' ? 'calendar' : 'list');
   }
   if (s.mode === 'standings' && snap.sy) p.set('season', String(snap.sy));
   else if (s.mode === 'standings' && snap.st && snap.st !== 'main') p.set('set', snap.st);

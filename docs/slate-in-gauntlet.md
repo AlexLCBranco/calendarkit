@@ -192,6 +192,6 @@ The Slate cards now carry three more things; each works only when the host asks 
 - **"@" → both teams' schedules (v1.167.0, CK-116).** Wrap the cards in `<MatchupLinkContext.Provider value>` (the kit's
   own context) and each "@" gets the pointer, the hover look and the tooltip `MATCHUP_TIP` ("Both schedules"). It is not an `<a>`: in
   the host's click handler `matchupTarget(event.target)` gives the game id and `matchupUrl(gameId, calendarkitBase)` the
-  address to open. A neutral court's "N" opens the same page. Without a provider the mark is plain text.
+  address to open (on its List since v1.203.0). A neutral court's "N" opens the same page. Without a provider the mark is plain text.
 - **Holidays and big NBA dates** need nothing: the header line gets the day's label and each card a star, from the
   schedule data already passed in.

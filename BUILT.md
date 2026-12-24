@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-24
+- CK-155 — Two-schedules page: List first, summary line, essentials-only Calendar (v1.203.0)
+  The page of a game's two teams opens on its List, with one line on top comparing their night ("POR: 2 days rest, road game 4 of 6 · BOS: 3 days rest, home game 5 of 7"); its Calendar cells show only the time or score and the opponent, the rest in the hover; the dates in the menu are no longer cut. On both sites.
 - Team List: a two-digit streak ("W10") keeps the record beside it in line (v1.202.2)
   The win-loss records of a month stay in one straight column when a streak reaches ten games. On both sites.
 - Hover pop-ups with day squares stay open while you move to a game (v1.202.1)

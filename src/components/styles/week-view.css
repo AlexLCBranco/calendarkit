@@ -261,19 +261,19 @@
   text-decoration-thickness: max(2px, 0.14em);
 }
 /* the key under the grid (WEEK_LEGEND_H: 18 px line + 8 px above), its samples a little apart from the words */
-.ck-week-view > .ck-fm-legend {
+.ck-fm-legend.ck-week-legend {
   height: 18px;
   margin-top: 8px;
   padding: 0 2px;
   font-size: 13px;
   line-height: 18px;
 }
-.ck-week-view > .ck-fm-legend > .ck-fm {
+.ck-fm-legend.ck-week-legend > .ck-fm {
   margin: 0 3px 0 2px;
   color: var(--ck-text);
   font-weight: 600;
 }
-.ck-week-view > .ck-fm-legend > .ck-fm-n2 {
+.ck-fm-legend.ck-week-legend > .ck-fm-n2 {
   color: #1f1a02;
 }
 

@@ -1,27 +1,26 @@
 // The matchup view (CK-62): a game's two teams, one lane each (the away team on top), over the same 14 days, so a date
-// is in the same column in both lanes. A lane's cell is the team's calendar cell (the opponent, the score or the time,
-// the team's own marks and the opponent's line); a day without a game is an empty cell, so rest shows at a glance.
+// is in the same column in both lanes. A lane's cell has the essentials only (CK-155: the time or the score, the opponent),
+// the rest in its hover; a day without a game is an empty cell, so rest shows at a glance. Over both layouts, one line
+// compares the two teams' situation on the night of the game that opened the page.
 // The game that opened the view is highlighted through both lanes; other meetings of the two teams get a lighter mark.
 
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { finalScore, markers, nationalTv, opponentSecondNight, overtime, perspective, teamGames, teamLabel, teamSeason, tipoff, type CalendarData } from '../data/model';
+import { finalScore, finalStatusText, markers, matchupText, nationalTv, opponentSecondNight, perspective, teamGames, teamLabel, teamSeason, tipoff, type CalendarData, type SeasonLine } from '../data/model';
 import { leagueFatigue } from '../data/fatigue';
 import { seriesLine } from '../slate/series';
 import { rowRunMarks } from './TeamListView';
-import { currentLine, opponentSituation } from '../data/opponent';
-import { teamThreeInFour } from '../data/scheduleTags';
-import { runTip, runTipDays, runTipGames, teamRuns, type RunKind } from '../data/runs';
-import { meetings } from '../data/matchup';
+import { currentLine, opponentSituation, teamStreak } from '../data/opponent';
+import { teamRuns } from '../data/runs';
+import { matchupTeams, meetings, situationFacts } from '../data/matchup';
 import { TEAM_BY_ID } from '../data/teams';
 import { LiveLabel, liveFrom, useLive } from '../slate/live';
 import { MatchupAt, oppMark } from '../slate/matchupLink';
 import { TeamLink } from '../slate/teamLink';
-import { CupLabel } from '../slate/cupLink';
-import { StreakChip } from '../slate/streakPopup';
 import { triBadge } from '../gate';
-import { ScoreLink, TeamLogo, TipTime } from '../slate/parts';
-import { B2BLabel, GameCard, OpponentLine, RunLabel, TifChip, type B2BNight, type GameLink } from './GameCard';
+import { GameLinkIcon, ScoreLink, TeamLogo, TipTime } from '../slate/parts';
+import { FatigueMark, WeekLegend } from './FatigueMark';
+import { GameCard, type GameLink } from './GameCard';
 import { fmtDate, useTeamB2B, type WidgetSize } from './widget';
 import { cardPlaces, NoteMark } from '../slate/NoteMark';
 
@@ -56,23 +55,53 @@ export function LaneHead({ teamId, className = '' }: { teamId: number; className
   );
 }
 
-/** A road trip / homestand label short enough for a lane's column ("Home · 2/5"; its tooltip names it in full). */
-export const laneRunLabel = (kind: RunKind, index: number, n: number) => `${kind === 'road' ? 'Road' : 'Home'} · ${index + 1}/${n}`;
+/**
+ * The line over both layouts (CK-155): the two teams' situation on the night of the game that opened the page, side by
+ * side, whichever days are on show.
+ */
+function MatchupSummary({ data, game }: { data: CalendarData; game: ScheduleGame }) {
+  return (
+    <p className="ck-matchup-summary" data-testid="matchup-summary">
+      {matchupTeams(game).filter((id) => TEAM_BY_ID.has(id)).map((id, i) => (
+        <Fragment key={id}>
+          {i > 0 && ' · '}
+          <span data-team-id={id}>
+            <b {...triBadge(id)}>{TEAM_BY_ID.get(id)!.tricode}</b>: {situationFacts(data, game, id).join(', ')}
+          </span>
+        </Fragment>
+      ))}
+    </p>
+  );
+}
 
-/** One game in a lane, from the lane team's side. */
-function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: CalendarData; g: ScheduleGame; teamId: number; now: number; timeZone?: string; gameLink?: GameLink; b2b?: B2BNight[] }) {
+const streakText = (s: SeasonLine['streak']) => (s ? `${s.kind}${s.n}` : '');
+
+/** A Calendar cell's hover (CK-155): all the cell leaves out, the lane's team first, then its opponent. */
+export function laneTip(data: CalendarData, g: ScheduleGame, teamId: number, timeZone?: string): string {
+  const side = perspective(g, teamId)!;
+  const opp = opponentSituation(data, g, teamId);
+  const final = finalScore(g, teamId);
+  const rec = opp?.record && `${opp.record.wins}-${opp.record.losses} ${opp.now ? 'now' : final ? 'after the game' : 'going in'}`;
+  const tv = nationalTv(g);
+  const day = fmtDate(g.dateEt, { weekday: 'short', month: 'short', day: 'numeric' });
+  const line = (name: string, facts: (string | undefined)[]) => `${name}: ${facts.filter(Boolean).join(' · ')}`;
+  return [
+    `${matchupText(g)} · ${day} · ${final ? finalStatusText(g.statusText) : tipoff(g, timeZone).time}`,
+    line(teamLabel(side.team), [streakText(teamStreak(data, g, teamId)), ...situationFacts(data, g, teamId)]),
+    ...(opp ? [line(opp.tricode, [rec, streakText(opp.streak), ...situationFacts(data, g, opp.teamId)])] : []),
+    ...markers(g).map((m) => m.long),
+    ...(tv.length ? [`TV: ${tv.join(', ')}`] : []),
+  ].join('\n');
+}
+
+/** One game in a lane, from the lane team's side: the time or the score, then the opponent, its tiredness on its letters. */
+function LaneCard({ data, g, teamId, now, timeZone, gameLink }: { data: CalendarData; g: ScheduleGame; teamId: number; now: number; timeZone?: string; gameLink?: GameLink }) {
   const { game, live } = useLive(g, now);
   const side = perspective(game, teamId)!;
   const tip = tipoff(game, timeZone);
   const result = finalScore(game, teamId);
   const liveScore = live && liveFrom(game, live, teamId);
-  // the lane team's own situation is its opponent's opponent's
-  const own = side.opponent.teamId ? opponentSituation(data, game, side.opponent.teamId) : undefined;
-  const opp = opponentSituation(data, game, teamId);
-  const tif = teamThreeInFour(data, teamId).get(game.gameId);
-  const run = teamRuns(data, teamId).byGame.get(game.gameId);
-  const tv = nationalTv(game);
-  const ot = result && overtime(game);
+  const url = gameLink?.(game);
   return (
     <article className={`ck-card ck-card-compact ck-lane-card${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`} data-game-id={game.gameId} aria-label={`${teamLabel(game.awayTeam)} at ${teamLabel(game.homeTeam)}, ${tip.label}${result ? `, ${teamLabel(side.team)} ${result.win ? 'won' : 'lost'} ${result.score}–${result.oppScore}` : ''}`}>
       {/* the score in the time's place once there is one (a played game's time no longer matters) */}
@@ -84,7 +113,7 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
         )}
         {(result || liveScore) && (
           <span className={`ck-lane-score${result ? (result.win ? ' ck-lane-win' : ' ck-lane-loss') : ' ck-score-live'}`} data-testid="lane-score" data-result={result ? (result.win ? 'W' : 'L') : undefined}>
-            <ScoreLink url={gameLink?.(game)}>
+            <ScoreLink url={url}>
               {(result ?? liveScore)!.score}–{(result ?? liveScore)!.oppScore}
             </ScoreLink>
           </span>
@@ -94,27 +123,7 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
             <TipTime tip={tip} />
           </span>
         )}
-        {markers(game).map((m) =>
-          m.kind === 'cup' || m.kind === 'cup-final' ? (
-            <CupLabel key={m.kind + m.short} game={game} className={`ck-tag ck-${m.kind}`} long={m.long}>
-              {m.short}
-            </CupLabel>
-          ) : (
-            <span key={m.kind + m.short} className={`ck-tag ck-${m.kind}`} title={m.long}>
-              {m.short}
-            </span>
-          ),
-        )}
-        {ot && (
-          <span className="ck-ot" title="Overtime">
-            {ot}
-          </span>
-        )}
-        {tv.length > 0 && (
-          <span className="ck-tag ck-tv ck-tv-short" data-tip={tv.join(' · ')} aria-label={`US national TV: ${tv.join(', ')}`} role="img" tabIndex={0} data-testid="tv-badge">
-            TV
-          </span>
-        )}
+        {url && <GameLinkIcon url={url} />}
       </span>
       <span className="ck-lane-match">
         {oppMark(game, side.home) && (
@@ -124,24 +133,12 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
         )}
         <TeamLogo team={side.opponent} beside />
         <TeamLink teamId={side.opponent.teamId} className="ck-team ck-opp" data-testid="lane-opp" {...triBadge(side.opponent.teamId)}>
-          {teamLabel(side.opponent)}
+          <FatigueMark f={leagueFatigue(data).get(game.gameId)?.get(side.opponent.teamId)} essentials quiet>
+            {teamLabel(side.opponent)}
+          </FatigueMark>
         </TeamLink>
       </span>
-      {(own?.streak || b2b?.length || tif || own?.rest) && (
-        <span className="ck-lane-marks" data-testid="lane-marks">
-          {own?.streak && <StreakChip base="ck-streak ck-cstreak" teamId={teamId} gameId={game.gameId} streak={own.streak} testId="cell-streak" />}
-          {b2b?.map((n) => <B2BLabel key={n.night} night={n} short />)}
-          {tif && <TifChip tif={tif} />}
-          {own?.rest && (
-            <span className={`ck-opp-rest ck-lane-rest${own.rest.tier === 'short' ? ' ck-opp-rest-short' : ''}`} data-testid="lane-rest" data-days={own.rest.days} data-tip={own.rest.tip}>
-              {own.rest.days}d
-            </span>
-          )}
-        </span>
-      )}
-      {opp && <OpponentLine o={opp} gameId={game.gameId} final={!!result} short />}
       <NoteMark game={game} places={cardPlaces} />
-      {run && <RunLabel kind={run.run.kind} text={laneRunLabel(run.run.kind, run.index, run.run.games.length)} tip={runTip(run.run, run.index)} days={runTipDays(run.run, run.index)} games={runTipGames(run.run)} />}
     </article>
   );
 }
@@ -149,7 +146,6 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink, b2b }: { data: Cal
 /** One team's lane: its head, then a cell per day. */
 function Lane({ data, teamId, days, focus, meet, now, today, timeZone, gameLink, row }: { data: CalendarData; teamId: number; days: string[]; focus: string; meet: ReadonlyMap<string, ScheduleGame>; now: number; today: string; timeZone?: string; gameLink?: GameLink; row: number }) {
   const byDate = useMemo(() => new Map(teamGames(data, teamId).map((g) => [g.dateEt, g])), [data, teamId]);
-  const b2b = useTeamB2B(data, teamId);
   const rec = currentLine(data, teamId)?.record;
   return (
     <>
@@ -175,8 +171,9 @@ function Lane({ data, teamId, days, focus, meet, now, today, timeZone, gameLink,
             data-testid="lane-cell"
             data-focus={isFocus || undefined}
             data-meet={isMeet || undefined}
+            data-tip={g && laneTip(data, g, teamId, timeZone)}
           >
-            {g && <LaneCard data={data} g={g} teamId={teamId} now={now} timeZone={timeZone} gameLink={gameLink} b2b={b2b.byGame.get(g.gameId)} />}
+            {g && <LaneCard data={data} g={g} teamId={teamId} now={now} timeZone={timeZone} gameLink={gameLink} />}
           </div>
         );
       })}
@@ -211,6 +208,7 @@ export function MatchupLanes({ data, game, days, size, now, today, timeZone, gam
   });
   return (
     <section className="ck-matchup-view" aria-label={`${teamLabel(game.awayTeam)} and ${teamLabel(game.homeTeam)} schedules`} data-testid="matchup-lanes">
+      <MatchupSummary data={data} game={game} />
       <div ref={grid} className="ck-lanes" data-scale={scale.s} style={{ '--ck-lane-scale': scale.s } as CSSProperties}>
         <div className="ck-lane-corner" style={{ gridRow: 1, gridColumn: 1 }} />
         {days.map((d, i) => (
@@ -221,6 +219,7 @@ export function MatchupLanes({ data, game, days, size, now, today, timeZone, gam
         <Lane data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={2} />
         <Lane data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={3} />
       </div>
+      <WeekLegend lead="On the opponent’s letters:" />
     </section>
   );
 }
@@ -237,7 +236,8 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
   const rows = useMemo(() => days.map((d) => byDate.get(d) ?? d), [days, byDate]);
   const b2b = useTeamB2B(data, teamId);
   const season = useMemo(() => teamSeason(data, teamId), [data, teamId]);
-  const runs = useMemo(() => rowRunMarks(rows, teamRuns(data, teamId).runs), [rows, data, teamId]);
+  // the short run chip ("Road 3/5", CK-148)
+  const runs = useMemo(() => new Map([...rowRunMarks(rows, teamRuns(data, teamId).runs)].map(([k, m]) => [k, m.label ? { ...m, label: { ...m.label, text: m.label.short } } : m])), [rows, data, teamId]);
   const fatigue = leagueFatigue(data);
   const rec = currentLine(data, teamId)?.record;
   const t = TEAM_BY_ID.get(teamId);
@@ -306,6 +306,7 @@ export function MatchupLists({ data, game, days, now, today, timeZone, gameLink 
   const meet = useMemo(() => meetings(data, away, home, days), [data, away, home, days]);
   return (
     <section className="ck-matchup-view ck-mlists" aria-label={`${teamLabel(game.awayTeam)} and ${teamLabel(game.homeTeam)} lists`} data-testid="matchup-lists">
+      <MatchupSummary data={data} game={game} />
       <ListSide data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="away" />
       <div className="ck-mlist-dates">
         <div className="ck-mlist-head" />

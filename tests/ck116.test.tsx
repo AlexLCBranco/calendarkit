@@ -22,11 +22,11 @@ describe('the kit and the "@"', () => {
     const url = kit.matchupUrl(normal.gameId);
     const back = readUrlState(url.slice(url.indexOf('?')));
     expect(back.mode).toBe('matchup');
-    expect(back.layout).toBe('calendar');
+    expect(back.layout).toBe('list');
     expect(back.mu).toEqual({ game: normal.gameId });
-    const own = urlOf({ state: { mode: 'matchup', layout: 'calendar', teamId: 0, date: normal.dateEt, tvOnly: false, showRest: true, teamSpan: 'month' }, mu: { game: normal.gameId, from: normal.dateEt }, cup: { tab: 'standings', list: 'league', by: 'group' }, leagueMonth: '2026-11', teamMonth: '2026-11', teamWeek: '2026-11-15', teamListMonth: '2026-11', at: '2026-11-15', label: '' }, '/calendar/');
+    const own = urlOf({ state: { mode: 'matchup', layout: 'list', teamId: 0, date: normal.dateEt, tvOnly: false, showRest: true, teamSpan: 'month' }, mu: { game: normal.gameId, from: normal.dateEt }, cup: { tab: 'standings', list: 'league', by: 'group' }, leagueMonth: '2026-11', teamMonth: '2026-11', teamWeek: '2026-11-15', teamListMonth: '2026-11', at: '2026-11-15', label: '' }, '/calendar/');
     expect(url).toBe(own);
-    expect(kit.matchupUrl('1', 'https://x.test/calendar/')).toBe('https://x.test/calendar/?view=matchup&game=1&layout=calendar');
+    expect(kit.matchupUrl('1', 'https://x.test/calendar/')).toBe('https://x.test/calendar/?view=matchup&game=1&layout=list');
   });
 
   it.each([['a normal game', normal, '@'], ['a neutral court', neutral, 'N']])('%s: a Slate in the kit\'s context gives the clicked mark\'s game; without it the mark is plain', (_, game, mark) => {

@@ -171,7 +171,7 @@ export interface GameCardProps {
   month?: MonthCell;
   /**
    * The matchup page's lists (CK-63): the row cut to the time, the fatigue columns, the matchup with its score, the
-   * record and the streak; what is cut (the game number, the season series, the "↗", TV and Cup tags) is this hover text.
+   * record and the streak; what is cut (the game number, the season series, TV and Cup tags) is this hover text.
    */
   cut?: string;
 }
@@ -681,7 +681,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
     </>
   ) : (
     <span className="ck-tags">
-      {iconUrl && !cut && <GameLinkIcon url={iconUrl} />}
+      {iconUrl && <GameLinkIcon url={iconUrl} />}
       {side && lines && !season && lines.get(side.team.teamId)?.streak && <StreakChip base="ck-streak ck-cstreak" teamId={side.team.teamId} gameId={game.gameId} streak={lines.get(side.team.teamId)?.streak} testId="cell-streak" />}
       {seriesChip}
       {!cols && b2bLabels}

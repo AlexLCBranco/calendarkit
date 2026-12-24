@@ -86,7 +86,7 @@ test('WAS | BOS: road-trip / homestand labels inside their rows, over nothing; "
   );
   expect(labels.length).toBeGreaterThan(2);
   for (const l of labels) {
-    expect(l.text).toMatch(/^(Road trip|Homestand) · \d+\/\d+$/);
+    expect(l.text).toMatch(/^(Road|Home) \d+\/\d+$/);
     expect(l.inside, `${l.date} ${l.text}`).toBe(true);
     // the owner's window: the label covers nothing of its row
     if (test.info().project.name === 'desktop-xl') expect(l.over, `${l.date} ${l.text}`).toEqual([]);

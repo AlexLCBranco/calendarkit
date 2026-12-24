@@ -17,8 +17,9 @@ export const WEEK_LEGEND_H = 26;
  * drops its plane (the component's plane means "away") and its yellow fill / outline (the badge and
  * its leg dot say it); the 3-in-4 underline and the tooltip stay. `essentials` (the league week,
  * CK-153): the fill, the outline and the underline of a plain 3-in-4; no plane and no longer stretch, the tooltip says them.
+ * `quiet`: the marks alone, where the whole cell has one tooltip that says them (the two-schedules Calendar, CK-155).
  */
-export function FatigueMark({ f, className = '', component = false, essentials = false, children }: { f?: TeamFatigue; className?: string; component?: boolean; essentials?: boolean; children: ReactNode }) {
+export function FatigueMark({ f, className = '', component = false, essentials = false, quiet = false, children }: { f?: TeamFatigue; className?: string; component?: boolean; essentials?: boolean; quiet?: boolean; children: ReactNode }) {
   if (!f) return <span className={className || undefined}>{children}</span>;
   const n2 = !component && f.nights.includes(2);
   const n1 = !component && !n2 && f.nights.includes(1);
@@ -28,12 +29,7 @@ export function FatigueMark({ f, className = '', component = false, essentials =
     <span
       className={`ck-fm${n2 ? ' ck-fm-n2' : ''}${n1 ? ' ck-fm-n1' : ''}${tif ? ` ck-fm-tif ck-fm-tif-${tif.position}` : ''}${className ? ` ${className}` : ''}`}
       data-tif={f.tif?.position}
-      data-tip={f.tip}
-      data-tip-days={f.days}
-      data-tip-games={f.tif?.merged.ids.join(' ')}
-      aria-label={f.tip}
-      role="img"
-      tabIndex={0}
+      {...(!quiet && { 'data-tip': f.tip, 'data-tip-days': f.days, 'data-tip-games': f.tif?.merged.ids.join(' '), 'aria-label': f.tip, role: 'img', tabIndex: 0 })}
     >
       {children}
       {plane && f.travels && (
@@ -45,9 +41,10 @@ export function FatigueMark({ f, className = '', component = false, essentials =
   );
 }
 
-/** The league week calendar's key: its three marks, drawn as they are on the lines (CK-153). */
-export const WeekLegend = () => (
-  <div className="ck-fm-legend" data-testid="fatigue-legend">
+/** The key of the league week and the two-schedules Calendar: the three marks, drawn as they are on the letters (CK-153); `lead`: words before them. */
+export const WeekLegend = ({ lead }: { lead?: string }) => (
+  <div className="ck-fm-legend ck-week-legend" data-testid="fatigue-legend">
+    {lead && `${lead} `}
     {WEEK_MARKS.map(([cls, text], i) => (
       <Fragment key={cls}>
         {i > 0 && ' · '}

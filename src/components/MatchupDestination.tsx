@@ -36,8 +36,9 @@ export const matchupName = (away: string, home: string) => `${away} @ ${home}`;
 
 export function MatchupDestination(p: DestinationProps & { initial?: { game: string; from?: string }; api: RefObject<MatchupApi | undefined> }) {
   const { active, data, size, now, today, timeZone, root, slots, gameLink, rendered, state, update } = p;
-  // CK-63: List (the two lists side by side) or Calendar (the two lanes); in the address, kept for the next "@"
-  const view = state.layout === 'list' ? 'list' : 'calendar';
+  // List (the two lists side by side, what the page opens on: CK-155) or Calendar (the two lanes); in the address, kept
+  // for the next "@"
+  const view = state.layout === 'calendar' ? 'calendar' : 'list';
   const byId = useMemo(() => new Map(data.games.map((g) => [g.gameId, g])), [data]);
   const [page, setPage] = useState<MatchupPage | undefined>(() => {
     const g = p.initial && byId.get(p.initial.game);
@@ -89,7 +90,7 @@ export function MatchupDestination(p: DestinationProps & { initial?: { game: str
       date={
         page && (
           <div className="ck-period-wrap ck-date-block" data-testid="date-block">
-            <PeriodNav title={fmtRange(page.from, addDays(page.from, MATCHUP_DAYS - 1))} unit="week" onPrev={() => step(-MATCHUP_STEP)} onNext={() => step(MATCHUP_STEP)} prevDisabled={false} nextDisabled={false} />
+            <PeriodNav title={fmtRange(page.from, addDays(page.from, MATCHUP_DAYS - 1))} titleClass=" ck-nav-range" unit="week" onPrev={() => step(-MATCHUP_STEP)} onNext={() => step(MATCHUP_STEP)} prevDisabled={false} nextDisabled={false} />
           </div>
         )
       }

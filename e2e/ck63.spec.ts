@@ -14,8 +14,7 @@ async function openList(page: Page, date: string) {
   const at = page.locator('.ck-league-list [data-testid="matchup-at"]').first();
   const id = (await at.getAttribute('data-matchup'))!;
   await at.click();
-  await expect(page.getByTestId('matchup-lanes')).toBeVisible();
-  await page.getByRole('tab', { name: 'List' }).click();
+  // the List is what the page opens on (CK-155)
   await expect(page.getByTestId('matchup-lists')).toBeVisible();
   return id;
 }
@@ -56,16 +55,18 @@ test('CK-63: the switch shows the two lists, the address keeps it over a reload,
   await page.reload();
   await expect(page.getByTestId('matchup-lists')).toBeVisible();
   await check();
-  // back / forward: Calendar, then List again
-  await page.goBack();
+  // over to the Calendar; back / forward: List, then Calendar again
+  await page.getByRole('tab', { name: 'Calendar' }).click();
   await expect(page.getByTestId('matchup-lanes')).toBeVisible();
-  await page.goForward();
+  await page.goBack();
   await expect(page.getByTestId('matchup-lists')).toBeVisible();
+  await page.goForward();
+  await expect(page.getByTestId('matchup-lanes')).toBeVisible();
   // the next "@" (in the same tab) opens the view last chosen
   await page.getByRole('button', { name: 'Schedule' }).click();
   await expect(page.locator('.ck-league-list')).toBeVisible();
   await page.locator('.ck-league-list [data-testid="matchup-at"]').first().click();
-  await expect(page.getByTestId('matchup-lists')).toBeVisible();
+  await expect(page.getByTestId('matchup-lanes')).toBeVisible();
 });
 
 test('CK-63: a rest day is "Rest" on the side of the team that rests only; the rows are cut; the arrows move 7 days', async ({ page }) => {
@@ -84,15 +85,15 @@ test('CK-63: a rest day is "Rest" on the side of the team that rests only; the r
   const day = r.dates[oneRests]!.date;
   await expect(page.locator(`[data-side="${restSide}"] [data-row-date="${day}"]`)).toHaveText('Rest');
   await expect(page.locator(`[data-side="${playSide}"] [data-row-date="${day}"] .ck-card`)).toBeVisible();
-  // cut from the rows (still in the row's hover): the game number, the series chip, the "↗", the TV badge; no date in the rows
+  // cut from the rows (still in the row's hover): the game number, the series chip, the TV badge; no date in the rows
   const rows = page.locator('[data-testid="matchup-lists"] .ck-card');
   expect(await rows.count()).toBeGreaterThan(4);
-  for (const sel of ['.ck-gnum', '[data-testid="series-chip"], .ck-series', 'a[data-testid="game-link"]', '[data-testid="tv-badge"]', '.ck-date'])
+  for (const sel of ['.ck-gnum', '[data-testid="series-chip"], .ck-series', '[data-testid="tv-badge"]', '.ck-date'])
     expect(await page.locator(`[data-testid="matchup-lists"] .ck-card ${sel}`).count(), sel).toBe(0);
   const played = page.locator('[data-testid="matchup-lists"] .ck-card.ck-card-final').first();
   expect(await played.getAttribute('title')).toMatch(/Game \d+/);
-  // kept: time, both fatigue columns, matchup, record
-  for (const sel of ['[data-testid="tipoff"]', '[data-testid="fatigue-team"]', '[data-testid="fatigue-opp"]', '.ck-matchup', '.ck-record'])
+  // kept: time, both fatigue columns, matchup, record; the "↗" since CK-155
+  for (const sel of ['a[data-testid="game-link"]', '[data-testid="tipoff"]', '[data-testid="fatigue-team"]', '[data-testid="fatigue-opp"]', '.ck-matchup', '.ck-record'])
     await expect(played.locator(sel).first(), sel).toBeAttached();
   // the arrows move 7 days
   await page.getByRole('button', { name: 'Next week' }).click();

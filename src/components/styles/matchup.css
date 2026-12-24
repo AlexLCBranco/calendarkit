@@ -21,6 +21,15 @@
   color: var(--ck-muted);
 }
 
+/* the line over both layouts (CK-155): the two teams' situation that night */
+.ck-matchup-summary {
+  flex: none;
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+}
+
 .ck-lanes {
   display: grid;
   --ck-logo: 15px;
@@ -91,6 +100,9 @@
 }
 
 .ck-lane-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-height: 0;
   min-width: 0;
   overflow: hidden;
@@ -117,8 +129,8 @@
   zoom: var(--ck-lane-scale, 1);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
+  align-items: center;
+  gap: 3px;
   line-height: 1.2;
   width: 100%;
   min-width: 0;
@@ -126,10 +138,8 @@
   background: none;
   border: 0;
 }
-.ck-lane-top,
-.ck-lane-marks {
+.ck-lane-top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 3px;
 }
@@ -156,21 +166,6 @@
 .ck-lane-loss {
   color: #e5736b;
 }
-.ck-lane-card .ck-oppline {
-  display: flex;
-  flex-wrap: wrap;
-  white-space: normal;
-  line-height: 1.15;
-}
-/* the widest chips ("7in11 · 2nd") break inside the pill rather than shrink the whole page's text */
-.ck-lane-card .ck-tif {
-  white-space: normal;
-}
-.ck-lane-card .ck-run-label {
-  position: static;
-  padding: 0 3px;
-  letter-spacing: 0;
-}
 .ck-matchup-view {
   flex: 1 1 auto;
   min-height: 0;
@@ -187,8 +182,12 @@
 .ck-mlists {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   column-gap: 10px;
   padding-bottom: 4px;
+}
+.ck-mlists > .ck-matchup-summary {
+  grid-column: 1 / -1;
 }
 .ck-mlist-side,
 .ck-mlist-dates {
@@ -289,10 +288,6 @@
 .ck-mlist-home .ck-team-rows [data-run-pos='only']::after {
   border-bottom-right-radius: 8px;
 }
-.ck-mlist-home .ck-team-rows .ck-card > .ck-run-label {
-  left: auto;
-  right: 14px;
-}
 /* CK-94: every row of a side has the same slots, so times, logos, codes, scores and the "@" line up down the side
    (and the two sides are laid out alike). The matchup reads away @ home; its two halves share the matchup's fixed
    width, so the "@" is at its centre on every row: the away half closes in on it from the left (its score right-
@@ -322,10 +317,57 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
-/* a road trip / homestand label inside its row's top-left corner, never across the row's border (both sides) */
-.ck-mlists .ck-team-rows .ck-card > .ck-run-label,
-.ck-mlist-home .ck-team-rows .ck-card > .ck-run-label {
-  top: 3px;
-  left: 6px;
-  right: auto;
+/* CK-155: a row is one line in fixed columns, filled or not: the time, the run chip, the matchup with each team's chips
+   on its own side, "↗", record and streak. A side too narrow for them draws the whole row smaller, never on two lines. */
+.ck-mlist-side {
+  container-type: inline-size;
+}
+.ck-mlists .ck-mlist-game > .ck-card {
+  zoom: var(--ck-row-zoom, 1);
+  display: grid;
+  grid-template-columns: 74px 66px 123px 244px 123px 14px minmax(79px, 1fr);
+  column-gap: 7px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.ck-mlists .ck-mlist-game > .ck-card > * {
+  grid-row: 1;
+}
+.ck-mlists .ck-card > .ck-time {
+  grid-column: 1;
+}
+.ck-mlists .ck-team-rows .ck-card > .ck-run-label {
+  grid-column: 2;
+  justify-self: start;
+  position: static;
+}
+.ck-mlists .ck-card > .ck-fat {
+  grid-column: 3;
+}
+.ck-mlists .ck-card > .ck-matchup {
+  grid-column: 4;
+}
+.ck-mlists .ck-card > .ck-matchup ~ .ck-fat {
+  grid-column: 5;
+}
+.ck-mlists .ck-card > .ck-tags {
+  grid-column: 6;
+}
+.ck-mlists .ck-card > .ck-season {
+  grid-column: 7;
+}
+/* the run's band and the back-to-back bracket join across the rows: they keep their own size */
+.ck-mlists .ck-mlist-game > .ck-card::before,
+.ck-mlists .ck-mlist-game > .ck-card::after {
+  zoom: calc(1 / var(--ck-row-zoom, 1));
+}
+@container (width < 810px) {
+  .ck-mlist-game > .ck-card {
+    --ck-row-zoom: 0.83;
+  }
+}
+@container (width < 675px) {
+  .ck-mlist-game > .ck-card {
+    --ck-row-zoom: 0.68;
+  }
 }
