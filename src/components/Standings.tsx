@@ -252,6 +252,8 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, onT
   const [picking, setPicking] = useState(false);
   const pickRef = useRef<HTMLSpanElement>(null);
   const canNav = !!onDate && !!range && !!today && today > range.first;
+  // a day with no finished game shows the last day's table: the first ◀ goes to the day before that one (CK-157)
+  const dayBefore = shown && addDays(!date && range && range.last < shown ? range.last : shown, -1);
   const go = (d: string) => onDate?.(!today || d >= today ? undefined : range && d < range.first ? range.first : d);
   const cols = useMemo(() => COLUMN_SETS[set].keys.map((k) => COLUMN_BY_KEY.get(k)!), [set]);
   const [sort, setSort] = useState<Sort>(SEED_SORT);
@@ -277,6 +279,8 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, onT
     else groups.push({ group: groupOf(c), span: 1, start: i });
   });
   const cellCtx: CellContext = { games, gameLink, timeZone, onTeam };
+  // CK-157: a short set's columns stay beside the team; an empty column takes the rest of the width
+  const fill = !COLUMN_SETS[set].wide;
   const gstart = (i: number) => i > 0 && (cols[i]!.key === 'squares' || groupOf(cols[i - 1]!) !== groupOf(cols[i]!));
   const click = (key: string, asc: boolean) => setSort((cur) => (cur.key === key ? { key, asc: !cur.asc } : { key, asc }));
   const aria = (key: string) => (sort.key === key ? (sort.asc ? 'ascending' : 'descending') : undefined);
@@ -294,7 +298,7 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, onT
         <header className="ck-st-head">
           {canNav && shown && (
             <span className="ck-st-datenav" data-capture-exclude="true">
-              <button type="button" className="ck-arrow" aria-label="Previous day" title="The day before" data-testid="st-prev" disabled={shown <= range.first} onClick={() => go(addDays(shown, -1))}>
+              <button type="button" className="ck-arrow" aria-label="Previous day" title="The day before" data-testid="st-prev" disabled={shown <= range.first} onClick={() => go(dayBefore!)}>
                 ◀
               </button>
               <button type="button" className="ck-arrow" aria-label="Next day" title="The day after" data-testid="st-next" disabled={!date} onClick={() => go(addDays(shown, 1))}>
@@ -402,7 +406,7 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, onT
           />
         ) : (
         <>
-        <div className="ck-st-pair">
+        <div className="ck-st-pair" data-set={set}>
           {(['West', 'East'] as const).map((conf) => (
             <table key={conf} className="ck-st-table" data-conference={conf} data-testid="standings-table">
               <thead>
@@ -415,6 +419,7 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, onT
                       {g.group}
                     </th>
                   ))}
+                  {fill && <th className="ck-st-fill" />}
                 </tr>
                 <tr className="ck-st-cols">
                   <th aria-sort={aria('seed')} className="ck-st-seed">
@@ -441,6 +446,7 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, onT
                       )}
                     </th>
                   ))}
+                  {fill && <th className="ck-st-fill" />}
                 </tr>
               </thead>
               <tbody>
@@ -466,6 +472,7 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, onT
                         )}
                       </td>
                     ))}
+                    {fill && <td className="ck-st-fill" />}
                   </tr>
                 ))}
               </tbody>

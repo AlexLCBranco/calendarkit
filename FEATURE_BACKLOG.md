@@ -30,17 +30,6 @@ Schedule tab: All teams, Calendar.
 
 Standings tab.
 
-### CK-157 — Standings: packed columns, no "vs" in Playoff race, readable key, first click back
-**In short:** Standings' short column sets sit close to the team's name, Playoff race's chips lose the "vs", the key under the tables is readable, and the back arrow's first click really goes back a day.
-**Batch:** Q
-**Sites:** both
-- Packed columns (owner: "whatever u think is best man"): the sets with few columns (Ratings 4, Form & scoring 6, Schedule & B2B 7) are stretched over the same width as Main's 10 today. Every set's columns sit close together after the team at their natural width; the right part of a short set's table stays empty. Ratings is NOT merged into Form & scoring: "every tab stays".
-- Playoff race, "Next 3": the chips say "vs NOP" and "@ BKN" today. A home game is the opponent alone ("NOP"), an away game "@ BKN".
-- The key under the tables is one long line of very small text: the table's text size, two short lines (lines and marks; notes).
-- The day arrows, seen live on a Sunday before any game: the page opens on "Standings · Through Sat, Dec 19 · 414 games"; one click on ◀ gives "Standings on Dec 19 · Through Sat, Dec 19", the same table, so Dec 18 takes two clicks. When today has no finished game, the first click back goes to the day before the last day shown. Owner: "ur proposal is fine".
-- Nothing else changes: the Main tables, "If the season ended today" and "Playoff race" looked right at 1900 wide.
-- Tests: e2e: a short set's last column is close to the team; no "vs" in Playoff race; on a day with no finished game one click back shows the day before the last day shown.
-
 ### CK-158 — Standings: one Season menu instead of 26 chips
 **In short:** The row of 26 season chips in Standings becomes one "Season: 2026-27 ▾" menu.
 **Batch:** Q

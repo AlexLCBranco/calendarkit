@@ -105,6 +105,11 @@
   width: 34px;
   color: var(--ck-muted);
 }
+/* CK-157: the empty right part of a short set's table */
+.ck-st-table .ck-st-fill {
+  width: 100%;
+  padding: 0;
+}
 .ck-st-team {
   text-align: left !important;
 }
@@ -155,7 +160,11 @@
   contain: inline-size; /* wraps to the tables' width instead of widening the capture to one long line */
   margin: 8px 0 0;
   color: var(--ck-muted);
-  font-size: 12px;
+  font-size: 13px; /* the tables' own */
+  line-height: 1.5;
+}
+.ck-st-legend p {
+  margin: 0;
 }
 .ck-st-key {
   display: inline-block;
@@ -291,25 +300,25 @@ a.ck-st-g:focus-visible {
 }
 
 /* CK-156: the last 5 and next 3 games as squares ("Games", the set Standings opens on); taller rows hold two lines */
-.ck-st-capture[data-set='games'] .ck-st-table td {
+.ck-st-pair[data-set='games'] .ck-st-table td {
   height: 34px;
 }
 /* the scores need the width: closer columns, no headings over them */
-.ck-st-capture[data-set='games'] .ck-st-table th:not(.ck-st-conf),
-.ck-st-capture[data-set='games'] .ck-st-table td {
+.ck-st-pair[data-set='games'] .ck-st-table th:not(.ck-st-conf),
+.ck-st-pair[data-set='games'] .ck-st-table td {
   padding: 0 3px;
 }
 /* the last pixels: the longest name with a clinch letter still fits at 1900 */
-.ck-st-capture[data-set='games'] .ck-st-pair {
+.ck-st-pair[data-set='games'] {
   gap: 10px;
 }
-.ck-st-capture[data-set='games'] .ck-st-teamcell {
+.ck-st-pair[data-set='games'] .ck-st-teamcell {
   gap: 5px;
 }
-.ck-st-capture[data-set='games'] .ck-st-movecol {
+.ck-st-pair[data-set='games'] .ck-st-movecol {
   width: 22px;
 }
-.ck-st-capture[data-set='games'] .ck-st-cols .ck-st-seed {
+.ck-st-pair[data-set='games'] .ck-st-cols .ck-st-seed {
   letter-spacing: 0;
 }
 .ck-sqs {
@@ -363,7 +372,7 @@ a.ck-sq:focus-visible {
 }
 /* no room for the scores beside each other: the team without its city, the margin in place of the score (the hover has it) */
 @media (max-width: 1799px) {
-  .ck-st-capture[data-set='games'] .ck-st-city,
+  .ck-st-pair[data-set='games'] .ck-st-city,
   :is(.ck-sq-w, .ck-sq-l) .ck-sq-res {
     display: none;
   }
@@ -395,4 +404,7 @@ a.ck-sq:focus-visible {
   height: 12px;
   border-radius: 3px;
   vertical-align: -2px;
+}
+.ck-sq-key.ck-sq-next {
+  background: rgb(255 255 255 / 0.25);
 }

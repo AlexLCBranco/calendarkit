@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-24
+- CK-157 — Standings: short sets packed beside the team, a readable key, the first click back goes back a day (v1.204.1)
+  Splits, Extended, Form & scoring, Schedule & B2B and Ratings have their columns close together right after the team; the key under the tables is two lines at the tables' text size; on a day with no finished game the first ◀ shows the day before the last day shown
 - CK-156 — Standings: the "Games" set with last 5 and next 3 squares (v1.204.0)
   Standings opens on a new first set, "Games": W, L, Pct, GB, L10, Strk and Diff, then a small square for each of a team's last five games (green won, red lost, with the score) and next three (grey, with the date); one click opens that team's schedule, a double click the game's page
 - CK-155 — Two-schedules page: List first, summary line, essentials-only Calendar (v1.203.0)
