@@ -67,7 +67,7 @@ for (const [name, search] of [
     // tooltip for that team, on hover and on focus
     const tip = page.getByTestId('tooltip');
     const scope = '';
-    // a team on its 2nd night (where the component is shown the tricode has no yellow fill — found by its tooltip)
+    // a team on its 2nd night, found by its tooltip
     const mark = page.locator(`${scope}.ck-fm[data-tip*="2/2 · "]`).first();
     await mark.hover();
     await expect(tip).toContainText((await mark.getAttribute('data-tip'))!.replace(/\n/g, ' '));
@@ -83,8 +83,7 @@ for (const [name, search] of [
     await expect(tip).toHaveText(/^[A-Z]{3} — (rested|\d+ days off)/);
     // legend: visible, inside the window, under the grid / list
     const legend = page.getByTestId('fatigue-legend');
-    // the view has the Fatigue component, and the legend explains it
-    await expect(legend).toHaveText(/^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · 3in4 3 games in 4 days$/);
+    await expect(legend).toHaveText(/^BOS 2nd night of a back-to-back \(played yesterday\) · BOS 1st night \(again tomorrow\) · BOS 3 games in 4 days$/);
     // inside the window once the page rows have scrolled away (NAV_PATTERN.md)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const lb = (await legend.boundingBox())!;

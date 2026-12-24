@@ -6,7 +6,6 @@
 // faded house left of a solid plane. Runs once (desktop-xl), sizing the window itself.
 
 import { expect, test, type Page } from './fixtures';
-import { scrollAway } from './app';
 import { eachTeamMonth } from './teamMonths';
 
 /** columns() over every month of the Team List (one month at a time): the values seen, merged. */
@@ -132,49 +131,6 @@ for (const size of SIZES) {
     }
   });
 
-  test(`week view (1 week) ${size.width}×${size.height}: compact components under the line's sides, aligned, inside the cell, no page scroll`, async ({ page }) => {
-    for (const date of ['2026-11-01', '2027-01-03']) {
-      await open(page, size, `?view=league&layout=calendar&date=${date}`);
-      const r = await page.evaluate(() => {
-        const bad: string[] = [];
-        const widths = new Set<string>();
-        let n = 0;
-        for (const l of document.querySelectorAll<HTMLElement>('.ck-month-game')) {
-          const fx = [...l.querySelectorAll('.ck-mfx .ck-fx')];
-          if (!fx.length) continue;
-          n++;
-          const logos = [...l.querySelectorAll('.ck-mline > .ck-logo-backing, .ck-mline > .ck-logo-empty')].map((e) => e.getBoundingClientRect());
-          const [a, h] = fx.map((e) => e.getBoundingClientRect());
-          fx.forEach((e) => widths.add(e.getBoundingClientRect().width.toFixed(2)));
-          if (l.closest('.ck-week-view')!.getAttribute('data-line') === 'one') {
-            // one line (CK-60, 1920): each team's components beside its tricode, on the line's row, the "@" between them
-            const [ta, th] = [...l.querySelectorAll('.ck-mtri-text')].map((e) => e.getBoundingClientRect());
-            const at = l.querySelector('.ck-at')!.getBoundingClientRect();
-            const row = l.getBoundingClientRect();
-            if (!(ta!.right <= a!.left + 0.5 && a!.right <= at.left + 0.5)) bad.push(`${l.dataset.gameId} away not beside its team`);
-            if (!(at.right <= h!.left + 0.5 && h!.right <= th!.left + 0.5)) bad.push(`${l.dataset.gameId} home not beside its team`);
-            if (a!.top < row.top - 0.5 || h!.bottom > row.bottom + 0.5) bad.push(`${l.dataset.gameId} not on the line`);
-          } else {
-            // two rows (1280): the away component starts under the away logo, the home one ends under the home logo
-            if (Math.abs(a!.left - logos[0]!.left) > 0.5) bad.push(`${l.dataset.gameId} away not under its logo`);
-            if (Math.abs(h!.right - logos[1]!.right) > 0.5) bad.push(`${l.dataset.gameId} home not under its logo`);
-          }
-          // they don't touch
-          if (a!.right > h!.left - 4) bad.push(`${l.dataset.gameId} components too close`);
-          const cell = l.closest('.ck-month-cell')!.getBoundingClientRect();
-          if (h!.bottom > cell.bottom + 0.5 || h!.right > cell.right + 0.5) bad.push(`${l.dataset.gameId} outside its cell`);
-          if (l.querySelector('.ck-fx-icon, .ck-fx-rest')) bad.push(`${l.dataset.gameId} a picture or rest chip (CK-117)`);
-        }
-        const se = document.scrollingElement!;
-        return { bad, n, widths: [...widths], scroll: se.scrollHeight - se.clientHeight, scale: document.querySelector<HTMLElement>('.ck-week-view')!.dataset.scale };
-      });
-      console.log(`[${size.width}×${size.height}] week of ${date}: ${r.n} lines with components, width ${r.widths.join('/')}, scale ${r.scale}`);
-      expect(r.n, date).toBeGreaterThan(10);
-      expect(r.bad, date).toEqual([]);
-      expect(r.widths, date).toHaveLength(1);
-      expect(r.scroll, date).toBeLessThanOrEqual(await scrollAway(page));
-    }
-  });
 }
 
 // The League List is in flux: the data only (which night, which icons in which order, tonight solid), no positions or sizes
@@ -231,7 +187,6 @@ for (const size of SIZES) {
   test(`leg dot ${size.width}×${size.height}: left of "B2B" on a 1st night, right of it on a 2nd, in both columns of every view; never flips`, async ({ page }) => {
     const seen = new Set<string>();
     const views: [string, string][] = [
-      ['?view=league&layout=calendar&date=2026-11-01', '.ck-month-game'],
       ['?view=team&layout=list&team=LAL', '[data-testid="team-list"] .ck-card'],
     ];
     for (const [search, rowSel] of views) {
@@ -243,35 +198,31 @@ for (const size of SIZES) {
         expect(l.inside, `${search} ${l.id}: dot and text inside the badge`).toBe(true);
         expect(l.textOk).toBe(true);
         expect(l.dotW, 'a visible dot').toBeGreaterThanOrEqual(2);
-        seen.add(`${search.includes('team=') ? 'team' : 'week'} col${l.col} leg${l.leg}`);
+        seen.add(`team col${l.col} leg${l.leg}`);
       }
     }
-    // every combination occurred: both legs in both columns, in the week view and the Team List (the League List is in flux)
-    for (const v of ['week', 'team']) for (const c of [0, 1]) for (const g of [1, 2]) expect([...seen], `${v} col${c} leg${g}`).toContain(`${v} col${c} leg${g}`);
+    // every combination occurred: both legs in both columns of the Team List (the League List is in flux)
+    for (const v of ['team']) for (const c of [0, 1]) for (const g of [1, 2]) expect([...seen], `${v} col${c} leg${g}`).toContain(`${v} col${c} leg${g}`);
   });
 
   test(`yellow tricode boxes ${size.width}×${size.height}: none where the component is shown, kept where it is not; legend per view`, async ({ page }) => {
     const yellow = (sel: string) =>
       page.locator(sel).evaluateAll((els) => els.filter((e) => getComputedStyle(e).backgroundColor === 'rgb(245, 224, 66)' || (getComputedStyle(e).outlineStyle !== 'none' && getComputedStyle(e).outlineColor === 'rgb(245, 224, 66)')).length);
     const legend = page.getByTestId('fatigue-legend');
-    // the week view's legend: only what its lines draw (CK-117)
-    const FX = /^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · 3in4 3 games in 4 days$/;
-    // League List (a component for each team) and the 1-week view (the component row)
-    for (const search of ['?view=league&layout=list&date=2026-10-24', '?view=league&layout=calendar&date=2026-11-01']) {
-      await open(page, size, search);
-      expect(await page.locator('.ck-fx-b2b').count(), search).toBeGreaterThan(3);
-      expect(await page.locator('.ck-fm-n1, .ck-fm-n2').count(), search).toBe(0);
-      expect(await yellow('.ck-fm'), `${search}: yellow on a tricode`).toBe(0);
-      if (search.includes('layout=list')) continue; // the League List is in flux: its legend's place and look aren't pinned
-      await expect(legend).toHaveText(FX);
-      expect(await legend.evaluate((l) => l.scrollWidth <= l.clientWidth), 'legend not cut off').toBe(true);
-    }
-    // an old 2-weeks address (CK-58 took the 2-week view away) opens the 1-week view: the component, no boxes
-    await open(page, size, '?view=league&layout=calendar&date=2026-11-01&weeks=2');
-    await expect(page.locator('.ck-week-grid [role=gridcell]')).toHaveCount(7);
+    // League List: a component for each team
+    await open(page, size, '?view=league&layout=list&date=2026-10-24');
     expect(await page.locator('.ck-fx-b2b').count()).toBeGreaterThan(3);
     expect(await page.locator('.ck-fm-n1, .ck-fm-n2').count()).toBe(0);
-    await expect(legend).toHaveText(FX);
+    expect(await yellow('.ck-fm'), 'yellow on a tricode').toBe(0);
+    // the league week (CK-153) marks the tricodes, with their key under the grid; an old 2-weeks address (CK-58) opens it too
+    for (const search of ['?view=league&layout=calendar&date=2026-11-01', '?view=league&layout=calendar&date=2026-11-01&weeks=2']) {
+      await open(page, size, search);
+      await expect(page.locator('.ck-week-grid [role=gridcell]')).toHaveCount(7);
+      expect(await page.locator('.ck-fx').count(), search).toBe(0);
+      expect(await yellow('.ck-month-game .ck-fm'), search).toBeGreaterThan(3);
+      await expect(legend).toHaveText(/^BOS 2nd night of a back-to-back \(played yesterday\) · BOS 1st night \(again tomorrow\) · BOS 3 games in 4 days$/);
+      expect(await legend.evaluate((l) => l.scrollWidth <= l.clientWidth), 'legend not cut off').toBe(true);
+    }
     // the League List narrower than the component needs (tablets): boxes and their legend
     await page.setViewportSize({ width: 900, height: size.height });
     await page.goto('/calendar/?view=league&layout=list&date=2026-10-24');
@@ -280,7 +231,7 @@ for (const size of SIZES) {
     expect(await page.locator('.ck-fm-n2, .ck-fm-n1').count()).toBeGreaterThan(3);
   });
 
-  test(`merged 3-in-4 chip ${size.width}×${size.height}: the season's widest ("7in11 · 2nd", BOS Feb 4, 2027) fits its slot; rows one line; the week view has "3in4" only`, async ({ page }) => {
+  test(`merged 3-in-4 chip ${size.width}×${size.height}: the season's widest ("7in11 · 2nd", BOS Feb 4, 2027) fits its slot; rows one line`, async ({ page }) => {
     const fit = (rowSel: string) =>
       page.evaluate((rowSel) => {
         const out: { chip: string; inside: boolean; fxW: number }[] = [];
@@ -297,38 +248,11 @@ for (const size of SIZES) {
     await open(page, size, '?view=league&layout=list&date=2027-02-04');
     // the League List (in flux): the chip is there; its fit isn't pinned
     await expect(page.locator('[data-testid="league-list"] .ck-lday[data-day="2027-02-04"] .ck-fx-chip', { hasText: '7in11 · 2nd' })).not.toHaveCount(0);
-    let chips: Awaited<ReturnType<typeof fit>>;
     // the Team List: BOS's own column holds it
     await open(page, size, '?view=team&layout=list&team=BOS');
-    chips = (await eachTeamMonth(page, 'BOS', () => fit('[data-testid="team-list"] .ck-card'))).flat();
+    const chips = (await eachTeamMonth(page, 'BOS', () => fit('[data-testid="team-list"] .ck-card'))).flat();
     expect(chips.map((c) => c.chip)).toContain('7in11 · 2nd');
     for (const c of chips) expect(c.inside, c.chip).toBe(true);
     expect(new Set(chips.map((c) => c.fxW)).size).toBe(1);
-    // the week view: "3in4" only (CK-117), both components on / under the line, apart
-    await open(page, size, '?view=league&layout=calendar&date=2027-02-04');
-    chips = await fit('.ck-month-game');
-    expect([...new Set(chips.map((c) => c.chip))]).toEqual(['3in4']);
-    for (const c of chips) expect(c.inside, c.chip).toBe(true);
-    const row = await page.evaluate(() => {
-      const bad: string[] = [];
-      for (const l of document.querySelectorAll<HTMLElement>('.ck-month-game')) {
-        const fx = [...l.querySelectorAll('.ck-mfx .ck-fx')].map((e) => e.getBoundingClientRect());
-        if (fx.length !== 2) continue;
-        const line = l.getBoundingClientRect();
-        if (fx[0]!.right > fx[1]!.left - 4) bad.push(`${l.dataset.gameId} too close`);
-        if (fx[0]!.left < line.left - 0.5 || fx[1]!.right > line.right + 0.5) bad.push(`${l.dataset.gameId} outside the line`);
-      }
-      return { bad, tri: getComputedStyle(document.querySelector('.ck-mtri-text')!).fontSize, scale: document.querySelector<HTMLElement>('.ck-week-view')!.dataset.scale };
-    });
-    expect(row.bad).toEqual([]);
-    // game text: 1-week scale 1 at 1280 × 900; at 1920 × 911 1.05 with a two-row top bar leaves the week 42 px
-    // less height); 1 — games with only a break now get the fatigue row too,
-    // so the busiest day is taller; then 1.1 at 1920 × 911 again — the one-row bar gives the week 34 px back; 1.05 since
-    // every game shows its rest (2-day marks too), so nearly every line has a fatigue row
-    // 1 at both sizes since CK-25: the pinned header leaves the week view 36 px less than the old one-row bar did;
-    // 1920 since CK-60: one line per game, the chips beside the teams (width-bound; 0.96 since CK-117, 0.82 before)
-    const one = size.width >= 1920;
-    expect(row.scale).toBe(one ? '0.96' : '1');
-    expect(row.tri).toBe(one ? '10.56px' : '11px');
   });
 }

@@ -64,6 +64,21 @@ test('Team Calendar: LIVE and the score in the cell', async ({ page }) => {
   expect(await cell.locator('.ck-live-tag').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(RED);
 });
 
+test('League Calendar: the score so far after the teams and LIVE at the end of the line, inside its cell; then the final with OT (CK-153) @size', async ({ page }) => {
+  const m = await open(page, `${APP}?view=league&layout=calendar&date=${DATE}`, { ...live, inPlay: { [KEY]: { away: 112, home: 111, period: 4, clock: '0:12', status: 'STATUS_IN_PROGRESS' } } });
+  const line = page.locator(`.ck-month-game[data-game-id="${g.gameId}"]`);
+  await expect(line).toHaveText(`${g.awayTeam.teamTricode}@${g.homeTeam.teamTricode}112–111LIVE`);
+  const r = await line.evaluate((l) => {
+    const box = (s: string) => l.querySelector(s)!.getBoundingClientRect();
+    return { tag: box('.ck-live-tag').right, cell: l.closest('.ck-cell')!.getBoundingClientRect().right, score: box('.ck-mscore:last-child').right, tagLeft: box('.ck-live-tag').left };
+  });
+  expect(r.tag).toBeLessThanOrEqual(r.cell);
+  expect(r.tagLeft).toBeGreaterThanOrEqual(r.score);
+  m.finish();
+  await page.clock.runFor(61_000);
+  await expect(line).toHaveText(`${g.awayTeam.teamTricode}@${g.homeTeam.teamTricode}101–99OT`);
+});
+
 test('Slate: LIVE Q3 4:12 in the status, the scores by the names; then Final OT', async ({ page }) => {
   const m = await open(page, `${APP}?view=league&layout=slate&date=${DATE}`);
   const card = page.locator(`.ck-slate-card[data-game-id="${g.gameId}"]`);

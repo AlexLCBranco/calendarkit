@@ -285,8 +285,8 @@ test('league week view fits without page scroll (1920×1080 and 1280×900): ever
     let maxScroll = 0;
     const size = await page.evaluate(() => ({ scale: Number(document.querySelector<HTMLElement>('.ck-week-view')!.dataset.scale), line: document.querySelector('.ck-month-game')!.getBoundingClientRect().width, logo: document.querySelector('.ck-month-game .ck-logo-backing')?.getBoundingClientRect().width ?? 0 /* 0: every game of the week is final */, font: getComputedStyle(document.querySelector('.ck-mtri')!).fontSize }));
     console.log(`[${P}] scale ${size.scale}, line ${size.line} px, logo ${size.logo} px, tricode ${size.font}`);
-    // 1280: the aligned 155 px two-row line at 1×; 1920: one line per game (CK-60), width-bound at 0.96× of ONE_LINE (CK-117)
-    expect(size.scale).toBeGreaterThanOrEqual(P === 'desktop-xl' ? 0.96 : 1);
+    // one line per game (CK-153): letters of 16 px or more at 1920, 10.5 px at 1280
+    expect(parseFloat(size.font)).toBeGreaterThanOrEqual(P === 'desktop-xl' ? 16 : 10.5);
     for (let guard = 0; guard < 40; guard++) {
       const r = await page.evaluate(() => {
         const cells = [...document.querySelectorAll<HTMLElement>('.ck-week-view [role="gridcell"]')];
@@ -302,10 +302,10 @@ test('league week view fits without page scroll (1920×1080 and 1280×900): ever
               // a tricode wider than its column would run into the next logo
               [...c.querySelectorAll('.ck-mtri-text')].filter((t) => t.getBoundingClientRect().width > t.parentElement!.getBoundingClientRect().width + 0.5).length,
             h: b.height,
-            // aligned columns: logos, tricodes (away left edge, home right edge), scores and "@" at one x
+            // aligned columns: logos, tricodes (away right edge, home left edge: both against the "@"), scores and "@" at one x
             // down the day (one column of games per day)
-            crooked: (['.ck-mline > :nth-child(1)', '.ck-mline > :nth-child(2) .ck-mtri-text', '.ck-at', '.ck-mline > :nth-child(6) .ck-mtri-text', '.ck-mline > :nth-child(7)', '.ck-mline > :nth-child(3)', '.ck-mline > :nth-child(5)'] as const).filter((sel, k) => {
-              const xs = [...c.querySelectorAll(sel)].map((e) => (k === 3 ? e.getBoundingClientRect().right : e.getBoundingClientRect().left).toFixed(1));
+            crooked: (['.ck-mline > :nth-child(1)', '.ck-mline > :nth-child(2) .ck-mtri-text', '.ck-at', '.ck-mline > :nth-child(4) .ck-mtri-text', '.ck-mline > :nth-child(5)', '.ck-mline > :nth-child(6)', '.ck-mline > :nth-child(8)'] as const).filter((sel, k) => {
+              const xs = [...c.querySelectorAll(sel)].map((e) => (k === 1 ? e.getBoundingClientRect().right : e.getBoundingClientRect().left).toFixed(1));
               return new Set(xs).size > 1;
             }),
           };
@@ -362,7 +362,7 @@ test('week view width cutoff: full-size lines at the cutoff, count grid one pixe
   // window width − widget width = page padding + scrollbar gutter (innerWidth − clientWidth reads 0 here even
   // though scrollbar-gutter: stable reserves the gutter, so it is measured from the widget)
   const sb = 1300 - 32 - (await page.locator('.ck-root').evaluate((e) => e.getBoundingClientRect().width));
-  const cutoff = 1179 + 32 + sb; // widget width 1179 (WEEK_MIN_WIDTH, 155 px line) + page padding + scrollbar gutter
+  const cutoff = 1179 + 32 + sb; // widget width 1179 (WEEK_MIN_WIDTH) + page padding + scrollbar gutter
   await page.setViewportSize({ width: cutoff, height: 900 });
   await open(page, '?view=league&layout=calendar&date=2026-11-02');
   await expect(page.getByRole('region', { name: 'League week' })).toBeVisible();
@@ -382,8 +382,7 @@ test('week view width cutoff: full-size lines at the cutoff, count grid one pixe
   });
   console.log(`[desktop] week view cutoff: window ${cutoff} px (scrollbar ${sb} px) → content ${r.content} px, line ${r.line} px, clipped ${r.clipped}`);
   expect(r.content).toBe(1179);
-  expect(r.line).toBe(155);
-  expect(r.font).toBe('11px');
+  expect(parseFloat(r.font)).toBeGreaterThanOrEqual(10);
   expect(r.clipped).toBe(0);
   await page.setViewportSize({ width: cutoff - 1, height: 900 });
   await expect(page.getByRole('region', { name: 'Month navigator' })).toBeVisible();

@@ -28,17 +28,6 @@ Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches t
 
 Schedule tab: All teams, Calendar.
 
-### CK-153 — All teams Calendar: the week you can read
-**In short:** The league week is redrawn: seven day columns, each game one line with the two teams together around the "@" in bigger text, and tiredness marked on the team's letters instead of chips.
-**Batch:** O
-**Sites:** both
-Owner: "really really disgusting", "bigger team names with just the essentials so its readable". Direction A of two mocks. Replaces today's league week view (CK-58 to CK-61, CK-117, all shipped).
-- Seven day columns; each game one line with the two tricodes together around the "@" (today the away team is at the left edge, the home team at the right edge, a void between); text about one and a half times today's; the tip-off time written once per group of games.
-- No chips: tiredness on the tricode itself: 2nd night of a B2B filled yellow, 1st night outlined, a compressed stretch underlined, with the key under the grid. The essentials only: B2B and 3in4 (as CK-117). The Cup schedule already marks tiredness this way with a one-line key under it (`CupSchedule.tsx`): start from it.
-- A small "TV" at the end of a national-TV line; holidays and the "in N days" labels in the day headers as today.
-- The private site's dot badge has no place here: this view has no badges.
-- Tests: e2e: a game is one line with both tricodes around "@"; a team on the 2nd night of a B2B has the filled mark; the key is under the grid.
-
 ### CK-154 — All teams: a third layout, Grid (teams by days)
 **In short:** All teams gets a third layout, "Grid": one row per team and one column per day of the week, all 30 teams on one screen.
 **Batch:** O

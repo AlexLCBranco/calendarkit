@@ -29,8 +29,6 @@ export const hasFatigue = (f?: TeamFatigue) => !!f && (f.nights.length > 0 || !!
 
 /** The 3-in-4 set when it is just that (not part of a longer stretch: "4in6", "6in9"), the only stretch the league week calendar marks (CK-117). */
 export const plainTif = (f?: TeamFatigue) => (f?.tif?.merged.ids.length === 3 ? f.tif : undefined);
-/** The team has a mark on its line in the league week calendar: a back-to-back night or a plain 3-in-4 (CK-117). */
-export const hasLineMark = (f?: TeamFatigue) => !!f && (f.nights.length > 0 || !!plainTif(f));
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const md = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;

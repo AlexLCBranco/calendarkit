@@ -87,12 +87,12 @@ describe('Team Calendar', () => {
 });
 
 describe('League week view', () => {
-  it('final lines show "[logo] AWAY a @ h HOME [logo]" (round 4: scores in their own slots, logos kept), no TV pill; upcoming lines: empty score slots', () => {
+  it('final lines show "[logo] AWAY @ HOME [logo] a–h" (CK-153: the scores after the teams), no TV pill; upcoming lines: empty score slots', () => {
     const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-10-20' }} />).container;
     for (const g of finals) {
       const line = el.querySelector(`.ck-month-game[data-game-id="${g.gameId}"]`)!;
       expect([...line.querySelectorAll('img')].map((i) => i.getAttribute('src')), g.gameId).toEqual([`/calendar/logos/${g.awayTeam.teamTricode}.svg`, `/calendar/logos/${g.homeTeam.teamTricode}.svg`]);
-      expect([...line.querySelector('.ck-mline')!.children, line.querySelector('.ck-tv-slot')!].map((c) => c.textContent!.trim())).toEqual(['', g.awayTeam.teamTricode, String(g.awayTeam.score), '@', String(g.homeTeam.score), g.homeTeam.teamTricode, '', '']);
+      expect([...line.querySelector('.ck-mline')!.children, line.querySelector('.ck-tv-slot')!].map((c) => c.textContent!.trim())).toEqual(['', g.awayTeam.teamTricode, '@', g.homeTeam.teamTricode, '', String(g.awayTeam.score), '–', String(g.homeTeam.score), '']);
       expect([...line.querySelectorAll('.ck-mscore')].map((s) => s.classList.contains('ck-score-win'))).toEqual([won(g, 'away'), won(g, 'home')]);
       expect([...line.querySelectorAll('.ck-mtri')].map((s) => s.classList.contains('ck-loss'))).toEqual([!won(g, 'away'), !won(g, 'home')]);
       expect(line.querySelector('.ck-tv-pill')).toBeNull();

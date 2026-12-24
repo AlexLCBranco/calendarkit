@@ -202,7 +202,8 @@ measurement; open it only when a question needs the backstory.
   logo AWAY (score) @ (score) (OT) HOME logo and the same mirrored; the right end is three fixed spots (hover Share, eyes,
   note mark; `styles/layout.css`). The tags (Fatigue components) are in
   fixed-width columns on the outside, so names, "@" and records line up down the list; its legend is the Key.
-  **League Calendar**: week view, 1 or 2 weeks. **Slate**: a day of games as cards with a note box per game.
+  **League Calendar**: one week (CK-153): a game is one line, AWAY @ HOME together, then the score or TV (`WEEK_LINE` in dayflow.ts,
+  one scale from the cell's width and the season's busiest day); tiredness on the tricode (`FatigueMark essentials`), no chips. **Slate**: a day of games as cards with a note box per game.
   **Team List**: one calendar month, records / streaks / scores, a line per stretch of days off, the travel map (1920); no day strip
   (date picker, ‹ › game, Today, load more). Rows (CK-148, `.ck-card-trow` in `styles/team.css`): the rail with date over time, then one
   grid of fixed columns, filled or not: game number, run chip ("Home 4/7"), tags, matchup, tags, series + ↗, Cup / TV, record, streak.

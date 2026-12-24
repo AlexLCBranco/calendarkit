@@ -17,7 +17,7 @@ afterEach(cleanup);
 const { CalendarView } = CV;
 const WEEK_MIN_WIDTH = (CV as Record<string, unknown>).WEEK_MIN_WIDTH as number | undefined;
 
-const WIDE = { width: 1248, height: 800 }; // 1280 px window (the week view needs ≥ 1179 px for its 155 px line)
+const WIDE = { width: 1248, height: 800 }; // 1280 px window (the week view needs ≥ 1179 px)
 const XL = { width: 1840, height: 1000 }; // 1920 px window (1 column per day)
 const NOW = Date.parse('2026-10-23T15:00:00Z');
 
@@ -70,7 +70,7 @@ describe('week view: structure', () => {
     expect(lines(el.container, '2026-11-02').map((l) => l.getAttribute('data-game-id'))).toEqual(day.map((g) => g.gameId));
   });
 
-  it('each line (round 4, aligned): logo, AWAY, score slot, "@", score slot, HOME, logo, TV — every line; no legend', () => {
+  it('each line (CK-153): logo, AWAY, "@", HOME, logo, the score slots, TV — every line', () => {
     const tips = [5, 2, 9, 0, 14, 7, 1, 12, 3, 10, 6, 13, 4, 11, 8];
     const games = tips.map((h, i) =>
       game({ date: '2026-11-10', utc: new Date(Date.UTC(2026, 10, 10, 23, 0) + h * 600_000).toISOString(), away: TEAMS[2 * i]!.id, home: TEAMS[2 * i + 1]!.id }),
@@ -86,7 +86,7 @@ describe('week view: structure', () => {
       expect(l.textContent).toBe(`${g.awayTeam.teamTricode}@${g.homeTeam.teamTricode}`);
       // The parts up to the home logo are the game link's (a subgrid on the same columns)
       expect([...l.children].map((c) => c.className.split(' ')[0])).toEqual(['ck-mline', 'ck-tv-slot']);
-      expect([...l.querySelector('.ck-mline')!.children].map((c) => c.className.split(' ')[0])).toEqual(['ck-logo-backing', 'ck-mtri', 'ck-mscore', 'ck-at', 'ck-mscore', 'ck-mtri', 'ck-logo-backing']);
+      expect([...l.querySelector('.ck-mline')!.children].map((c) => c.className.split(' ')[0])).toEqual(['ck-logo-backing', 'ck-mtri', 'ck-at', 'ck-mtri', 'ck-logo-backing', 'ck-mscore', 'ck-mdash', 'ck-mscore']);
       expect([...l.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual([`/calendar/logos/${g.awayTeam.teamTricode}.svg`, `/calendar/logos/${g.homeTeam.teamTricode}.svg`]);
     }
     expect(screen.queryByTestId('month-legend')).toBeNull();
@@ -235,7 +235,7 @@ describe('columns', () => {
   const cols = (cell: Element) => [...cell.querySelectorAll('.ck-month-day > .ck-mcol')];
   const ids = (root: Element) => [...root.querySelectorAll('[data-game-id]')].map((l) => l.getAttribute('data-game-id'));
 
-  it('column count (round 4, 155 px line): one column per day, at 1920 and 1280', () => {
+  it('one column per day, at 1920 and 1280', () => {
     for (const size of [XL, WIDE]) {
       openWeek(realData, '2026-11-15', size, SP);
       expect(cols(cellOf(region(), '2026-11-15')), `${size.width}`).toHaveLength(1);
@@ -282,26 +282,26 @@ describe('TV pill and fatigue marks (league)', () => {
     expect(screen.getByRole('tooltip').textContent).toBe(pill.getAttribute('data-tip'));
   });
 
-  it('fatigue (round 6): the Fatigue component under the line; the tricodes keep no yellow fill or ring; no dot, labels or bars', () => {
+  it('tiredness on the team’s letters (CK-153): 2nd night filled, 1st night outlined, no chips, planes or dots', () => {
     const d = dataOf([
       game({ id: '0022609801', date: '2026-11-01', utc: '2026-11-01T23:00:00Z', home: TEAM.BOS, away: TEAM.NYK }),
       game({ id: '0022609802', date: '2026-11-01', utc: '2026-11-01T23:30:00Z', home: TEAM.DEN, away: TEAM.MIA }),
       game({ id: '0022609901', date: '2026-11-02', utc: '2026-11-03T00:00:00Z', home: TEAM.LAL, away: TEAM.BOS }),
       game({ id: '0022609902', date: '2026-11-02', utc: '2026-11-03T00:30:00Z', home: TEAM.DEN, away: TEAM.NYK }),
     ]);
-    const one = openWeek(d, '2026-11-02');
-    expect(one.container.querySelectorAll('.ck-mfx .ck-fx-b2b').length).toBeGreaterThan(0);
-    expect(one.container.querySelector('.ck-fm-n1, .ck-fm-n2')).toBeNull();
-    expect(one.container.querySelector('.ck-b2b-mark, .ck-b2b-label, .ck-b2b-bar')).toBeNull();
+    const one = openWeek(d, '2026-11-01');
+    const marked = (cls: string, date: string) => [...cellOf(one.container, date).querySelectorAll(`.ck-month-game .${cls}`)].map((e) => e.textContent).sort();
+    expect(marked('ck-fm-n1', '2026-11-01')).toEqual(['BOS', 'DEN', 'NYK']);
+    expect(marked('ck-fm-n2', '2026-11-01')).toEqual([]);
+    expect(marked('ck-fm-n2', '2026-11-02')).toEqual(['BOS', 'DEN', 'NYK']);
+    expect(marked('ck-fm-n1', '2026-11-02')).toEqual([]);
+    expect(one.container.querySelector('.ck-fx, .ck-fm-plane, .ck-b2b-mark')).toBeNull();
   });
 });
 
 describe('narrow widths: count grid', () => {
-  it(`cutoff ${WEEK_MIN_WIDTH} px: a full-size line (155 px, round 4) just fits a 7-column cell`, () => {
-    expect(CV.MONTH_LINE_WIDTH).toBe(155);
+  it('the cutoff is 1179 px', () => {
     expect(WEEK_MIN_WIDTH).toBe(1179);
-    expect(CV.monthCellInner(1179)).toBeGreaterThanOrEqual(CV.MONTH_LINE_WIDTH);
-    expect(CV.monthCellInner(1178)).toBeLessThan(CV.MONTH_LINE_WIDTH);
   });
 
   for (const width of [360, 700, 1178]) {

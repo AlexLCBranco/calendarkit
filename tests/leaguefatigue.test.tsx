@@ -20,7 +20,7 @@ const XL = { width: 1840, height: 1000 };
  * tricode keys (the tricodes there have no yellow marks). */
 const KEY_FX = /back-to-back, 1st night \(again tomorrow\).*back-to-back, 2nd night \(played yesterday\).*4in6 · 2nd4 games in 6 days, tonight the 2nd.*4 days since the last game.*4 days until the next game/;
 /** The league week calendar (CK-117): only the marks its lines have. */
-const LEGEND_WEEK = 'B2B back-to-back, 1st night (again tomorrow) · B2B 2nd night (played yesterday) · 3in4 3 games in 4 days';
+const LEGEND_WEEK = 'BOS 2nd night of a back-to-back (played yesterday) · BOS 1st night (again tomorrow) · BOS 3 games in 4 days';
 /** GameId → the 3+ day gaps before / after it, worked out here from the dates. */
 function breaks(teamId: number) {
   const games = teamGames(data, teamId);
@@ -213,39 +213,29 @@ describe('Fatigue component (round 5)', () => {
     expect(icons(home1)).toEqual(['home!', 'away']);
   });
 
-  it('week view (CK-117): the B2B badge and "3in4" only; rest, home / away and longer stretches stay in the tricode’s tooltip', () => {
+  it('week view (CK-153): the 2nd night filled, the 1st outlined, a plain 3-in-4 underlined; the rest stays in the tricode’s tooltip', () => {
     const f = leagueFatigue(data);
-    const has = (id: string, t: number) => {
-      const x = f.get(id)!.get(t)!;
-      return x.nights.length > 0 || stretches(t).get(id)?.split(' · ')[0] === '3in4';
-    };
     const one = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-11-01' }} />).container;
-    let rows = 0;
-    let longer = 0;
+    const seen = { n1: 0, n2: 0, tif: 0, longer: 0 };
     for (const l of one.querySelectorAll<HTMLElement>('.ck-month-game')) {
       const g = data.games.find((x) => x.gameId === l.dataset.gameId)!;
-      const want = has(g.gameId, g.awayTeam.teamId) || has(g.gameId, g.homeTeam.teamId);
-      const fx = [...l.querySelectorAll('.ck-mfx .ck-fx')];
-      expect(fx.length, g.gameId).toBe(want ? 2 : 0);
-      if (!want) continue;
-      rows++;
-      expect(fx.map((x) => [x.classList.contains('ck-fx-compact'), x.classList.contains('ck-fx-mirror'), x.classList.contains('ck-fx-empty')])).toEqual([
-        [true, false, !has(g.gameId, g.awayTeam.teamId)],
-        [true, true, !has(g.gameId, g.homeTeam.teamId)],
-      ]);
-      for (const [x, t, i] of [[fx[0]!, g.awayTeam, 0], [fx[1]!, g.homeTeam, 1]] as const) {
+      for (const [t, i] of [[g.awayTeam, 0], [g.homeTeam, 1]] as const) {
+        const mark = l.querySelectorAll('.ck-mtri-text')[i]!;
+        const nights = f.get(g.gameId)!.get(t.teamId)!.nights;
         const stretch = stretches(t.teamId).get(g.gameId)?.split(' · ')[0] ?? '';
-        expect(x.querySelector('.ck-fx-chip')?.textContent ?? '').toBe(stretch === '3in4' ? '3in4' : '');
-        expect(!!x.querySelector('.ck-fx-b2b')).toBe(f.get(g.gameId)!.get(t.teamId)!.nights.length > 0);
-        const tip = l.querySelectorAll('.ck-mtri-text')[i]!.getAttribute('data-tip')!;
+        const want = { n2: nights.includes(2), n1: nights.includes(1) && !nights.includes(2), tif: stretch === '3in4' };
+        for (const k of ['n1', 'n2', 'tif'] as const) {
+          expect(mark.classList.contains(`ck-fm-${k}`), `${g.gameId} ${t.teamTricode} ${k}`).toBe(want[k]);
+          if (want[k]) seen[k]++;
+        }
+        const tip = mark.getAttribute('data-tip')!;
         if (stretch) expect(tip).toContain(stretch);
-        if (stretch && stretch !== '3in4') longer++;
+        if (stretch && stretch !== '3in4') seen.longer++;
         for (const d of Object.values(breaks(t.teamId).get(g.gameId) ?? {})) expect(tip).toContain(`${d} days off`);
       }
     }
-    expect(rows).toBeGreaterThan(15);
-    expect(longer).toBeGreaterThan(0);
-    expect(one.querySelector('.ck-week-view')!.querySelector('.ck-fx-rest, .ck-fx-icon, .ck-fm-plane, .ck-fm-tif, .ck-fm-n1, .ck-fm-n2')).toBeNull();
+    for (const n of Object.values(seen)) expect(n).toBeGreaterThan(0);
+    expect(one.querySelector('.ck-week-view')!.querySelector('.ck-fx, .ck-fx-rest, .ck-fx-icon, .ck-fm-plane')).toBeNull();
     expect(one.querySelector('[data-testid="fatigue-legend"]')?.textContent).toBe(LEGEND_WEEK);
   });
 });

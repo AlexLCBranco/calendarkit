@@ -58,7 +58,7 @@ import { fullName, isCompact, type WidgetSize } from './widget';
 import './calendar.css';
 
 // The widgets live in their own files; re-exported here so hosts and tests keep one entry point.
-export { monthCellInner, MONTH_LINE, MONTH_LINE_WIDTH, WEEK_MIN_WIDTH, WEEK_SCALE_MAX, weekScale } from './dayflow';
+export { monthCellInner, WEEK_MIN_WIDTH, weekScale } from './dayflow';
 export { LeagueListView, type LeagueListViewProps } from './LeagueListView';
 export { LeagueWeekView, type LeagueWeekViewProps } from './LeagueWeekView';
 export { MonthNavigator, type MonthNavigatorProps } from './MonthNavigator';

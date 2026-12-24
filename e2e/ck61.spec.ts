@@ -33,8 +33,8 @@ test('CK-61: national TV and Cup lines carry a bar and a brighter line; a Cup ga
   expect(r.tv.bg).not.toBe('rgba(0, 0, 0, 0)');
   expect(r.pill).toBe(true); // the TV pill stays
   expect(r.cupTv.image).toContain('linear-gradient'); // both colours
-  // still one line where games are one line (1920; 1280 keeps the two-row line)
-  if (test.info().project.name === 'desktop-xl') expect(r.cupTv.h).toBeCloseTo(r.cupTv.logo, 0);
+  // still one line
+  expect(r.cupTv.h).toBeCloseTo(r.cupTv.logo, 0);
   // the day's "Cup final" label stays, with its count
   await expect(page.locator('[data-date="2026-12-11"] [data-testid="big-day"]')).toHaveText('Cup final · today');
 });

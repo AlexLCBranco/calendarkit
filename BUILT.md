@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-24
+- CK-153 — All teams Calendar: the week you can read (v1.201.0)
+  The league week shows each game on one line, the two teams together around the "@" in letters about one and a half times bigger, then the score or "TV"; a team on its 2nd night of a back-to-back is filled yellow, on its 1st outlined, in 3 games in 4 days underlined, with the key under the grid. On both sites.
 - CK-152 — Picking a stretch: hint line, run tags, "Pick days" (v1.200.0)
   In a team's month a line says "Drag over days to zoom in", a click on a "Homestand" or "Road trip" tag opens that whole run, "Pick days" opens the days between two clicks (14 at most), and the bar of a dragged box names its days ("Zoom on Dec 10 – 19 (10 days)"). On both sites.
 - CK-151 — Stretch views: summary line, route on the map, own entry in the switch (v1.199.0)

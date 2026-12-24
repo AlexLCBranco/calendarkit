@@ -105,6 +105,8 @@ for (const [name, search, hostSel] of [
     const host = page.locator(hostSel).first();
     await host.scrollIntoViewIfNeeded();
     const link = host.locator(icon ? 'a[data-testid="game-link"]' : 'a.ck-mlink[data-testid="game-link"]');
+    // a league week line's middle is the "@", which has a click of its own (CK-153): its score there
+    const spot = name === 'week view' ? link.locator('.ck-mscore').first() : link;
     await expect(link).toHaveCount(1);
     expect(await page.locator('[data-testid="open-link"], .ck-open-link').count()).toBe(0);
     const id = await host.evaluate((h) => (h.matches('[data-game-id]') ? h : h.querySelector('[data-game-id]'))!.getAttribute('data-game-id')!);
@@ -119,7 +121,7 @@ for (const [name, search, hostSel] of [
     // looks like text until hovered: the row's own colour, no underline; then pointer + underline
     expect(idle.line).toBe('none');
     expect(idle.color).toBe(idle.parent);
-    await link.hover();
+    await spot.hover();
     const hover = await look();
     expect(hover.line).toBe('underline');
     expect(hover.cursor).toBe('pointer');
@@ -160,7 +162,7 @@ for (const [name, search, hostSel] of [
         w.link = a;
         window.addEventListener(how === 'middle' ? 'auxclick' : 'click', (e) => (w.ev = e as MouseEvent), { once: true, capture: true });
       }, how);
-      const opened = await tabOpenedBy(browser, () => (how === 'middle' ? link.click({ button: 'middle' }) : link.click({ modifiers: ['ControlOrMeta'] })));
+      const opened = await tabOpenedBy(browser, () => (how === 'middle' ? spot.click({ button: 'middle' }) : spot.click({ modifiers: ['ControlOrMeta'] })));
       expect(opened, how).toBe(want);
       const seen = await page.evaluate(() => {
         const { ev, link } = window as unknown as { ev?: MouseEvent; link?: Element };

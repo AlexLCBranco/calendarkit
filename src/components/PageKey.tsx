@@ -11,6 +11,7 @@ import { PRIVATE_SITE } from '../gate';
 import { B2BPinKey, LegendKeys, PlainPinKey, STRETCH_TEXT } from '../map/LegendKeys';
 import { CupSquare } from '../slate/CupSquare';
 import { B2BBadge, NightIcon } from '../slate/Fatigue';
+import { WEEK_MARKS } from './FatigueMark';
 import { AwayIcon, BetIcon, Eyes } from '../slate/MarksSpot';
 import { HostTag } from '../slate/VenueMarker';
 import { distanceText, useDistanceUnit } from './distance';
@@ -162,7 +163,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
     case 'league-list-narrow':
       return [...lettersRows, ...SERIES, TV, STAR, NEUTRAL, ...ownMarks];
     case 'league-week':
-      return [[<B2BBadge leg={1} compact />, 'back-to-back, 1st night (again tomorrow)'], [<B2BBadge leg={2} compact />, 'back-to-back, 2nd night (played yesterday)'], [<span className="ck-fx-chip">3in4</span>, '3 games in 4 days'], TV, TV_LINE, BIG_DAY];
+      return [...WEEK_MARKS.map(([cls, text]): Row => [<span className={`ck-fm ${cls}`}>BOS</span>, text]), TV, TV_LINE, BIG_DAY];
     case 'team-list':
     case 'team-list+map':
       return [...listRows, ...RUN_CHIPS, ...SERIES, TV, STAR, NEUTRAL, [<b>G30</b>, 'the team’s 30th game of the season'], ...ownMarks];
