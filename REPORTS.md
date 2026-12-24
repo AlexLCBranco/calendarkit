@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Batch O: CK-154
+Built: CK-154 (v1.202.0). Batch O is complete (CK-153 shipped earlier today as v1.201.0).
+CK-154: All teams has a third layout, "Grid", beside List and Calendar: one row per team, one column per day, the same seven days as the Calendar. A cell is the opponent: lighter and alone at home, "@ BOS" away, empty on a day off. A back-to-back is outlined on its 1st night and filled yellow on its 2nd. The last column counts the week's games. At 1900 x 870 all 30 teams fit with no scrolling, in letters of 14.6 px.
+Choices made without asking: the teams are in alphabetical order by their three letters; a click anywhere on a cell opens the game's page, as the Cup's squares do, so the opponent's letters there are not a link to that team (the team at the left of the row is); the day at the top opens that day's List; the hover has the time (the score once played), TV, Cup, the row team's rest and back-to-back, and the opponent's 2nd night; "TV games only" empties the other cells and counts only the TV games; no dragged selection in the Grid, because every game is there twice; a key line under the grid. On Hoops Calendar the logos are the coloured letters. A window under about 1180 px has no Grid.
+Tests: every cell and count of a week against the schedule file, the colours, the fit at both sizes, the hover and the clicks, the switch, a reload and the picture; one test on the public site.
+Checks: the full check (29 min) did not pass as one run: 1 browser test failed, the click on a game inside a hover pop-up (nothing opened within 60 s). Repeated in turns with the live version, it failed 3 of 20 times on the new one and 2 of 20 on the live one, so it was there before this change; the cause is not known yet. Everything else passed. Only this report was added after the full check.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches P to Z and AA. To test by hand: whether the Grid reads well to you.
+
 ## 2026-12-24 — Batch O: CK-153
 Built: CK-153 (v1.201.0). Batch O is not complete: CK-154 (the third layout, "Grid") is left, not started. The session's context was summarised once, so by the batch rule it stopped after CK-153.
 CK-153: in the All teams Calendar a game is one line, the two teams together around the "@", then the score or "TV". At 1920 the team letters are 16.3 px (10.6 before) and the season's busiest day, 15 games, fits with no scroll bar. A team on its 2nd night of a back-to-back is filled yellow, on its 1st outlined, in 3 games in 4 days underlined; the key is under the grid.
