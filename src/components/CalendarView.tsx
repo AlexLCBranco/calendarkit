@@ -194,10 +194,11 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // the team (or All teams) and the view it was last left on.
   const section: Section = destination === 'schedule' && slate ? 'slate' : destination === 'matchup' ? 'schedule' : destination;
   const lastScope = useRef<'league' | 'team'>(state.mode === 'team' ? 'team' : 'league');
-  const lastLayout = useRef<'list' | 'calendar'>(state.layout === 'calendar' ? 'calendar' : 'list');
+  const scheduleLayout = state.layout === 'calendar' || state.layout === 'grid' ? state.layout : 'list';
+  const lastLayout = useRef<'list' | 'calendar' | 'grid'>(scheduleLayout);
   if (destination === 'schedule' && section === 'schedule') {
     lastScope.current = state.mode === 'team' ? 'team' : 'league';
-    lastLayout.current = state.layout === 'calendar' ? 'calendar' : 'list';
+    lastLayout.current = scheduleLayout;
   }
   // CK-90: "Hide the Cup tab" takes the Cup out of the main tabs, except while a Cup page is open
   const hideCup = useHideCupTab();
@@ -510,7 +511,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       fn();
     };
     const out: SearchEntry[] = SECTIONS.filter(([d]) => shown.current.slateFits || d === 'schedule').map(([d, label, tip]) => entry(label, 'Section', tip + (d === 'slate' ? (PRIVATE_SITE ? ' cards notes odds' : ' cards notes') : ''), go(() => goSectionRef.current(d)), 0));
-    for (const [layout, label] of [['list', 'List'], ['calendar', 'Calendar']] as const) out.push(entry(`All teams · ${label}`, 'Schedule', 'league every team', go(() => update({ mode: 'league', layout })), 1));
+    for (const [layout, label] of [['list', 'List'], ['calendar', 'Calendar'], ...(shown.current.slateFits ? [['grid', 'Grid'] as const] : [])] as const) out.push(entry(`All teams · ${label}`, 'Schedule', 'league every team', go(() => update({ mode: 'league', layout })), 1));
     for (const t of TEAMS) {
       out.push(...teamEntries(fullName(t), `${t.tricode} ${t.conference} ${t.division}`, (view) => openTeamRef.current(t.id, view)));
     }

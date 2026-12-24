@@ -13,6 +13,7 @@
 @import './styles/layout.css';
 @import './styles/grid.css';
 @import './styles/week-view.css';
+@import './styles/league-grid.css';
 @import './styles/game-card.css';
 @import './styles/tooltip.css';
 @import './styles/fatigue-mark.css';

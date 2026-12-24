@@ -28,16 +28,6 @@ Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches t
 
 Schedule tab: All teams, Calendar.
 
-### CK-154 — All teams: a third layout, Grid (teams by days)
-**In short:** All teams gets a third layout, "Grid": one row per team and one column per day of the week, all 30 teams on one screen.
-**Batch:** O
-**Sites:** both
-Direction B of the same two mocks. Owner: "not as important and meaningful as A but i think it deserves its own thing on the app somehow somewhere"; on the place, "go with ur suggestion for now": a third layout, "List · Calendar · Grid".
-- One row per team, one column per day of the week, all 30 teams on one screen without scrolling at the owner's size.
-- A cell is the opponent: lighter cell = home (the opponent alone), "@ XXX" = away; an empty cell is a day off. A B2B is two cells side by side (2nd night filled yellow, 1st outlined). A last column counts the team's games that week.
-- Tip-off time and the rest in the hover; a click on a cell follows the site's click rule.
-- Tests: e2e: 30 rows and 7 day columns; a home and an away cell read as above; the count column matches the week.
-
 Schedule tab: the two-schedules page.
 
 ### CK-155 — Two-schedules page: List first, summary line, essentials-only Calendar

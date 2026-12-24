@@ -144,7 +144,7 @@ describe('Schedule controls', () => {
     ['Team List', () => fireEvent.click(tabs('Layout').getByRole('tab', { name: 'List' }))],
   ];
 
-  it('every view: ‹ date › · calendar · Today; List · Calendar (no Slate: CK-48); the team box with its All teams button (the Slate: the box alone), no team chips', () => {
+  it('every view: ‹ date › · calendar · Today; List · Calendar, and Grid for All teams (no Slate: CK-48); the team box with its All teams button (the Slate: the box alone), no team chips', () => {
     open();
     for (const [name, go] of views) {
       go();
@@ -158,7 +158,7 @@ describe('Schedule controls', () => {
       expect(globals(), name).toEqual(ALL);
       expect(blockParts(), name).toEqual(['Next', 'Previous', 'date-pick', 'title', 'today']);
       if (slate) expect(screen.queryByRole('tablist', { name: 'Layout' }), name).toBeNull();
-      else expect(tabs('Layout').getAllByRole('tab').map((t) => t.textContent), name).toEqual(['List', 'Calendar']);
+      else expect(tabs('Layout').getAllByRole('tab').map((t) => t.textContent), name).toEqual(['List', 'Calendar', ...(/^Team/.test(name) ? [] : ['Grid'])]);
     }
   });
 

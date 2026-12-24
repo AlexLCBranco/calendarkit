@@ -12,6 +12,7 @@ import { B2BPinKey, LegendKeys, PlainPinKey, STRETCH_TEXT } from '../map/LegendK
 import { CupSquare } from '../slate/CupSquare';
 import { B2BBadge, NightIcon } from '../slate/Fatigue';
 import { WEEK_MARKS } from './FatigueMark';
+import { GRID_MARKS } from './LeagueGridView';
 import { AwayIcon, BetIcon, Eyes } from '../slate/MarksSpot';
 import { HostTag } from '../slate/VenueMarker';
 import { distanceText, useDistanceUnit } from './distance';
@@ -28,6 +29,7 @@ export type KeyId =
   | 'league-list+map'
   | 'league-list-narrow'
   | 'league-week'
+  | 'league-grid'
   | 'team-list'
   | 'team-list+map'
   | 'team-calendar'
@@ -164,6 +166,8 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
       return [...lettersRows, ...SERIES, TV, STAR, NEUTRAL, ...ownMarks];
     case 'league-week':
       return [...WEEK_MARKS.map(([cls, text]): Row => [<span className={`ck-fm ${cls}`}>BOS</span>, text]), TV, TV_LINE, BIG_DAY];
+    case 'league-grid':
+      return [...GRID_MARKS.map(([cls, sample, text]): Row => [<span className={`ck-gcell ${cls}`}>{sample}</span>, text]), NEUTRAL, BIG_DAY];
     case 'team-list':
     case 'team-list+map':
       return [...listRows, ...RUN_CHIPS, ...SERIES, TV, STAR, NEUTRAL, [<b>G30</b>, 'the team’s 30th game of the season'], ...ownMarks];

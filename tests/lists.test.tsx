@@ -33,7 +33,7 @@ function view(): string {
 }
 
 describe('List | Calendar switch', () => {
-  it('shows the same options for All teams and for a team (CK-48: the Slate is a section, not a view), current one highlighted', () => {
+  it('shows the same options for All teams and for a team (CK-48: the Slate is a section, not a view; CK-154: a window under 1179 px has no Grid), current one highlighted', () => {
     render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="UTC" />);
     for (const scope of ['All teams', 'Atlanta Hawks']) {
       if (scope !== 'All teams') pickScope(scope);

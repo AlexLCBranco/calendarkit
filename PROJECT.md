@@ -173,7 +173,7 @@ measurement; open it only when a question needs the backstory.
 - **Waiting on Alex**: whether the League List rows look right (then they can leave "in flux").
 
 ## What the app is
-- **Sections** (the header's top row, CK-48): **Slate** (the league's day as cards), **Schedule** (All teams or a team by the "All teams" button and the team box; views List · Calendar), **Cup** (Groups · Bracket ·
+- **Sections** (the header's top row, CK-48): **Slate** (the league's day as cards), **Schedule** (All teams or a team by the "All teams" button and the team box; views List · Calendar, and Grid for All teams), **Cup** (Groups · Bracket ·
   Schedule · Simulator · History), **Standings** (West | East side by side, five column sets: Main · Splits · Extended · Form & scoring · Schedule & B2B). Page history ← → with
   real browser history entries.
 - **Header** (`Header.tsx`, `nav.ts`, `styles/nav.css`; two rows since CK-48): pinned at the top (`position: sticky`), 92 px on
@@ -182,7 +182,7 @@ measurement; open it only when a question needs the backstory.
   Calendar and List, Cup views and seasons, column sets), then Options, Key (CK-132) and Share (CK-103), all in words. Row 2: the open section's parts at the left, then
   the page's own controls (`.ck-hrow`, test id `head-controls`), one line that never wraps: **What** = "All teams" +
   the team box (+ Injuries ↗ on a team's pages; the Slate: the box alone); the Cup's pages; Standings: the season strip,
-  scrolling inside the room left; **How** = the view switch (List · Calendar; the Cup's list switches and, on its Team
+  scrolling inside the room left; **How** = the view switch (List · Calendar, All teams also Grid; the Cup's list switches and, on its Team
   schedule, All teams + the team box — its "All teams" opens the Cup's League list; the standings' column sets); then weeks or span and the date block (a
   month's name has a fixed width, so its arrows never move). No `<select>` anywhere. The standings' column set is in
   the address (`set=`) and page history.
@@ -203,7 +203,9 @@ measurement; open it only when a question needs the backstory.
   note mark; `styles/layout.css`). The tags (Fatigue components) are in
   fixed-width columns on the outside, so names, "@" and records line up down the list; its legend is the Key.
   **League Calendar**: one week (CK-153): a game is one line, AWAY @ HOME together, then the score or TV (`WEEK_LINE` in dayflow.ts,
-  one scale from the cell's width and the season's busiest day); tiredness on the tricode (`FatigueMark essentials`), no chips. **Slate**: a day of games as cards with a note box per game.
+  one scale from the cell's width and the season's busiest day); tiredness on the tricode (`FatigueMark essentials`), no chips.
+  **League Grid** (CK-154, `layout=grid`, `LeagueGridView.tsx`, `styles/league-grid.css`): teams by days on the Calendar's seven days, All teams
+  only, from `WEEK_MIN_WIDTH`; the 30 rows share the window's height, a whole cell is the game's link; no marquee (a game is there twice). **Slate**: a day of games as cards with a note box per game.
   **Team List**: one calendar month, records / streaks / scores, a line per stretch of days off, the travel map (1920); no day strip
   (date picker, ‹ › game, Today, load more). Rows (CK-148, `.ck-card-trow` in `styles/team.css`): the rail with date over time, then one
   grid of fixed columns, filled or not: game number, run chip ("Home 4/7"), tags, matchup, tags, series + ↗, Cup / TV, record, streak.

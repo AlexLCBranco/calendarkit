@@ -43,6 +43,7 @@ type View = { name: string; search: string; ready: string; now?: Date; prepare?:
 const VIEWS: View[] = [
   { name: 'League List', search: '?view=league&layout=list', ready: '[data-testid="league-list"] [data-game-id]' },
   { name: 'League Calendar, 1 week', search: '?view=league&layout=calendar', ready: '.ck-month-game' },
+  { name: 'League Grid', search: '?view=league&layout=grid', ready: '.ck-gcell' },
   { name: 'Slate', search: '?view=league&layout=slate', ready: '.ck-slate-card' },
   { name: 'Slate, a past night (finals)', search: '?view=league&layout=slate', ready: '.ck-slate-card', now: AFTER, prepare: backToFinals },
   { name: 'League List, a past night (finals)', search: '?view=league&layout=list', ready: '[data-testid="league-list"] [data-game-id]', now: AFTER, prepare: backToFinals },

@@ -10,9 +10,9 @@ import { fmtMonth } from './widget';
 
 /** League, Team, or (desktop) Cup: the NBA Cup group standings, or (desktop) Standings. */
 export type CalendarMode = 'team' | 'league' | 'cup' | 'standings' | 'matchup';
-/** List, Calendar, or (League, desktop) Slate: a day of games as cards, its Spots page (CK-100: rest and travel per
+/** List, Calendar, or (League, desktop) Grid (CK-154: teams by days, the Calendar's seven days) or Slate: a day of games as cards, its Spots page (CK-100: rest and travel per
  * team), or the Notes page (CK-107: every game with a note). */
-export type CalendarLayout = 'list' | 'calendar' | 'slate' | 'spots' | 'notes';
+export type CalendarLayout = 'list' | 'calendar' | 'grid' | 'slate' | 'spots' | 'notes';
 /** The Slate section's pages: the cards, Spots (both one league day) and Notes. */
 export const isSlateLayout = (l: CalendarLayout) => l === 'slate' || l === 'spots' || l === 'notes';
 /** Team → Calendar: a month grid (default) or 1 or 2 week rows. */

@@ -31,6 +31,7 @@ const VIEWS: Record<string, [string, string, boolean]> = {
   notes: ['?view=league&layout=notes', DAY, false],
   list: [`?view=league&layout=list&date=${DAY}`, DAY, true],
   week: [`?view=league&layout=calendar&date=${DAY}`, DAY, true],
+  grid: [`?view=league&layout=grid&date=${DAY}`, DAY, true],
   month: [`?view=team&layout=calendar&team=BOS&on=${DAY}`, DAY, true],
   twoWeeks: [`?view=team&layout=calendar&team=BOS&span=2w&on=${DAY}`, DAY, true],
   zoom: ['?view=team&layout=calendar&team=BOS&zoom=2026-11-10..2026-11-19', DAY, true],

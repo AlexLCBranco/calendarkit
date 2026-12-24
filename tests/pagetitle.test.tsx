@@ -38,6 +38,8 @@ describe('pageTitle: every view', () => {
     goTo('Schedule');
     click('Layout', 'Calendar');
     expect(title()).toBe('League · Nov 14 – 20 — CalendarKit'); // the day shown is the first of the seven (CK-59)
+    click('Layout', 'Grid');
+    expect(title()).toBe('Grid · Nov 14 – 20 — CalendarKit'); // CK-154
     pickScope('Boston Celtics');
     expect(title()).toBe('BOS schedule · Nov 2026 — CalendarKit');
     fireEvent.click(within(screen.getByTestId('date-block')).getByLabelText('Next month'));

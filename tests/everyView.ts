@@ -22,6 +22,7 @@ export const VIEWS: [string, Initial, typeof XL][] = [
   ['Spots', { layout: 'spots', date: '2026-11-17' }, XL],
   ['league list', { layout: 'list', date: '2026-11-17' }, XL],
   ['league calendar', { layout: 'calendar', date: '2026-11-15' }, XL],
+  ['league grid', { layout: 'grid', date: '2026-11-15' }, XL],
   ['team list', { mode: 'team', layout: 'list', teamId: TEAM.BOS }, XL],
   ['team list, phone', { mode: 'team', layout: 'list', teamId: TEAM.BOS }, PHONE],
   ['team calendar', { mode: 'team', layout: 'calendar', teamId: TEAM.BOS }, XL],

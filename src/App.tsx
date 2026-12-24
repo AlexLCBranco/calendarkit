@@ -24,7 +24,7 @@ import { parseZoom, zoomParam, type ZoomSpan } from './data/zoom';
 import { SPOT_FLAGS, type SpotFlag } from './data/spots';
 
 /**
- * URL: ?view=league|team|cup|standings&layout=list|calendar|slate&team=&span=1w|2w&tv=1&set=<standings columns> (no date; span: Team → Calendar
+ * URL: ?view=league|team|cup|standings&layout=list|calendar|grid|slate&team=&span=1w|2w&tv=1&set=<standings columns> (no date; span: Team → Calendar
  * weeks, none = month; an old link's `weeks=` (the league calendar's 2 weeks, gone) is ignored). Links from before the List | Calendar switch have no layout: ?view=team opened the
  * team month grid (→ Calendar), ?view=league the day list (→ List). "Show rest days" is not in it (on at
  * every load, unchecking lasts until a reload; an old link's `rest=` is ignored).
@@ -37,7 +37,8 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
   const layout = p.get('layout');
   return {
     mode: view === 'team' ? 'team' : view === 'league' ? 'league' : view === 'cup' ? 'cup' : view === 'standings' ? 'standings' : view === 'matchup' && p.get('game') ? 'matchup' : undefined,
-    layout: layout === 'list' || layout === 'calendar' || layout === 'slate' || layout === 'spots' || layout === 'notes' ? layout : view === 'team' ? 'calendar' : undefined,
+    // the Grid is All teams' alone (CK-154)
+    layout: layout === 'list' || layout === 'calendar' || (layout === 'grid' && view !== 'team' && view !== 'matchup') || layout === 'slate' || layout === 'spots' || layout === 'notes' ? layout : view === 'team' || (view === 'matchup' && layout === 'grid') ? 'calendar' : undefined,
     teamId: team?.id,
     date: p.get('date') ?? undefined,
     tvOnly: p.get('tv') === '1' ? true : undefined,
