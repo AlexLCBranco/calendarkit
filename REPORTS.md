@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Batch P: CK-155
+Built: CK-155 (v1.203.0), the two-schedules page. It opens on its List, with one line on top comparing the two teams' night: "POR: 2 days rest, road game 4 of 6 · BOS: 3 days rest, home game 5 of 7", plus back-to-back and stretch when there is one. A Calendar cell shows the time or score, "↗" and the opponent; everything else is in its hover. The dates in the menu are no longer cut.
+Also changed: in the List, the road trip / homestand chips covered the times at 1900 x 870 (already so before). They now have their own place, every row is one line, and small windows draw the rows smaller.
+Choices made without asking: in the Calendar the yellow and purple marks are the opponent's tiredness, with a key line under it; the two lines of a cell stand in the middle of the tall cell; the arrows keep the line on top about the game that was opened; the gauntlet's Slate "@" opens the List too once the gauntlet takes this version; the page still remembers the layout last used for the next "@".
+Checks: full check 29 min, passed in one run; GitHub's own checks passed too. The run before this one (the pop-up fix's report) was red on GitHub for two tests that need the internet: the weather service did not answer, and once the live site's page did not show its tabs within a minute. Both passed this time; the cause of the second is not known.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches Q to Z and AA.
+To judge by eye: the List and the new Calendar cells at your window size.
+
 ## 2026-12-24 — Pop-up fix (asked for directly, no backlog item)
 Built: hover pop-ups with day squares stay open on the way to a game (v1.202.1); a two-digit streak keeps the record in line in a team's list (v1.202.2).
 Pop-up, the cause: it closed 80 ms after the pointer left its label, and only the game squares counted as being on it, not its text or dates. A quick move worked, a calm one lost it. This is the browser test that failed now and then in the last report.
