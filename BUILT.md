@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24
+- CK-151 — Stretch views: summary line, route on the map, own entry in the switch (v1.199.0)
+  A team's week, two weeks or cut stretch says in its title how many days, games, home and away, back-to-backs, miles and days off it has, draws the trips on a map under the cards, and a cut stretch is its own entry in the switch ("Dec 20 – 30 ✕"), whose ✕ goes back. On both sites.
+
 ## 2026-12-23
 - CK-150 — 1 week, 2 weeks and a zoomed stretch: game cards and rest strips (v1.198.0)
   A team's 1 week, 2 weeks and any stretch you drag show a card per game, as tall as its content, with narrow strips for the days off between ("2 days off", the holiday, where the team goes next); 2 weeks is one row per week. On both sites.

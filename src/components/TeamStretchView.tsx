@@ -3,7 +3,8 @@
 // run of days without a game. The text has one size for a window, whatever the days shown: the largest at which four of
 // the season's fullest cards fit beside three strips; a row that needs more room lowers it.
 
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { StretchMap } from '../map/parts';
 import { addDays, hasNationalTv, isOver, opponentSecondNight, type CalendarData } from '../data/model';
 import { opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
 import { teamThreeInFour, type ThreeInFour } from '../data/scheduleTags';
@@ -11,14 +12,15 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { runChip, runTip, runTipDays, runTipGames, teamRuns, type Run } from '../data/runs';
 import { leagueRematches, leagueSeries, seriesStatus, type SeriesGame } from '../data/series';
 import { TEAM_BY_ID } from '../data/teams';
-import { milesSincePrev, restPlace, restTravel, stretchItems, stripDays, zoomDayHead, zoomDays, zoomGames, zoomRows, zoomTitle, type StretchItem, type ZoomSpan } from '../data/zoom';
+import { milesSincePrev, restPlace, restTravel, stretchItems, stripDays, zoomDayHead, stretchSummary, summaryText, zoomDays, zoomRows, zoomTitle, type StretchItem, type ZoomSpan } from '../data/zoom';
 import { BigDayLabel } from '../slate/bigDay';
 import { CopyButton } from './CopyButton';
 import { PRIVATE_SITE } from '../gate';
 import { distanceText, useDistanceUnit } from './distance';
 import { GameCard, RunLabel, type B2BNight, type GameLink } from './GameCard';
 import { probeCard } from './TeamMonthGrid';
-import { fmtDate, useTeamB2B, type WidgetSize } from './widget';
+import { NextFrame } from './NextFrame';
+import { fmtDate, HEAD_ROOM, useTeamB2B, type WidgetSize } from './widget';
 
 /** The cards' text: the largest scale (CSS zoom, 0.05 steps) at which every card fits, between these. */
 export const STRETCH_SCALE_MAX = 1.6;
@@ -28,6 +30,12 @@ export const STRETCH_ROOM = 0.55;
 /** The probe row: a week's usual most games, and the runs of days off between them. */
 const PROBE_CARDS = 4;
 const PROBE_STRIPS = 3;
+
+/** The route map (CK-151): the least height (px) worth drawing, the most, how wide for its height, and what stays free under it. */
+const ROUTE_MIN = 150;
+const ROUTE_MAX = 520;
+const ROUTE_SHAPE = 2.4;
+const ROUTE_SPARE = 22;
 
 const tri = (id: number) => TEAM_BY_ID.get(id)?.tricode ?? '?';
 
@@ -77,12 +85,14 @@ export interface TeamStretchViewProps {
   timeZone?: string;
   gameLink?: GameLink;
   tvOnly?: boolean;
+  /** CK-151: the route on a map under the cards, where there is room (never in a copy). */
+  route?: boolean;
   /** "Back to month" (none: left out, as in a copy). */
   onBack?: () => void;
   backLabel?: string;
 }
 
-export function TeamStretchView({ data, teamId, span, weeks, size, now, today, timeZone, gameLink, tvOnly = false, onBack, backLabel = 'Back to month' }: TeamStretchViewProps) {
+export function TeamStretchView({ data, teamId, span, weeks, size, now, today, timeZone, gameLink, tvOnly = false, route = false, onBack, backLabel = 'Back to month' }: TeamStretchViewProps) {
   const days = useMemo(() => zoomDays(span), [span]);
   const keep = (g: ScheduleGame) => !tvOnly || hasNationalTv(g);
   const [first] = weeks ? [7] : zoomRows(days.length);
@@ -104,20 +114,40 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
     setScale({ key, s, rail: el.dataset.rail ?? 'side' });
   });
 
+  // the title: the range and its counts; with the TV filter on, how many of the games it leaves
+  const unit = useDistanceUnit();
+  const summary = useMemo(() => stretchSummary(data, teamId, span), [data, teamId, span]);
+  const shown = rows.flat().filter((it) => it.game).length;
+
+  // the map takes the height the cards leave on the page, none where that is too little to read
+  const head = useRef<HTMLDivElement>(null);
+  const [mapH, setMapH] = useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render on purpose: the cards' height follows their text; an unchanged number ends it
+  useLayoutEffect(() => {
+    if (!route) return;
+    const used = (head.current?.offsetHeight ?? 0) + (box.current?.offsetHeight ?? 0);
+    const left = used && !measuring ? Math.floor(size.height - HEAD_ROOM - used - ROUTE_SPARE) : 0;
+    const h = left >= ROUTE_MIN ? Math.min(left, ROUTE_MAX) : 0;
+    if (!measuring && h !== mapH) setMapH(h);
+  });
+
   return (
     <section className="ck-team-month ck-zoom" aria-label={`${TEAM_BY_ID.get(teamId)?.name ?? 'Team'} schedule, ${days.length} days`} data-testid={weeks ? 'week-view' : 'zoom-view'} data-span={weeks ? `${weeks}w` : 'zoom'} data-from={span.from} data-to={span.to}>
-      {!weeks && (
-        <div className="ck-zoom-head" data-testid="zoom-head">
-          <span className="ck-zoom-title" data-testid="zoom-title">
-            {zoomTitle(teamId, span, zoomGames(data, teamId, span, keep).length)}
+      <div ref={head} className="ck-zoom-head" data-testid="zoom-head">
+        <span className="ck-zoom-title" data-testid="zoom-title">
+          {zoomTitle(teamId, span)}
+          <span className="ck-zoom-sum" data-testid="zoom-summary">
+            {' · '}
+            {summaryText(summary, unit)}
+            {tvOnly && ` (${shown} on national TV)`}
           </span>
-          {onBack && (
-            <button type="button" className="ck-zoom-back" data-testid="zoom-back" data-capture-exclude="true" onClick={onBack}>
-              ← {backLabel}
-            </button>
-          )}
-        </div>
-      )}
+        </span>
+        {onBack && (
+          <button type="button" className="ck-zoom-back" data-testid="zoom-back" data-capture-exclude="true" onClick={onBack}>
+            ← {backLabel}
+          </button>
+        )}
+      </div>
       <div ref={box} className="ck-team-grid ck-stretch" role="grid" data-scale={scale.s} data-rail={scale.rail} style={{ '--ck-zoom-scale': scale.s, '--ck-team-scale': 1 } as CSSProperties}>
         {measuring && probe && (
           <div className="ck-srow ck-team-probe ck-srow-probe" aria-hidden="true">
@@ -154,6 +184,15 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
           </div>
         ))}
       </div>
+      {route && mapH > 0 && (
+        <div className="ck-stretch-map" style={{ height: mapH }} data-capture-exclude="true">
+          <NextFrame>
+            <Suspense fallback={null}>
+              <StretchMap data={data} teamId={teamId} span={span} width={Math.min(size.width, Math.round(mapH * ROUTE_SHAPE))} height={mapH} />
+            </Suspense>
+          </NextFrame>
+        </div>
+      )}
     </section>
   );
 }

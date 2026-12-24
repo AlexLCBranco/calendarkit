@@ -412,13 +412,13 @@ export function useFocus(hover: ValueStore<string>, pin: ValueStore<string>, kno
 
 // ---------------------------------------------------------------- drawing
 
-const anchor = (l: { x: number; y: number }, dx = 0, dy = 0): CSSProperties => ({ left: pct(l.x, MAP_W), top: pct(l.y, MAP_H), transform: dx || dy ? `scale(calc(1 / var(--k))) translate(${dx}px, ${dy}px)` : undefined });
+export const anchor = (l: { x: number; y: number }, dx = 0, dy = 0): CSSProperties => ({ left: pct(l.x, MAP_W), top: pct(l.y, MAP_H), transform: dx || dy ? `scale(calc(1 / var(--k))) translate(${dx}px, ${dy}px)` : undefined });
 
 /** How far (px) above the states the zones' names stand. */
 const ZONE_UP = 10;
 const leaderStyle = ({ from, to }: NonNullable<LabelSpot['leader']>, dot: { x: number; y: number }): CSSProperties => ({ left: from.x - dot.x, top: from.y - dot.y, width: Math.hypot(to.x - from.x, to.y - from.y), transform: `rotate(${Math.atan2(to.y - from.y, to.x - from.x)}rad)` });
 
-const Lines = ({ lines }: { lines: readonly LabelLine[] }) => (
+export const Lines = ({ lines }: { lines: readonly LabelLine[] }) => (
   <>
     {lines.map((l, i) => (
       <div key={i} className={`${l.strong ? 'ck-ml-strong' : 'ck-ml'}${l.color ? ` ck-tc-${l.color}` : ''}`}>

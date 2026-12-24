@@ -220,3 +220,45 @@
   cursor: not-allowed;
   opacity: 0.7;
 }
+/* the counts beside the range: the same line, quieter */
+.ck-zoom-sum {
+  font-size: 0.78em;
+  font-weight: 500;
+}
+/* CK-151: the route under the cards */
+.ck-stretch-map {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+/* CK-151: a stretch on show is one more entry of the span switch, in the same outline, with its ✕ */
+.ck-span-join {
+  display: inline-flex;
+  flex: none;
+}
+.ck-span-join > .ck-tabs:not(:last-child) {
+  border-radius: 8px 0 0 8px;
+}
+.ck-span-join > .ck-tabs + .ck-span-zoom {
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+}
+.ck-span-zoom > .ck-tab {
+  cursor: default;
+  padding-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.ck-span-close {
+  border: 0;
+  padding: 0 10px 0 6px;
+  background: rgb(78 161 255 / 0.16);
+  color: var(--ck-accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ck-span-close:hover,
+.ck-span-close:focus-visible {
+  color: var(--ck-text);
+}

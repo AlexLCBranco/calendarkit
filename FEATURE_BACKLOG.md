@@ -28,15 +28,6 @@ Faster full check (owner, 2026-12-23: "why do ganutlet and calendarkit batches t
 
 Schedule tab: one team.
 
-### CK-151 — Stretch views: summary line, route on the map, own entry in the switch
-**In short:** A team's week or stretch gets a one-line summary in its title, its route on a map under the cards, and its own entry in the "1 week · 2 weeks · Month" switch.
-**Batch:** M
-**Sites:** both
-- A summary line in the title, plain counts only: "11 days · 5 games · 4 home, 1 away · 1 back-to-back · 851 miles · 6 days off".
-- The space freed under the cards shows the stretch's route on the map; one travel area under both rows in 2 weeks. How the existing map is reused there was NOT checked; a homestand week has little to show.
-- The zoomed stretch shows in the switch as its own entry ("Dec 20 – 30 ✕"); today "Month" stays highlighted while zoomed and the only way out is a small "Back to month" button.
-- Tests: unit for the summary counts; e2e: a zoomed stretch has its entry in the switch and ✕ returns to the month.
-
 ### CK-152 — Picking a stretch: hint line, run tags, "Pick days"
 **In short:** A team's month says how to zoom in, a click on a Homestand or Road trip tag opens that whole run, and a "Pick days" button lets you click a first and a last day.
 **Batch:** N

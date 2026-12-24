@@ -4,7 +4,8 @@
 
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { arenaOf, miles } from './geo';
-import { addDays, dateFormat, daysBetween, teamGames, type CalendarData } from './model';
+import { distanceText, type DistanceUnit } from './distance';
+import { addDays, dateFormat, daysBetween, teamB2BPairs, teamGames, type CalendarData } from './model';
 import { TEAM_BY_ID } from './teams';
 
 /** The longest stretch that can be zoomed on (the owner's cap). */
@@ -107,11 +108,53 @@ export function zoomGames(data: CalendarData, teamId: number, z: ZoomSpan, keep:
   return teamGames(data, teamId).filter((g) => g.dateEt >= z.from && g.dateEt <= z.to && keep(g));
 }
 
-/** "BOS · Dec 10 – 22 · 13 days · 7 games". */
-export function zoomTitle(teamId: number, z: ZoomSpan, games: number): string {
-  const n = spanLength(z);
-  return `${TEAM_BY_ID.get(teamId)?.tricode ?? 'Team'} · ${zoomRange(z)} · ${n} days · ${games} game${games === 1 ? '' : 's'}`;
+/** The switch's entry for a stretch: "Dec 20 – 30", without the years ("Dec 28 – Jan 3"). */
+export const zoomShort = (z: ZoomSpan) => zoomRange(z).replace(/, \d{4}/g, '');
+
+/** What a stretch holds, plain counts (CK-151). Always the team's whole schedule, whatever a filter shows. */
+export interface StretchSummary {
+  days: number;
+  games: number;
+  home: number;
+  away: number;
+  /** Games on a neutral court: neither home nor away (as in runs.ts). */
+  neutral: number;
+  /** Back-to-backs with a night in the stretch (the cards' B2B chips; the other night may be just outside). */
+  b2b: number;
+  /** The cards' "mi since …" added up: the trip to the first game counts, the one after the last doesn't. */
+  miles: number;
+  /** Days between games without one (the strips' "days off"; days outside the season are not). */
+  off: number;
 }
+
+export function stretchSummary(data: CalendarData, teamId: number, z: ZoomSpan): StretchSummary {
+  const games = zoomGames(data, teamId, z);
+  const inside = new Set(games.map((g) => g.gameId));
+  const neutral = games.filter((g) => g.isNeutral).length;
+  const home = games.filter((g) => !g.isNeutral && g.homeTeam.teamId === teamId).length;
+  const played = new Set(games.map((g) => g.dateEt));
+  return {
+    days: spanLength(z),
+    games: games.length,
+    home,
+    away: games.length - home - neutral,
+    neutral,
+    b2b: teamB2BPairs(data, teamId).filter((p) => inside.has(p.first.gameId) || inside.has(p.second.gameId)).length,
+    miles: games.reduce((sum, g) => sum + (milesSincePrev(data, teamId, g)?.miles ?? 0), 0),
+    off: zoomDays(z).filter((d) => !played.has(d) && restPlace(data, teamId, d)).length,
+  };
+}
+
+/** "11 days · 5 games · 4 home, 1 away · 1 back-to-back · 851 miles · 6 days off"; a count of none is left out. */
+export function summaryText(s: StretchSummary, unit: DistanceUnit = 'mi'): string {
+  const n = (k: number, one: string) => `${k} ${one}${k === 1 ? '' : 's'}`;
+  const where = [s.home && `${s.home} home`, s.away && `${s.away} away`, s.neutral && `${s.neutral} neutral`].filter(Boolean).join(', ');
+  const far = unit === 'km' ? distanceText(s.miles, unit) : `${s.miles.toLocaleString('en-US')} mile${s.miles === 1 ? '' : 's'}`;
+  return [n(s.days, 'day'), s.games ? n(s.games, 'game') : 'no games', where, s.b2b && n(s.b2b, 'back-to-back'), s.games && (s.miles ? far : 'no travel'), s.off && `${n(s.off, 'day')} off`].filter(Boolean).join(' · ');
+}
+
+/** "BOS · Dec 10 – 22", before the summary. */
+export const zoomTitle = (teamId: number, z: ZoomSpan) => `${TEAM_BY_ID.get(teamId)?.tricode ?? 'Team'} · ${zoomRange(z)}`;
 
 /**
  * A day without a game: which day off it is in the team's break ("day 2 of 3"), counted between its games before and

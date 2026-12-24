@@ -210,6 +210,9 @@ measurement; open it only when a question needs the backstory.
   game cell ends its first line with the "↗" (CK-149), and its matchup is the game link too.
   **1 week, 2 weeks and a stretch cut with the marquee** (≤ 14 days) are one view (CK-150, `TeamStretchView.tsx`, `styles/stretch.css`,
   `stretchItems` in `src/data/zoom.ts`): a card per game as tall as its content, a narrow strip per run of days off, a row per week.
+  Title: the range and its counts (CK-151, `stretchSummary` / `summaryText`: the whole schedule whatever the TV filter shows; miles = the cards'
+  `milesSincePrev` added up; a back-to-back counts with either night in). Under the cards the route (`src/map/StretchMap.tsx`, lazy, in the height
+  the cards leave, never in a copy). A cut stretch is its own entry in the span switch (`span-zoom`), ✕ = `zoomBack`.
   One text size per window (a hidden probe row of the fullest cards; `fitStretch`), rows at most 55 % of the height; at 1280 px the
   rail sits on top of the card. A strip is one `.ck-day-cell` with all its days in `data-dates` (the marquee takes them all).
 - Game info everywhere: local tip-off (its full local date on hover; TBD), national TV (NBA TV excluded), Cup / play-in /

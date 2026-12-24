@@ -3,7 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { daysBetween, teamGames } from '../src/data/model';
 import { TEAMS } from '../src/data/teams';
-import { addDaysToSpan, milesSincePrev, parseZoom, restPlace, spanOf, stretchItems, stripDays, zoomDayHead, zoomDays, zoomGames, zoomParam, zoomRange, zoomRows, zoomTitle, ZOOM_MAX_DAYS } from '../src/data/zoom';
+import { addDaysToSpan, milesSincePrev, parseZoom, restPlace, spanOf, stretchItems, stretchSummary, stripDays, summaryText, zoomDayHead, zoomDays, zoomGames, zoomParam, zoomRange, zoomRows, zoomShort, zoomTitle, ZOOM_MAX_DAYS } from '../src/data/zoom';
+import { routeView, stopDays, stretchRoute } from '../src/map/StretchMap';
+import { toPx } from '../src/map/view';
 import { data } from './feed';
 
 const id = (tri: string) => TEAMS.find((t) => t.tricode === tri)!.id;
@@ -55,8 +57,8 @@ describe('the header', () => {
     const n = zoomGames(data, BOS, z).length;
     expect(n).toBe(teamGames(data, BOS).filter((g) => g.dateEt >= z.from && g.dateEt <= z.to).length);
     expect(n).toBeGreaterThan(0);
-    expect(zoomTitle(BOS, z, n)).toBe(`BOS · Dec 10 – 22 · 13 days · ${n} games`);
-    expect(zoomTitle(BOS, z, 1)).toBe('BOS · Dec 10 – 22 · 13 days · 1 game');
+    expect(zoomTitle(BOS, z)).toBe('BOS · Dec 10 – 22');
+    expect(summaryText(stretchSummary(data, BOS, z))).toMatch(new RegExp(`^13 days · ${n} games · `));
   });
 
   it('a cell is headed by its weekday and date', () => {
@@ -107,5 +109,65 @@ describe('stretch rows (CK-150)', () => {
     expect(stripDays(['2026-12-21'])).toEqual({ week: 'Mon', date: 'Dec 21' });
     expect(stripDays(['2026-12-21', '2026-12-22'])).toEqual({ week: 'Mon–Tue', date: 'Dec 21–22' });
     expect(stripDays(['2026-12-31', '2027-01-01'])).toEqual({ week: 'Thu–Fri', date: 'Dec 31 – Jan 1' });
+  });
+});
+
+describe('the summary line (CK-151)', () => {
+  const sum = (tri: string, from: string, to: string) => stretchSummary(data, id(tri), { from, to });
+  it("the spec's own example: Boston, Dec 20 – 30 (its back-to-back is not in the schedule); Atlanta has two", () => {
+    expect(summaryText(sum('BOS', '2026-12-20', '2026-12-30'))).toBe('11 days · 5 games · 4 home, 1 away · 851 miles · 6 days off');
+    expect(summaryText(sum('ATL', '2026-12-20', '2026-12-30'))).toBe('11 days · 5 games · 4 home, 1 away · 2 back-to-backs · 1,756 miles · 6 days off');
+    // Dec 19 – 20 (its second night is in the stretch, with its B2B chip) and Dec 26 – 27; cut between the nights: still one
+    expect(sum('ATL', '2026-12-21', '2026-12-30').b2b).toBe(1);
+    expect(sum('ATL', '2026-12-27', '2026-12-30').b2b).toBe(1);
+    expect(summaryText(sum('BOS', '2026-12-20', '2026-12-30'), 'km')).toContain(' · 1,370 km · ');
+  });
+  it('every team, every week of the season: the counts add up, the miles are the cards’', () => {
+    for (const t of TEAMS)
+      for (let from = '2026-10-25'; from < '2027-04-10'; from = addDaysToSpan({ from, to: from }, 7).from) {
+        const z = addDaysToSpan({ from, to: from }, 6);
+        const s = stretchSummary(data, t.id, { from, to: z.to });
+        const games = teamGames(data, t.id).filter((g) => g.dateEt >= from && g.dateEt <= z.to);
+        expect(s.games).toBe(games.length);
+        expect(s.home + s.away + s.neutral).toBe(s.games);
+        expect(s.neutral).toBe(games.filter((g) => g.isNeutral).length);
+        expect(s.games + s.off).toBeLessThanOrEqual(7);
+        expect(s.miles).toBe(games.reduce((m, g) => m + (milesSincePrev(data, t.id, g)?.miles ?? 0), 0));
+      }
+  });
+  it('a homestand has no travel and no away games; a week without a game says so', () => {
+    expect(summaryText(sum('BOS', '2026-12-23', '2026-12-28'))).toBe('6 days · 3 games · 3 home · no travel · 3 days off');
+    expect(summaryText(sum('BOS', '2026-08-02', '2026-08-08'))).toBe('7 days · no games');
+  });
+  it('the switch names the days without their years', () => {
+    expect(zoomShort({ from: '2026-12-20', to: '2026-12-30' })).toBe('Dec 20 – 30');
+    expect(zoomShort({ from: '2026-12-28', to: '2027-01-03' })).toBe('Dec 28 – Jan 3');
+  });
+});
+
+describe('the route (CK-151)', () => {
+  it('starts where the team was, one arrow per trip, the miles the title adds up', () => {
+    const z = { from: '2026-12-13', to: '2026-12-19' };
+    const r = stretchRoute(data, id('GSW'), z);
+    expect(r.stops[0]!.games).toEqual([]);
+    expect(r.legs.map((l) => l.to.arena.city)).toEqual(zoomGames(data, id('GSW'), z).map((g) => g.arenaCity));
+    expect(r.legs.reduce((m, l) => m + (l.miles ?? 0), 0)).toBe(stretchSummary(data, id('GSW'), z).miles);
+  });
+  it('a homestand is one stop and no trip', () => {
+    const r = stretchRoute(data, BOS, { from: '2026-12-23', to: '2026-12-28' });
+    expect(r.stops).toHaveLength(1);
+    expect(r.legs).toEqual([]);
+    expect(stopDays(r.stops[0]!.games)).toBe('Dec 23, 25, 28');
+  });
+  it('every team, every two weeks: the places fit the low frame', () => {
+    for (const t of TEAMS)
+      for (let from = '2026-10-25'; from < '2027-04-01'; from = addDaysToSpan({ from, to: from }, 14).from) {
+        const { stops } = stretchRoute(data, t.id, { from, to: addDaysToSpan({ from, to: from }, 13).to });
+        const v = routeView(stops.map((s) => s.loc), 700, 290);
+        for (const s of stops) {
+          const p = toPx(v, 700, s.loc, 145);
+          expect(p.x > 5 && p.x < 695 && p.y > 5 && p.y < 285, `${t.tricode} ${from} ${s.loc.arena.city} ${JSON.stringify(p)}`).toBe(true);
+        }
+      }
   });
 });
