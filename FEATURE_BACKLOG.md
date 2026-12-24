@@ -306,3 +306,13 @@ From I-26. Owner, 2026-12-22, after a sketch in chat at the cell's real width: "
 **What:** A row with no score closes up: abbreviation, "@", abbreviation with the normal small space, centred on the same "@" column as the played rows, so the "@" still lines up down the list. Logos and rest chips move in with their team. Played rows do not change. Known cost, accepted by the ask: the abbreviations of played and unplayed rows no longer start at the same x.
 **Tests:** e2e on a saved schedule with played and unplayed rows: on an unplayed row the gap between an abbreviation and the "@" is the same as between a score and the "@" on a played row; every "@" has the same x.
 **Estimate:** build ~20 min · suite ~5 min
+
+### CK-177 — Today's Slate: a link to NBA Nightly
+**In short:** On today's Slate a small "NBA Nightly" link opens that site, which he uses to follow the night's games.
+**Batch:** AA
+**Sites:** private only
+**Why (owner, 2026-12-24):** "nba nightly is more for rounds so probably goes well with slates and bettracker when it shows the todays games". The site: https://nba-nightly.vercel.app/.
+**Read (Claude chat, 2026-12-24):** every link seen on that site opens its front page ("Tonight") with a view switch; no address for another day or for one game was seen, so it cannot go in a game's menu (CK-165) and cannot follow the Slate's date.
+**What:** In the Slate's header, beside the date, only when the Slate shows today's NBA day: a link "NBA Nightly ↗" (new tab). Other days show nothing. Private code (`src/private/`, through the gate), and the address goes on `scripts/public-blocklist.ts`. It is not in the copied image. The gauntlet's Slate widget keeps today's look (no link there) unless the owner asks.
+**Tests:** e2e: today's Slate has the link with that address; another day has none; the public build has neither the link nor the address (the scan).
+**Estimate:** build ~15 min · suite ~5 min
