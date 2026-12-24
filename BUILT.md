@@ -33,6 +33,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   On the Slate each game is a separate rounded card: the time and the series chip on a rail at the left, bigger names, records and chips, and the note box beside the rail. The gauntlet's Slate and copied pictures keep the tight grid. On both sites.
 
 ### Internal
+- Full checks that wait stand in line, first come first served; a session the build runner started goes first (`scripts/full-check.mjs`, backlogkit BL-77)
 - Only one full check runs on the PC at a time: a second one waits its turn (`scripts/full-check.mjs`, backlogkit BL-76)
 - The Slate's picture comparison now checks the gauntlet's Slate and the copied pictures, no longer the page itself (v1.189.0)
 
