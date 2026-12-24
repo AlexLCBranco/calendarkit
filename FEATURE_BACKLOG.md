@@ -333,3 +333,18 @@ Claude chat's choice, not the owner's words: Shift for the marquee on this page,
 **What:** In Options, under Distances, the same kind of switch: "Temperature: °C · °F", °C first chosen as today, kept after a reload the way Distances is. Every place `fmtTemp` writes follows it, whole degrees ("−14 °C" is "7 °F"). The mark's rule (how cold it must be) does not move: it stays measured in °C inside. A copied picture is written in the unit chosen.
 **Tests:** unit: `fmtTemp` in both units, a negative and the rounding. e2e: choose °F, a cold mark's hover reads °F; reload, still °F.
 **Estimate:** build ~15 min · suite ~5 min
+
+### CK-184 — Slate: the free cell in the last row is put to use
+**In short:** When the last row of the Slate has an empty place, the day's note sits there, and a second empty place gets a small "Tonight" card.
+**Batch:** AD
+**Sites:** both
+From I-28.
+**Why (owner, 2026-12-24, on Slates of 8 and of 5 games in 3 columns, each ending in a hole):** "can we find a way of fillingthat empty space on slates whenever its there? gimme some options". Given four options in chat, he took Claude chat's pick: "8 ok to ur suggestion" (the day's note in the free cell, and a "Tonight" card when two are free).
+**What:**
+1. Build after CK-182 (same batch). When the last row has a free cell, the day's note (CK-182) is drawn in it, the size of a card, instead of in its strip above the cards; the strip is then not drawn. No free cell: the strip, as CK-182 says. Same text, same saving, either place.
+2. Two free cells: the note in the first, a "Tonight" card in the second: how many games, which teams are on a back-to-back (first and second night told apart, the app's yellow), how many games are on national TV, and the teams not playing tonight as tricodes. Each team opens its schedule. Counted by the functions the cards already use, never a second rule.
+3. "Hide notes" hides the note cell too; the "Tonight" card stays.
+4. The game cards keep their size and place. Neither box is in the copied picture, which has its own columns, and the gauntlet's Slate widget keeps today's look (`e2e/slate-same.spec.ts` stays green).
+5. The public site shows the "Tonight" card without anything on its blocklist (tricodes there are already badges, not logos).
+**Tests:** unit: free cells for 5, 8, 9 and 10 games in 3 columns (1, 1, 0, 2); the "Tonight" numbers on a saved night. e2e: an 8-game Slate has the note in the ninth place and no strip; a 9-game Slate has the strip; a 10-game Slate has the note and "Tonight"; the first card's size is what it was.
+**Estimate:** build ~45 min · suite ~5 min
