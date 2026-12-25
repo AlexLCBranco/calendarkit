@@ -16,7 +16,7 @@ test('hover a strip, move onto a game square, click: its hoopsjunkie page; never
   await expect(tip.getByTestId('tip-days')).toBeVisible();
   const squares = tip.locator('a[data-testid="tip-game"]');
   expect(await squares.count()).toBeGreaterThanOrEqual(3);
-  await expect(squares.first()).toHaveText(/^(@ )?[A-Z]{3}(\d+-\d+)?$/);
+  await expect(squares.first()).toHaveText(/^(@|vs) [A-Z]{3}(\d+-\d+)?$/);
   const bar = (await page.getByTestId('top-bar').boundingBox())!;
   expect((await tip.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
   // move onto the square (the tip stays), click it

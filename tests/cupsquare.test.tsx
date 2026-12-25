@@ -33,10 +33,10 @@ describe('CupSquare', () => {
     expect(sq().classList).toContain('ck-cup-slot-l');
   });
 
-  it('a home game to come: "HOU" alone, muted; tonight outlined; no URL → not a link', () => {
+  it('a home game to come: "vs HOU" (CK-179), muted; tonight outlined; no URL → not a link', () => {
     render(<CupSquare g={next} tonight />);
     expect(sq().tagName).toBe('SPAN');
-    expect(sq().querySelector('.ck-cup-slot-opp')!.textContent).toBe('HOU');
+    expect(sq().querySelector('.ck-cup-slot-opp')!.textContent).toBe('vsHOU');
     expect(sq().querySelector('.ck-cup-slot-res')).toBeNull();
     expect(sq().classList).toContain('ck-cup-slot-next');
     expect(sq().classList).toContain('ck-cup-slot-tonight');

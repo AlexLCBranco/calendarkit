@@ -136,11 +136,9 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink }: { data: Calendar
         {url && <GameLinkIcon url={url} />}
       </span>
       <span className="ck-lane-match">
-        {oppMark(game, side.home) && (
-          <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>
-            {oppMark(game, side.home)}
-          </MatchupAt>
-        )}
+        <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>
+          {oppMark(game, side.home)}
+        </MatchupAt>
         <TeamLogo team={side.opponent} beside />
         <TeamLink teamId={side.opponent.teamId} className="ck-team ck-opp" data-testid="lane-opp" {...triBadge(side.opponent.teamId)}>
           <FatigueMark f={leagueFatigue(data).get(game.gameId)?.get(side.opponent.teamId)} essentials quiet>

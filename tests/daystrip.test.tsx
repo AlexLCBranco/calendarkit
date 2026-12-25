@@ -48,10 +48,10 @@ describe('the day strip in the tooltip', () => {
     open();
     const days = [...screen.getByTestId('tooltip').querySelectorAll<HTMLElement>('[data-testid="tip-day"]')];
     expect(days.map((d) => [d.dataset.date, d.dataset.kind, d.querySelector('.ck-tip-sq')!.textContent!.trim()])).toEqual([
-      ['2026-11-01', 'game', 'NYK'],
+      ['2026-11-01', 'game', 'vs NYK'],
       ['2026-11-02', 'tonight', '@ LAL'],
       ['2026-11-03', 'rest', ''],
-      ['2026-11-04', 'game', 'DEN'],
+      ['2026-11-04', 'game', 'vs DEN'],
     ]);
     const links = [...screen.getByTestId('tooltip').querySelectorAll<HTMLAnchorElement>('a[data-testid="tip-game"]')];
     expect(links.map((a) => [a.getAttribute('href'), a.target])).toEqual(G.map((g) => [link(g), '_blank']));

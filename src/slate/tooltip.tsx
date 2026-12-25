@@ -17,7 +17,7 @@ export const clampX = (x: number, w: number) => Math.max(8, Math.min(x, document
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const KIND = { g: 'game', r: 'rest', t: 'tonight', x: 'cut' } as const;
 
-/** A game day of a strip from the team's side: "LAL" at home (CK-135) / "@ DEN" away, the opponent's logo, its hoopsjunkie page. */
+/** A game day of a strip from the team's side: "vs LAL" at home / "@ DEN" away (CK-179), the opponent's logo, its hoopsjunkie page. */
 export interface StripGame {
   /** The team is at home. */
   home: boolean;

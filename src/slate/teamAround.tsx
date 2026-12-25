@@ -30,7 +30,7 @@ function Cell({ a, teamId, f, gameLink, timeZone }: { a: AroundGame; teamId: num
   const r = finalScore(game, teamId);
   const ot = r && overtime(game);
   const now = live && liveFrom(game, live, teamId);
-  const mark = oppMark(game, a.home) || 'vs';
+  const mark = oppMark(game, a.home);
   const day = fmtDay(game.dateEt);
   const time = tipoff(game, timeZone).time;
   const score = r && `${r.win ? 'W' : 'L'} ${Math.max(r.score, r.oppScore)}–${Math.min(r.score, r.oppScore)}`;

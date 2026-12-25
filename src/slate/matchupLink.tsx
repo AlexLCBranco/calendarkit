@@ -19,10 +19,10 @@ export const NEUTRAL_TIP = 'Neutral court: nobody is at home';
 export const atMark = (g: { isNeutral?: boolean } | undefined): 'N' | '@' => (g?.isNeutral ? NEUTRAL_MARK : '@');
 
 /**
- * The mark before the opponent where a square or chip has no room for both teams (CK-135): "@" for an away game, "N" on a
- * neutral court, nothing at home (the opponent alone: "NOP", "@ BKN").
+ * The mark before the opponent where only the opponent is written, on one team's row, square or chip (CK-179): "vs" at
+ * home, "@" away, "N" on a neutral court ("vs NOP", "@ BKN"). Where both teams are written: atMark, never "vs".
  */
-export const oppMark = (g: { isNeutral?: boolean } | undefined, home: boolean): 'N' | '@' | '' => (g?.isNeutral ? NEUTRAL_MARK : home ? '' : '@');
+export const oppMark = (g: { isNeutral?: boolean } | undefined, home: boolean): 'N' | '@' | 'vs' => (g?.isNeutral ? NEUTRAL_MARK : home ? 'vs' : '@');
 
 /** The neutral mark's own attributes (its tooltip and class), or none on a game with a home team. */
 export const neutralProps = (neutral: boolean | undefined) => (neutral ? { title: NEUTRAL_TIP, 'data-neutral': '' } : {});

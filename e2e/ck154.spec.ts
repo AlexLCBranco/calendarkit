@@ -22,7 +22,7 @@ async function open(page: Page, date = START, now = '2026-12-14T15:00:00Z') {
 const tabs = (page: Page) => page.getByRole('tablist', { name: 'Layout' }).getByRole('tab');
 const cell = (page: Page, tri: string, date: string) => page.locator(`.ck-lgrid [data-team="${tri}"] [data-date="${date}"]`);
 
-test('CK-154: 30 rows and 7 day columns; every cell is that day’s opponent, alone at home, "@ XXX" away, empty on a day off; the last column counts them', async ({ page }) => {
+test('CK-154: 30 rows and 7 day columns; every cell is that day’s opponent, "vs XXX" at home, "@ XXX" away, empty on a day off; the last column counts them', async ({ page }) => {
   await open(page);
   await expect(page.locator('.ck-lgrid-head [data-date]')).toHaveCount(7);
   const rows = await page.locator('.ck-lgrid [data-team]').evaluateAll((els) => els.map((r) => ({ team: (r as HTMLElement).dataset.team!, cells: [...r.querySelectorAll('.ck-lgrid-cell')].map((c) => c.textContent), n: r.querySelector('.ck-lgrid-n')!.textContent })));
@@ -34,7 +34,7 @@ test('CK-154: 30 rows and 7 day columns; every cell is that day’s opponent, al
         const g = WEEK.find((x) => x.gameDateEst.startsWith(d) && (x.homeTeam.teamId === t.id || x.awayTeam.teamId === t.id));
         if (!g) return '';
         const home = g.homeTeam.teamId === t.id;
-        return `${g.isNeutral ? 'N ' : home ? '' : '@ '}${home ? g.awayTeam.teamTricode : g.homeTeam.teamTricode}`;
+        return `${g.isNeutral ? 'N ' : home ? 'vs ' : '@ '}${home ? g.awayTeam.teamTricode : g.homeTeam.teamTricode}`;
       });
       return { team: t.tricode, cells, n: String(cells.filter(Boolean).length) };
     });
@@ -46,7 +46,7 @@ test('CK-154: a home cell is lighter than an away one; a back-to-back is two cel
   const look = (tri: string, date: string) => cell(page, tri, date).locator('.ck-gcell').evaluate((e) => ({ text: e.textContent, bg: getComputedStyle(e).backgroundColor, ring: getComputedStyle(e).boxShadow }));
   const light = (rgb: string) => rgb.match(/\d+/g)!.slice(0, 3).reduce((s, n) => s + Number(n), 0);
   const [home, away] = [await look('BOS', '2026-12-25'), await look('MIA', '2026-12-25')];
-  expect([home.text, away.text]).toEqual(['MIA', '@ BOS']);
+  expect([home.text, away.text]).toEqual(['vs MIA', '@ BOS']);
   expect(light(home.bg)).toBeGreaterThan(light(away.bg) + 60);
   // GSW: Dec 27 at home, Dec 28 away
   const [first, second] = [await look('GSW', '2026-12-27'), await look('GSW', '2026-12-28')];
@@ -54,7 +54,7 @@ test('CK-154: a home cell is lighter than an away one; a back-to-back is two cel
   expect(first.bg).toBe(home.bg);
   expect(second.bg).toBe('rgb(245, 224, 66)');
   expect(home.ring + away.ring).toBe('nonenone');
-  await expect(page.getByTestId('grid-legend')).toHaveText('BOS home game against BOS · @ BOS away game · @ BOS 1st night of a back-to-back · @ BOS 2nd night (played yesterday)');
+  await expect(page.getByTestId('grid-legend')).toHaveText('vs BOS home game · @ BOS away game · @ BOS 1st night of a back-to-back · @ BOS 2nd night (played yesterday)');
   await page.getByTestId('key-button').click();
   await expect(page.getByTestId('key-button-pop')).toContainText('2nd night (played yesterday)');
 });

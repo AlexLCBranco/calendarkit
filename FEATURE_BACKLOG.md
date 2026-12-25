@@ -36,19 +36,6 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
-### CK-179 — "vs" is back where only the opponent is written
-**In short:** On one team's row, square or chip a home game reads "vs NOP" again and an away game "@ NYK"; "A @ B" stays wherever both teams are written.
-**Batch:** AB
-**Sites:** both
-**Why (owner, 2026-12-24):** on a team's day squares reading "NOP · @ NYK · @ POR": "show vs for home games here". On the Grid: "show vs for home games here too when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs am i making sense".
-**Read in the code (Claude chat):** CK-135 (v1.185.0, "no vs anywhere") took the "vs" out of both cases. `oppLabel` (`src/data/model.ts`) now gives the opponent alone for a home game ("NOP"), "@ NYK" away, "N NOP" on a neutral court; the Grid's cells and its key ("BOS home game against BOS") and the pop-ups' day squares use it or the same rule.
-**What:**
-1. Opponent alone, on one team's row: home "vs NOP", away "@ NYK", neutral "N NOP" as today. Places known: the pop-ups' day squares (3-in-4, road trip, homestand, CK-178), the All teams Grid's cells and its key ("vs BOS home game"), Standings' Playoff race "Next 3" chips, Standings' Games squares when CK-156 is built. Go through every caller of `oppLabel` and every place an opponent stands alone and list in the report where it changed.
-2. Both teams written ("DAL 124 @ 118 BKN", "SAS @ BKN", titles, hovers, copied pictures' captions): unchanged, never "vs".
-3. In the Grid "vs BOS" is centred like "@ BOS" and the row height and text size do not change; confirm at 1900 wide that the longest cell still fits and say so.
-**Tests:** unit: `oppLabel` home, away, neutral. e2e: a home cell in the Grid reads "vs …", the key too; a home square in a 3-in-4 pop-up reads "vs …"; a team list row still reads "A @ B" with no "vs" in it.
-**Estimate:** build ~25 min · suite ~5 min
-
 ### CK-180 — Grid: every second row a shade lighter
 **In short:** In the All teams Grid every second team's row has a slightly lighter band, as in Excel, so a row in the middle can be followed across.
 **Batch:** AC

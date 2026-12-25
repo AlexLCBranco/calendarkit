@@ -35,7 +35,7 @@ test('Cup night: the squares, the record; same card height; 2 columns at 1920; l
         for (const s of sq) {
           if (s.tagName !== 'A' || (s as HTMLAnchorElement).target !== '_blank') out.push(`${t.dataset.team}: square not a new-tab link`);
           if (s.scrollWidth > s.clientWidth + 0.5 || s.scrollHeight > s.clientHeight + 0.5) out.push(`${t.dataset.team}: "${s.textContent}" cut off`);
-          if (!/^@?[A-Z]{3}/.test(s.textContent!)) out.push(`${t.dataset.team}: "${s.textContent}" is no opponent`);
+          if (!/^(@|vs|N)[A-Z]{3}/.test(s.textContent!)) out.push(`${t.dataset.team}: "${s.textContent}" is no opponent`);
           if (s.classList.contains('ck-cup-slot-next') ? s.querySelector('.ck-cup-slot-res') : !/^[WL] [+−]?\d+$/.test(s.querySelector('.ck-cup-slot-res')?.textContent ?? '')) out.push(`${t.dataset.team}: "${s.textContent}" result`);
         }
         if (!/^\d-\d(0|[+−]\d+)$/.test(t.querySelector('.ck-slate-cup-rec')!.textContent!)) out.push(`${t.dataset.team}: record "${t.querySelector('.ck-slate-cup-rec')!.textContent}"`);

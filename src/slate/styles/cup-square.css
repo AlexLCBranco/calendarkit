@@ -42,7 +42,7 @@ a.ck-cup-slot:focus-visible {
 .ck-cup-slot-margin {
   font-weight: 700;
 }
-/* not played yet: the opponent alone, outlined and faded */
+/* not played yet: no result, outlined and faded */
 .ck-cup-slot-next {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
   background: rgb(0 0 0 / 0.18);

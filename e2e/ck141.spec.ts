@@ -47,11 +47,11 @@ test('sorted by a column: single teams with Opp., in that column’s order; the 
   for (const c of all) expect(c).toHaveLength(1);
   await expect(opp(page)).toBeVisible();
   await expect(page.locator('[data-team="CLE"] .ck-spots-opp')).toHaveText('@ ORL');
-  await expect(page.locator('[data-team="ORL"] .ck-spots-opp')).toHaveText('CLE');
+  await expect(page.locator('[data-team="ORL"] .ck-spots-opp')).toHaveText('vs CLE');
   const miles = (await page.locator('td.ck-spots-miles').allInnerTexts()).map((t) => (/([\d,]+) mi/.exec(t) ? Number(/([\d,]+) mi/.exec(t)![1]!.replace(',', '')) : 0));
   expect(miles).toEqual([...miles].sort((a, b) => b - a));
   await opp(page).click();
-  const names = (await page.locator('td.ck-spots-opp').allInnerTexts()).map((t) => t.replace(/^[@N] /, ''));
+  const names = (await page.locator('td.ck-spots-opp').allInnerTexts()).map((t) => t.replace(/^(@|N|vs) /, ''));
   expect(names).toEqual([...names].sort());
   await page.getByTestId('spots-sort-time').click();
   all = await cards(page);

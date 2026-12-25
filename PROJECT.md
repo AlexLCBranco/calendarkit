@@ -175,6 +175,7 @@ measurement; open it only when a question needs the backstory.
 - **v1.216.2** (2026-12-25, CK-176): **a game without a score closes up** in one team's lists (Team List, two-schedules List): `closed` in GameCard (`scoreSlots`, no score, not live) drops the empty slots and gives the row `.ck-card-closed` (team.css), which moves both `.ck-fat` in by the room a score takes; the "@" and the columns after it stay. The League List keeps its slots.
 - **v1.217.0** (2026-12-25, CK-177): **"NBA Nightly ↗" beside the date on today's Slate** (`src/private/NightlyLink.tsx`, through the gate; the address is on the public blocklist). Only while the day on show is the NBA day (`nbaToday`). `.ck-date-after` has no width while the date box is centred, so the box never moves; `placeDate` counts the link when it checks the room.
 - **v1.218.0** (2026-12-25, CK-178): hovering a fatigue mark shows day squares (`src/data/dayRow.ts`: which days, days off left out beyond nine squares; `MarkTip` in `src/data/fatigue.ts`: words, days and games of a mark, spread with `markTipProps`), drawn by the shared tooltip (`src/slate/tooltip.tsx`). A host passes `stripGamesOf` to `useTooltip` to name the opponents.
+- **v1.218.1** (2026-12-25, CK-179): the opponent alone is "vs NOP" / "@ NYK" / "N NOP" everywhere: `oppLabel` (text) and `oppMark` (the mark on its own); both teams written: `matchupText` / `atMark`, never "vs" (`tests/ck135.test.tsx` holds both halves).
 - **Waiting on Alex**: whether the League List rows look right (then they can leave "in flux").
 
 ## What the app is

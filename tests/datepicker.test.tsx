@@ -126,7 +126,7 @@ describe('Team List', () => {
     open();
     for (const c of popup().querySelectorAll<HTMLButtonElement>('[data-date]')) {
       const g = all.find((x) => x.dateEt === c.dataset.date);
-      const opp = g && (g.homeTeam.teamId === LAL ? g.awayTeam.teamTricode : `@ ${g.homeTeam.teamTricode}`);
+      const opp = g && (g.homeTeam.teamId === LAL ? `vs ${g.awayTeam.teamTricode}` : `@ ${g.homeTeam.teamTricode}`);
       expect(c.querySelector('.ck-count')!.textContent, c.dataset.date).toBe(opp ?? '–');
     }
     const game = games.find((g) => g.dateEt >= '2026-11-20')!;

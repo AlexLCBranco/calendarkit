@@ -33,7 +33,7 @@ for (const [name, search] of [
         days: days.length,
         wrongNumber: days.filter((d) => d.children[0]!.textContent !== String(Number(d.dataset.date!.slice(8))) || px(d.children[0]!) < 1.5 * px(d.children[1]!)).map((d) => d.textContent),
         notUnder: days.filter((d) => d.children[1]!.getBoundingClientRect().top < d.children[0]!.getBoundingClientRect().bottom - 1).length,
-        under: [...new Set(days.map((d) => d.children[1]!.textContent!))].filter((t) => !/^(\d+ gms?|–|(@ |N )?[A-Z]{3})$/.test(t)),
+        under: [...new Set(days.map((d) => d.children[1]!.textContent!))].filter((t) => !/^(\d+ gms?|–|(@|N|vs) [A-Z]{3})$/.test(t)),
         anyGames: days.some((d) => d.children[1]!.textContent !== '–'),
         square: days.every((d) => Math.abs(d.offsetWidth / d.offsetHeight - 1) < 0.15),
         cut: [...el.querySelectorAll<HTMLElement>('[data-date], [data-date] *, .ck-pick-key')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent),

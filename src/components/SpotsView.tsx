@@ -19,6 +19,7 @@ import { clockText } from '../data/tz';
 import { RailChips, slateGames } from '../slate/SlateCard';
 import { triBadge } from '../gate';
 import { TeamLogo, TipTime } from '../slate/parts';
+import { oppMark } from '../slate/matchupLink';
 import { TeamLink, teamListTip } from '../slate/teamLink';
 import { StreakChip } from '../slate/streakPopup';
 import type { GameLink } from '../slate/links';
@@ -214,7 +215,7 @@ function SpotLine({ data, r, first, byGame, timeZone, url }: { data: CalendarDat
       </td>
       {!byGame && (
         <td className="ck-spots-opp">
-          {(g.isNeutral || !r.home) && <><span className="ck-spots-at">{g.isNeutral ? 'N' : '@'}</span>{' '}</>}
+          <span className="ck-spots-at">{oppMark(g, r.home)}</span>{' '}
           <TeamLink teamId={r.oppId} className="ck-spots-tri">
             {r.oppTricode}
           </TeamLink>

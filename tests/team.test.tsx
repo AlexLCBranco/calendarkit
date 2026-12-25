@@ -164,7 +164,7 @@ describe('away @ home (CK-135), both logos', () => {
     expect(cells.length).toBeGreaterThan(3);
     for (const c of cells) {
       expect(c.querySelector('.ck-self')).toBeNull();
-      expect(c.querySelector('.ck-matchup')!.textContent).toMatch(/^(@ )?[A-Z]{3}$/);
+      expect(c.querySelector('.ck-matchup')!.textContent).toMatch(/^(@|vs) [A-Z]{3}$/);
     }
     fireEvent.click(cells[0]!);
     expect(el.container.querySelector('.ck-detail .ck-matchup')!.textContent!.replace(/\s+/g, ' ').trim()).toMatch(/^(BOS @ [A-Z]{3}|[A-Z]{3} @ BOS)$/);

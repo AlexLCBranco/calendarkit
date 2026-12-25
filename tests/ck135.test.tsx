@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // CK-135: every game reads "away @ home"; the word "vs" is in no view's text, tooltip or label.
-// The one exception so far (owner, 2026-12-24): where only the opponent is written, a home game is "vs NOP": Standings › Games' squares.
+// The other half (CK-179, owner 2026-12-24): where only the opponent is written, on one team's row, square or chip, a home
+// game is "vs NOP". Those marks are left out here, each after a check that it stands before one team only.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CalendarView } from '../src/components/CalendarView';
@@ -10,9 +11,18 @@ import { NOW, said, VIEWS, XL, type Initial } from './everyView';
 
 afterEach(cleanup);
 
+/** The marks before an opponent written alone: Standings' squares and race chips, the Grid, Spots, Cup squares, phone rows, the two-schedules Calendar. */
+const ALONE = '.ck-sq-at, .ck-race-at, .ck-gcell, .ck-spots-opp .ck-spots-at, .ck-cup-slot-at, .ck-side:only-child > .ck-vsat, .ck-lane-match > .ck-vsat';
+
 const withVs = (el: HTMLElement) => {
   const rest = el.cloneNode(true) as HTMLElement;
-  rest.querySelectorAll('.ck-sq-at').forEach((mark) => mark.remove());
+  for (const mark of rest.querySelectorAll(ALONE)) {
+    const cell = mark.classList.contains('ck-gcell');
+    const box = cell ? mark : mark.parentElement!;
+    if (/\bvs/.test(mark.textContent!)) expect(box.textContent!.match(/(?<![A-Z])[A-Z]{3}(?![A-Z])/g), box.outerHTML).toHaveLength(1);
+    if (cell) mark.textContent = mark.textContent!.replace(/^vs /, ''); // the cell's own hover is still read
+    else mark.remove();
+  }
   return [...new Set(said(rest).filter((s) => /\bvs\b/i.test(s)))];
 };
 

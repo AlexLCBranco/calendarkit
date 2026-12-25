@@ -1,7 +1,7 @@
 // One NBA Cup group game from one team's side, as a small square — the ONE square used wherever Cup
-// group games appear (Cup standings, the Slate's Cup rows, the simulator, Cup history). An away game has a "@" in
-// smaller muted text before the opponent's tricode, a home game the opponent alone (CK-135); a played game below it: W / L (and, where
-// asked, the margin: "W +12"), coloured by the result; a game to come: the opponent alone, muted. Tonight's game is
+// group games appear (Cup standings, the Slate's Cup rows, the simulator, Cup history). "vs" (home) or "@" (away) in
+// smaller muted text before the opponent's tricode (CK-179); a played game below it: W / L (and, where
+// asked, the margin: "W +12"), coloured by the result; a game to come: no result, muted. Tonight's game is
 // outlined. The tooltip keeps the full final score ("DEN 127 @ PHX 120 · Final"). With a URL the square is the game's
 // hoopsjunkie page (new tab); a control's square (the simulator's picks) passes none.
 
@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { finalScore, overtime, teamLabel } from '../data/model';
 import { liveDetail, type GameLive } from '../data/odds';
+import { oppMark } from './matchupLink';
 
 /** What a square shows: one game from one team's side (CupSlot in data/cup.ts has these fields). */
 export interface CupSquareGame {
@@ -52,7 +53,7 @@ export function CupSquare({ g, url, margin = false, tonight = false, tip, classN
   const body: ReactNode = (
     <>
       <span className="ck-cup-slot-opp">
-        {!g.home && <span className="ck-cup-slot-at">@</span>}
+        <span className="ck-cup-slot-at">{oppMark(undefined, g.home)}</span>
         {g.opponent}
       </span>
       {g.live && (

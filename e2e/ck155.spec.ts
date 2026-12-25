@@ -71,7 +71,7 @@ test('CK-155: a Calendar cell is the time or the score and the opponent; its hov
   );
   expect(cells.length).toBeGreaterThan(10);
   for (const c of cells) {
-    expect(c.text).toMatch(/^(\d{2,3}–\d{2,3}|\d{2}:\d{2}) ↗ (@ |N )?[A-Z]{3}$/);
+    expect(c.text).toMatch(/^(\d{2,3}–\d{2,3}|\d{2}:\d{2}) ↗ (@|N|vs) [A-Z]{3}$/);
     expect(c.fits, c.text).toBe(true);
   }
   // both kinds: played and to come

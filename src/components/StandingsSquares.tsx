@@ -50,7 +50,7 @@ function Square({ g, teamId, gameLink, timeZone, onTeam }: SquareProps) {
   const r = finalScore(g, teamId);
   const home = g.homeTeam.teamId === teamId;
   // only the opponent is written here: "vs DEN" at home, "@ DEN" away, "N DEN" on a neutral court (CK-179's rule)
-  const at = oppMark(g, home) || 'vs';
+  const at = oppMark(g, home);
   const tip = squareTip(g, teamId, timeZone);
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // ctrl / middle click: the browser's own (the game's page in a new tab)

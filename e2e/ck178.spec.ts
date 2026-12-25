@@ -9,6 +9,7 @@ const SENTENCE = /→ [A-Z][a-z]{2} \d|\((home|away)\)|last played|plays again/;
 
 async function open(page: Page, query: string) {
   await page.setViewportSize(OWNER);
+  await page.clock.setFixedTime(new Date(`${DAY}T15:00:00Z`));
   await asOf(page, DAY);
   await page.goto(`/calendar/?${query}`);
 }

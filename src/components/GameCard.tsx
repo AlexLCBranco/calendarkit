@@ -450,7 +450,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
     side && !bothTeams ? (
       <span className="ck-matchup">
         <MatchLink game={game} gameLink={gameLink} className="ck-side">
-          {oppMark(game, side.home) && <><MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{oppMark(game, side.home)}</MatchupAt> </>}{logos && <TeamLogo team={side.opponent} beside />}
+          <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{oppMark(game, side.home)}</MatchupAt> {logos && <TeamLogo team={side.opponent} beside />}
           <TeamLink teamId={side.opponent.teamId} className={`ck-team ck-opp${loss(false)}`} {...badge(side.opponent)}>
             {teamLabel(side.opponent)}
             {oppDot && <B2BDot tip={oppDot} />}

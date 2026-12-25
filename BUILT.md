@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-179 — "vs" is back where only the opponent is written (v1.218.1)
+  On one team's row, square or chip a home game reads "vs NOP" and an away game "@ NYK": the Grid and its key, the day squares in pop-ups, the Playoff race's next games, Spots, the Cup squares, the two-schedules calendar and the date picker. Where both teams are written it stays "A @ B". On both sites.
 - CK-178 — Hovering a B2B mark: day squares, not sentences (v1.218.0)
   Hovering a back-to-back mark shows the days as squares: the opponents, the days off as empty squares, the scores of the played games, the two nights marked in yellow and tonight ringed; only the travel, the stretch and the record stay in words. On both sites.
 - CK-177 — Today's Slate: a link to NBA Nightly (v1.217.0)

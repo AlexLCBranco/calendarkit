@@ -124,7 +124,7 @@ function CupStandingsView({ data, gameLink, tonight, focus }: { data: CalendarDa
 
 /**
  * The team's 4 group games in date order, between the name and W / L — the shared CupSquare
- * ("@PHX" / "HOU" over W / L; upcoming games the opponent alone, muted), each one its game page. No per-game margin
+ * ("@PHX" / "vsHOU" over W / L; upcoming games muted, without a result), each one its game page. No per-game margin
  * here (it doesn't fit beside the longest name at 1600 × 1000, e2e/cup.spec.ts); the full final score is the tooltip.
  */
 function Slots({ slots, gameLink }: { slots: readonly CupSlot[]; gameLink?: GameLink }) {

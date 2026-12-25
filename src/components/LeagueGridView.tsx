@@ -45,7 +45,7 @@ export function gridTip(data: CalendarData, g: ScheduleGame, teamId: number, f?:
   return [first, tv.length ? `TV: ${tv.join(', ')}` : '', ...markers(g).map((m) => m.long), opponentSecondNight(data, g, teamId), f?.tip].filter(Boolean).join('\n');
 }
 
-/** One team's game: the opponent alone at home (a lighter cell), "@ XXX" away. The whole cell is the game's page. */
+/** One team's game: "vs XXX" at home (a lighter cell), "@ XXX" away (CK-179). The whole cell is the game's page. */
 const GridGame = memo(function GridGame({ data, game: snapshotGame, teamId, gameLink, timeZone }: { data: CalendarData; game: ScheduleGame; teamId: number; gameLink?: GameLink; timeZone?: string }) {
   const { game, live } = useLive(snapshotGame);
   const f = leagueFatigue(data).get(game.gameId)?.get(teamId);
@@ -161,7 +161,7 @@ export function LeagueGridView({ data, start, tvOnly, size, today, timeZone, onS
 
 /** The grid's cells and their words (the key under it and the header's Key). */
 export const GRID_MARKS = [
-  ['ck-gcell-home', 'BOS', 'home game against BOS'],
+  ['ck-gcell-home', 'vs BOS', 'home game'],
   ['ck-gcell-away', '@ BOS', 'away game'],
   ['ck-gcell-away ck-gcell-n1', '@ BOS', '1st night of a back-to-back'],
   ['ck-gcell-away ck-gcell-n2', '@ BOS', '2nd night (played yesterday)'],

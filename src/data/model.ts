@@ -313,10 +313,10 @@ export function perspective(g: ScheduleGame, teamId: number): { home: boolean; t
 /** "BKN @ LAL", away team first (CK-135: never "vs"); "BKN N LAL" on a neutral court (CK-69: the slate's atMark rule). */
 export const matchupText = (g: ScheduleGame) => `${teamLabel(g.awayTeam)} ${g.isNeutral ? 'N' : '@'} ${teamLabel(g.homeTeam)}`;
 
-/** The opponent from one team's side where both teams don't fit: "BKN" at home, "@ LAL" away, "N LAL" on a neutral court. */
+/** The opponent alone, from one team's side (CK-179): "vs BKN" at home, "@ LAL" away, "N LAL" on a neutral court. Both teams written: matchupText. */
 export const oppLabel = (g: ScheduleGame, teamId: number) => {
   const p = perspective(g, teamId)!;
-  return `${g.isNeutral ? 'N ' : p.home ? '' : '@ '}${teamLabel(p.opponent)}`;
+  return `${g.isNeutral ? 'N' : p.home ? 'vs' : '@'} ${teamLabel(p.opponent)}`;
 };
 
 // ---------------------------------------------------------------- back-to-back pairs (team views)

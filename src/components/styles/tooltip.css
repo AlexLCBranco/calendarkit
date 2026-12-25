@@ -29,7 +29,7 @@
   pointer-events: auto;
 }
 /* The days under the text (tooltip.tsx DayStrip): a square per day — a game day with the opponent's logo and
-   "LAL" / "@ DEN" on purple, a rest day empty with a dashed edge, tonight ringed in yellow; the date under each */
+   "vs LAL" / "@ DEN" on purple, a rest day empty with a dashed edge, tonight ringed in yellow; the date under each */
 .ck-tip-days {
   display: flex;
   gap: 4px;

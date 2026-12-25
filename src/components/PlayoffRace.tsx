@@ -200,7 +200,7 @@ function Next({ g, teamId, race, gameLink, timeZone }: { g: ScheduleGame; teamId
   const title = `${day(g.dateEt)} · ${matchupText(g)} · ${tipoff(g, timeZone).label}${race ? ' · a race game: counts double' : ''}`;
   const body = (
     <>
-      {at && <span className="ck-race-at" {...neutralProps(g.isNeutral)}>{at}</span>}
+      <span className="ck-race-at" {...neutralProps(g.isNeutral)}>{at}</span>
       <LogoImg teamId={oppId} size={14} beside />
       <span {...triBadge(oppId)}>{opp}</span>
     </>
