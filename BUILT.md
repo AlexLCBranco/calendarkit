@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-172 — Game map: the travel said in one plain line per team (v1.216.0)
+  First thing under the map one sentence per team says how far it came, how far it flies after the game, about how long that takes and when it plays again; two teams' trips over the same stretch are one line in both colours. On both sites.
 - CK-171 — Team list: every "Rest" line looks the same (v1.215.1)
   In One team · List a rest line inside a road trip or a homestand no longer has a tinted band; only the line at the left edge runs through it. The lists of the two-schedules page follow. On the private site only.
 - CK-170 — Hover a team's name: its seven games around this one (v1.215.0)

@@ -34,20 +34,6 @@ The Cup's looks: last, because the Cup is over until next season.
 
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
-### CK-172 — Game map: the travel said in one plain line per team
-**In short:** Above the map's small print, one sentence per team answers "how far do they travel around this game", with a rough flight time.
-**Batch:** Z
-**Sites:** both
-**Why (owner, 2026-12-23, on DET @ OKC with DET playing in Atlanta the next night):** "the thing im trying to figure out with this map is like will the pistons have to travel a lot between games on this back to back ... i would assume that its a lot of travel and im kinda confused reading this map".
-**What:**
-- First thing under the map, one line per team, the team's colour only on its tag: "DET · came 1,493 mi from Boston (2 days ago) · after the game flies 755 mi to Atlanta, about 2 h, plays there tomorrow 21:00 (B2B), clock +1 h". A team staying put: "OKC · already here: at home since Dec 14". The detailed lines stay under it.
-- The flight time is a rough figure from the straight-line miles (say so once in the key: "flight times are estimates"); under 150 miles say "short trip" and give no flight time.
-- A word for the size, so no US geography is needed: under 500 mi "short", 500–1,200 "medium", over 1,200 "long", over 2,000 "coast to coast".
-- When two legs run over the same stretch (here DET's next game and OKC's last game are both Atlanta, drawn as two lines with two "755 mi" labels on top of each other): one line in both colours side by side, one label per team placed apart.
-- CK-147 already moves labels off the lines and calms the text under the map: build on it, do not redo it.
-**Tests:** unit: the sentence for a back-to-back with travel, for a team at home, for a short trip; the size word at each limit; two legs between the same two cities give labels that do not overlap. e2e: the DET @ OKC game of Dec 22 shows both sentences.
-**Estimate:** build ~40–50 min · suite ~5 min
-
 ### CK-173 — Team list: a month break that cannot be read as a day off
 **In short:** The month's name between two months is a thin label, not a full row, so two games on back-to-back days still look back to back.
 **Batch:** Z

@@ -8,7 +8,7 @@ import { cupNights, cupStageLabel } from '../data/cupSchedule';
 import type { CalendarData } from '../data/model';
 import { SPOT_EDGE_DAYS, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES } from '../data/spots';
 import { PRIVATE_SITE } from '../gate';
-import { B2BPinKey, LegendKeys, PlainPinKey, STRETCH_TEXT } from '../map/LegendKeys';
+import { B2BPinKey, FlightNote, LegendKeys, PlainPinKey, STRETCH_TEXT } from '../map/LegendKeys';
 import { CupSquare } from '../slate/CupSquare';
 import { B2BBadge, NightIcon } from '../slate/Fatigue';
 import { WEEK_MARKS } from './FatigueMark';
@@ -221,6 +221,7 @@ export function PageKey({ id, data, today }: { id: KeyId; data: CalendarData; to
           <span className="ck-pop-head">Map</span>
           <div className="ck-map-legend">
             {id === 'league-list+map' ? <LegendKeys a="away" b="home" /> : <LegendKeys a="this team" b="opponent" />}
+            <FlightNote />
             {id === 'league-list+map' && <B2BPinKey />}
             {id === 'league-list+map' && <PlainPinKey />}
           </div>

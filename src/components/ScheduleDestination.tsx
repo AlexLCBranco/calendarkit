@@ -762,7 +762,7 @@ export function ScheduleDestination(p: ScheduleProps) {
         <div className="ck-map-slot">
           <NextFrame>
             <Suspense fallback={null}>
-              <LeagueMap data={data} games={listDay?.games ?? NO_GAMES} room={{ width: size.width - listWidth - LEAGUE_MAP_GAP, height: size.height - HEAD_ROOM }} hover={mapHover} pin={mapPin} timeZone={timeZone} />
+              <LeagueMap data={data} games={listDay?.games ?? NO_GAMES} room={{ width: size.width - listWidth - LEAGUE_MAP_GAP, height: size.height - HEAD_ROOM }} hover={mapHover} pin={mapPin} timeZone={timeZone} today={today} />
             </Suspense>
           </NextFrame>
         </div>

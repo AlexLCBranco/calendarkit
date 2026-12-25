@@ -187,6 +187,10 @@
   stroke-width: calc(4px * var(--u) / var(--k));
   stroke-linecap: round;
 }
+/* two teams over the same stretch (CK-172): one line in both colours, each a line's half beside the middle */
+.ck-tv-line[data-pair] {
+  transform: translate(calc(var(--dx) * 1px * var(--u) / var(--k)), calc(var(--dy) * 1px * var(--u) / var(--k)));
+}
 .ck-tv-next {
   stroke-dasharray: calc(9px * var(--u) / var(--k)) calc(7px * var(--u) / var(--k));
   stroke-linecap: butt;
@@ -212,7 +216,7 @@
   color: color-mix(in srgb, var(--tc) 75%, #0d1016);
 }
 
-/* the panel under the map: the game, then one block per team; its colour is only the team's name and the stripe */
+/* the panel under the map: a plain line per team (heights: panelH in TravelMap.tsx), the game, then one block per team; its colour is only the team's name and the stripe */
 .ck-tv-panel {
   margin-top: 8px;
   font-size: 12.5px;
@@ -222,6 +226,12 @@
 }
 .ck-tv-idle {
   color: var(--ck-muted);
+}
+.ck-tv-say {
+  margin-bottom: 5px;
+  font-size: 13px;
+  line-height: 18px;
+  text-wrap: pretty;
 }
 .ck-tv-head {
   white-space: nowrap;
@@ -294,15 +304,12 @@
   white-space: nowrap;
   overflow: hidden;
 }
-/* under the League map: the hint and the map's own keys, then the list's underline on a line of its own */
+/* under the League map: the hint and the map's own keys, then the list's underline */
 .ck-map-legend.ck-map-legend-lines {
   flex-wrap: wrap;
   align-content: flex-start;
   line-height: 19px;
   gap: 0 12px;
-}
-.ck-map-legend-lines > .ck-map-key-list {
-  flex-basis: 100%;
 }
 .ck-map-key {
   white-space: nowrap;

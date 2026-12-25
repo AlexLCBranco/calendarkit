@@ -123,8 +123,9 @@ export const overlap = (a: Rect, b: Rect) => Math.max(0, Math.min(a.x + a.w, b.x
 
 /** What a label sticking out of the frame costs: more than anything it could cover. */
 const OUTSIDE = 1e9;
-/** Something already drawn: a dot, a piece of a line. `weight`: what covering it costs, per px² (default 1); `owner`: the ask that may sit on it. */
-export type Block = Rect & { weight?: number; owner?: string };
+/** Something already drawn: a dot, a piece of a line. `weight`: what covering it costs, per px² (default 1); `owner`: the ask (or asks) that may sit on it. */
+export type Block = Rect & { weight?: number; owner?: string | readonly string[] };
+export const owns = (b: Block, key: string) => (typeof b.owner === 'string' ? b.owner === key : !!b.owner?.includes(key));
 
 /** A place for a label: its box, which text it is (`variant`), the thin line back to its dot when it stands away from it, and what taking it costs by itself (never less than the options before it). */
 export type LabelSpot = Rect & { variant: number; leader?: Leader; cost?: number };
@@ -164,7 +165,7 @@ export function placeLabels(asks: readonly LabelAsk[], blocked: readonly Block[]
       let cost = own;
       for (const t of taken) {
         if (cost >= bestCost) break; // already no better than the best one
-        if (t.owner === a.key) continue;
+        if (t.owner && owns(t, a.key)) continue;
         cost += overlap(g, t) * (t.weight ?? 1);
         if (o.leader) for (const b of o.leader.boxes) cost += overlap(b, t) * (t.weight ?? 1);
       }

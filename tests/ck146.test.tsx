@@ -8,7 +8,7 @@ import { createValueStore } from '../src/components/valueStore';
 import { clockText } from '../src/data/tz';
 import { arcPoint } from '../src/map/draw';
 import LeagueMap, { mapGames, mapSize } from '../src/map/LeagueMap';
-import { dayLayout, focusLayout, frameOf, PANEL_H, placed, type FocusLayout } from '../src/map/TravelMap';
+import { bendOf, dayLayout, focusLayout, frameOf, placed, type FocusLayout } from '../src/map/TravelMap';
 import { gameTravel } from '../src/map/travel';
 import { natural, toPx, WHOLE, type Rect } from '../src/map/view';
 import { data } from './feed';
@@ -24,7 +24,7 @@ function covered(lay: FocusLayout, w: number): string[] {
   return [...lay.labels]
     .filter(([k, r]) => {
       const lines = lay.lines.filter((l) => `d:${l.key}` !== k);
-      return lay.points.some((p) => on(r, px(p.loc))) || lines.some((l) => Array.from({ length: 201 }, (_, i) => px(arcPoint(l.from, l.to, l.color === 'a' ? 'away' : 'home', i / 200))).some((p) => on(r, p)));
+      return lay.points.some((p) => on(r, px(p.loc))) || lines.some((l) => Array.from({ length: 201 }, (_, i) => px(arcPoint(l.from, l.to, bendOf(l), i / 200))).some((p) => on(r, p)));
     })
     .map(([k]) => k);
 }
@@ -49,7 +49,7 @@ describe('the frame as tall as the list', () => {
       expect(4 + tall + 6 + keys).toBeLessThanOrEqual(room.height);
       const f = frameOf(width, tall);
       expect(f.mid - natural(width) / 2).toBeGreaterThanOrEqual(-1);
-      expect(f.mid + natural(width) / 2).toBeLessThanOrEqual(tall - PANEL_H);
+      expect(f.mid + natural(width) / 2).toBeLessThanOrEqual(tall - f.panel);
     }
     const { width, tall, keys } = mapSize({ width: 613, height: 756 });
     expect([width, 4 + tall + 6 + keys]).toEqual([613, 756]);

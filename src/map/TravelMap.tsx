@@ -1,7 +1,7 @@
 // The maps' shared travel view (League map and Team map). A focused game — hovered or pinned — shows, for both of
 // its teams, the leg from the team's previous game to this one (solid) and from this one to its next game (dashed,
 // faded), each in the team's colour with its straight-line miles printed on it, and the view zooms to fit those places.
-// Under the map, one block per team: last / this / next game with date, time, place, miles, rest and clock change.
+// Under the map, one plain line per team (CK-172, travelLine.ts), then one block per team: last / this / next game with date, time, place, miles, rest and clock change.
 // Zoom: a CSS transform on the stage (one composited move; `--k`, the zoom, transitions with it so dots, labels and line
 // widths keep their screen size). Labels are placed once per focused game and width (view.ts), never overlapping.
 
@@ -18,11 +18,12 @@ import { MAP_H, MAP_W } from './basemap';
 import { arc, arcPoint, Basemap, pct } from './draw';
 import { placeName, type GameLocation } from './location';
 import { clockText, gameTravel, tzLabel, type GameTravel, type Leg, type TeamTravel } from './travel';
-import { around, between, boxesAlong, boxOf, fitView, leaderTo, natural, overlap, placeLabels, refitView, stageTransform, textWidth, toPx, WHOLE, type Block, type LabelAsk, type LabelSpot, type Rect, type View } from './view';
+import { around, between, boxesAlong, boxOf, fitView, leaderTo, natural, overlap, owns, placeLabels, refitView, stageTransform, textWidth, toPx, WHOLE, type Block, type LabelAsk, type LabelSpot, type Rect, type View } from './view';
 import { distanceText, useDistanceUnit, type DistanceUnit } from '../components/distance';
 import { CITY_FONT, cityDots, zoneLabels, type CityDot } from './orient';
 import { legChange, marksOf, wxShort, wxTitle, wxWords, type GameWeather } from '../data/weather';
 import { COLD_ATTRIBUTION, COLD_ATTRIBUTION_URL } from '../data/cold';
+import { travelLine } from './travelLine';
 import { liveMapWeather, useMapWeather, type MapWeather } from './weather';
 import './map.css';
 
@@ -31,8 +32,14 @@ export const placed = (l: GameLocation): l is Placed => l.kind !== 'unknown';
 /** A team's colour: 'a' the first team (League map: away; Team map: the selected team), 'b' the other. */
 export type TeamColor = 'a' | 'b';
 
-/** Under the map: the panel (always this tall: nothing moves when it fills) and the one-line legend. */
-export const PANEL_H = 150;
+/** Under the map: the panel's detailed lines, and the one-line legend. */
+const DETAIL_H = 150;
+/** CK-172: the plain lines above them: 13 px letters on 18 px lines, a team's block 5 px apart; as many lines as the longest one of a season needs at this width. */
+const SAY_LINE = 18;
+const SAY_GAP = 5;
+const SAY_LONGEST = 1120;
+/** The panel's height under a map `w` px wide (the same for every game: nothing moves when it fills). */
+export const panelH = (w: number) => DETAIL_H + 2 * (SAY_GAP + SAY_LINE * Math.min(6, Math.max(1, Math.ceil(SAY_LONGEST / Math.max(1, w - 30)))));
 export const LEGEND_H = 26;
 /** The panel's own gap to the map (map.css .ck-tv-panel). */
 const PANEL_GAP = 8;
@@ -43,14 +50,23 @@ const PANEL_GAP = 8;
  * then; `mid`: where the whole country's middle is drawn — the frame's, or higher where the panel would come over it, so
  * a dot under the pointer never moves nor goes under the panel.
  */
-export function frameOf(w: number, tall?: number): { tall: number; h: number; mid: number } {
+export function frameOf(w: number, tall?: number): { tall: number; h: number; mid: number; panel: number } {
   const nat = natural(w);
-  if (!tall) return { tall: nat, h: nat, mid: nat / 2 };
-  const h = tall - PANEL_H - PANEL_GAP;
-  return { tall, h, mid: Math.min(tall / 2, h - nat / 2) };
+  if (!tall) return { tall: nat, h: nat, mid: nat / 2, panel: panelH(w) };
+  // a short window: the whole country first, the panel gets the rest
+  const panel = Math.min(panelH(w), Math.floor(tall - nat - PANEL_GAP));
+  const h = tall - panel - PANEL_GAP;
+  return { tall, h, panel, mid: Math.min(tall / 2, h - nat / 2) };
 }
-/** The lowest frame the whole country and the panel fit in. */
-export const minTall = (w: number) => natural(w) + PANEL_H + PANEL_GAP;
+/** The lowest frame the whole country and the panel fit in; and with the panel's last lines cut off. */
+export const fullTall = (w: number) => natural(w) + panelH(w) + PANEL_GAP;
+export const minTall = (w: number) => natural(w) + DETAIL_H + PANEL_GAP;
+/** The widest map, up to `max` px, that fits `room` px of height with its panel under it. */
+export function widthFor(max: number, room: number, need = fullTall): number {
+  let w = Math.max(0, Math.floor(max));
+  while (w > 0 && need(w) > room) w--;
+  return w;
+}
 
 /** How long the map keeps a game after the pointer leaves its row (no zoom-out flicker in the gaps between rows). */
 const LINGER_MS = 140;
@@ -98,6 +114,29 @@ interface FocusLine {
   miles?: number;
   /** CK-115: the big weather change along the leg ("24° → −6°, snow"). */
   change?: string;
+  /** Which way it bends (default: its team's side). */
+  bend?: 'away' | 'home';
+  /** CK-172: the other team's leg over the same stretch: drawn as one line in both colours, this one `dx`, `dy` px beside the middle. */
+  pair?: { key: string; dx: number; dy: number };
+}
+/** Half the width of a travel line (px), and a hair: two of them side by side. */
+const BESIDE = 2.4;
+
+/** CK-172: two teams' legs over the same stretch become one line in both colours (the one the other way first: their arcs already lie on each other). */
+function pairLines(lines: FocusLine[]) {
+  const ends = (l: FocusLine) => [placeKey(l.from), placeKey(l.to)] as const;
+  for (const same of [false, true])
+    for (const a of lines) {
+      if (a.color !== 'a' || a.pair) continue;
+      const [f, t] = ends(a);
+      const b = lines.find((l) => l.color === 'b' && !l.pair && ends(l).join() === (same ? [f, t] : [t, f]).join());
+      const [dx, dy] = [a.to.x - a.from.x, a.to.y - a.from.y];
+      if (!b || (!dx && !dy)) continue; // Paris and Manchester: one marker on the map's edge, no line
+      if (same) b.bend = bendOf(a);
+      const k = BESIDE / Math.hypot(dx, dy);
+      a.pair = { key: b.key, dx: -dy * k, dy: dx * k };
+      b.pair = { key: a.key, dx: dy * k, dy: -dx * k };
+    }
 }
 export interface FocusLayout {
   view: View;
@@ -144,6 +183,7 @@ function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = 
     if (ws.length === 1 || same) p.lines[0]!.wx = ws[0];
     else for (const [line, id] of at) line.wx = wx?.get(id);
   }
+  pairLines(lines);
   const already = alreadyHereText(tv);
   if (already) {
     // one line; two on a narrow map ("WAS and BOS already here" / "since Mon, Dec 14"), where one would run off it
@@ -169,7 +209,8 @@ export function alreadyHereText(tv: GameTravel): string | undefined {
 export const milesText = (m: number | undefined, unit: DistanceUnit = 'mi') => (m === undefined ? `? ${unit}` : distanceText(m, unit));
 /** A leg's label: its miles, and the big weather change next to them (CK-115). */
 const distText = (l: FocusLine, unit: DistanceUnit) => (l.change ? `${milesText(l.miles, unit)} · ${l.change}` : milesText(l.miles, unit));
-const side = (c: TeamColor) => (c === 'a' ? 'away' : 'home');
+/** The way a line bends (draw.tsx arc). */
+export const bendOf = (l: Pick<FocusLine, 'color' | 'bend'>) => l.bend ?? (l.color === 'a' ? 'away' : 'home');
 /** Where along a line its distance label may sit (share of the way), best first. */
 const ALONG = [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74, 0.2, 0.8, 0.15, 0.85];
 /** …and how far beside it (px, either side), when nowhere on it is free. */
@@ -202,7 +243,7 @@ const badness = (labels: Map<string, LabelSpot>, blocked: readonly Block[]) => {
   all.forEach(([k, a], i) => {
     n += a.cost ?? 0;
     for (const [, b] of all.slice(i + 1)) n += overlap(a, b) * CITY_WEIGHT;
-    for (const b of blocked) if (b.owner !== k) n += overlap(a, b) * (b.weight ?? 1);
+    for (const b of blocked) if (!owns(b, k)) n += overlap(a, b) * (b.weight ?? 1);
   });
   return n;
 };
@@ -213,13 +254,13 @@ const LINE_WEIGHT = 4;
 const LINE_BOX = 6;
 const LINE_STEP = 7;
 
-/** The travel lines as small boxes under `view`, each one's own distance label allowed on it. */
+/** The travel lines as small boxes under `view`, each one's own distance label (and the one of the leg it shares its stretch with) allowed on it. */
 export function lineBlocks(lines: readonly FocusLine[], px: (p: { x: number; y: number }) => { x: number; y: number }): Block[] {
   return lines.flatMap((l) => {
     const [a, b] = [px(l.from), px(l.to)];
     const n = Math.max(2, Math.ceil((Math.hypot(b.x - a.x, b.y - a.y) * 1.06) / LINE_STEP)); // the bend makes it a little longer
-    const pts = Array.from({ length: n + 1 }, (_, i) => px(arcPoint(l.from, l.to, side(l.color), i / n)));
-    return boxesAlong(pts, LINE_BOX).map((r) => ({ ...r, weight: LINE_WEIGHT, owner: `d:${l.key}` }));
+    const pts = Array.from({ length: n + 1 }, (_, i) => px(arcPoint(l.from, l.to, bendOf(l), i / n)));
+    return boxesAlong(pts, LINE_BOX).map((r) => ({ ...r, weight: LINE_WEIGHT, owner: l.pair ? [`d:${l.key}`, `d:${l.pair.key}`] : `d:${l.key}` }));
   });
 }
 
@@ -259,11 +300,11 @@ export function focusLayout(tv: GameTravel, colorOf: (teamId: number) => TeamCol
     const dists: LabelAsk[] = [];
     for (const l of lines) {
       const tw = Math.ceil(textWidth(distText(l, unit), distFont())) + 14;
-      const on = ALONG.map((t) => px(arcPoint(l.from, l.to, side(l.color), t)));
+      const on = ALONG.map((t) => px(arcPoint(l.from, l.to, bendOf(l), t)));
       const a = px(l.from);
       const b = px(l.to);
-      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      const [nx, ny] = [-(b.y - a.y) / len, (b.x - a.x) / len];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      const [nx, ny] = len ? [-(b.y - a.y) / len, (b.x - a.x) / len] : [0, 1]; // no line (both on one edge marker): above or below
       const options = SIDEWAYS.flatMap((o) => on.map((q) => ({ x: q.x + nx * o - tw / 2, y: q.y + ny * o - DIST_H / 2, w: tw, h: DIST_H, variant: 0, cost: AWAY_COST(o) })));
       dists.push({ key: `d:${l.key}`, weight: CITY_WEIGHT, force: true, options });
     }
@@ -456,7 +497,7 @@ const LegLines = memo(function LegLines({ lines }: { lines: readonly FocusLine[]
         ))}
       </defs>
       {lines.map((l) => (
-        <path key={l.key} className={`ck-tv-line ck-tv-${l.kind} ck-tc-${l.color}`} d={arc(l.from, l.to, side(l.color))} markerEnd={`url(#ck-tv-head-${l.color})`} data-leg={l.key} data-from={l.from.arena.arena} data-to={l.to.arena.arena} data-miles={l.miles} />
+        <path key={l.key} className={`ck-tv-line ck-tv-${l.kind} ck-tc-${l.color}`} d={arc(l.from, l.to, bendOf(l))} style={l.pair && ({ '--dx': l.pair.dx.toFixed(2), '--dy': l.pair.dy.toFixed(2) } as CSSProperties)} data-pair={l.pair?.key} markerEnd={`url(#ck-tv-head-${l.color})`} data-leg={l.key} data-from={l.from.arena.arena} data-to={l.to.arena.arena} data-miles={l.miles} />
       ))}
     </svg>
   );
@@ -478,6 +519,8 @@ export interface TravelMapProps {
   /** League map: the day's dots. */
   dots?: readonly DayDot[];
   timeZone?: string;
+  /** Today: the plain lines say "tomorrow" for a game today. */
+  today?: string;
   testId: string;
   label: string;
   legend: ReactNode;
@@ -489,7 +532,7 @@ export interface TravelMapProps {
   weather?: MapWeather;
 }
 
-export function TravelMap({ data, width, tall, focus, pinned, zoom = true, first, dots, timeZone, testId, label, legend, legendH = LEGEND_H, idle, weather = liveMapWeather() }: TravelMapProps) {
+export function TravelMap({ data, width, tall, focus, pinned, zoom = true, first, dots, timeZone, today, testId, label, legend, legendH = LEGEND_H, idle, weather = liveMapWeather() }: TravelMapProps) {
   const tv = useMemo(() => (focus ? gameTravel(data, focus) : undefined), [data, focus]);
   const wx = useMapWeather(weather, data, !!focus && width > 0);
   const unit = useDistanceUnit();
@@ -615,7 +658,7 @@ export function TravelMap({ data, width, tall, focus, pinned, zoom = true, first
           </div>
         )}
       </div>
-      {(tv || !tall) && <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} idle={idle} unit={unit} wx={wx} />}
+      {(tv || !tall) && <TravelPanel tv={tv} colorOf={colorOf} first={first} pinned={pinned} timeZone={timeZone} today={today} idle={idle} unit={unit} wx={wx} height={frame.panel} />}
       <div className={`ck-map-legend${tall ? ' ck-map-legend-lines' : ''}`} data-testid="map-legend" style={{ height: legendH }}>
         {legend}
       </div>
@@ -675,17 +718,25 @@ function LegRow({ kind, t, timeZone, unit, wx }: { kind: 'prev' | 'next'; t: Tea
   );
 }
 
-function TravelPanel({ tv, colorOf, first, pinned, timeZone, idle, unit, wx }: { tv?: GameTravel; colorOf: (id: number) => TeamColor; first?: number; pinned: boolean; timeZone?: string; idle?: ReactNode; unit: DistanceUnit; wx?: ReadonlyMap<string, GameWeather> }) {
+function TravelPanel({ tv, colorOf, first, pinned, timeZone, today, idle, unit, wx, height }: { tv?: GameTravel; colorOf: (id: number) => TeamColor; first?: number; pinned: boolean; timeZone?: string; today?: string; idle?: ReactNode; unit: DistanceUnit; wx?: ReadonlyMap<string, GameWeather>; height: number }) {
   if (!tv)
     return (
-      <div className="ck-tv-panel ck-tv-idle" data-testid="map-panel" style={{ height: PANEL_H }}>
+      <div className="ck-tv-panel ck-tv-idle" data-testid="map-panel" style={{ height }}>
         {idle}
       </div>
     );
   const g = tv.game;
   const teams = first ? [...tv.teams].sort((a, b) => (a.teamId === first ? -1 : b.teamId === first ? 1 : 0)) : tv.teams;
   return (
-    <div className="ck-tv-panel" data-testid="map-panel" style={{ height: PANEL_H }}>
+    <div className="ck-tv-panel" data-testid="map-panel" style={{ height }}>
+      {teams.map((t) => (
+        <div key={t.teamId} className={`ck-tv-say ck-tc-${colorOf(t.teamId)}`} data-testid="travel-line" data-say={t.team}>
+          <b className="ck-tv-tri">
+            <TeamLink teamId={t.teamId}>{t.team}</TeamLink>
+          </b>{' '}
+          · {travelLine(tv, t, { unit, timeZone, today })}
+        </div>
+      ))}
       <div className="ck-tv-head">
         <b>
           <TeamLink teamId={g.awayTeam.teamId}>{teamLabel(g.awayTeam)}</TeamLink> @ <TeamLink teamId={g.homeTeam.teamId}>{teamLabel(g.homeTeam)}</TeamLink>

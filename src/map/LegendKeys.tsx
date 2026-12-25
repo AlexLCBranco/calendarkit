@@ -25,6 +25,13 @@ export function LegendKeys({ a, b }: { a: string; b: string }) {
   );
 }
 
+/** CK-172: the plain lines' "about 2 h" is worked out from the miles. */
+export const FlightNote = () => (
+  <span className="ck-map-note" data-testid="map-flight-note">
+    flight times are estimates
+  </span>
+);
+
 /** The league map's grey dot: neither team is on a back-to-back. */
 export const PlainPinKey = () => (
   <span className="ck-map-key" data-testid="map-key-plain">
