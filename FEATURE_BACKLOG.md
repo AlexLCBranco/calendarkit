@@ -76,3 +76,64 @@ From I-28.
 5. The public site shows the "Tonight" card without anything on its blocklist (tricodes there are already badges, not logos).
 **Tests:** unit: free cells for 5, 8, 9 and 10 games in 3 columns (1, 1, 0, 2); the "Tonight" numbers on a saved night. e2e: an 8-game Slate has the note in the ninth place and no strip; a 9-game Slate has the strip; a 10-game Slate has the note and "Tonight"; the first card's size is what it was.
 **Estimate:** build ~45 min · suite ~5 min
+
+A new batch from the owner (2026-12-25, Claude chat).
+
+### CK-185 — Streak pop-up: the scores stand beside the team names
+**In short:** In the pop-up of a streak (W10), each game reads "POR 104 @ 107 BOS" like everywhere else, instead of the score at the end of the line.
+**Batch:** AE
+**Sites:** both
+**Why (owner, 2026-12-25, in Claude chat, on Boston's 10-game streak pop-up):** "these popups should have the scores next to team names like everywhere else".
+**What:**
+1. Each row: away team, its score, "@", the home score, the home team (the app's rule since 2026-10-28), the winner's side in bold as elsewhere; then the day, then "W +3" or "L −5" and "OT" when there was one.
+2. Columns line up down the pop-up (tricodes, scores, "@").
+3. Same rows in every pop-up that lists played games this way; the gauntlet's Slate gets it with the kit.
+**Tests:** unit on the row's parts for a home win, an away win and an OT game; e2e: the pop-up's first row reads "POR 104 @ 107 BOS", columns aligned @size; public e2e the same.
+**Estimate:** build ~25 min · suite ~5 min
+
+### CK-186 — A bookmark of the site opens on today
+**In short:** A bookmark or saved link made while looking at today opens on today's games every day, not on the day it was saved.
+**Batch:** AE
+**Sites:** both
+**Why (owner, 2026-12-25, in Claude chat, on the bookmark box reading "League · Dec 25 — Hoops Calendar"):** "if someone bookmarks or saves the calendarkits landing page it should always appear as today not the day that i made the bookmark fucking hoops junkie has this fucking problem i always gotta change the bookmark to update the day".
+**Read in the code (Claude chat, 2026-12-25):** `urlOf` (`src/App.tsx`) always writes `date=` for the schedule views, so every address pins its day.
+**What:**
+1. While the day shown is today (the app's today, late games included), the address has no `date=`; an address without it opens on today, as now. Any other day keeps `date=`.
+2. The same for the team views: a month or week that holds today has no `date=`.
+3. The tab's title on today says "Today" instead of the date ("League · Today — Hoops Calendar"), so a bookmark's name does not go stale either.
+4. "Share" still writes the date it shows: a link sent to someone is about that day.
+5. A reload keeps the page, and ← → still work (`history.state`).
+
+**Not confirmed by the owner (Claude chat chose; say so in the report):** points 3 and 4.
+**Tests:** unit on `urlOf`: today has no date, another day has, a team's current month has none. e2e with the clock moved: an address saved on one day opens the next day's games the day after; Share's link keeps the date; the title on today. Public e2e: the same address rule.
+**Estimate:** build ~30 min · suite ~5 min
+
+### CK-187 — Hoops Calendar follows `main` by itself until it launches
+**In short:** Nothing changes on your site: until launch day, everything built shows up on hoops-calendar.vercel.app by itself, with no "publish" step.
+**Batch:** AF
+**Sites:** both
+**Why (owner, 2026-12-25, in Claude chat, after finding the public site still on v1.181.0 while `main` was v1.218.2):** "i wanna see the changes as they get built myself at this point both versions technically private but then eventually the public version will actually go public".
+**What:**
+1. A switch `AUTO_PUBLISH` (a GitHub Actions repository variable, on now). While on: after a push of code to `main` whose checks are green, the publish step (`scripts/publish-public.ts`) runs for that commit by itself, then its live check.
+2. While on, the push no longer makes the hoops-calendar preview of `main` (`VERCEL_DEPLOY_HOOK_HOOPS`): the production build replaces it, so a push costs the same number of deployments as today.
+3. Every safety net stays: the public build's scan (CK-124), noindex, the address given to no one. A failed scan or check publishes nothing and turns the run red.
+4. Off: everything is as before this item (preview on a push, publish only when the owner says so).
+5. `GO_PUBLIC.md` gets a launch-day step: "turn AUTO_PUBLISH off". CLAUDE.md's "Publish only when the owner says so" is rewritten to say both states.
+6. A push of only `.md` files or only data publishes nothing new, as today.
+**Tests:** unit on the deploy rules (`scripts/ignore-build.mjs` / `scripts/deploy.mjs`): with the switch on, a code push gives calendarkit + publish and no preview; off, today's answer; docs-only gives none. The workflow's own run after this item's push is the live proof: the report gives the public site's version.
+**Estimate:** build ~40 min · suite ~5 min
+
+### CK-188 — SITES.md: the list of what differs between the two sites, kept true by a check
+**In short:** Nothing changes on screen: the repo gets the list BacklogKit shows of what is only on the private site, only on the public one, or different on each, and a check fails when it goes stale.
+**Batch:** AF
+**Sites:** both
+Blocked: waits for backlogkit BL-82
+**Why (owner, 2026-12-25, in Claude chat):** "i need a very clear and easy way of seeing/controlling whats different between the calendarkit private and public versions like a full section on backlogkit". He accepted a list made from the code ("yeah fine"). Read in the repos: backlogkit BL-60 already reads a `SITES.md` per repo (rotationkit has one), and calendarkit has none, so its card shows nothing.
+**What:**
+1. `SITES.md` in rotationkit's format: `Private:` and `Public:` address lines, `## Only on the private site`, `## Only on the public site`, and BL-82's `## Different on each site`. One plain line per thing, words the owner would use, no code words.
+2. The list comes from the code: every name `src/gate.ts` hands out and every place that asks whether the build is public carries one plain line next to it; `scripts/sites.ts` writes `SITES.md` from those lines.
+3. The check (inside the full check and CI) fails when a gated thing has no line or when `SITES.md` is not what the script writes. The list is fixed, never the check.
+4. First run: every difference there is today, the stacked cells of the public team calendar (CK-169) among "Different on each site".
+5. The public build never contains `SITES.md` or the lines (they name private things): the scan (CK-124) covers it.
+**Tests:** unit: a gate name without a line fails; a changed line makes the file stale; the file parses in backlogkit's format. Public e2e / scan: none of the lines is in `dist-public/`.
+**Estimate:** build ~50 min · suite ~5 min
