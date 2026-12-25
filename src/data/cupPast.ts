@@ -5,6 +5,7 @@
 // clinchedIstWildcard, istKnockoutRank, istWildcardRank).
 
 import history from './cupHistory.json';
+import type { BracketKey } from './cupBracket';
 import { ARENAS, type Arena } from './arenas';
 import { homeArena, miles, zoneOf } from './geo';
 import { dateFormat, overtimeOf, type CalendarData } from './model';
@@ -95,6 +96,34 @@ export function pastQualified(s: Season, teamId: number) {
   const t = s.teams.find((x) => x.teamId === teamId);
   if (!t) return undefined;
   return { group: t.group.replace(' Group ', ' '), how: t.groupWinner ? 'Group winner' : 'Wild card', w: t.w, l: t.l, diff: t.diff, seed: t.seed };
+}
+
+/** A past knockout game in its place in the bracket: `a` on top, `b` under it. */
+export interface PastMatch {
+  ko: Ko;
+  a: KoSide;
+  b: KoSide;
+}
+
+/**
+ * A finished Cup's games in this season's bracket order (cupLive.ts): quarterfinal 1 is the 1 seed's, the higher seed on
+ * top; a semifinal has quarterfinal 1's winner on top; the Final has the West on top.
+ */
+export function pastBracket(s: Season): Record<BracketKey, PastMatch> {
+  const seed = (t: KoSide) => pastQualified(s, t.teamId)?.seed ?? 9;
+  const out = {} as Record<BracketKey, PastMatch>;
+  const put = (key: BracketKey, ko: Ko, top: (t: KoSide) => boolean) => {
+    out[key] = top(ko.home) ? { ko, a: ko.home, b: ko.away } : { ko, a: ko.away, b: ko.home };
+  };
+  for (const c of ['West', 'East'] as const) {
+    const qf = s.knockout.filter((k) => k.round === 'qf' && k.conference === c).sort((x, y) => Math.min(seed(x.home), seed(x.away)) - Math.min(seed(y.home), seed(y.away)));
+    qf.forEach((k, i) => put(`QF-${c}-${i === 0 ? 1 : 2}`, k, (t) => seed(t) === Math.min(seed(k.home), seed(k.away))));
+    const first = pastWinner(qf[0]!).teamId;
+    put(`SF-${c}`, s.knockout.find((k) => k.round === 'sf' && k.conference === c)!, (t) => t.teamId === first);
+  }
+  const west = pastWinner(out['SF-West'].ko).teamId;
+  put('F', s.knockout.find((k) => k.round === 'final')!, (t) => t.teamId === west);
+  return out;
 }
 
 /** "OT" / "2OT" when the game went to overtime. */

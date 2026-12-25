@@ -45,11 +45,11 @@ for (const size of [{ width: 1920, height: 900 }, { width: 1920, height: 950 }, 
       expect(await overflows(page), `${year} Groups`).toEqual([]);
       await page.getByRole('tablist', { name: 'History view' }).getByRole('tab', { name: 'Bracket' }).click();
       await expect(season).toHaveAttribute('data-view', 'bracket');
-      await expect(page.locator('.ck-hb-game')).toHaveCount(7);
+      await expect(page.getByTestId('lb-match')).toHaveCount(7);
       // items 1–9 on every game box (the data exists for every stored season)
-      for (const id of ['hb-date', 'hb-venue', 'hb-game-link']) await expect(page.getByTestId(id)).toHaveCount(7);
-      for (const id of ['hb-team', 'hb-seed', 'hb-record', 'hb-qualified']) await expect(page.locator(`.ck-hb-game [data-testid="${id}"]`)).toHaveCount(14);
-      await expect(page.locator('.ck-hb-game [data-testid="ko-prep"]')).toHaveCount(14);
+      for (const id of ['lb-when', 'lb-venue']) await expect(page.getByTestId(id)).toHaveCount(7);
+      await expect(page.locator('a.ck-lb-ghead')).toHaveCount(7);
+      for (const id of ['lb-team', 'lb-seed', 'hb-record', 'lb-group', 'ko-prep']) await expect(page.locator(`[data-testid="lb-match"] [data-testid="${id}"]`)).toHaveCount(14);
       expect(await overflows(page), `${year} Bracket`).toEqual([]);
       await page.getByRole('tablist', { name: 'History view' }).getByRole('tab', { name: 'Groups' }).click();
     }
@@ -81,7 +81,7 @@ test('the small bracket opens the full one; back / forward between them; the tab
   // and its title does too
   await page.getByTestId('hist-bracket-open').click();
   await expect(season).toHaveAttribute('data-view', 'bracket');
-  await expect(page.getByTestId('hist-champion')).toHaveAttribute('data-team', 'MIL');
+  await expect(page.getByTestId('lb-champion')).toHaveAttribute('data-team', 'MIL');
   // a reload keeps the view
   await page.reload();
   await expect(page.getByTestId('hist-season')).toHaveAttribute('data-view', 'bracket');

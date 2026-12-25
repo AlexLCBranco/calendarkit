@@ -1,4 +1,4 @@
-/* Cup › Bracket (CupLiveBracket.tsx): the real knockout bracket, full window, team colours and the trophy. */
+/* The full-page knockout bracket (CupKnockout.tsx): Cup › Bracket's, and a past Cup's, full window, team colours and the trophy. */
 
 .ck-lb-page {
   position: relative;
@@ -261,14 +261,19 @@ a.ck-lb-ghead:hover {
 .ck-lb-team {
   --ck-logo: 40px;
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  justify-content: center;
   /* CK-159: taller rows in a taller window, 48 px at least */
   min-height: clamp(48px, 6.6vh, 64px);
   padding: 3px 10px 3px 4px;
   border-radius: 7px;
   box-shadow: inset 4px 0 0 var(--ck-team);
   background: linear-gradient(90deg, color-mix(in srgb, var(--ck-team) 18%, transparent), transparent 60%);
+}
+.ck-lb-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 .ck-lb-team.ck-lb-won {
   background: linear-gradient(90deg, color-mix(in srgb, var(--ck-team) 60%, transparent), color-mix(in srgb, var(--ck-team) 12%, transparent));
@@ -282,7 +287,7 @@ a.ck-lb-ghead:hover {
   color: var(--ck-text);
 }
 .ck-lb-open {
-  justify-content: center;
+  align-items: center;
   box-shadow: none;
   border: 1px dashed var(--ck-border);
   background: none;

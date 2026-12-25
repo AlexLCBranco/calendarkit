@@ -190,7 +190,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
       return [...CUP_GROUPS, CUP_SQUARES, DIFF, ...(id === 'cup-season' ? [HOST] : [])];
     case 'cup-bracket':
     case 'cup-season-bracket':
-      return [SEED, HOST, ...(id === 'cup-bracket' ? [CUP_GROUPS[1]!, [<b>3-1 +51</b>, 'group play: won-lost, and points scored minus points allowed'] as Row] : [])];
+      return [SEED, HOST, CUP_GROUPS[1]!, [<b>3-1 +51</b>, 'group play: won-lost, and points scored minus points allowed'], ...(PRIVATE_SITE && id === 'cup-season-bracket' ? [[<b>16-8</b>, 'under a team: its season record before the game, its days of rest and its miles to get there'] as Row] : [])];
     case 'cup-simulator':
       return [...CUP_GROUPS, DIFF, [<b>H2H</b>, 'a tie settled by the games between the tied teams'], [<b>PD</b>, 'a tie settled by the points difference'], HOST];
     case 'cup-schedule':

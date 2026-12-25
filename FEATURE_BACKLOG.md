@@ -32,15 +32,6 @@ Standings tab.
 
 The Cup's looks: last, because the Cup is over until next season.
 
-### CK-164 — Cup History: the full-page bracket takes this season's design
-**In short:** A past Cup's full-page bracket looks like this season's Bracket.
-**Batch:** T
-**Sites:** private only
-Private only: Cup History is out of the public build (CK-121). Two designs exist for the same thing: this season's Bracket (team-colour glossy rows, group and record line) and History's (flat cards, the winner outlined in yellow, record, rest days and miles per team). Owner: "i like this seasons but the smaller ones have to fit a limited space so different shapes kinda make sense".
-- History's full-page bracket takes this season's design (with CK-159's fixes). What History's cards show that this season's do not (rest days and miles per team) is kept.
-- The small brackets (the Simulator's, the "Knockout rounds" strip on a year's Groups page) keep a compact shape of their own.
-- Tests: e2e: a past Cup's bracket uses the same card component as this season's.
-
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
 ### CK-165 — A game's menu: Hoop Rotations, StatsHub, NBA.com

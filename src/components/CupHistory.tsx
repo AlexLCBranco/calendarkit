@@ -5,16 +5,16 @@
 // - A season, Groups (CK-43 A): laid out exactly like Cup › Groups — the six final group tables with the shared pill
 //   and squares, the season's small knockout bracket where Groups has "Who advances" (its title or empty area opens
 //   the full bracket), and the final wild-card race.
-// - A season, Bracket (CK-43 B): the knockout bracket alone, as big as the window allows — West QF → SF → Final ← SF
-//   ← QF East, the champion large in the middle; every game with its teams, score, date, venue, how each team got
-//   there, its seed, its record going in, rest and travel, and the round's prize money.
+// - A season, Bracket (CK-43 B): the knockout bracket alone, as big as the window allows, drawn as this season's is
+//   (CupKnockout.tsx, CK-164); under each team its record going into the game, its rest days and its miles.
 // Neither season page scrolls at a full-size desktop window (e2e/cuphistory.spec.ts). Where a season's rules differed
 // from today's (from NBA.com only: RULE_NOTES), a short note fills the spare room.
 
-import { useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
 import { CUP_PRIZES, prizeLines } from '../data/cupPrize';
-import { cupName, pastGroups, pastHost, pastOt, pastPrep, pastQualified, pastRaces, pastWinner, RULE_NOTES, SEASONS, seasonOf, type Ko, type KoSide, type Season } from '../data/cupPast';
-import { dateFormat, type CalendarData } from '../data/model';
+import { BRACKET_KEYS, type BracketKey } from '../data/cupBracket';
+import { cupName, pastBracket, pastGroups, pastHost, pastOt, pastPrep, pastQualified, pastRaces, pastWinner, RULE_NOTES, SEASONS, seasonOf, type Ko, type KoSide, type PastMatch, type Season } from '../data/cupPast';
+import type { CalendarData } from '../data/model';
 import { TEAM_COLOR } from '../data/teamColors';
 import { TEAM_BY_ID, TEAMS } from '../data/teams';
 import { LogoImg } from '../gate';
@@ -24,7 +24,7 @@ import { atMark } from '../slate/matchupLink';
 import { TeamLink } from '../slate/teamLink';
 import { HostTag, VenueBadge, type Venue } from '../slate/VenueMarker';
 import { GroupCard, Logo, signed, TeamPill, WildCardPanel } from './CupGroupParts';
-import { PrizeLine } from './CupSimulator';
+import { fmtDay, KO_ROUND, KoBracket, KoCard, type KoResults, type KoTeam } from './CupKnockout';
 import { Segmented } from './Segmented';
 import { useFillWindow } from './useFillWindow';
 import './styles/cuphistory.css';
@@ -32,8 +32,6 @@ import './styles/cuphistory.css';
 export { SEASONS };
 export type Stage = 'Group' | 'QF' | 'SF' | 'Final' | 'Champion';
 export type HistView = 'groups' | 'bracket';
-
-const fmtDay = (d: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${d}T12:00:00Z`));
 
 /** How far a team got in a season. */
 export function stageOf(s: Season, teamId: number): Stage {
@@ -288,7 +286,6 @@ function PastSquares({ s, teamId }: { s: Season; teamId: number }) {
 }
 
 const koUrl = (k: Ko) => gameLinkUrl({ dateEt: k.date, homeTeam: { teamId: k.home.teamId, teamTricode: k.home.tricode }, awayTeam: { teamId: k.away.teamId, teamTricode: k.away.tricode } });
-const ROUND: Record<string, string> = { qf: 'QF', sf: 'SF', final: 'Final' };
 const games = (s: Season, round: string, conference?: string) => s.knockout.filter((k) => k.round === round && (!conference || k.conference === conference));
 
 /** The season's bracket in the Groups page's bottom-left panel: small; its title or empty area opens the full bracket. */
@@ -371,51 +368,22 @@ function MiniBracket({ data, s, onOpen }: { data: CalendarData; s: Season; onOpe
   );
 }
 
-/** The full-screen bracket: every game with everything about it, the champion large in the middle. */
+/** The full-page bracket (CK-164): this season's (CupKnockout.tsx), each team's record, rest and miles before the game under it. */
 function FullBracket({ data, s }: { data: CalendarData; s: Season }) {
-  const prize = prizeLines(s.year);
-  const source = CUP_PRIZES[s.year]?.source ?? '';
   const note = RULE_NOTES[s.year];
-  const final = games(s, 'final')[0];
-  const champ = final && pastWinner(final);
-  const champTeam = champ && TEAM_BY_ID.get(champ.teamId);
-  const col = (label: string, ks: Ko[], line: string | undefined, cls = '') => (
-    <div className={`ck-hb-col${cls}`}>
-      <span className="ck-kb-round">{label}</span>
-      <div className="ck-hb-games">
-        {ks.map((k) => (
-          <FullGame key={k.gameId} data={data} s={s} k={k} />
-        ))}
-      </div>
-      {line && <PrizeLine text={line} source={source} />}
-    </div>
-  );
+  const b = useMemo(() => pastBracket(s), [s]);
+  const results = useMemo(() => Object.fromEntries(BRACKET_KEYS.map((k) => [k, { winner: pastWinner(b[k].ko).teamId }])) as KoResults, [b]);
+  const nights = (round: string) => [...new Set(games(s, round).map((k) => k.date))].sort();
   return (
-    <div className="ck-hb-full" data-testid="hist-full-bracket">
-      <div className="ck-hb-grid">
-        {col('West · Quarterfinals', games(s, 'qf', 'West'), prize?.qf)}
-        {col('West · Semifinal', games(s, 'sf', 'West'), prize?.sf)}
-        <div className="ck-hb-col ck-hb-center">
-          <span className="ck-kb-round">Final</span>
-          {champ && (
-            <div className="ck-hb-champ" data-testid="hist-champion" data-team={champ.tricode}>
-              <span className="ck-hb-trophy" aria-hidden="true">
-                🏆
-              </span>
-              <Logo teamId={champ.teamId} size={64} />
-              <TeamLink teamId={champ.teamId} className="ck-hb-champ-name">
-                <span className="ck-kb-champ-city">{champTeam?.city ?? ''}</span>
-                {champTeam?.name ?? champ.tricode}
-              </TeamLink>
-              <span className="ck-hb-champ-what">{s.season} champion</span>
-            </div>
-          )}
-          <div className="ck-hb-games">{final && <FullGame data={data} s={s} k={final} />}</div>
-          {prize && <PrizeLine text={prize.final} source={source} />}
-        </div>
-        {col('East · Semifinal', games(s, 'sf', 'East'), prize?.sf, ' ck-hb-east')}
-        {col('East · Quarterfinals', games(s, 'qf', 'East'), prize?.qf, ' ck-hb-east')}
-      </div>
+    <div className="ck-lb-page ck-hb-full" data-testid="hist-full-bracket">
+      <KoBracket
+        results={results}
+        dates={{ QF: nights('qf'), SF: nights('sf'), F: nights('final') }}
+        prize={prizeLines(s.year)}
+        match={(k) => <PastGame data={data} s={s} id={k} m={b[k]} />}
+        champion={results.F.winner}
+        champText={`${s.year} ${cupName(s)} champions`}
+      />
       {note && (
         <p className="ck-hist-notes ck-hb-note" data-testid="hist-notes" title={`Source: ${note.source}`}>
           Rules then: {note.text}
@@ -425,67 +393,47 @@ function FullBracket({ data, s }: { data: CalendarData; s: Season }) {
   );
 }
 
-function FullGame({ data, s, k }: { data: CalendarData; s: Season; k: Ko }) {
+function PastGame({ data, s, id, m }: { data: CalendarData; s: Season; id: BracketKey; m: PastMatch }) {
+  const k = m.ko;
   const v = historyVenue(data, k);
-  const won = pastWinner(k).teamId;
-  const ot = pastOt(k);
-  const side = (t: KoSide): ReactNode => {
+  const team = (t: KoSide): KoTeam => {
     const q = pastQualified(s, t.teamId);
     const p = pastPrep(data, k, t);
-    const conf = TEAM_BY_ID.get(t.teamId)?.conference;
-    return (
-      <div className={`ck-hb-team${won === t.teamId ? ' ck-hb-won' : ' ck-hb-lost'}`} data-team={t.tricode} data-testid="hb-team">
-        <div className="ck-hb-line1">
-          {q?.seed && (
-            <span className="ck-hb-seed" data-testid="hb-seed" title={`Seed ${q.seed} in the ${conf} (that season's seeding, from the NBA)`}>
-              {q.seed}
-            </span>
-          )}
-          <Logo teamId={t.teamId} size={26} />
-          <TeamLink teamId={t.teamId} className="ck-hb-tri">
-            {t.tricode}
-          </TeamLink>
-          {v.kind === 'host' && v.teamId === t.teamId && <HostTag />}
-          <span className="ck-hb-record" data-testid="hb-record" title="Regular-season record going into the game">
+    return {
+      teamId: t.teamId,
+      seed: q?.seed ?? undefined,
+      wildCard: q?.how === 'Wild card',
+      group: q?.group,
+      line: q,
+      score: t.score,
+      foot: (
+        <div className="ck-hb-foot">
+          <span data-testid="hb-record" title="Regular-season record going into the game">
             {t.record.w}-{t.record.l}
           </span>
-          <span className="ck-hb-score">
-            {t.score}
-            {ot && won === t.teamId && <span className="ck-hb-ot" data-testid="hb-ot"> {ot}</span>}
-          </span>
+          {p && (
+            <>
+              {' · '}
+              <span data-testid="ko-prep" title={p.tip}>
+                {p.text}
+              </span>
+            </>
+          )}
         </div>
-        {q && (
-          <div className="ck-hb-sub" data-testid="hb-qualified">
-            {q.group} · {q.how} · {q.w}-{q.l} <span className="ck-hb-diff">{signed(q.diff)}</span>
-          </div>
-        )}
-        {p && (
-          <div className="ck-hb-sub ck-ko-prep" data-testid="ko-prep" title={p.tip}>
-            {p.text}
-          </div>
-        )}
-      </div>
-    );
+      ),
+    };
   };
   return (
-    <div className="ck-hb-game" data-testid={`hb-${k.round}`} data-game-id={k.gameId}>
-      <a className="ck-hb-ghead" href={koUrl(k)} target="_blank" rel="noopener noreferrer" data-testid="hb-game-link" title="Open the game's page">
-        <span className="ck-hb-gdate" data-testid="hb-date">
-          {ROUND[k.round]} · {fmtDay(k.date)}
-        </span>
-        <span>{k.status}{' '}↗</span>
-      </a>
-      <div className="ck-hb-venue" data-testid="hb-venue">
-        {v.kind === 'neutral' ? (
-          <VenueBadge venue={v} />
-        ) : (
-          <span>
-            {k.arena}, {k.city}
-          </span>
-        )}
-      </div>
-      {side(k.away)}
-      {side(k.home)}
-    </div>
+    <KoCard
+      id={id}
+      state="final"
+      teams={[team(m.a), team(m.b)]}
+      winner={pastWinner(k).teamId}
+      host={v.kind === 'host' ? v.teamId : undefined}
+      url={koUrl(k)}
+      when={`${KO_ROUND[k.round === 'qf' ? 'QF' : k.round === 'sf' ? 'SF' : 'F']} · ${fmtDay(k.date)}`}
+      status={<span className="ck-lb-final">{k.status}</span>}
+      venue={`${v.kind === 'neutral' ? 'Neutral · ' : ''}${k.arena}, ${k.city}`}
+    />
   );
 }

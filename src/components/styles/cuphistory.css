@@ -276,161 +276,49 @@
   font-size: 11px;
 }
 
-/* the full-screen bracket: fills the window below the header, never scrolls */
+/* the full-page bracket: this season's (bracket.css) in the window under the season tabs, never scrolls */
 .ck-hb-page {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  /* the frame ends above the page's bottom line */
+  padding-bottom: 6px;
 }
 .ck-hb-full {
   flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
-.ck-hb-grid {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.ck-hb-col {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  gap: 4px;
-}
-.ck-hb-games {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  gap: 10px;
-  min-height: 0;
-}
-.ck-hb-center .ck-hb-games {
-  flex: none;
-}
-.ck-hb-center {
-  justify-content: center;
-}
-.ck-hb-champ {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px;
-  margin-bottom: 8px;
-  border: 1px solid var(--ck-cup);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ck-cup) 16%, transparent);
-  --ck-logo: 64px;
-  text-align: center;
-}
-.ck-hb-trophy {
-  font-size: 30px;
-  line-height: 1;
-}
-.ck-hb-champ-name {
-  display: flex;
-  flex-direction: column;
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.15;
-}
-.ck-hb-champ-what {
-  color: var(--ck-muted);
-  font-size: 12px;
-}
-.ck-hb-game {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 10px 8px;
-  border: 1px solid var(--ck-border);
-  border-radius: 10px;
-  background: var(--ck-surface);
-  font-size: 12px;
-}
-.ck-hb-ghead {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--ck-muted);
-  font-size: 11px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.ck-hb-ghead:hover {
-  color: var(--ck-text);
-}
-.ck-hb-gdate {
-  color: var(--ck-cup);
-  font-weight: 800;
-}
-.ck-hb-venue {
-  color: var(--ck-muted);
-  font-size: 11px;
-  white-space: nowrap;
+/* under a team's name: its record going in, rest days, miles */
+.ck-hb-foot {
+  padding: 2px 0 3px 66px;
   overflow: hidden;
+  color: color-mix(in srgb, var(--ck-text) 78%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
-.ck-hb-team {
-  --ck-logo: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 4px 6px;
-  border-radius: 6px;
-}
-.ck-hb-team.ck-hb-won {
-  background: color-mix(in srgb, var(--ck-cup) 14%, transparent);
-  box-shadow: inset 3px 0 0 var(--ck-cup);
-  color: var(--ck-text);
-}
-.ck-hb-line1 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-}
-.ck-hb-seed {
-  width: 12px;
-  color: var(--ck-muted);
-  font-size: 11px;
-  text-align: right;
-}
-.ck-hb-tri {
-  font-size: 16px;
-  font-weight: 800;
-}
-.ck-hb-record {
-  color: var(--ck-muted);
-  font-size: 11px;
-  font-weight: 400;
-}
-.ck-hb-score {
-  margin-left: auto;
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-}
-.ck-hb-ot {
-  color: var(--ck-cup);
-  font-size: 11px;
-}
-.ck-hb-sub {
-  padding-left: 18px;
-  color: var(--ck-muted);
-  font-size: 11px;
-  font-weight: 400;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* narrower windows: smaller logos and scores, so a host's group record is whole; the line starts at the logo */
+@media (max-width: 1750px) {
+  .ck-hb-full .ck-lb-grid {
+    gap: 22px;
+  }
+  .ck-hb-full .ck-lb-team {
+    --ck-logo: 30px;
+    padding-right: 6px;
+  }
+  .ck-hb-full .ck-lb-row {
+    gap: 4px;
+  }
+  .ck-hb-full .ck-lb-score {
+    font-size: 23px;
+  }
+  .ck-hb-foot {
+    padding-left: 24px;
+  }
 }
 .ck-hb-note {
   margin: 0;
+  font-size: 12px;
 }
