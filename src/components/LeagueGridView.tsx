@@ -122,10 +122,10 @@ export function LeagueGridView({ data, start, tvOnly, size, today, timeZone, onS
           <span role="columnheader" className="ck-lgrid-n">Games</span>
         </div>
         {top !== undefined &&
-          GRID_TEAMS.map((t) => {
+          GRID_TEAMS.map((t, row) => {
             const games = days.map((d) => d.byTeam.get(t.id));
             return (
-              <div key={t.id} className="ck-lgrid-row" role="row" data-team={t.tricode}>
+              <div key={t.id} className={`ck-lgrid-row${row % 2 ? ' ck-lgrid-alt' : ''}`} role="row" data-team={t.tricode}>
                 <span role="rowheader" className="ck-lgrid-team">
                   <TeamLogo team={{ teamId: t.id, teamTricode: t.tricode } as ScheduleGame['homeTeam']} beside />
                   <TeamLink teamId={t.id} className="ck-lgrid-tri" {...triBadge(t.id)}>

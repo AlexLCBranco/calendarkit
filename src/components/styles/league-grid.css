@@ -22,8 +22,13 @@
   font-size: 12px;
   color: var(--ck-muted);
 }
+/* CK-180: every second team's row is a band a shade lighter, to follow a row across; the row under the pointer stays
+   clearly stronger. Under the rows' cells: a game keeps its own colour. */
+.ck-lgrid-alt {
+  background: #191d25;
+}
 .ck-lgrid-row:not(.ck-lgrid-head):hover {
-  background: var(--ck-surface-2);
+  background: #2a303c;
 }
 .ck-lgrid-day {
   display: flex;
@@ -62,8 +67,6 @@
 .ck-lgrid-cell {
   display: flex;
   min-width: 0;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--ck-surface) 55%, transparent);
 }
 .ck-gcell {
   flex: 1;
@@ -122,6 +125,10 @@ span.ck-gcell:focus-visible {
   font-size: 12px;
   line-height: 17px;
 }
-.ck-capturing .ck-lgrid-row:hover {
+/* a picture has the bands, not the row under the pointer */
+.ck-capturing .ck-lgrid-row:not(.ck-lgrid-head):hover {
   background: none;
+}
+.ck-capturing .ck-lgrid-row.ck-lgrid-alt:not(.ck-lgrid-head):hover {
+  background: #191d25;
 }

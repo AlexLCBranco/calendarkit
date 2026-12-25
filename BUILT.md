@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-180 — Grid: every second row a shade lighter (v1.219.0)
+  In All teams › Grid every second team's row has a slightly lighter band from the logo to the Games number, through the days off too; the row under the pointer is clearly stronger. The copied picture has the bands. On both sites.
 - Cup groups: the squares fit beside "Oklahoma City Thunder" again on a 1600-pixel window (v1.218.2)
   With the "vs" in the squares that row was full to the edge; the group cards have a little less empty edge at that size. On both sites.
 - CK-179 — "vs" is back where only the opponent is written (v1.218.1)

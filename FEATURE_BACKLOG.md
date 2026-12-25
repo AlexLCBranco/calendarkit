@@ -36,16 +36,6 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
-### CK-180 — Grid: every second row a shade lighter
-**In short:** In the All teams Grid every second team's row has a slightly lighter band, as in Excel, so a row in the middle can be followed across.
-**Batch:** AC
-**Sites:** both
-**Why (owner, 2026-12-24, on the Grid):** "u know on excel when they have slightly different colors on even and uneven rows so i get to follow rows better i think we should have something similar here cause middleish teams get lost in the shuffle on grid view".
-**Read in the code (Claude chat):** `LeagueGridView.tsx` and `styles/league-grid.css`: 30 rows of one colour, 2 px apart; only the row under the pointer is lit.
-**What:** Every second row (the 2nd, the 4th, the 6th and so on, by position) has a band a shade lighter than the page, from the logo to the "Games" number, behind the empty cells too. Game cells keep their own colours (plain, first night, second night, TV); the band is only what shows between and behind them. The row under the pointer stays clearly stronger than the band. The copied picture has the bands too.
-**Tests:** e2e: rows 1 and 3 have the same background, row 2 another; a second-night cell has the same yellow on an odd and an even row; the hovered row differs from both.
-**Estimate:** build ~15 min · suite ~5 min
-
 ### CK-181 — Grid: drag sideways to move the days one at a time
 **In short:** Press anywhere on the Grid and drag left or right: the days slide one column at a time, so you can pull yesterday back in or look a few days ahead.
 **Batch:** AC

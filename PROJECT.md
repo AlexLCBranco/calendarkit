@@ -211,7 +211,7 @@ measurement; open it only when a question needs the backstory.
   **League Calendar**: one week (CK-153): a game is one line, AWAY @ HOME together, then the score or TV (`WEEK_LINE` in dayflow.ts,
   one scale from the cell's width and the season's busiest day); tiredness on the tricode (`FatigueMark essentials`), no chips.
   **League Grid** (CK-154, `layout=grid`, `LeagueGridView.tsx`, `styles/league-grid.css`): teams by days on the Calendar's seven days, All teams
-  only, from `WEEK_MIN_WIDTH`; the 30 rows share the window's height, a whole cell is the game's link; no marquee (a game is there twice). **Slate**: a day of games as cards with a note box per game.
+  only, from `WEEK_MIN_WIDTH`; the 30 rows share the window's height, a whole cell is the game's link; every second row is a band (CK-180, `.ck-lgrid-alt`), seen through the empty cells; no marquee (a game is there twice). **Slate**: a day of games as cards with a note box per game.
   **Team List**: one calendar month, records / streaks / scores, a line per stretch of days off, the travel map (1920); no day strip
   (date picker, ‹ › game, Today, load more). Rows (CK-148, `.ck-card-trow` in `styles/team.css`): the rail with date over time, then one
   grid of fixed columns, filled or not: game number, run chip ("Home 4/7"), tags, matchup, tags, series + ↗, Cup / TV, record, streak.
