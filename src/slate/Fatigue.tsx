@@ -62,7 +62,7 @@ function label(team: string, f: TeamFatigue): string {
  * time order, and the leg dot stays on its B. `focusable`: a tab stop for the tooltip (Team List; in the league views
  * the tricode's mark already is one).
  */
-export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip = false }: { f?: TeamFatigue; team: string; badge?: 'left' | 'right'; focusable?: boolean; shortChip?: boolean }) {
+export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip = false, tips = true }: { /** false: no floating tooltip (inside another pop-up, which it would close); the browser's own instead */ tips?: boolean; f?: TeamFatigue; team: string; badge?: 'left' | 'right'; focusable?: boolean; shortChip?: boolean }) {
   // `shortChip` — full size, but the chip shows the stretch only ("7in11") and its
   // track is narrower (the Slate's tight cards); tonight's place stays in the tooltip
   const pair = f?.pairs[0];
@@ -79,9 +79,7 @@ export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip 
       data-night={night}
       data-tif={f.tif?.position}
       data-stretch={m && `${mergedLabel(m)}/${m.position}`}
-      data-tip={f.tip}
-      data-tip-days={f.days}
-      data-tip-games={m?.ids.join(' ')}
+      {...(tips ? { 'data-tip': f.tip, 'data-tip-days': f.days, 'data-tip-games': m?.ids.join(' ') } : { title: f.tip })}
       aria-label={label(team, f)}
       role="img"
       tabIndex={focusable ? 0 : undefined}
@@ -94,7 +92,7 @@ export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip 
         </>
       )}
       {m && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, m.position)}`}>{shortChip ? mergedLabel(m) : mergedChip(m)}</span>}
-      {f.rest && <RestChip rest={f.rest} slot={!pair ? 'b' : !m ? 'c' : 'tick'} />}
+      {f.rest && <RestChip rest={f.rest} slot={!pair ? 'b' : !m ? 'c' : 'tick'} tips={tips} />}
     </span>
   );
 }
@@ -105,12 +103,12 @@ export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip 
  * the one after it is 3+ days, which then shows — and has both lines in its tooltip. 2 days: the quiet tier
  * (`data-tier="short"`). Its own data-tip (the floating tooltip takes the nearest one).
  */
-export function RestChip({ rest, slot }: { rest: RestFlag; slot: 'b' | 'c' | 'tick' }) {
+export function RestChip({ rest, slot, tips = true }: { rest: RestFlag; slot: 'b' | 'c' | 'tick'; tips?: boolean }) {
   const { side, gap } = shownGap(rest);
   const days = gap.days;
   const tier = restTier(days);
   return (
-    <span className={`ck-fx-rest ck-fx-rest-${side} ck-fx-rest-${slot}${tier === 'short' ? ' ck-fx-rest-short' : ''}`} data-break={side} data-tier={tier} data-break-both={rest.after && rest.before ? '' : undefined} data-days={days} data-tip={restLines(rest).join('\n')}>
+    <span className={`ck-fx-rest ck-fx-rest-${side} ck-fx-rest-${slot}${tier === 'short' ? ' ck-fx-rest-short' : ''}`} data-break={side} data-tier={tier} data-break-both={rest.after && rest.before ? '' : undefined} data-days={days} data-tip={tips ? restLines(rest).join('\n') : undefined}>
       {days}d
     </span>
   );

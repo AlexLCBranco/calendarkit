@@ -21,6 +21,7 @@ import type { SlateCold } from '../slate/weather';
 import { useSeriesPopup } from '../slate/series';
 import { useGameLinksPopup } from '../slate/gameLinks';
 import { useStreakPopup } from '../slate/streakPopup';
+import { useTeamAroundPopup } from '../slate/teamAround';
 import { stripGamesOf } from '../slate/stripGames';
 import { TeamLinkContext, teamLinkTarget, type TeamLinks } from '../slate/teamLink';
 import { CupLinkContext, cupLinkTarget, useCupPopup, type CupLinks } from '../slate/cupLink';
@@ -170,6 +171,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const tooltip = useTooltip(stripGames, useMemo(() => tripMap?.(data), [data]));
   // A square of the season-series popup is its game's hoopsjunkie page
   const streakPop = useStreakPopup(data, { gameLink });
+  // A Slate card's team name or logo: the team's games around that one (CK-170)
+  const aroundPop = useTeamAroundPopup(data, { gameLink, timeZone });
   const seasonHrefRef = useRef(seasonHref);
   seasonHrefRef.current = seasonHref;
   const viewSeriesRef = useRef<(year: number, key: string) => void>(undefined);
@@ -284,6 +287,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   }));
   /** A team link's plain click (or the scope picker's team, in its own mode): that team's Team view here, on the date being looked at. */
   const openTeam = (teamId: number, view?: TeamLayout, fromRecord = false) => {
+    aroundPop.close();
     const date = lookingAt();
     const layout = view ?? TEAM_LINK_LAYOUT;
     const s = stateRef.current;
@@ -694,12 +698,12 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
           if (apiOf().selKind) onMarquee(e);
         }}
         style={{ maxWidth: outerSize.width, height: fill ? size.height : undefined, minHeight: fill || compact ? undefined : size.height + stretch }}
-        onMouseOver={(e) => (tooltip.handlers.onMouseOver(e), series.handlers.onMouseOver(e), streakPop.handlers.onMouseOver(e), gameLinksPop.handlers.onMouseOver(e), cupPop.handlers.onMouseOver(e))}
-        onFocus={(e) => (tooltip.handlers.onFocus(e), series.handlers.onFocus(e), streakPop.handlers.onFocus(e), gameLinksPop.handlers.onFocus(e), cupPop.handlers.onFocus(e))}
-        onMouseLeave={() => (tooltip.handlers.onMouseLeave(), series.handlers.onMouseLeave(), streakPop.handlers.onMouseLeave(), gameLinksPop.handlers.onMouseLeave(), cupPop.handlers.onMouseLeave())}
+        onMouseOver={(e) => (tooltip.handlers.onMouseOver(e), series.handlers.onMouseOver(e), streakPop.handlers.onMouseOver(e), aroundPop.handlers.onMouseOver(e), gameLinksPop.handlers.onMouseOver(e), cupPop.handlers.onMouseOver(e))}
+        onFocus={(e) => (tooltip.handlers.onFocus(e), series.handlers.onFocus(e), streakPop.handlers.onFocus(e), aroundPop.handlers.onFocus(e), gameLinksPop.handlers.onFocus(e), cupPop.handlers.onFocus(e))}
+        onMouseLeave={() => (tooltip.handlers.onMouseLeave(), series.handlers.onMouseLeave(), streakPop.handlers.onMouseLeave(), aroundPop.handlers.onMouseLeave(), gameLinksPop.handlers.onMouseLeave(), cupPop.handlers.onMouseLeave())}
         onBlur={tooltip.handlers.onBlur}
         // CK-88: a click pins the clicked thing's pop-up (each hook acts only on its own elements)
-        onClick={(e) => (tooltip.handlers.onClick(e), series.handlers.onClick(e), streakPop.handlers.onClick(e), gameLinksPop.handlers.onClick(e), cupPop.handlers.onClick(e))}
+        onClick={(e) => (tooltip.handlers.onClick(e), series.handlers.onClick(e), streakPop.handlers.onClick(e), aroundPop.handlers.onClick(e), gameLinksPop.handlers.onClick(e), cupPop.handlers.onClick(e))}
         onScrollCapture={onScrollCapture}
       >
         {/* The pinned header (CK-48; the same on every page, never changing height): ← →, the app's name, the main
@@ -755,6 +759,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         {tooltip.node}
         {series.node}
         {streakPop.node}
+        {aroundPop.node}
         {gameLinksPop.node}
         {cupPop.node}
         {/* CK-106: the page's one note pop-up (the note marks' hover, pinned to edit) */}

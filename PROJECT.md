@@ -237,6 +237,9 @@ measurement; open it only when a question needs the backstory.
   `useTooltip`'s second argument draws it (`TipUnder`; `src/map/tripMap.tsx` reads `data-run` and `data-tip-games`), `src/map/RunMap.tsx`, a file
   of its own loaded with the first such pop-up, reuses the stretch map's route and label placer (`RouteLook`). The pop-up opens first with
   the map's 190 px kept free; where neither side of the tag has room the map gets lower, under 90 px it is left out.
+- **A team's games around one** (CK-170, private only): a Slate card's team name or logo (`data-team-around="<team>|<game>"`) opens up to seven games in a row
+  on hover (`src/slate/teamAround.tsx`, `gamesAround` in `src/data/teamAround.ts`, on `useHoverPopup`: over the away row, under the home row). Its chips
+  carry no `data-tip` (`Fatigue tips={false}`): a tooltip of their own would close the pop-up. The kit exports `useTeamAroundPopup` for the gauntlet (GT-110).
 - **Calendar side arrows**: League and Team Calendar, large borderless chevrons sized to the page margin beside the grid, the bar's ‹ › step; never in a
   copy. **Tab title**: "BOS schedule · Nov 2026 — calendarkit", set on every navigation and back / forward.
 - **Maps** (desktop, beside the League List / Team List; never in a copy): one dot per game; nothing focused: "AWAY @

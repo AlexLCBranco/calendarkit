@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-170 — Hover a team's name: its seven games around this one (v1.215.0)
+  On a Slate card, a team's name or logo shows its seven games in one row on hover: three before, this one framed, three after, each with its date, opponent, score or start time and tired-legs chips; a click on a game opens its page. On the private site only.
 - CK-169 — Team calendar on the public site: the two teams stacked (v1.214.0)
   In a team's month, 1 week, 2 weeks and stretch the away team is on one line and the home team under it, the "@" alone in front, so names and scores line up; chips that do not fit wait behind a small "+1". On the public site only, once it is published.
 - CK-168 — A road trip's pop-up shows its route on a small map (v1.213.0)

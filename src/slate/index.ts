@@ -50,6 +50,8 @@ export { cupFocusOf, type CupFocus } from '../data/cupPopup';
 // The streak popup and the series popup, for a host that wants them on its cards
 export { useStreakPopup } from './streakPopup';
 export { useSeriesPopup } from './series';
+// A team's seven games around this one, on its name or logo (CK-170; private only), for a host that wants it on its cards
+export { useTeamAroundPopup } from './teamAround';
 // A card's game button (SlateDay gameMenu) and its pop-up: that game on Hoop Rotations (once over) and NBA.com (CK-165; private only)
 export { gameLinks } from '../gate';
 export { injuryUrl, useGameLinksPopup } from './gameLinks';

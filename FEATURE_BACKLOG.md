@@ -34,18 +34,6 @@ The Cup's looks: last, because the Cup is over until next season.
 
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
-### CK-170 — Hover a team's name: its seven games around this one
-**In short:** Hovering a team's name on a game shows a strip of that team's seven games, this game in the middle.
-**Batch:** Y
-**Why (owner, 2026-12-22, on the gauntlet's game bar):** "hovering over something here should get me the schedule of the team in like a week setting of today being the middle game im not sure which thing should have that power of it deserves a new thing for that what u think". Claude chat's answer, which he said "ok" to: no new widget, the team's name gets it.
-**What:**
-- On the Slate's cards (here and, through the package, on the whiteboard and the game bar): hovering a team's name or logo opens a pop-up with seven games of that team in one row: the three before this game, this game in the middle with a frame, the three after. At the start or end of the season, fewer.
-- Each game: date, "vs" or "@" and the opponent's logo and tricode, the score with W or L in the usual colours for a played game or the start time for a coming one, and the team's fatigue chips for that game (B2B, 3in4 and so on, as on the cards). Rest days between games show as the thin gaps the streak pop-up uses.
-- A click on a game in the strip opens what a game's click opens everywhere else. The click on the name itself still opens the team's calendar. If the name already has a pop-up, the strip is that pop-up's first line.
-- No new download: it reads the schedule the page already has.
-**Tests:** unit: the seven games for a mid-season game, for game 2 of the season and for the last game. e2e: hover the name on a Slate card, seven games, the middle one framed; the pop-up stays inside the window.
-**Estimate:** build ~30–45 min · suite ~5 min
-
 ### CK-171 — Team list: every "Rest" line looks the same
 **In short:** All rest lines in a team's list have one look, inside a road trip or a homestand too.
 **Batch:** Y

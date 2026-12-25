@@ -35,6 +35,7 @@ import { TeamLink, teamListTip } from './teamLink';
 import { CupLabel } from './cupLink';
 import { BigDayLabel, BigDayMark } from './bigDay';
 import { StreakChip } from './streakPopup';
+import { teamAroundProps } from './teamAround';
 import { slateHeaderLabel } from './header';
 import { isCold } from '../data/cold';
 import { ColdMark, GameMenuButton } from './gameLinks';
@@ -369,6 +370,8 @@ function TeamRow({ menu, cold, cup, team, gameId, f, line, score, url, odds, pro
   const rec = line?.record;
   const streak = line?.streak;
   const tip = line && seasonTip(line) ? `${teamLabel(team)}: ${seasonTip(line)}` : undefined;
+  // the team's games around this one, on hover (CK-170)
+  const around = teamAroundProps(team.teamId, gameId);
   const loss = score && !score.win && !score.live ? ' ck-loss' : '';
   const out = cup?.game.isCupGroupGame && cup.fates?.fate.get(team.teamId) === 'out' ? ' ck-cup-out-row' : '';
   return (
@@ -376,10 +379,10 @@ function TeamRow({ menu, cold, cup, team, gameId, f, line, score, url, odds, pro
       <span className="ck-slate-at" aria-hidden={!home && !menu && !isCold(cold)} {...(home ? { ...atProps, ...neutralProps(neutral) } : {})}>
         {home ? atMark({ isNeutral: neutral }) : menu ? <GameMenuButton gameId={gameId} label={menu} cold={cold} /> : <ColdMark cold={cold} />}
       </span>
-      <TeamLogo team={team} />
+      <TeamLogo team={team} attrs={around} />
       {/* The name and, right after it, the final score (the game's page) */}
       <span className="ck-slate-namecell">
-        <TeamLink teamId={team.teamId} className="ck-slate-name" data-tricode={teamLabel(team)}>
+        <TeamLink teamId={team.teamId} className="ck-slate-name" data-tricode={teamLabel(team)} {...around}>
           {t?.name ?? teamLabel(team)}
         </TeamLink>
         <ScoreLink url={score ? url : undefined} className={`ck-slate-score${score?.win ? ' ck-score-win' : ''}${score?.live ? ' ck-score-live' : ''}`}>
