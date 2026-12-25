@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch Y: CK-170, CK-171
+Built: CK-170 (v1.215.0), CK-171 (v1.215.1). Private site only, as neither spec named the public one.
+CK-170: hovering a team's name or logo on a Slate card shows its seven games in one row: three before, this one framed, three after, each with date, opponent, score (W or L) or start time, and the B2B / 3in4 / rest chips. A click on a game opens its page; a click on the name still opens the team's calendar.
+CK-171: in a team's list a rest line inside a road trip or homestand has no tinted band any more; only the line at the left edge runs through it.
+Choices made without asking: rest days are thin dashed slivers, one per day (the spec pointed to the streak pop-up's gaps, but that pop-up has none); the strip opens above the away team and below the home team, so it does not hide the other team; the opponent is "vs BKN" at home, "@ PHI" away; the two-schedules page's rest lines are plain too.
+Checks: the full check (37 min) did not pass: two unit tests, two hover tests and two speed tests failed, all on time limits or waiting. The unit tests passed twice when repeated. The others, old and new version in turns: the speed tests passed on both; the map hover test failed 2 of 6 times on both; the tooltip closed in 87 ms (88 before), over its 100 ms limit 2 times in 36 on both. So this batch is not slower. No limit was changed. On GitHub everything passed, the speed check too.
+Seen, not touched: Windows' CrossDeviceService (Phone Link) has used far more processor time than any other program on this PC; it may be what slows these tests.
+For the gauntlet (GT-110): the kit now has useTeamAroundPopup; the whiteboard shows the strip once GT-110 uses it.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches Z and AA to AD.
+To judge by eye: the thin slivers, and whether the strip opening on every name you pass is too much.
+
 ## 2026-12-25 — Batch X: CK-169
 Built: CK-169 (v1.214.0), for the public site only. The private site looks the same.
 CK-169: in a team's month, 1 week, 2 weeks and stretch the away team is on one line and the home team under it. The "@" (or "N") is alone in front, names start at one place, scores end at one place, and each team's streak and chips are on its own line. The names are as big as before.
