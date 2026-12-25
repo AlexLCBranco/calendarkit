@@ -287,6 +287,8 @@ measurement; open it only when a question needs the backstory.
   CK-121: logos go through the gate (`LogoImg`, `triBadge`: tricode badges in `src/public/`); `api/odds.ts` answers 404 without the key.
   CK-122: a game's link and its hover words go through the gate (`appGameLink`, `GAME_LINK_TIP`…: hoopsjunkie / a Google search).
   CK-123: the bottom line (`SiteFooter`, `PAGE_FOOT`) and its settings are in `src/public/`. CK-131: the B2B badge differs per site (`B2BBadge`).
+  CK-169: the team calendar's cell stacks the teams (`StackedTeams`, `src/public/StackedTeams.tsx`, none in the private gate): "@" slot, badge,
+  score, then the streak and chips; what does not fit goes behind a "+1" (`chipsThatFit`). The text's size is still measured on the four-line card (`month.probe`).
   CK-124: every public build scans its files (`scripts/scan-public.ts`, `scripts/public-blocklist.ts`) and fails on a hit.
 - **Full check** (before a push, once per batch): `npm run full-check` (`scripts/check-all.ts`, parts and limits in
   `scripts/check-parts.ts`; CK-175).

@@ -6,4 +6,4 @@
 // A small private piece inside shared code may also sit behind `PRIVATE_SITE && …`: the public build folds the constant
 // and drops the piece from its files (e2e/public/ reads every built file for it).
 
-export { PRIVATE_SITE, SITE_NAME, PrivateMark, RightClick, SeasonMenu, SiteFooter, PAGE_FOOT, AddToCalendar, openGameHandler, gameLinks, LogoImg, triBadge, appGameLink, GAME_LINK_TIP, MATCHUP_TIP, SCORE_TIP } from './private';
+export { PRIVATE_SITE, SITE_NAME, PrivateMark, RightClick, SeasonMenu, SiteFooter, PAGE_FOOT, AddToCalendar, openGameHandler, gameLinks, LogoImg, triBadge, StackedTeams, appGameLink, GAME_LINK_TIP, MATCHUP_TIP, SCORE_TIP } from './private';

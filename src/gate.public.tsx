@@ -6,6 +6,7 @@ import * as badge from './public/TeamBadge';
 import * as link from './public/gameLink';
 import * as addCal from './public/AddToCalendar';
 import * as foot from './public/SiteFooter';
+import * as stacked from './public/StackedTeams';
 
 export const PRIVATE_SITE: typeof Gate.PRIVATE_SITE = false;
 /** Working name (GO_PUBLIC.md). */
@@ -26,6 +27,8 @@ export const gameLinks: typeof Gate.gameLinks = () => [];
 /** Tricode badges on the team's color instead of the logos (CK-121). */
 export const LogoImg: typeof Gate.LogoImg = badge.LogoImg;
 export const triBadge: typeof Gate.triBadge = badge.triBadge;
+/** The team calendar's cell: the two teams stacked, the "@" in its own column (CK-169). */
+export const StackedTeams: typeof Gate.StackedTeams = stacked.StackedTeams;
 /** A game's link is a Google search for it (CK-122). */
 export const appGameLink: typeof Gate.appGameLink = link.appGameLink;
 export const GAME_LINK_TIP: typeof Gate.GAME_LINK_TIP = link.GAME_LINK_TIP;

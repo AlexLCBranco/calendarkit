@@ -71,7 +71,7 @@ export function probeCard(data: CalendarData, month?: { teamId: number; fatigue:
     // series chip, so "Cup Final" beside "G4/4" is wider than any real cell and made every month's text smaller (CK-149)
     const own = data.games.flatMap((x) => [x.homeTeam, x.awayTeam]).find((t) => t.teamId === month.teamId) ?? widest;
     const mGame: ScheduleGame = { ...game, gameType: 'regular', isCupKnockout: true, isCupGroupGame: false, gameSubLabel: 'Quarterfinal', homeTeam: { ...own, score: 188 }, awayTeam: { ...widest, score: 186 } };
-    return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', bothTeams: true, logos: true, scores: true, tvPill: true, size: 'compact', series, month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 } } };
+    return { game: mGame, teamId: own.teamId, b2b: [{ pair, night: 1 }], tif, opp, now: 0, timeZone: 'UTC', bothTeams: true, logos: true, scores: true, tvPill: true, size: 'compact', series, month: { fatigue: month.fatigue, streak: { kind: 'W', n: 10 }, probe: true } };
   }
   return { game, teamId: widest.teamId, b2b: [{ pair, night: 1 }], tif, lines, opp, oppShort: true, now: 0, timeZone: 'UTC', bothTeams: true, logos: true, scores: true, tvPill: true, size: 'compact', series };
 }

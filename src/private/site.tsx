@@ -37,6 +37,18 @@ export const SiteFooter = ({ children, facts }: { /** the version */ children: R
 );
 /** "Add to my calendar" in a game's menu is public only (CK-130). */
 export const AddToCalendar = (_: { game: ScheduleGame; menuItem?: boolean }): ReactNode => null;
+/** One team of a stacked calendar cell: its "@" slot, tricode, score, and its streak and chips (`text` and `tip`: what the "+1" says for a chip left out). */
+export interface StackedLine {
+  mark?: ReactNode;
+  name: ReactNode;
+  score?: ReactNode;
+  chips: { text: string; tip?: string; node: ReactNode }[];
+  team: string;
+  testId: string;
+  tip?: string;
+}
+/** The team calendar's cell with the two teams stacked is public only (CK-169): none here, the cell keeps its own lines. */
+export const StackedTeams: ((p: { lines: readonly StackedLine[]; /** the game's link around the teams and scores */ link: (children: ReactNode, className: string) => ReactNode }) => ReactNode) | undefined = undefined;
 /** What the bottom line takes from the window's height (px) beyond the page's own bottom margin. */
 export const PAGE_FOOT: number = 0;
 

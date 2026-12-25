@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-169 — Team calendar on the public site: the two teams stacked (v1.214.0)
+  In a team's month, 1 week, 2 weeks and stretch the away team is on one line and the home team under it, the "@" alone in front, so names and scores line up; chips that do not fit wait behind a small "+1". On the public site only, once it is published.
 - CK-168 — A road trip's pop-up shows its route on a small map (v1.213.0)
   Under the day squares of a Road trip tag's pop-up the trip is drawn on a small map, with the miles (or km) of each leg and a yellow ring on the game you opened it from. On the private site only.
 - CK-167 — Right-click works everywhere (v1.212.0)

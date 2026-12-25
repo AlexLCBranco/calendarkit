@@ -153,3 +153,78 @@
 .ck-root .ck-fx-full.ck-fx-mirror > .ck-fx-rest-b {
   justify-self: end;
 }
+/* The team calendar's cell (CK-169, StackedTeams.tsx): two rows, the same columns on both; the badges are equally wide and
+   their names start at one x, the scores end at one. The names keep the size they had on one line. */
+.ck-two {
+  --ck-two-row: 22px;
+  display: flex;
+  align-self: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+.ck-root .ck-two-teams {
+  display: grid;
+  grid-template-columns: 1.1em auto;
+  grid-auto-rows: var(--ck-two-row);
+  align-items: center;
+  column-gap: 5px;
+}
+.ck-root .ck-two-teams.ck-two-scores {
+  grid-template-columns: 1.1em auto auto;
+}
+.ck-two-at {
+  text-align: center;
+}
+.ck-root .ck-two .ck-team {
+  text-align: left;
+}
+.ck-two-score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ck-two-side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-auto-rows: var(--ck-two-row);
+}
+.ck-two-chips {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-x: clip;
+  white-space: nowrap;
+}
+.ck-two-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+.ck-two-chip + .ck-two-chip {
+  padding-left: 4px;
+}
+/* left out: kept for measuring, never seen or reached */
+.ck-two-chip[data-out] {
+  position: absolute;
+  left: 0;
+  visibility: hidden;
+}
+.ck-two .ck-streak.ck-cstreak {
+  font-size: 11px;
+  font-weight: 700;
+}
+.ck-two-rec {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.ck-two-more {
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 1px solid var(--ck-border);
+  color: var(--ck-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
