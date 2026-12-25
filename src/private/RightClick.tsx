@@ -3,17 +3,19 @@
 // right-click, a finger's long press and a field being typed in keep the browser's menu. Never two menus: a press outside
 // closes the open one first.
 
-import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { RightClickProps } from '../components/rightClickHost';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { RightClickProps } from '../slate/rightClickHost';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';
-import { earlyPart } from '../lazyPart';
 import { thingAt, type Known, type Thing } from './rightClickThing';
 
-const RightClickMenu = earlyPart(() => import('./RightClickMenu'));
+type Menu = typeof import('./RightClickMenu').default;
 const TRICODES = new Set(TEAMS.map((t) => t.tricode));
 
-export function RightClick({ host, moves }: RightClickProps): ReactNode {
+export function RightClick({ host, moves, onLoadError }: RightClickProps): ReactNode {
   const [open, setOpen] = useState<{ n: number; x: number; y: number; thing: Exclude<Thing, { kind: 'text' }> }>();
+  const [Menu, setMenu] = useState<Menu>();
+  const failed = useRef(onLoadError);
+  failed.current = onLoadError;
   const { data } = host();
   const known = useMemo<Known>(() => {
     const byId = new Map(data.games.map((g) => [g.gameId, g]));
@@ -27,7 +29,8 @@ export function RightClick({ host, moves }: RightClickProps): ReactNode {
     let n = 0;
     const press = (e: MouseEvent) => {
       if (e.button !== 2) return;
-      RightClickMenu.preload();
+      // the page reloads itself once for a new version; else no menu this time, and the next press tries again
+      void import('./RightClickMenu').then((m) => setMenu(() => m.default)).catch((err: unknown) => failed.current(err).catch(() => {}));
       editing = document.activeElement;
       // a note not being edited keeps out of its field: its menu opens, not the caret
       if (!e.shiftKey && e.target instanceof Element && thingAt(e.target, knownRef.current, editing).kind === 'note') e.preventDefault();
@@ -44,10 +47,8 @@ export function RightClick({ host, moves }: RightClickProps): ReactNode {
     document.addEventListener('contextmenu', menu, true);
     return () => (document.removeEventListener('mousedown', press, true), document.removeEventListener('contextmenu', menu, true));
   }, []);
-  if (!open) return null;
+  if (!open || !Menu) return null;
   return (
-    <Suspense fallback={null}>
-      <RightClickMenu key={open.n} thing={open.thing} x={open.x} y={open.y} host={host()} moves={moves} onClose={() => setOpen((o) => (o?.n === open.n ? undefined : o))} />
-    </Suspense>
+    <Menu key={open.n} thing={open.thing} x={open.x} y={open.y} host={host()} moves={moves} onClose={() => setOpen((o) => (o?.n === open.n ? undefined : o))} />
   );
 }

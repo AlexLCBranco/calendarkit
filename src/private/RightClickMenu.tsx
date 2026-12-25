@@ -3,7 +3,7 @@
 // "Copied ✓" first. Keyboard: ↑ ↓ Home End, Enter.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
-import type { RightClickHost, RightClickProps } from '../components/rightClickHost';
+import type { RightClickHost, RightClickProps } from '../slate/rightClickHost';
 import { dateFormat, matchupText } from '../data/model';
 import { teamRuns } from '../data/runs';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';

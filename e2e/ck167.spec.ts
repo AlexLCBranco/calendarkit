@@ -346,3 +346,15 @@ test('it closes on a click away, Escape, a scroll and a page change; one at a ti
   await field.click({ button: 'right' });
   expect(await browserMenu(page)).toBe(true);
 });
+
+test('its code is gone after a new version: the page reloads itself once, and the next right-click opens the menu', async ({ page }) => {
+  let gone = true;
+  await page.route(/RightClickMenu.*\.js/, (r) => (gone ? r.fulfill({ status: 404, body: '' }) : r.continue()));
+  await open(page, 'view=league&layout=slate&date=2026-12-16');
+  const reloaded = page.waitForEvent('load');
+  await page.locator('.ck-slate-card').first().click({ button: 'right' });
+  await reloaded;
+  gone = false;
+  await expect(page.locator('.ck-slate-card').first()).toBeVisible();
+  await rightClick(page, page.locator('.ck-slate-card').first(), 'game', { x: 300, y: 5 });
+});

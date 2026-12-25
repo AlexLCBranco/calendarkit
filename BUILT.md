@@ -19,6 +19,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   A score like "111-106" is a touch smaller, so it stays inside its square also where letters are drawn a little wider. On both sites.
 
 ### Internal
+- Right-click menu: its code no longer pulls the page's own code into the Slate the gauntlet shows; if it fails to load after a new version, the page reloads itself once (v1.212.1)
 - Cup bracket: its lines are skipped where the browser cannot watch sizes; a helper renamed, so the feed-field check stays exact (v1.209.1)
 
 ## 2026-12-24

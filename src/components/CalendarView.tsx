@@ -8,8 +8,9 @@
 
 import { SITE_NAME } from '../pageTitle';
 import { PRIVATE_SITE, PrivateMark, RightClick } from '../gate';
-import type { RightClickHost } from './rightClickHost';
+import type { RightClickHost } from '../slate/rightClickHost';
 import { copyElement } from './copyAsImage';
+import { onPartLoadError } from '../lazyPart';
 import { createValueStore } from './valueStore';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { nbaToday, type CalendarData } from '../data/model';
@@ -757,7 +758,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         {cupPop.node}
         {/* CK-106: the page's one note pop-up (the note marks' hover, pinned to edit) */}
         <NotePopHost allNotes={slateFits ? openAllNotes : undefined} />
-        <RightClick host={rightClickHost} moves={pageMoves} />
+        <RightClick host={rightClickHost} moves={pageMoves} onLoadError={onPartLoadError} />
         <div ref={marquee} className="ck-marquee" aria-hidden="true" data-testid="marquee" />
         <SelectionStyle store={selection} scope=".ck-select-area" />
       </div>
