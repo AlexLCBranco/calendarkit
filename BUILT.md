@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-173 — Team list: a month break that cannot be read as a day off (v1.216.1)
+  In One team · List, where more than one month is loaded, the month's name is a small tag on a thin line in the gap between two days, no longer a row, so games on back-to-back days still look back to back. On both sites.
 - CK-172 — Game map: the travel said in one plain line per team (v1.216.0)
   First thing under the map one sentence per team says how far it came, how far it flies after the game, about how long that takes and when it plays again; two teams' trips over the same stretch are one line in both colours. On both sites.
 - CK-171 — Team list: every "Rest" line looks the same (v1.215.1)

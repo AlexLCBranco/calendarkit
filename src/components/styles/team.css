@@ -282,15 +282,38 @@
   color: var(--ck-muted);
   font-size: 12px;
 }
+/* CK-173: no row of its own (it read as a day off): a line in the 6 px gap between two days, the month's name small on it at
+   the far right. The days on both sides stand as close as any two. */
 .ck-month-divider {
-  margin: 6px 0 2px;
-  padding: 2px 8px;
-  border-bottom: 1px solid var(--ck-border);
-  color: var(--ck-muted);
-  font-size: 11px;
+  position: relative;
+  z-index: 2;
+  height: 0;
+  margin-top: -6px;
+  pointer-events: none;
+}
+.ck-month-divider::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 2px;
+  background: #66748f;
+}
+.ck-month-name {
+  position: absolute;
+  right: 10px;
+  top: -4px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: #66748f;
+  color: #0d1016;
+  font-size: 10px;
+  line-height: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* The opponent's line in a Team Calendar cell (GameCard OpponentLine): its tricode first, on a tinted strip with a

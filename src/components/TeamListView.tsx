@@ -45,7 +45,7 @@ export interface TeamListViewProps {
   month?: string;
   /**
    * The last month shown (default `month`): "Load earlier games" / "Load more games" add a month
-   * before `month` / after it, one at a time, a divider row between months.
+   * before `month` / after it, one at a time, a thin line with the month's name between months (CK-173).
    */
   monthTo?: string;
   /** The buttons asked for a range of months (`from`–`to`); none: no buttons. */
@@ -310,7 +310,7 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
           {rows.map((g, i) => [
             month !== last && i > 0 && monthOf(rowDateOf(g)) !== monthOf(rowDateOf(rows[i - 1]!)) && (
               <div key={`m-${rowDateOf(g).slice(0, 7)}`} className="ck-month-divider" data-month={rowDateOf(g).slice(0, 7)} role="separator" aria-label={fmtMonthLong(rowDateOf(g).slice(0, 7))}>
-                {fmtMonthLong(rowDateOf(g).slice(0, 7))}
+                <span className="ck-month-name">{fmtMonthLong(rowDateOf(g).slice(0, 7))}</span>
               </div>
             ),
             typeof g === 'string' ? (
