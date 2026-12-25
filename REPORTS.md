@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch Z: CK-172, CK-173
+Built: CK-172 (v1.216.0), CK-173 (v1.216.1). Both are for the two sites.
+CK-172: first thing under the game map (All teams › List and One team › List) one sentence per team: "DET · came 1,493 mi (long) from Boston (2 days ago) · after the game flies 755 mi (medium) to Atlanta, about 2 h, plays there tomorrow 21:00 (B2B), clock +1 h". The detailed lines are under it. Two teams' trips over the same stretch are one line in both colours, each with its own miles.
+CK-173: where a team's list shows more than one month, the month's name is a small tag on a thin line between two days, no longer a row. Games on Dec 31 and Jan 1 now look back to back, with the yellow bracket joined.
+Choices made without asking: the size word is in brackets after the miles; "tomorrow" and "2 days ago" only when the game is today, else "the next day" and "2 days before"; dates have the weekday ("since Mon, Dec 14"); a team that stays also says when it plays there again; a trip abroad is never called "coast to coast"; the map's panel is taller, so the map is a little lower, and in a low window the last detailed lines are cut off.
+The spec's example said OKC was "already here" on Dec 22; in the real schedule OKC came from Atlanta, so it says that.
+Checks: the full check (34 min) did not pass: one hover test on the map paused 140 ms (limit 80), and three pages loaded a little over their limits. Old and new version in turns: pages load equally fast (about 330 to 380 ms). The hover test, 48 rounds each: one round over the limit on the new version (87 ms), none on the old; in the last 30 rounds none on either, and the new one does no more work in total. So I pushed. No limit was changed. One test page also crashed once and passed 4 times after that. On GitHub everything passed, the speed check too.
+For the gauntlet: nothing to change.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches AA to AD.
+To judge by eye: the sentences' wording, and the month's tag on its line.
+
 ## 2026-12-25 — Batch Y: CK-170, CK-171
 Built: CK-170 (v1.215.0), CK-171 (v1.215.1). Private site only, as neither spec named the public one.
 CK-170: hovering a team's name or logo on a Slate card shows its seven games in one row: three before, this one framed, three after, each with date, opponent, score (W or L) or start time, and the B2B / 3in4 / rest chips. A click on a game opens its page; a click on the name still opens the team's calendar.
