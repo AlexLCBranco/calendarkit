@@ -2,6 +2,15 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch W: CK-168
+Built: CK-168 (v1.213.0).
+CK-168: the pop-up of a Road trip tag has a small map under its day squares: a dot with its team code per city, the legs in order from the city the team leaves, the miles (or km) on each leg, and a yellow ring on the game you opened it from. A Homestand's pop-up has no map. Private site only.
+Choices made without asking: the map is under the squares, not beside them; the city the team comes from is grey; the trip home is not drawn; the Run column on Spots has the map too, as its pop-up is the same one; the pop-up is about 200 px taller, so it opens below its tag more often; in a low window the map gets lower, and where there is no room at all it is left out.
+Checks: the full check (31 min) passed except the speed check: two pages loaded and two views switched a little over their limits (411, 432, 98 and 92 ms; limits 396, 403, 94 and 90). Measured again in turns, 4 rounds each, the old and the new version were the same and under every limit (loads 330 to 360 ms, switches 26 to 69 ms), so the PC was slow at that moment. No limit was changed. The new pop-up opens as fast as before (about 24 ms, 23 before). Two older hover tests expected the pop-up above its tag; they now accept either side. On GitHub everything passed, the speed check too.
+For the gauntlet: nothing to change.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches X to Z and AA to AD.
+To judge by eye: the map's size and place in the pop-up.
+
 ## 2026-12-25 — Batch V: CK-167
 Built: CK-167 (v1.212.0, fixed in v1.212.1).
 CK-167: a right-click on a game, a team, a day, a Homestand / Road trip tag, a note or the empty page opens that thing's own short menu at the pointer. Shift + right-click gives the browser's menu. Private site only.
