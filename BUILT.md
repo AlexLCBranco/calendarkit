@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-181 — Grid: drag sideways to move the days one at a time (v1.220.0)
+  Press anywhere on All teams › Grid and drag left or right: the days follow the mouse and stop on a whole day, any day of the season; one drag is one step of ←. A box around games there needs Shift now (the Share menu says so). On both sites.
 - CK-180 — Grid: every second row a shade lighter (v1.219.0)
   In All teams › Grid every second team's row has a slightly lighter band from the logo to the Games number, through the days off too; the row under the pointer is clearly stronger. The copied picture has the bands. On both sites.
 - Cup groups: the squares fit beside "Oklahoma City Thunder" again on a 1600-pixel window (v1.218.2)

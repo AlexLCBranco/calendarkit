@@ -127,7 +127,8 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
   p.set('view', s.mode);
   if (schedule) p.set('layout', s.layout);
   if (s.mode === 'team') p.set('team', TEAM_BY_ID.get(s.teamId)?.tricode ?? '');
-  if (schedule) p.set('date', snap.at);
+  // the Grid starts on any day (CK-181), so its address has its first day, also while today is in it
+  if (schedule) p.set('date', s.mode === 'league' && s.layout === 'grid' ? s.date : snap.at);
   if (s.tvOnly) p.set('tv', '1');
   if (s.teamSpan !== 'month') p.set('span', `${s.teamSpan}w`);
   if (s.mode === 'team' && (s.layout === 'calendar' || s.layout === 'list') && snap.zm) p.set('zoom', zoomParam(snap.zm));

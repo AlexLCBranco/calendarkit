@@ -75,6 +75,14 @@
 .ck-share-line[data-state='error'] {
   color: var(--ck-playoffs);
 }
+.ck-share-hint {
+  margin: 4px 0 0;
+  padding: 7px 10px 3px;
+  border-top: 1px solid var(--ck-border);
+  color: var(--ck-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
 .ck-share-menu .ck-share-strip {
   margin-top: 4px;
   padding: 7px 10px 3px;

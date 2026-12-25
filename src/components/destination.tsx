@@ -73,6 +73,8 @@ export interface DestinationApi {
   copy(button: HTMLButtonElement, out?: CopyOut): Promise<HTMLCanvasElement>;
   /** What a marquee selection selects; none: no marquee. */
   selKind: SelectionKind | undefined;
+  /** The box needs Shift held: a plain drag does something else here (CK-181, the Grid's days). */
+  selShift?: boolean;
 }
 
 /** The bar controls into the bar's slots, the rest in place; nothing until the bar is there. */

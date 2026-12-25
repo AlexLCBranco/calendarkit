@@ -5,7 +5,7 @@ import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } 
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { countdown } from '../data/holidays';
 import { leagueFatigue, markTipProps, type TeamFatigue } from '../data/fatigue';
-import { finalScore, hasNationalTv, markers, matchupText, nationalTv, opponentSecondNight, oppLabel, overtime, perspective, teamLabel, tipoff, type CalendarData } from '../data/model';
+import { addDays, daysBetween, finalScore, hasNationalTv, markers, matchupText, nationalTv, opponentSecondNight, oppLabel, overtime, perspective, teamLabel, tipoff, type CalendarData } from '../data/model';
 import { liveDetail, type GameLive } from '../data/odds';
 import { TEAMS } from '../data/teams';
 import { triBadge } from '../gate';
@@ -13,6 +13,7 @@ import { BigDayLabel } from '../slate/bigDay';
 import { useLive } from '../slate/live';
 import { TeamLink } from '../slate/teamLink';
 import { leagueWeek } from './calendarState';
+import { useGridDrag } from './gridDrag';
 import { WEEK_LEGEND_H } from './FatigueMark';
 import { TeamLogo, type GameLink } from './GameCard';
 import { fmtDate, plural, type WidgetSize } from './widget';
@@ -55,6 +56,7 @@ const GridGame = memo(function GridGame({ data, game: snapshotGame, teamId, game
   const common = {
     className: `ck-gcell ${home ? 'ck-gcell-home' : 'ck-gcell-away'}${night ? ` ck-gcell-n${night}` : ''}`,
     'data-grid-game': game.gameId,
+    'data-game-id': game.gameId, // the selection's (Shift + drag, Shift + click)
     ...markTipProps(f, tip),
     'aria-label': tip,
   };
@@ -80,10 +82,12 @@ export interface LeagueGridViewProps {
   timeZone?: string;
   /** Raised when a day header is clicked (the host opens that day in the list). */
   onSelectDate: (date: string) => void;
+  /** Raised once when a sideways drag ends on another first day (CK-181); none: no drag (a picture). */
+  onStart?: (date: string) => void;
   gameLink?: GameLink;
 }
 
-export function LeagueGridView({ data, start, tvOnly, size, today, timeZone, onSelectDate, gameLink }: LeagueGridViewProps) {
+export function LeagueGridView({ data, start, tvOnly, size, today, timeZone, onSelectDate, onStart, gameLink }: LeagueGridViewProps) {
   const grid = useRef<HTMLDivElement>(null);
   // the room under the grid's top, measured before the first paint; the rows render only then (as LeagueWeekView)
   const [top, setTop] = useState<number>();
@@ -93,7 +97,13 @@ export function LeagueGridView({ data, start, tvOnly, size, today, timeZone, onS
     setTop(el && root ? el.getBoundingClientRect().top - root.getBoundingClientRect().top : 0);
   }, [size.width, size.height]);
   const rowH = gridRowHeight(size.height - (top ?? 0));
-  const dates = useMemo(() => leagueWeek(start), [start]);
+  // CK-181: the drag. The season's first and last day stop it (a start the arrows left past them can still come back)
+  const [first, last] = [data.dates[0] ?? start, addDays(data.dates.at(-1) ?? start, -6)];
+  const { shift, onPointerDown } = useGridDrag([Math.min(0, daysBetween(start, first)), Math.max(0, daysBetween(start, last))], onStart && ((n) => onStart(addDays(start, n))));
+  const from = addDays(start, shift ?? 0);
+  // while the days move, one more at each side
+  const dates = useMemo(() => (shift === undefined ? leagueWeek(from) : [addDays(from, -1), ...leagueWeek(from), addDays(from, 7)]), [from, shift]);
+  const edge = (i: number) => (shift === undefined ? '' : i === 0 ? ' ck-lgrid-before' : i === dates.length - 1 ? ' ck-lgrid-after' : '');
   const days = useMemo(
     () =>
       dates.map((date) => {
@@ -106,19 +116,21 @@ export function LeagueGridView({ data, start, tvOnly, size, today, timeZone, onS
   );
   return (
     <section className="ck-lgrid" aria-label="League grid" style={{ '--ck-grow': `${rowH}px`, '--ck-gfont': `${gridFont(rowH)}px` } as CSSProperties}>
-      <div ref={grid} className="ck-lgrid-table" role="table" aria-label="Teams by days">
+      <div ref={grid} className={`ck-lgrid-table${onStart ? ' ck-lgrid-pull' : ''}${shift === undefined ? '' : ' ck-lgrid-moving'}`} role="table" aria-label="Teams by days" onPointerDown={onPointerDown} onDragStart={onStart && ((e) => e.preventDefault())}>
         <div className="ck-lgrid-row ck-lgrid-head" role="row">
           <span role="columnheader" className="ck-lgrid-corner">Team</span>
-          {days.map(({ date, n }) => (
-            <div key={date} role="columnheader" className={`ck-lgrid-day${date === today ? ' ck-cell-today' : ''}`} data-date={date}>
+          <div className="ck-lgrid-days" role="presentation">
+          {days.map(({ date, n }, i) => (
+            <div key={date} role="columnheader" className={`ck-lgrid-day${edge(i)}${date === today ? ' ck-cell-today' : ''}`} data-date={date}>
               <button type="button" className="ck-wday" data-testid="day-header" disabled={!n} onClick={() => onSelectDate(date)} aria-label={`${fmtDate(date, { weekday: 'long', month: 'long', day: 'numeric' })}: ${plural(n)}`}>
                 <span className="ck-wday-name">{fmtDate(date, { weekday: 'short' })}</span>
-                <span className="ck-wday-num">{date.endsWith('-01') || date === start ? fmtDate(date, { month: 'short', day: 'numeric' }) : Number(date.slice(8))}</span>
+                <span className="ck-wday-num">{date.endsWith('-01') || date === from ? fmtDate(date, { month: 'short', day: 'numeric' }) : Number(date.slice(8))}</span>
                 {n > 0 && <span className="ck-wday-count">{plural(n)}</span>}
               </button>
               <BigDayLabel data={data} date={date} className=" ck-bigday-wday" count={today ? countdown(today, date) : undefined} />
             </div>
           ))}
+          </div>
           <span role="columnheader" className="ck-lgrid-n">Games</span>
         </div>
         {top !== undefined &&
@@ -135,13 +147,15 @@ export function LeagueGridView({ data, start, tvOnly, size, today, timeZone, onS
                     {t.name}
                   </TeamLink>
                 </span>
-                {games.map((g, i) => (
-                  <div key={dates[i]} role="cell" className="ck-lgrid-cell" data-date={dates[i]}>
-                    {g && <GridGame data={data} game={g} teamId={t.id} gameLink={gameLink} timeZone={timeZone} />}
-                  </div>
-                ))}
+                <div className="ck-lgrid-days" role="presentation">
+                  {games.map((g, i) => (
+                    <div key={dates[i]} role="cell" className={`ck-lgrid-cell${edge(i)}`} data-date={dates[i]}>
+                      {g && <GridGame data={data} game={g} teamId={t.id} gameLink={gameLink} timeZone={timeZone} />}
+                    </div>
+                  ))}
+                </div>
                 <span role="cell" className="ck-lgrid-n">
-                  {games.filter(Boolean).length}
+                  {games.filter((g, i) => g && !edge(i)).length}
                 </span>
               </div>
             );

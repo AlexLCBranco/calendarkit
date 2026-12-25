@@ -36,24 +36,6 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
-### CK-181 — Grid: drag sideways to move the days one at a time
-**In short:** Press anywhere on the Grid and drag left or right: the days slide one column at a time, so you can pull yesterday back in or look a few days ahead.
-**Batch:** AC
-**Sites:** both
-**Why (owner, 2026-12-24, on the Grid):** "i should be able to click and drag around to move the days one by 1 cause sometimes i wanna see the dyas that already happened it varies".
-**Read in the code (Claude chat):** the Grid draws seven days from one start day (`leagueWeek(start)`, `state.date`); the start moves only with the arrows and the date picker.
-**What:**
-1. Press on the Grid and drag sideways: the columns follow the pointer; on release they settle on whole days. Dragging right brings earlier days in from the left. Any start day is allowed, not only the week's first.
-2. One drag is one step of ← → and one address change, made on release.
-3. A press that moves less than 5 px is still a click (a cell opens its game, a day's head opens that day, a team its schedule).
-4. The cursor is a hand over the Grid's empty parts and while dragging.
-5. The drag-a-box selection (marquee) on the Grid then needs Shift held, only on this page; the Share menu's words for it say so. Every other page keeps its marquee as it is.
-6. The arrows keep today's step. The season's first and last day stop the drag.
-
-Claude chat's choice, not the owner's words: Shift for the marquee on this page, so that a plain drag can move the days. Say so in the report.
-**Tests:** e2e: drag right by two columns' width, the first column is two days earlier and the address has that day; ← undoes it in one step; a click on a cell still opens the game; Shift + drag draws the selection box.
-**Estimate:** build ~45 min · suite ~5 min
-
 ### CK-182 — Slate: a note for the whole day
 **In short:** A day's Slate gets one note of its own, for words about the night and not about one game.
 **Batch:** AD

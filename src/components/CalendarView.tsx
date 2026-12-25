@@ -45,6 +45,7 @@ import { CupDestination, type CupApi } from './CupDestination';
 import type { BarSlots, DestinationApi, DestinationProps } from './destination';
 import type { GameLink } from './GameCard';
 import { ScheduleDestination, scheduleShape, type ScheduleApi } from './ScheduleDestination';
+import { WEEK_MIN_WIDTH } from './dayflow';
 import { createSelectionStore, useMarqueeSelection } from './selection';
 import type { ZoomSpan } from '../data/zoom';
 import { SelectionStyle } from './SelectionBar';
@@ -272,7 +273,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       if (!area || !(e.target instanceof Element) || e.target === area || !e.target.contains(area)) return;
       const head = area.querySelector('.ck-header');
       if (head && e.clientY < head.getBoundingClientRect().bottom) return;
-      if (apiOfRef.current().selKind) onMarqueeRef.current(e, area);
+      const api = apiOfRef.current();
+      if (api.selKind) onMarqueeRef.current(e, area, api.selShift);
     };
     document.addEventListener('pointerdown', onPage);
     return () => document.removeEventListener('pointerdown', onPage);
@@ -662,6 +664,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     copyNode: (node) => copyElement(node, undefined, undefined, pictureOut(true)),
   });
   const [rightClickHost] = useState(() => () => rightClick.current!());
+  // CK-181: on the Grid a plain drag moves the days, so its selection box needs Shift; the Share menu says so
+  const gridOn = destination === 'schedule' && state.mode === 'league' && state.layout === 'grid' && scheduleSize.width >= WEEK_MIN_WIDTH;
   const shared: DestinationProps = { active: false, data, size, now, today, timeZone, compact, barShort, headRow, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, pageKey, selection, jump: markJump, rendered };
 
   // The page's own controls (What, How, dates), filled by the active destination: in the header's second row, or (a
@@ -696,7 +700,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         onClickCapture={teamClick}
         className={`ck-root ck-select-area${compact ? ' ck-compact' : ''}${barShort ? ' ck-bar-short' : ''}${compact || size.width < 1200 ? ' ck-bar-wrap' : ''}${teamMap ? ' ck-team-side' : ''}${fill ? ' ck-root-fill' : ' ck-root-grow'}`}
         onPointerDown={(e) => {
-          if (apiOf().selKind) onMarquee(e);
+          const api = apiOf();
+          if (api.selKind) onMarquee(e, undefined, api.selShift);
         }}
         style={{ maxWidth: outerSize.width, height: fill ? size.height : undefined, minHeight: fill || compact ? undefined : size.height + stretch }}
         onMouseOver={(e) => (tooltip.handlers.onMouseOver(e), series.handlers.onMouseOver(e), streakPop.handlers.onMouseOver(e), aroundPop.handlers.onMouseOver(e), gameLinksPop.handlers.onMouseOver(e), cupPop.handlers.onMouseOver(e))}
@@ -746,7 +751,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                 {slateFits && <NotesBackup />}
               </PopoverButton>
               <KeyButton store={pageKey} data={data} today={today} />
-              <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={PRIVATE_SITE && <StripSwitch />} />
+              <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={(gridOn || PRIVATE_SITE) && <>{gridOn && <p className="ck-share-hint" data-testid="share-hint">To share some games: Shift + drag over them</p>}{PRIVATE_SITE && <StripSwitch />}</>} />
             </span>
           </div>
           <div className="ck-head-row2">{headRow && controls}</div>

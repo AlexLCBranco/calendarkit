@@ -411,7 +411,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   const fullHeight = { width: size.width, height: 1e6 };
 
   // Marquee selection of games (desktop/tablet, mouse): only to copy several games as one image
-  const selKind: SelectionKind | undefined = compact || spots || notesPage ? undefined : team ? (teamListShown ? 'team-list' : 'team-calendar') : slate ? 'league-slate' : list ? 'league-list' : weekView && !grid ? 'league-week' : undefined;
+  const selKind: SelectionKind | undefined = compact || spots || notesPage ? undefined : team ? (teamListShown ? 'team-list' : 'team-calendar') : slate ? 'league-slate' : list ? 'league-list' : weekView ? 'league-week' : undefined;
   // another period or day clears it (scrolling the League List doesn't); the shell clears it on the rest
   const shownWeek = weekView ? state.date : '';
   const slateDay = slate ? state.date : '';
@@ -516,6 +516,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     },
     copy: copyView,
     selKind,
+    selShift: grid,
   };
 
   if (!active) return null;
@@ -770,7 +771,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       </div>
     );
   } else if (list) body = leagueList;
-  else if (grid) body = <LeagueGridView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} gameLink={gameLink} />;
+  else if (grid) body = <LeagueGridView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} onStart={(date) => (jump(), update({ date }))} gameLink={gameLink} />;
   else if (weekView) body = <LeagueWeekView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} gameLink={gameLink} />;
   else body = <MonthNavigator today={today} data={data} month={leagueMonth} onMonthChange={setLeagueMonth} selectedDate={state.date} onSelectDate={openDay} tvOnly={state.tvOnly} size={size} nav={false} />;
 

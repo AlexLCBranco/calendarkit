@@ -101,6 +101,31 @@ export function MonthGameLine({ data, game: snapshotGame, gameLink }: { data: Ca
   );
 }
 
+/** The lines' sizes at `scale`, as the variables week-view.css reads. */
+export function weekLineVars(scale: number): CSSProperties {
+  const L = scaleLine(scale);
+  return {
+    '--ck-logo': `${L.logo}px`,
+    '--ck-gap': `${L.gap}px`,
+    '--ck-tri': `${L.tri}px`,
+    '--ck-sep': `${L.sep}px`,
+    '--ck-at-font': `${L.atFont}px`,
+    '--ck-sgap': `${L.sgap}px`,
+    '--ck-score': `${L.score}px`,
+    '--ck-dash': `${L.dash}px`,
+    '--ck-score-font': `${Math.min(L.font, scoreFontFor(L.score))}px`,
+    '--ck-pill-gap': `${L.pillGap}px`,
+    '--ck-pill': `${L.pill}px`,
+    '--ck-font': `${L.font}px`,
+    '--ck-label-font': `${L.labelFont}px`,
+    '--ck-label-gap': `${L.labelGap}px`,
+    '--ck-label-line': String(L.labelLine),
+    '--ck-row-gap': `${L.rowGap}px`,
+    '--ck-group-gap': `${L.groupGap}px`,
+    '--ck-line': `${lineWidth(L)}px`,
+  } as CSSProperties;
+}
+
 /** A day whose lines keep the score slots: a game is final, or the day has come (live scores can arrive). */
 const scoreDay = (games: ScheduleGame[], date: string, today?: string) => games.some((g) => g.status === 'final') || (today !== undefined && date <= today);
 
@@ -127,27 +152,7 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
   const pad = size.width < ROOMY_WIDTH ? 2 : 4;
   const cellH = size.height - (gridTop ?? 0) - 2 * pad - 2 - WEEK_LEGEND_H;
   const scale = weekScale(monthCellInner(size.width), cellH, busiest);
-  const L = scaleLine(scale);
-  const vars = {
-    '--ck-logo': `${L.logo}px`,
-    '--ck-gap': `${L.gap}px`,
-    '--ck-tri': `${L.tri}px`,
-    '--ck-sep': `${L.sep}px`,
-    '--ck-at-font': `${L.atFont}px`,
-    '--ck-sgap': `${L.sgap}px`,
-    '--ck-score': `${L.score}px`,
-    '--ck-dash': `${L.dash}px`,
-    '--ck-score-font': `${Math.min(L.font, scoreFontFor(L.score))}px`,
-    '--ck-pill-gap': `${L.pillGap}px`,
-    '--ck-pill': `${L.pill}px`,
-    '--ck-font': `${L.font}px`,
-    '--ck-label-font': `${L.labelFont}px`,
-    '--ck-label-gap': `${L.labelGap}px`,
-    '--ck-label-line': String(L.labelLine),
-    '--ck-row-gap': `${L.rowGap}px`,
-    '--ck-group-gap': `${L.groupGap}px`,
-    '--ck-line': `${lineWidth(L)}px`,
-  } as CSSProperties;
+  const vars = weekLineVars(scale);
   const dates = leagueWeek(start);
 
   return (

@@ -30,6 +30,51 @@
 .ck-lgrid-row:not(.ck-lgrid-head):hover {
   background: #2a303c;
 }
+/* the seven days of a row: one box, so the days can slide inside it (CK-181) */
+.ck-lgrid-days {
+  position: relative;
+  grid-column: 2 / span 7;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: stretch;
+  min-width: 0;
+}
+.ck-lgrid-head .ck-lgrid-days {
+  align-items: center;
+}
+.ck-lgrid-pull {
+  cursor: grab;
+  user-select: none;
+}
+/* a day without games has a dead button: the press goes to the Grid under it */
+.ck-lgrid-pull .ck-wday:disabled {
+  pointer-events: none;
+}
+.ck-lgrid-moving,
+.ck-lgrid-moving * {
+  cursor: grabbing;
+}
+.ck-lgrid-moving .ck-lgrid-days {
+  overflow-x: clip;
+}
+.ck-lgrid-moving .ck-lgrid-days > * {
+  transform: translateX(var(--ck-gdx, 0px));
+}
+/* the release: the days settle on the nearest one (gridDrag.ts: SETTLE_MS) */
+.ck-lgrid-moving[data-settle] .ck-lgrid-days > * {
+  transition: transform 0.12s ease-out;
+}
+.ck-lgrid-before,
+.ck-lgrid-after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--ck-gpitch, 0px));
+  width: var(--ck-gcol, 0px);
+}
+.ck-lgrid-after {
+  left: calc(7 * var(--ck-gpitch, 0px));
+}
 .ck-lgrid-day {
   display: flex;
   align-items: baseline;
@@ -90,6 +135,16 @@
 .ck-gcell-n2 {
   background: var(--ck-b2b);
   color: #1f1a02;
+}
+/* a selected game (Shift + drag) is outlined and keeps its colour: the selection's tint would hide the dark letters on yellow */
+.ck-select-area .ck-lgrid-table .ck-gcell[data-game-id] {
+  background-color: var(--ck-surface-2);
+}
+.ck-select-area .ck-lgrid-table .ck-gcell-home[data-game-id] {
+  background-color: #3b4356;
+}
+.ck-select-area .ck-lgrid-table .ck-gcell-n2[data-game-id] {
+  background-color: var(--ck-b2b);
 }
 a.ck-gcell:hover {
   text-decoration: underline;

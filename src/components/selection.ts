@@ -179,7 +179,7 @@ export function toggleGame(store: SelectionStore, item: HTMLElement) {
 }
 
 /** The next click inside `area` does nothing (it would open the game or team under it); only that click. */
-function swallowNextClick(area: Element) {
+export function swallowNextClick(area: Element) {
   const swallow = (e: MouseEvent) => {
     if (!(e.target instanceof Node) || !area.contains(e.target)) return;
     e.preventDefault();
@@ -210,9 +210,10 @@ export function besideScroller(area: Element, pressed: Element, x: number, y: nu
 /**
  * Returns the `onPointerDown` for the views' content area. `box` is the (fixed-position) marquee element. A press in
  * the page's empty space outside the area (CK-82: the window's margins) is handed in with the area as `onArea`.
+ * `shiftOnly` (CK-181, the Grid): a plain drag is the page's own, so a box needs Shift; a plain press still clears.
  */
 export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDivElement | null>) {
-  return function handlePointerDown(event: MarqueePress & { currentTarget?: EventTarget | null }, onArea?: HTMLElement) {
+  return function handlePointerDown(event: MarqueePress & { currentTarget?: EventTarget | null }, onArea?: HTMLElement, shiftOnly = false) {
     const area = onArea ?? (event.currentTarget as HTMLElement);
     const boxEl = box.current;
     const target = event.target;
@@ -225,6 +226,7 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
     // a game link (the matchup) may start a marquee; other controls don't
     const control = target.closest(INTERACTIVE);
     if (control && !control.matches(GAME_LINK) && !shiftGame) return;
+    if (shiftOnly && !event.shiftKey) return control ? undefined : store.clear();
     const own = target.closest<HTMLElement>(SCROLLER) ?? undefined;
     const scroller = own ?? besideScroller(area, target, event.clientX, event.clientY);
     if (own) {
