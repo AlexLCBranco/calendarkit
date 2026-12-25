@@ -32,14 +32,6 @@ Standings tab.
 
 The Cup's looks: last, because the Cup is over until next season.
 
-### CK-163 — Cup History: the Summary as cards
-**In short:** Cup › History's summary becomes one card per Cup on top and the West and East tables side by side with a chip per year.
-**Batch:** T
-**Sites:** private only
-Private only: Cup History is out of the public build (CK-121). Today: two plain tables in very small text stretched over the full width with wide voids, the lower 60% of the page empty. Owner on two mocks: "both are way better than the current version", no preference; Claude chat picked A.
-- One card per Cup on top (champion, the Final; a click opens that year), then West and East side by side with a chip per year (W, F, SF, QF), bigger text, left-aligned.
-- Tests: e2e: one card per past Cup; a click on a card opens that year.
-
 ### CK-164 — Cup History: the full-page bracket takes this season's design
 **In short:** A past Cup's full-page bracket looks like this season's Bracket.
 **Batch:** T

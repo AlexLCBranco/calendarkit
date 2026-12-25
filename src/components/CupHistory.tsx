@@ -1,6 +1,7 @@
 // Cup → History — every finished NBA Cup as it happened (src/data/cupHistory.json, built from the NBA's own data by
 // scripts/build-cup-history.ts; never recomputed with today's rules; shaped by src/data/cupPast.ts). Three pages:
-// - Summary ("who usually makes the cut": knockout appearances, how far each year, group-play totals; sortable).
+// - Summary (CK-163): a card per Cup (its champion, the Final; a click opens that year), then "who usually makes the cut",
+//   West beside East: knockout appearances, a chip per year for how far, group-play totals; sortable.
 // - A season, Groups (CK-43 A): laid out exactly like Cup › Groups — the six final group tables with the shared pill
 //   and squares, the season's small knockout bracket where Groups has "Who advances" (its title or empty area opens
 //   the full bracket), and the final wild-card race.
@@ -10,19 +11,23 @@
 // Neither season page scrolls at a full-size desktop window (e2e/cuphistory.spec.ts). Where a season's rules differed
 // from today's (from NBA.com only: RULE_NOTES), a short note fills the spare room.
 
-import { useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { CUP_PRIZES, prizeLines } from '../data/cupPrize';
 import { cupName, pastGroups, pastHost, pastOt, pastPrep, pastQualified, pastRaces, pastWinner, RULE_NOTES, SEASONS, seasonOf, type Ko, type KoSide, type Season } from '../data/cupPast';
 import { dateFormat, type CalendarData } from '../data/model';
+import { TEAM_COLOR } from '../data/teamColors';
 import { TEAM_BY_ID, TEAMS } from '../data/teams';
+import { LogoImg } from '../gate';
 import { CupSquare } from '../slate/CupSquare';
 import { gameLinkUrl } from '../slate/links';
+import { atMark } from '../slate/matchupLink';
 import { TeamLink } from '../slate/teamLink';
 import { HostTag, VenueBadge, type Venue } from '../slate/VenueMarker';
 import { GroupCard, Logo, signed, TeamPill, WildCardPanel } from './CupGroupParts';
 import { PrizeLine } from './CupSimulator';
 import { Segmented } from './Segmented';
 import { useFillWindow } from './useFillWindow';
+import './styles/cuphistory.css';
 
 export { SEASONS };
 export type Stage = 'Group' | 'QF' | 'SF' | 'Final' | 'Champion';
@@ -49,6 +54,8 @@ export interface SummaryRow {
   diff: number;
 }
 
+const teamName = (r: { teamId: number; tricode: string }) => TEAM_BY_ID.get(r.teamId)?.name ?? r.tricode;
+
 /** The summary: one row per team over every stored edition. */
 export function summary(seasons: readonly Season[] = SEASONS): SummaryRow[] {
   return TEAMS.map((t) => {
@@ -74,7 +81,10 @@ export function historyVenue(data: CalendarData, k: Ko): Venue {
   return host !== undefined ? { kind: 'host', teamId: host } : { kind: 'neutral', arena: k.arena, city: k.city || undefined };
 }
 
-const STAGE_SHORT: Record<Stage, string> = { Group: '–', QF: 'QF', SF: 'SF', Final: 'F', Champion: '🏆' };
+const STAGE_SHORT: Record<Stage, string> = { Group: '–', QF: 'QF', SF: 'SF', Final: 'F', Champion: 'W' };
+const STAGE_WORDS: Record<Stage, string> = { Group: 'out in group play', QF: 'lost in the quarterfinals', SF: 'lost in the semifinals', Final: 'lost the Final', Champion: 'won the Cup' };
+/** The Cups, newest first, as the season tabs have them. */
+const NEWEST = [...SEASONS].reverse();
 type SortKey = 'apps' | 'team' | 'wl' | 'diff';
 
 export interface CupHistoryProps {
@@ -91,7 +101,7 @@ export default function CupHistory({ data, season, view = 'groups', onSeason, on
   const fill = useFillWindow(view === 'bracket' && !!s);
   const tabs = (
     <span className="ck-tabs" role="tablist" aria-label="History season">
-      {[undefined, ...SEASONS.map((x) => x.year).reverse()].map((y) => (
+      {[undefined, ...NEWEST.map((x) => x.year)].map((y) => (
         <button key={y ?? 'all'} type="button" role="tab" aria-selected={y === s?.year} className={`ck-tab${y === s?.year ? ' ck-tab-selected' : ''}`} data-text={y ? String(y) : 'Summary'} onClick={() => onSeason(y)}>
           {y ?? 'Summary'}
         </button>
@@ -105,7 +115,7 @@ export default function CupHistory({ data, season, view = 'groups', onSeason, on
           <h2 className="ck-cup-title">NBA Cup · History</h2>
           {tabs}
         </header>
-        <Summary />
+        <Summary data={data} onSeason={onSeason} />
       </section>
     );
   const head = (what: string) => (
@@ -150,40 +160,77 @@ export default function CupHistory({ data, season, view = 'groups', onSeason, on
   );
 }
 
-function Summary() {
+/** A finished Cup: its champion and the Final; a click opens its season. */
+function CupCard({ data, s, onOpen }: { data: CalendarData; s: Season; onOpen: () => void }) {
+  const final = games(s, 'final')[0];
+  if (!final) return null;
+  const champ = pastWinner(final);
+  const ot = pastOt(final);
+  return (
+    <button type="button" className="ck-hist-cup" onClick={onOpen} data-testid="hist-cup" data-year={s.year} data-team={champ.tricode} style={{ '--ck-team': TEAM_COLOR[champ.tricode] } as CSSProperties} title={`Open the ${s.season} ${cupName(s)}`}>
+      <LogoImg teamId={champ.teamId} size={56} />
+      <span className="ck-hist-cup-words">
+        <span className="ck-hist-cup-year">
+          {s.year} {cupName(s)}
+        </span>
+        <span className="ck-hist-cup-champ">{TEAM_BY_ID.get(champ.teamId)?.name ?? champ.tricode}</span>
+        <span className="ck-hist-cup-final">
+          Final: {final.away.tricode} {final.away.score} {atMark({ isNeutral: pastHost(data, final) === undefined })} {final.home.tricode} {final.home.score}
+          {ot && ` (${ot})`}
+        </span>
+        <span className="ck-hist-cup-when">
+          {fmtDay(final.date)}, {final.date.slice(0, 4)}
+        </span>
+      </span>
+      <span className="ck-hist-cup-trophy" aria-hidden="true">
+        🏆
+      </span>
+    </button>
+  );
+}
+
+function Summary({ data, onSeason }: { data: CalendarData; onSeason: (year: number) => void }) {
   const [sort, setSort] = useState<SortKey>('apps');
-  const rows = useMemo(() => summary(), []);
+  const rows = useMemo(() => summary(NEWEST), []);
   const sorted = useMemo(() => {
     const by: Record<SortKey, (a: SummaryRow, b: SummaryRow) => number> = {
       apps: (a, b) => b.apps - a.apps || b.w - b.l - (a.w - a.l) || b.diff - a.diff,
-      team: (a, b) => a.tricode.localeCompare(b.tricode),
+      team: (a, b) => teamName(a).localeCompare(teamName(b)),
       wl: (a, b) => b.w - b.l - (a.w - a.l) || b.diff - a.diff,
       diff: (a, b) => b.diff - a.diff,
     };
     return [...rows].sort(by[sort]);
   }, [rows, sort]);
-  const head = (k: SortKey, label: string) => (
-    <button type="button" className={`ck-hist-sort${sort === k ? ' ck-hist-sorted' : ''}`} aria-pressed={sort === k} onClick={() => setSort(k)}>
+  const head = (k: SortKey, label: string, title?: string) => (
+    <button type="button" className={`ck-hist-sort${sort === k ? ' ck-hist-sorted' : ''}`} aria-pressed={sort === k} title={title} onClick={() => setSort(k)}>
       {label}
     </button>
   );
   return (
     <div className="ck-hist-summary" data-testid="hist-summary">
-      <h3>
-        Who usually makes the cut · {SEASONS.length} editions ({SEASONS.map((x) => x.year).join(', ')})
-      </h3>
+      <div className="ck-hist-cups">
+        {NEWEST.map((s) => (
+          <CupCard key={s.year} data={data} s={s} onOpen={() => onSeason(s.year)} />
+        ))}
+      </div>
+      <div className="ck-hist-cutline">
+        <h3>Who usually makes the cut</h3>
+        <span className="ck-hist-key" data-testid="hist-key">
+          W won the Cup · F lost the Final · SF lost in the semifinals · QF lost in the quarterfinals · – out in group play
+        </span>
+      </div>
       <div className="ck-hist-confs">
         {(['West', 'East'] as const).map((c) => (
           <table key={c} className="ck-hist-table" data-conference={c}>
             <thead>
               <tr>
                 <th>{head('team', c)}</th>
-                <th>{head('apps', 'KO')}</th>
-                {SEASONS.map((x) => (
+                <th>{head('apps', 'Knockouts', 'Cups in which the team reached the knockout rounds')}</th>
+                {NEWEST.map((x) => (
                   <th key={x.year}>{x.year}</th>
                 ))}
-                <th>{head('wl', 'W-L')}</th>
-                <th>{head('diff', 'DIFF')}</th>
+                <th>{head('wl', 'W-L', 'Group play, all Cups together')}</th>
+                <th>{head('diff', 'DIFF', 'Point differential in group play, all Cups together')}</th>
               </tr>
             </thead>
             <tbody>
@@ -192,16 +239,21 @@ function Summary() {
                 .map((r) => (
                   <tr key={r.teamId} data-team={r.tricode}>
                     <td>
-                      <TeamLink teamId={r.teamId} className="ck-sim-tri">
-                        {r.tricode}
-                      </TeamLink>
+                      <span className="ck-hist-team">
+                        <Logo teamId={r.teamId} size={22} />
+                        <TeamLink teamId={r.teamId} className="ck-sim-tri">
+                          {teamName(r)}
+                        </TeamLink>
+                      </span>
                     </td>
                     <td data-testid="hist-apps">
                       {r.apps} of {SEASONS.length}
                     </td>
                     {r.stages.map((x) => (
-                      <td key={x.year} className={`ck-hist-stage ck-hist-${x.stage.toLowerCase()}`} title={`${x.year}: ${x.stage === 'Group' ? 'out in group play' : x.stage === 'Champion' ? 'champion' : `lost in the ${x.stage === 'QF' ? 'quarterfinals' : x.stage === 'SF' ? 'semifinals' : 'final'}`}`}>
-                        {STAGE_SHORT[x.stage]}
+                      <td key={x.year}>
+                        <span className="ck-hist-chip" data-testid="hist-chip" data-year={x.year} data-stage={x.stage} title={`${x.year}: ${STAGE_WORDS[x.stage]}`}>
+                          {STAGE_SHORT[x.stage]}
+                        </span>
                       </td>
                     ))}
                     <td>

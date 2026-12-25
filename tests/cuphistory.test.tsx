@@ -66,6 +66,18 @@ describe('the view', () => {
   it('no season: the summary (sorted by appearances, sortable), with the season tabs', () => {
     let year: number | undefined = 0;
     render(<CupHistory data={data} onSeason={(y) => (year = y)} />);
+    // CK-163: a card per Cup, newest first; a click opens its season
+    const cards = screen.getAllByTestId('hist-cup');
+    expect(cards.map((c) => [c.dataset.year, c.dataset.team])).toEqual([['2025', 'NYK'], ['2024', 'MIL'], ['2023', 'LAL']]);
+    expect(cards[0]!.textContent).toContain('Final: SAS 113 N NYK 124');
+    fireEvent.click(cards[1]!);
+    expect(year).toBe(2024);
+    // a chip per year and team, the knockout ones as the data has them
+    for (const r of summary()) {
+      const chips = [...document.querySelectorAll<HTMLElement>(`.ck-hist-table tr[data-team="${r.tricode}"] [data-testid="hist-chip"]`)];
+      const want = { Champion: 'W', Final: 'F', SF: 'SF', QF: 'QF', Group: '–' };
+      expect(chips.map((c) => [Number(c.dataset.year), c.textContent]), r.tricode).toEqual([...r.stages].reverse().map((x) => [x.year, want[x.stage]]));
+    }
     const apps = () => [...document.querySelectorAll('.ck-hist-table[data-conference="East"] [data-testid="hist-apps"]')].map((e) => Number(e.textContent!.split(' ')[0]));
     expect(apps()).toEqual([...apps()].sort((a, b) => b - a));
     fireEvent.click(within(document.querySelector('.ck-hist-table[data-conference="East"]')!).getByRole('button', { name: 'DIFF' }));
