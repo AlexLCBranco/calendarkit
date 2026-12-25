@@ -102,18 +102,20 @@ export default function CupHistory({ data, season, view = 'groups', onSeason, on
     return (
       <section className="ck-history" aria-label="NBA Cup history" data-testid="cup-history">
         <header className="ck-cup-head">
+          <h2 className="ck-cup-title">NBA Cup · History</h2>
           {tabs}
-          <h2 className="ck-cup-title">NBA Cup history</h2>
         </header>
         <Summary />
       </section>
     );
   const head = (what: string) => (
     <header className="ck-cup-head ck-hist-shead">
+      {/* CK-159: every season's title is the same words, so the season tabs beside it never move */}
+      <h2 className="ck-cup-title">NBA Cup · History</h2>
       {tabs}
-      <h2 className="ck-cup-title">
+      <span className="ck-cup-through" data-testid="hist-what">
         {s.season} {cupName(s)} · {what}
-      </h2>
+      </span>
       <Segmented label="History view" value={view} options={[['groups', 'Groups'], ['bracket', 'Bracket']]} onChange={onView} />
     </header>
   );

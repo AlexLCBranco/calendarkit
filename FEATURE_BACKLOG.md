@@ -32,16 +32,6 @@ Standings tab.
 
 The Cup's looks: last, because the Cup is over until next season.
 
-### CK-159 — Cup: one title style, and a tidy Bracket
-**In short:** Every Cup sub-tab gets the same plain "NBA Cup · …" title, and on the Bracket the cards start right under their round headings with each prize line under its own round.
-**Batch:** R
-**Sites:** both
-Owner: "yes to all 5", no mock shown: show him the result.
-- Titles: today "NBA Cup · Group play" (plain), "NBA CUP KNOCKOUT BRACKET" (big, yellow, capitals), "NBA Cup history", a "SIMULATION" badge, and no title on Schedule. Every sub-tab gets the plain "NBA Cup · …" title that Groups has, Schedule included.
-- Bracket: today the cards float in the middle of a tall box (an empty band of about a quarter of the screen between the round headings and the first cards), the prize lines ("QF loss $60,499 / player") are stranded at the very bottom, the "West · Semifinal" headings are far above their cards. The cards start right under the round headings; each prize line sits under its own round's cards.
-- The losing team's row is dimmed until it is hard to read ("DAL 122", "MEM 91"): dim it less.
-- Tests: e2e: each sub-tab's title starts with "NBA Cup ·"; a prize line is inside its round's column.
-
 ### CK-160 — Cup Schedule, By group and By date: same score side, Final on screen
 **In short:** In the Cup's schedule the score sits on the same side of the teams in both views and close to them, the Final fits on screen, and the key explains the "H" badge and the bold team.
 **Batch:** R

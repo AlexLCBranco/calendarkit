@@ -174,7 +174,7 @@ measurement; open it only when a question needs the backstory.
 
 ## What the app is
 - **Sections** (the header's top row, CK-48): **Slate** (the league's day as cards), **Schedule** (All teams or a team by the "All teams" button and the team box; views List · Calendar, and Grid for All teams), **Cup** (Groups · Bracket ·
-  Schedule · Simulator · History), **Standings** (West | East side by side, column sets: Games (the one it opens on, CK-156: Main without Conf / Home / Road + each team's last 5 and next 3 as squares ("vs DEN" home, "@ DEN" away), `StandingsSquares.tsx`; under 1860 px the margin in place of the score and no cities) · Main · Splits · Extended · Form & scoring · Schedule & B2B · Ratings, private; all but Games and Main at their own width beside the team, CK-157). Page history ← → with
+  Schedule · Simulator · History; every one opens with the same plain title, `.ck-cup-title` "NBA Cup · …", CK-159), **Standings** (West | East side by side, column sets: Games (the one it opens on, CK-156: Main without Conf / Home / Road + each team's last 5 and next 3 as squares ("vs DEN" home, "@ DEN" away), `StandingsSquares.tsx`; under 1860 px the margin in place of the score and no cities) · Main · Splits · Extended · Form & scoring · Schedule & B2B · Ratings, private; all but Games and Main at their own width beside the team, CK-157). Page history ← → with
   real browser history entries.
 - **Header** (`Header.tsx`, `nav.ts`, `styles/nav.css`; two rows since CK-48): pinned at the top (`position: sticky`), 92 px on
   every page (36 + 38). Row 1: page history ← →, "calendarkit", the sections Slate · Schedule · Cup · Standings (the open one

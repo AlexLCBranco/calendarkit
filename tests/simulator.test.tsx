@@ -56,7 +56,8 @@ describe('the simulator view', () => {
   it('labelled a simulation; played games are links; unplayed: pick buttons and a separate ↗', async () => {
     open();
     await screen.findByTestId('cup-sim');
-    expect(screen.getByTestId('sim-banner').textContent).toBe('SIMULATION');
+    expect(screen.getByRole('heading', { name: 'NBA Cup · Simulator' })).toBeTruthy();
+    expect(screen.getByTestId('cup-sim').textContent).toContain('picks change nothing real');
     const played = gameRow(G[0]!);
     expect([played.tagName, (played as HTMLAnchorElement).href, (played as HTMLAnchorElement).target]).toEqual(['A', `https://hj.test/${G[0]!.gameId}`, '_blank']);
     const row = gameRow(G[2]!);

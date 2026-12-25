@@ -86,9 +86,7 @@ export default function CupLiveBracket({ data, gameLink, timeZone }: CupLiveBrac
   return (
     <section className="ck-lb-page" ref={fill} aria-label="NBA Cup knockout bracket" data-testid="cup-bracket">
       <header className="ck-lb-head">
-        <h2 className="ck-lb-title">
-          <span className="ck-lb-title-cup">NBA Cup</span> Knockout bracket
-        </h2>
+        <h2 className="ck-cup-title">NBA Cup · Knockout bracket</h2>
         <span className="ck-lb-status" data-testid="lb-status">
           {champ ? `${TEAM_BY_ID.get(champ)?.name ?? tri(champ)} win the Cup` : next ? (
             <>

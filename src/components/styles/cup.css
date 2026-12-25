@@ -454,12 +454,44 @@
   gap: 18px;
   min-width: 0;
 }
+/* CK-159: the Schedule's title, at every Cup title's size on screen (its lists are zoomed) */
+.ck-cup-sched .ck-cup-title {
+  flex: none;
+  font-size: calc(18px / var(--ck-sched-zoom, 1));
+  white-space: nowrap;
+}
+.ck-cup-schedhead {
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  line-height: 18px;
+}
+.ck-cup-schedhead .ck-fm-legend {
+  margin: 0;
+  padding: 0;
+}
 .ck-cg-stakes-key .ck-cg-stakes {
   margin-right: 2px;
 }
 /* every Cup night in one row (11 in 2026-27), not the strip's fixed week */
 .ck-cup-strip {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px 14px;
+}
+.ck-cup-strip .ck-strip {
+  flex: 1;
+  min-width: 0;
+}
+/* no room for the title and 11 nights on one line */
+@media (max-width: 1500px) {
+  .ck-cup-strip {
+    flex-wrap: wrap;
+  }
+  .ck-cup-strip .ck-cup-title {
+    width: 100%;
+  }
 }
 .ck-cup-strip .ck-strip-days {
   grid-template-columns: repeat(var(--ck-nights), minmax(0, 1fr));
@@ -526,14 +558,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.ck-sim-banner {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #e0a526;
-  color: #1a1205;
-  font-weight: 800;
-  letter-spacing: 0.08em;
 }
 .ck-sim-note {
   color: var(--ck-muted);

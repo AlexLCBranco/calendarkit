@@ -74,7 +74,7 @@ export default function CupView({ data, schedule, gameLink, sim, today, history,
     );
   if (history && CupHistory)
     return (
-      <Suspense fallback={<CupPartLoading title={history.season ? `${history.season} NBA Cup` : "NBA Cup history"} line="Loading the Cup history…" />}>
+      <Suspense fallback={<CupPartLoading title="NBA Cup · History" line="Loading the Cup history…" />}>
         <CupHistory data={data} {...history} />
       </Suspense>
     );

@@ -21,19 +21,6 @@
   gap: 18px;
   flex-wrap: wrap;
 }
-.ck-lb-title {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-}
-.ck-lb-title-cup {
-  background: linear-gradient(90deg, #f6d36b, var(--ck-cup), #f6d36b);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 .ck-lb-status {
   color: var(--ck-muted);
   font-size: 14px;
@@ -96,7 +83,16 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  gap: 4px;
+  gap: 5px;
+}
+/* CK-159: a round's heading, its games and its prize line are one block. The quarterfinals' starts at the top and ends at
+   the bottom of the window (the second game's room is the lines' and the semifinal's); the semifinal's sits half-way
+   between its two games, so a heading is never far above its card, nor a prize line far below it. */
+.ck-lb-col:has(.ck-lb-game:only-child) {
+  justify-content: center;
+}
+.ck-lb-col:has(.ck-lb-game:only-child) .ck-lb-games {
+  flex: none;
 }
 .ck-lb-colhead {
   display: flex;
@@ -121,7 +117,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
+  justify-content: space-between;
   gap: 12px;
   min-height: 0;
 }
@@ -129,8 +125,14 @@
   justify-content: center;
   align-items: stretch;
 }
+/* the line from the Final up to the champion passes behind its heading's words */
 .ck-lb-center .ck-lb-colhead {
+  z-index: 1;
+  align-self: center;
   align-items: center;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: #14161a;
 }
 .ck-lb-games-final {
   flex: none;
@@ -261,7 +263,8 @@ a.ck-lb-ghead:hover {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 48px;
+  /* CK-159: taller rows in a taller window, 48 px at least */
+  min-height: clamp(48px, 6.6vh, 64px);
   padding: 3px 10px 3px 4px;
   border-radius: 7px;
   box-shadow: inset 4px 0 0 var(--ck-team);
@@ -272,8 +275,8 @@ a.ck-lb-ghead:hover {
   box-shadow: inset 4px 0 0 color-mix(in srgb, var(--ck-team) 50%, white), 0 0 14px color-mix(in srgb, var(--ck-team) 45%, transparent);
 }
 .ck-lb-team.ck-lb-lost {
-  opacity: 0.42;
-  filter: grayscale(0.7);
+  opacity: 0.72;
+  filter: grayscale(0.5);
 }
 .ck-lb-team.ck-lb-lead .ck-lb-score {
   color: var(--ck-text);
