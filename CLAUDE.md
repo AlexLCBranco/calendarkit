@@ -38,6 +38,23 @@ Vercel project, in GitHub Actions secrets and in the owner's untracked `.env.loc
   (CK-124). Take the private thing out; only a word that must appear gets an exact text in `allow`. A new private
   source, link or name goes on the list.
 
+## The full check: one command (CK-175)
+
+`npm run full-check`, in the background, once per batch, on a clean tree (it refuses otherwise). It goes through the PC's
+lock (`scripts/full-check.mjs`) by itself and runs every part once, in order, each stopped and named at twice its slowest
+time. In this repo it replaces wrapping each command by hand and the 10-minute limit for the full check; every other test
+command keeps the 10 minutes. Never start a stopped part again without finding out why. The report's check line ends with
+the minutes from its last line ("full check 27 min").
+Slowest of three rounds alone on a quiet PC (2026-12-23; the numbers behind the limits are `SLOWEST_S` in
+`scripts/check-parts.ts`, change both together): lists and version 15 s, lint 12, types 19, unit tests 219, private build 23,
+public build with its scan 19, browser tests desktop-xl 1/2 269, desktop-xl 2/2 571, desktop 426, speed check 131, public
+browser tests 40. Together about 27 min.
+
+## Browser tests: the @size tag (CK-174)
+
+The owner's size (`desktop-xl`, 1920) runs every browser test; 1280 px (`desktop`) runs only the tests with `@size` in their title.
+A test that reads a size, a position, a scroll bar, a wrapped line or pixels gets `@size` at the end of its title; when in doubt, tag it.
+
 ## Feature backlog, built list and ideas (owner's standing workflow, updated 2026-11-15)
 
 Three lists, never mixed:
@@ -110,6 +127,11 @@ costs the owner far more usage. Short sessions are cheaper and make fewer mistak
   before a push) runs once per batch, on a clean tree, before the push.
 - Never start a test command in watch mode. Give every test command a time limit of 10 minutes; if it is still
   running then, stop it, find out why, and say so in the report.
+- Only one full check runs on the PC at a time (backlogkit BL-76). At closeout, run each command of the full check as
+  `node scripts/full-check.mjs "<command>"`, in the background: it first waits for another repo's check to end. The
+  10 minutes count from its "Running now" line, and it stops the command itself then. Tests while building an item do
+  not go through it. If it waited, the report says so ("waited 12 min for calendarkit's check"). The script is the same
+  in every repo: change it in backlogkit only.
 - Closeout, once per batch: full check, one push, one live version check if the repo has a live site (inside the
   Vercel budget, where this file has one), the lists and the report as this file asks, then a report to the owner
   of at most ten lines.
@@ -140,3 +162,15 @@ backlogkit (the owner's site that shows every repo's lists) reads these lines; k
   `[why: decision]` needs the owner to decide something, `[why: too-big]` needs splitting first, `[why: later]` not
   important yet, `[why: never]` probably never. Tag only from what the owner said; if he gave no reason, leave the tag
   off (backlogkit shows it under "No reason yet"). The owner can also set it from backlogkit.
+
+## Deploying (backlogkit BL-74, 2026-12-22)
+
+Vercel allows 100 deployments a day for all the owner's projects together, so its automatic deployments are off for `main`
+(`vercel.json`). The `deploy` workflow (`scripts/deploy.mjs`) starts the ones a push needs, each through its own Deploy
+Hook (secrets `VERCEL_DEPLOY_HOOK` for calendarkit, `VERCEL_DEPLOY_HOOK_HOOPS` for hoops-calendar's preview of `main`), by the
+rules of `scripts/ignore-build.mjs`: only `.md` files = none, only `.md` and `public/data/` = calendarkit, anything else =
+both. `public-release` still deploys by itself.
+- A push of only `.md` files puts nothing live, so there is no new deployment or commit to wait for after it.
+- A red `deploy` check means that push is not live. By hand: GitHub → Actions → deploy → Run workflow.
+- Never write `[skip ci]` in a commit that changes the app: it skips the `deploy` workflow too.
+- A workflow that pushes to `main` itself (`GITHUB_TOKEN`) starts no other workflow: it must run `scripts/deploy.mjs`.

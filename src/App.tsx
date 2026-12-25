@@ -6,11 +6,12 @@ import { liveColdStore } from './slate/weather';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { isViewSnapshot } from './components/calendarState';
 import { isHistoryYear, isStandingsSet } from './components/StandingsDestination';
-import type { StandingsSet } from './components/standingsSets';
+import { FIRST_SET, type StandingsSet } from './components/standingsSets';
 import { CalendarView, type CalendarHandle, type CalendarState, type CupState, type PageHistory, type PageHistoryLabels, type TeamTarget, type ViewSnapshot } from './components/CalendarView';
 import { createValueStore } from './components/valueStore';
 import { appGameLink, openGameHandler, PRIVATE_SITE, SiteFooter } from './gate';
 import { BUILD_INFO } from './build-info';
+import { PageFacts } from './PageFacts';
 import { SiteVersion } from './SiteVersion';
 import { loadCalendarData } from './data/load';
 import type { CalendarData } from './data/model';
@@ -18,16 +19,17 @@ import { TEAMS, TEAM_BY_ID } from './data/teams';
 import { pageTitle } from './pageTitle';
 import { cupPageUrl } from './slate/cupLink';
 import type { CupFocus } from './data/cupPopup';
+import { preloadMap } from './map/parts';
 import { parseZoom, zoomParam, type ZoomSpan } from './data/zoom';
 import { SPOT_FLAGS, type SpotFlag } from './data/spots';
 
 /**
- * URL: ?view=league|team|cup|standings&layout=list|calendar|slate&team=&span=1w|2w&tv=1&set=<standings columns> (no date; span: Team → Calendar
+ * URL: ?view=league|team|cup|standings&layout=list|calendar|grid|slate&team=&span=1w|2w&tv=1&set=<standings columns> (no date; span: Team → Calendar
  * weeks, none = month; an old link's `weeks=` (the league calendar's 2 weeks, gone) is ignored). Links from before the List | Calendar switch have no layout: ?view=team opened the
  * team month grid (→ Calendar), ?view=league the day list (→ List). "Show rest days" is not in it (on at
  * every load, unchecking lasts until a reload; an old link's `rest=` is ignored).
  */
-export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string; mu?: { game: string; from?: string }; zm?: ZoomSpan; sf?: SpotFlag; games?: string[] } {
+export function readUrlState(search = window.location.search): Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; ss?: string; hl?: number; mu?: { game: string; from?: string }; zm?: ZoomSpan; sf?: SpotFlag; games?: string[] } {
   const p = new URLSearchParams(search);
   const cupTeam = TEAMS.find((t) => t.tricode === p.get('ct')?.toUpperCase());
   const team = TEAMS.find((t) => t.tricode === p.get('team')?.toUpperCase());
@@ -35,7 +37,8 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
   const layout = p.get('layout');
   return {
     mode: view === 'team' ? 'team' : view === 'league' ? 'league' : view === 'cup' ? 'cup' : view === 'standings' ? 'standings' : view === 'matchup' && p.get('game') ? 'matchup' : undefined,
-    layout: layout === 'list' || layout === 'calendar' || layout === 'slate' || layout === 'spots' || layout === 'notes' ? layout : view === 'team' ? 'calendar' : undefined,
+    // the Grid is All teams' alone (CK-154)
+    layout: layout === 'list' || layout === 'calendar' || (layout === 'grid' && view !== 'team' && view !== 'matchup') || layout === 'slate' || layout === 'spots' || layout === 'notes' ? layout : view === 'team' ? 'calendar' : view === 'matchup' ? 'list' : undefined,
     teamId: team?.id,
     date: p.get('date') ?? undefined,
     tvOnly: p.get('tv') === '1' ? true : undefined,
@@ -55,6 +58,8 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
     sy: view === 'standings' && isHistoryYear(Number(p.get('season'))) ? Number(p.get('season')) : undefined,
     // Standings, a past season: the playoff series a "View series" link asked for
     ss: view === 'standings' ? p.get('series') ?? undefined : undefined,
+    // Standings: the team highlighted (CK-145)
+    hl: view === 'standings' ? team?.id : undefined,
     // The Cup's sub-view
     // no (or an unknown) cup=: where the Cup opens (Groups, or the Bracket once group play is over: CupDestination)
     cup: view === 'cup' ? { ...(['standings', 'bracket', 'schedule', 'simulator', ...(PRIVATE_SITE ? ['history'] : [])].includes(p.get('cup') ?? '') ? { tab: p.get('cup') as CupState['tab'] } : {}), hs: /^\d{4}$/.test(p.get('hs') ?? '') ? Number(p.get('hs')) : undefined, hv: /^\d{4}$/.test(p.get('hs') ?? '') && p.get('hv') === 'bracket' ? 'bracket' : undefined, list: p.get('cl') === 'team' ? 'team' : 'league', by: p.get('by') === 'date' ? 'date' : 'group', teamId: cupTeam?.id, focus: p.get('cg') ?? undefined } : undefined,
@@ -68,6 +73,7 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
  */
 export function teamLinkUrl({ teamId, layout, date, state }: TeamTarget, pathname = window.location.pathname): string {
   const p = new URLSearchParams();
+  if (layout === 'standings') return `${pathname}?${new URLSearchParams({ view: 'standings', team: TEAM_BY_ID.get(teamId)?.tricode ?? '' })}`;
   p.set('view', 'team');
   p.set('layout', layout);
   p.set('team', TEAM_BY_ID.get(teamId)?.tricode ?? '');
@@ -87,6 +93,9 @@ export function seasonLinkUrl(year: number, series: string, pathname = window.lo
  * on that day), and dropped from the address then.
  */
 export const dayLinkUrl = (date: string, pathname = window.location.pathname) => `${pathname}?${new URLSearchParams({ view: 'league', layout: 'slate', on: date })}`;
+
+/** A team calendar's day number (CK-166): the league List on that day. */
+export const dayListUrl = (date: string, pathname = window.location.pathname) => `${pathname}?${new URLSearchParams({ view: 'league', layout: 'list', on: date })}`;
 
 /** A Cup label's URL: the Cup page on a game's group (Groups) or on the bracket (Simulator). */
 export const cupLinkUrl = (focus: CupFocus, pathname = window.location.pathname) => cupPageUrl(focus, pathname);
@@ -124,10 +133,11 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
   if (s.mode === 'team' && (s.layout === 'calendar' || s.layout === 'list') && snap.zm) p.set('zoom', zoomParam(snap.zm));
   if (s.mode === 'matchup' && snap.mu) {
     p.set('game', snap.mu.game);
-    p.set('layout', s.layout === 'list' ? 'list' : 'calendar');
+    p.set('layout', s.layout === 'calendar' ? 'calendar' : 'list');
   }
   if (s.mode === 'standings' && snap.sy) p.set('season', String(snap.sy));
-  else if (s.mode === 'standings' && snap.st && snap.st !== 'main') p.set('set', snap.st);
+  else if (s.mode === 'standings' && snap.st && snap.st !== FIRST_SET) p.set('set', snap.st);
+  if (s.mode === 'standings' && !snap.sy && snap.hl) p.set('team', TEAM_BY_ID.get(snap.hl)?.tricode ?? '');
   if (s.mode === 'cup') {
     p.set('cup', snap.cup.tab);
     if (snap.cup.tab === 'history' && snap.cup.hs) p.set('hs', String(snap.cup.hs));
@@ -328,7 +338,7 @@ export function App() {
     };
   }, []);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  // "Rotations ↗": private only (CK-120), and no handler while rotationkit has no URL (GameCard offers it only with one)
+  // "Rotations ↗": private only (CK-120), and no handler while it is switched off (ROTATIONS_ON_CARDS) (GameCard offers it only with one)
   const onOpenGame = openGameHandler();
 
   const load = () => {
@@ -336,6 +346,8 @@ export function App() {
     loadCalendarData().then(setData, (e: Error) => setError(e.message));
   };
   useEffect(load, []);
+  // the map beside the list the page opens on comes with the schedule, not after it
+  useEffect(() => preloadMap(initial, size.width), []); // eslint-disable-line react-hooks/exhaustive-deps -- the page it opens on, once
 
   return (
     <div className="app" ref={appRef}>
@@ -361,6 +373,7 @@ export function App() {
             teamHref={teamLinkUrl}
             cupHref={cupLinkUrl}
             dayHref={dayLinkUrl}
+            dayListHref={dayListUrl}
             seasonHref={seasonLinkUrl}
             shareHref={shareUrlOf}
             onNavigate={onNavigate}
@@ -368,11 +381,10 @@ export function App() {
             pageHistory={pageHistory}
             title={`NBA schedule ${data.seasonYear}`}
             note={`Times in your time zone (${timeZone})`}
-            updatedAt={data.updatedAt}
           />
         )}
       </div>
-      <SiteFooter>
+      <SiteFooter facts={<PageFacts timeZone={timeZone} updatedAt={data?.updatedAt} />}>
         <SiteVersion {...BUILD_INFO} />
       </SiteFooter>
     </div>

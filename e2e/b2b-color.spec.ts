@@ -22,20 +22,21 @@ test('B2B yellow everywhere; stale stamp still orange', async ({ page }) => {
   await expect(page.locator('.ck-card .ck-fx-b2b').first()).toBeVisible();
   expect(await css('.ck-card .ck-fx-b2b', 'background-color')).toBe(YELLOW);
   expect(await page.locator('.ck-card .ck-fm-n1, .ck-card .ck-fm-n2').count()).toBe(0);
-  // the data stamp is stale at this clock: orange, its own variable
+  // the data stamp is stale: orange, like the app's own --ck-stale
   expect(await css('[data-testid="data-updated"]', 'color')).toBe(ORANGE);
   expect(await page.locator('.ck-root').evaluate((e) => getComputedStyle(e).getPropertyValue('--ck-stale').trim())).toBe('#e08a3c');
-  // League Calendar (one week since CK-58, with the Fatigue component): its badges yellow, no marks on the tricodes
+  // League Calendar: the marks on the team's letters (CK-153), 2nd night filled, 1st night outlined; no badge
   await page.goto('/calendar/?view=league&layout=calendar&date=2026-11-15');
-  await expect(page.locator('.ck-month-game .ck-fx-b2b').first()).toBeVisible();
-  expect(await css('.ck-month-game .ck-fx-b2b', 'background-color')).toBe(YELLOW);
-  expect(await page.locator('.ck-month-game .ck-fm-n1, .ck-month-game .ck-fm-n2').count()).toBe(0);
+  await expect(page.locator('.ck-month-game .ck-fm-n2').first()).toBeVisible();
+  expect(await css('.ck-month-game .ck-fm-n2', 'background-color')).toBe(YELLOW);
+  expect(await css('.ck-month-game .ck-fm-n1', 'outline-color')).toBe(YELLOW);
+  expect(await page.locator('.ck-month-game .ck-fx-b2b').count()).toBe(0);
   // Team List: labels, bracket, opponent dot and "2/2"
   await page.goto('/calendar/?view=team&layout=list&team=ORL');
   // (the Fatigue component's badge and night icons in the columns, both teams)
   await expect(page.locator('.ck-fx-b2b:not(:empty)').first()).toBeAttached();
-  expect(await css('.ck-fat-team .ck-fx-b2b:not(:empty)', 'background-color')).toBe(YELLOW);
-  expect(await css('.ck-fat-opp .ck-fx-b2b:not(:empty)', 'background-color')).toBe(YELLOW);
+  expect(await css('[data-testid="fatigue-team"] .ck-fx-b2b:not(:empty)', 'background-color')).toBe(YELLOW);
+  expect(await css('[data-testid="fatigue-opp"] .ck-fx-b2b:not(:empty)', 'background-color')).toBe(YELLOW);
   expect(await css('.ck-card[data-b2b]', 'border-left-color', '::before')).toBe(YELLOW);
   // No opponent dot beside its component on desktop; the Team Calendar cells keep it
   expect(await page.locator('.ck-team-rows .ck-matchup .ck-b2b-mark').count()).toBe(0);

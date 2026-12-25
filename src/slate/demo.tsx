@@ -8,9 +8,9 @@
 // game's card on its own, SlateGame: what a host mixing sports lays out itself; &game=all: every game of the night, one
 // card each, in slateNight's order).
 
-import { StrictMode } from 'react';
+import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { hoopsjunkieLink, loadCalendarData, nbaToday, localNotesStore, SlateCopy, SlateDay, SlateGame, slateCopyCardWidth, slateGames, slateNight, useGameLinksPopup, useTooltip, type CalendarData } from './index';
+import { hoopsjunkieLink, loadCalendarData, nbaToday, localNotesStore, SlateCopy, SlateDay, SlateGame, slateCopyCardWidth, slateGames, slateNight, stripGamesOf, useGameLinksPopup, useTooltip, type CalendarData } from './index';
 import { SLATE_GRID_GAP, slateCopyCup } from './kit';
 import './slate.css';
 
@@ -45,7 +45,8 @@ function Alone({ data }: { data: CalendarData }) {
 }
 
 function Widget({ data }: { data: CalendarData }) {
-  const tooltip = useTooltip();
+  const [stripGames] = useState(() => stripGamesOf(data, hoopsjunkieLink));
+  const tooltip = useTooltip(stripGames);
   const links = useGameLinksPopup(data);
   return (
     <div className="ck-root ck-slate-widget" data-testid="slate-widget" style={{ width }} {...tooltip.handlers} onMouseOver={(e) => (tooltip.handlers.onMouseOver(e), links.handlers.onMouseOver(e))} onFocus={(e) => (tooltip.handlers.onFocus(e), links.handlers.onFocus(e))} onMouseLeave={() => (tooltip.handlers.onMouseLeave(), links.handlers.onMouseLeave())} onClick={(e) => (tooltip.handlers.onClick(e), links.handlers.onClick(e))}>

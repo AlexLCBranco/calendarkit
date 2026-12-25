@@ -9,9 +9,9 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue } from '../data/fatigue';
 import type { CalendarData } from '../data/model';
 import type { ValueStore } from '../components/valueStore';
-import { MAP_H, MAP_W } from './basemap';
 import { gameLocation, type GameLocation } from './location';
-import { LEGEND_H, LegendKeys, PANEL_H, TravelMap, useFocus, type DayDot } from './TravelMap';
+import { B2BPinKey, FlightNote, LegendKeys, PlainPinKey, STRETCH_TEXT } from './LegendKeys';
+import { fullTall, minTall, TravelMap, widthFor, useFocus, type DayDot } from './TravelMap';
 
 export type MapGame = DayDot;
 
@@ -49,39 +49,70 @@ export interface LeagueMapProps {
   data: CalendarData;
   /** The games the list shows (its day, the TV filter applied). */
   games: readonly ScheduleGame[];
-  /** The room beside the list (CSS px): the map is as wide as it can be there, at MAP_W : MAP_H. */
+  /** The room beside the list (CSS px): the map fills its height (mapSize), its key under it. */
   room: { width: number; height: number };
   /** The hovered game (MapHover.tsx), shared with the list. */
   hover: ValueStore<string>;
   /** The pinned game. */
   pin: ValueStore<string>;
   timeZone?: string;
+  /** Today (local date). */
+  today?: string;
 }
 
-export default function LeagueMap({ data, games, room, hover, pin, timeZone }: LeagueMapProps) {
-  const width = Math.max(0, Math.floor(Math.min(room.width, ((room.height - LEGEND_H - PANEL_H) * MAP_W) / MAP_H)));
+/** Under the map: two lines of keys, four where they wrap (the map narrower than KEYS_FIT); and the slot's own top padding. */
+const KEYS_H = 44;
+const KEYS_FIT = 600;
+const KEYS_WRAPPED_H = 100;
+const SLOT_PAD = 4;
+/** The tallest frame, as a share of its width: past it a narrow map would be mostly Canada and the sea. */
+const MAX_TALL = 1.5;
+/** The map is not made narrower than this for its panel's sake. */
+const MIN_WIDTH = 280;
+
+/** The map's width, its frame's height (as tall as the list, its key under it) and the key's height, in the room beside the list. */
+export function mapSize(room: { width: number; height: number }): { width: number; tall: number; keys: number } {
+  const keys = room.width < KEYS_FIT ? KEYS_WRAPPED_H : KEYS_H;
+  const left = room.height - SLOT_PAD - keys - 6;
+  // a short window: narrower, so the whole country still fits over a game's panel; never a stamp, though: the panel's last
+  // lines are cut off before that
+  const width = Math.max(widthFor(room.width, left), Math.min(MIN_WIDTH, room.width, widthFor(room.width, left, minTall)));
+  return { width, tall: Math.floor(Math.min(left, Math.max(width * MAX_TALL, fullTall(width)))), keys };
+}
+
+export default function LeagueMap({ data, games, room, hover, pin, timeZone, today }: LeagueMapProps) {
+  const { width, tall, keys } = mapSize(room);
   const items = useMemo(() => mapGames(data, games), [data, games]);
   const byId = useMemo(() => new Map(items.map((m) => [m.game.gameId, m.game])), [items]);
   const known = useCallback((id: string) => byId.has(id), [byId]);
   const focus = useFocus(hover, pin, known);
+  const underlined = useMemo(() => games.some((g) => [...(leagueFatigue(data).get(g.gameId)?.values() ?? [])].some((f) => f.tif)), [data, games]);
+  const on = items.filter((m) => m.loc.kind !== 'unknown');
   return (
     <TravelMap
       data={data}
       width={width}
+      tall={tall}
       focus={focus.id ? byId.get(focus.id) : undefined}
       pinned={focus.pinned}
       zoom={focus.zoom}
       dots={items}
       timeZone={timeZone}
+      today={today}
       testId="league-map"
       label="Where tonight's games are played"
-      idle={<span className="ck-tv-hint">Hover a game for both teams' travel; click it to pin.</span>}
+      legendH={keys}
       legend={
         <>
-          <LegendKeys a="away" b="home" />
-          <span className="ck-map-key">
-            <span className="ck-map-pin ck-map-key-b2b" aria-hidden="true" /> B2B
-          </span>
+          {focus.id ? <LegendKeys a="away" b="home" /> : !!items.length && <span className="ck-tv-hint">Hover a game for both teams' travel; click it to pin.</span>}
+          {on.some((m) => m.b2b) && <B2BPinKey />}
+          {on.some((m) => !m.b2b) && <PlainPinKey />}
+          {focus.id && <FlightNote />}
+          {underlined && (
+            <span className="ck-map-key-list" data-testid="map-key-stretch">
+              In the list: <span className="ck-fm-key-tif">BOS</span> {STRETCH_TEXT}
+            </span>
+          )}
         </>
       }
     />

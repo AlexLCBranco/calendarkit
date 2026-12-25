@@ -1,6 +1,6 @@
 # Tests on every push and pull request. Three kinds of job run side by side, so a push waits for the slowest one instead
-# of the sum — unit (version check, lint, unit tests in both zones, typecheck + build), the functional e2e in 4 jobs
-# (desktop-xl and desktop halved by test), and the perf guard on a runner of its own (nothing else runs on its machine).
+# of the sum — unit (version check, lint, unit tests in both zones, typecheck + build), the functional e2e in 3 jobs
+# (desktop-xl halved by test; desktop, only the @size tests), and the perf guard on a runner of its own (nothing else runs on its machine).
 # Phone and tablet are parked (desktop only for now): their Playwright projects exist only with E2E_NARROW=1.
 name: CI
 
@@ -39,9 +39,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # the groups of scripts/e2e-all.ts (GROUPS), one job each — desktop-xl and desktop halved by test
-        # (fullyParallel in playwright.config.ts)
-        projects: ['--project=desktop-xl --shard=1/2', '--project=desktop-xl --shard=2/2', '--project=desktop --shard=1/2', '--project=desktop --shard=2/2']
+        # the groups of scripts/e2e-all.ts (GROUPS), one job each — desktop-xl halved by test
+        # (fullyParallel in playwright.config.ts), desktop whole: it has only the @size tests (CK-174)
+        projects: ['--project=desktop-xl --shard=1/2', '--project=desktop-xl --shard=2/2', '--project=desktop']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -95,13 +95,24 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # deploy.mjs compares with the commit before the push
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # backlogkit BL-74: a push of only .md files starts no deployment, so there is nothing to wait for or check
+      - id: deploys
+        run: node scripts/deploy.mjs --check
+        env:
+          BEFORE: ${{ github.event.before }}
+      - if: steps.deploys.outputs.needed == 'true'
+        run: npm ci
+      - if: steps.deploys.outputs.needed == 'true'
+        run: npx playwright install --with-deps chromium
       # polls the live version.json every 30 s until it names this commit
-      - run: npx tsx scripts/wait-live.ts ${{ github.sha }}
+      - if: steps.deploys.outputs.needed == 'true'
+        run: npx tsx scripts/wait-live.ts ${{ github.sha }}
       # the live check: version + smoke (its list is LIVE_TESTS in scripts/e2e-live.ts)
-      - run: npx tsx scripts/e2e-live.ts https://gauntlet-home.vercel.app
+      - if: steps.deploys.outputs.needed == 'true'
+        run: npx tsx scripts/e2e-live.ts https://gauntlet-home.vercel.app

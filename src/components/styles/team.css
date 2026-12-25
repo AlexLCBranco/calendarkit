@@ -7,8 +7,7 @@
   margin-bottom: 4px;
 }
 
-/* Team views: selected team first, then vs/@ and the opponent; tricodes in fixed-width slots so the selected
-   team's tricode sits in the same place on every row. */
+/* Team views: away @ home; tricodes in fixed-width slots so both sides sit in the same place on every row. */
 .ck-card-logos .ck-self,
 .ck-card-logos .ck-opp {
   display: inline-block;
@@ -103,7 +102,7 @@
 }
 
 
-/* Team views: each side (selected team; vs/@ + opponent) wraps as one unit in narrow cells. */
+/* Team views: each side (the away team; @ + the home team) wraps as one unit in narrow cells. */
 .ck-side {
   display: inline-flex;
   align-items: center;
@@ -147,12 +146,11 @@
   font-weight: 500;
 }
 
-/* Team list rest days ("Show rest days"): one quiet row per day without a game, about half a game row tall
-   (17 px vs 35 px), the date in the game rows' column and format. */
+/* Team list rest days ("Show rest days"): one quiet line per stretch of days without a game, about half a game row tall. */
 .ck-rest-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0 8px;
   min-height: 17px;
   padding: 0 11px; /* the card's 1 px border + 10 px padding: dates line up */
   font-size: 12px;
@@ -160,8 +158,13 @@
   color: var(--ck-muted);
 }
 .ck-rest-row .ck-date {
-  min-width: 6.3em; /* = 5.4em of the 14 px row date, so "Rest" starts where the game rows' time does */
-  opacity: 0.85;
+  min-width: 0;
+}
+.ck-rest-row .ck-date + .ck-rest {
+  margin-left: -4px; /* "Mon 21 – Tue 22 · 2 days off" reads as one line */
+}
+.ck-rest-row .ck-bigday {
+  line-height: 15px;
 }
 .ck-rest {
   font-style: italic;
@@ -195,11 +198,98 @@
   align-items: center;
   flex: none;
 }
-/* the matchup in a fixed slot (widest possible: "MEM 188 vs MEM 188 2OT", 242.5 px), so the opponent column and the
+/* the matchup in a fixed slot (widest possible: "MEM 188 @ MEM 188 2OT", 242.5 px), so the opponent column and the
    tags start at the same x whether or not the game has a score */
 .ck-card-cols .ck-matchup {
   width: 244px;
   flex: none;
+}
+
+/* CK-148: a Team List row (desktop) is the League List's (layout.css, .ck-card-rail) for one team: the rail with the date
+   and the time, then one block in fixed columns, filled or not — game number, run chip, the matchup with each team's chips
+   on its own side, series and "↗", Cup and TV, record, streak — and the row's three spots right after it (the note mark,
+   the eyes, Share). It fills TEAM_LIST_MAX_WIDTH. */
+.ck-card.ck-card-rail.ck-card-trow {
+  display: grid;
+  grid-template-columns: 100px 28px 64px auto auto auto 54px 126px 42px 28px;
+  justify-content: start;
+  column-gap: 7px;
+  min-height: 38px;
+  padding-right: 70px;
+}
+.ck-card-trow > .ck-rail {
+  width: 100px;
+}
+.ck-card-trow > .ck-rail > .ck-date {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 15px;
+}
+/* a holiday's star: beside the time, the shorter of the two lines */
+.ck-card-trow > .ck-rail > .ck-bigday-mark {
+  top: auto;
+  bottom: 2px;
+}
+.ck-card-trow > .ck-matchup {
+  width: auto;
+}
+/* CK-176: a game with no score in a list that has scores: the tricodes stand against the "@" (.ck-noscore) and the logos and
+   fatigue chips move in with them, by the room a score takes (its 2 em slot and the 5 px gap; "OT" too where the list has one).
+   The "@" and the columns after it stay where the played rows have them. */
+.ck-card-closed {
+  --ck-room-l: calc(2em + 5px);
+  --ck-room-r: var(--ck-room-l);
+}
+.ck-card-closed.ck-closed-ot {
+  --ck-room-r: calc(2em + 31px);
+}
+.ck-card-closed > .ck-fat {
+  position: relative;
+  left: var(--ck-room-l);
+}
+.ck-card-closed > .ck-matchup ~ .ck-fat {
+  left: calc(-1 * var(--ck-room-r));
+}
+.ck-card.ck-card-closed > .ck-matchup {
+  width: auto;
+  margin: 0 var(--ck-room-r) 0 var(--ck-room-l);
+}
+.ck-card-trow > .ck-gnum {
+  min-width: 0;
+  color: var(--ck-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ck-row-run {
+  display: flex;
+}
+.ck-row-links {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+/* the longest names ("Peacock · NBC Sports Network") and a Cup tag beside its network take two lines, inside the row */
+.ck-card-trow > .ck-tags {
+  gap: 1px 4px;
+}
+.ck-card-trow > .ck-tags > .ck-tag {
+  line-height: 15px;
+}
+.ck-card-trow > .ck-tags > .ck-tv {
+  white-space: normal;
+  border-radius: 9px;
+}
+.ck-card-trow > .ck-tags .ck-tv-name {
+  white-space: nowrap;
+}
+.ck-card-trow > .ck-season {
+  grid-column: span 2;
+  margin: 0;
+  gap: 7px;
+}
+.ck-card-trow .ck-record {
+  flex: none; /* "W10" beside it takes the columns' gap, not the record's place */
+  width: 42px;
+  min-width: 0;
 }
 
 /* Load earlier / more games, the season's edges and the month dividers in the Team List */
@@ -213,15 +303,38 @@
   color: var(--ck-muted);
   font-size: 12px;
 }
+/* CK-173: no row of its own (it read as a day off): a line in the 6 px gap between two days, the month's name small on it at
+   the far right. The days on both sides stand as close as any two. */
 .ck-month-divider {
-  margin: 6px 0 2px;
-  padding: 2px 8px;
-  border-bottom: 1px solid var(--ck-border);
-  color: var(--ck-muted);
-  font-size: 11px;
+  position: relative;
+  z-index: 2;
+  height: 0;
+  margin-top: -6px;
+  pointer-events: none;
+}
+.ck-month-divider::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 2px;
+  background: #66748f;
+}
+.ck-month-name {
+  position: absolute;
+  right: 10px;
+  top: -4px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: #66748f;
+  color: #0d1016;
+  font-size: 10px;
+  line-height: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* The opponent's line in a Team Calendar cell (GameCard OpponentLine): its tricode first, on a tinted strip with a

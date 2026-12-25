@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }, info) => {
 const card = (page: Page, i: number) => page.locator('[data-testid="slate"] .ck-slate-card').nth(i);
 const spot = (page: Page, i: number) => card(page, i).getByTestId('marks-spot');
 
-test('halves and quarters: order, rows, set / replace / clear, letters on the eyes, hover words, box width', async ({ page }) => {
+test('halves and quarters: order, rows, set / replace / clear, letters on the eyes, hover words, box width @size', async ({ page }) => {
   await spot(page, 0).click();
   const menu = page.getByTestId('marks-menu');
   await expect(menu.getByTestId('marks-part-halves').locator('button')).toHaveText(['Whole game', '1H only', '2H only']);

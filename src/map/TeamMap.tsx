@@ -7,8 +7,8 @@ import type { CalendarData } from '../data/model';
 import { teamGames } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ValueStore } from '../components/valueStore';
-import { MAP_H, MAP_W } from './basemap';
-import { LEGEND_H, LegendKeys, PANEL_H, TravelMap, useFocus } from './TravelMap';
+import { FlightNote, LegendKeys } from './LegendKeys';
+import { LEGEND_H, TravelMap, useFocus, widthFor } from './TravelMap';
 
 export interface TeamMapProps {
   data: CalendarData;
@@ -29,7 +29,7 @@ export function defaultGame(data: CalendarData, teamId: number, today: string) {
 }
 
 export default function TeamMap({ data, teamId, today, room, hover, pin, timeZone }: TeamMapProps) {
-  const width = Math.max(0, Math.floor(Math.min(room.width, ((room.height - PANEL_H - LEGEND_H - 12) * MAP_W) / MAP_H)));
+  const width = widthFor(room.width, room.height - LEGEND_H - 4);
   const byId = useMemo(() => new Map(teamGames(data, teamId).map((g) => [g.gameId, g])), [data, teamId]);
   const known = useCallback((id: string) => byId.has(id), [byId]);
   const fallback = useMemo(() => defaultGame(data, teamId, today)?.gameId, [data, teamId, today]);
@@ -44,10 +44,16 @@ export default function TeamMap({ data, teamId, today, room, hover, pin, timeZon
       zoom={focus.zoom}
       first={teamId}
       timeZone={timeZone}
+      today={today}
       testId="team-map"
       label={`${tri} travel`}
       idle={<span className="ck-tv-hint">No games.</span>}
-      legend={<LegendKeys a={tri} b="opponent" />}
+      legend={
+        <>
+          <LegendKeys a={tri} b="opponent" />
+          <FlightNote />
+        </>
+      }
     />
   );
 }

@@ -3,7 +3,7 @@
 
 import { expect, test, type Page } from './fixtures';
 import { nightToCome } from './snapshot';
-import { isRotationkitConfigured } from '../src/private/rotationkit';
+import { ROTATIONS_ON_CARDS } from '../src/private/rotationkit';
 import { pickScope, setOption, teamBox } from './nav';
 
 function collectErrors(page: Page) {
@@ -18,7 +18,7 @@ const weekView = (project: string) => project === 'desktop' || project === 'desk
 
 const shot = (page: Page, name: string, project: string) => page.screenshot({ path: `e2e/screenshots/${project}-${name}.png`, fullPage: true });
 
-test('league view and team view render without console errors', async ({ page }, info) => {
+test('league view and team view render without console errors @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   await page.clock.setFixedTime(new Date('2026-11-15T15:00:00Z')); // a night with games (the real clock may land on a day without any)
   await page.goto('/calendar/');
@@ -53,7 +53,7 @@ test('league view and team view render without console errors', async ({ page },
   expect(errors).toEqual([]);
 });
 
-test('league week view: every game listed with local logos, no broken images, no sideways scroll', async ({ page }, info) => {
+test('league week view: every game listed with local logos, no broken images, no sideways scroll @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const cdn: string[] = [];
   page.on('request', (r) => r.url().includes('cdn.nba.com') && cdn.push(r.url()));
@@ -121,8 +121,7 @@ test('league week view: every game listed with local logos, no broken images, no
         clipped: lines.filter((l) => { const c = inner(l.closest('.ck-cell')!); const b = box(l); return b.left < c.left - 0.5 || b.right > c.right + 0.5; }).length,
         triOverflow: [...document.querySelectorAll('.ck-mtri')].filter((t) => box(t.firstElementChild!).width > box(t).width + 0.01).length,
         visibleText: document.querySelector('.ck-week-view')!.textContent ?? '',
-        // the line's own text: the fatigue row under it (.ck-mfx) has its own checks
-        lineTexts: lines.map((l) => [...l.childNodes].filter((n) => !(n as Element).classList?.contains('ck-mfx')).map((n) => n.textContent).join('')),
+        lineTexts: lines.map((l) => l.textContent ?? ''),
         // the "@" sits between the away tricode and the home logo without touching either
         atClear: lines.filter((l) => { const at = box(l.querySelector('.ck-at')!); const t = l.querySelectorAll('.ck-mtri-text'); const logo = l.querySelectorAll('.ck-logo-backing')[1]!; return !(at.width > 0 && at.left >= box(t[0]!).right && at.right <= box(logo).left); }).length,
       };
@@ -136,19 +135,17 @@ test('league week view: every game listed with local logos, no broken images, no
     expect(r.atClear).toBe(0);
     expect(r.lineWidths).toHaveLength(1); // every line the same width → columns line up across cells
     expect(r.visibleText).not.toMatch(/ESPN|NBC|Peacock|Prime Video|NBA TV|ABC|Telemundo/);
-    // "HOU@ATL" on every line, a played game with its scores and any OT ("IND124@131PHI", "NYK112@108TOROT")
-    // against the live site a game of the week may be on: its score so far (from 0) and "LIVE" ("POR21@37NYKLIVE")
-    const line = /^[A-Z]{3}(?:@[A-Z]{3}|\d{1,3}@\d{1,3}[A-Z]{3}(?:\d?OT\d?)?)(?:TV|LIVE)*$/;
+    // "HOU@ATL" on every line, a played game with its scores and any OT ("IND@PHI124–131", "NYK@TOR112–108OT")
+    // against the live site a game of the week may be on: its score so far (from 0) and "LIVE" ("POR@NYK21–37LIVE")
+    const line = /^[A-Z]{3}@[A-Z]{3}(?:\d{1,3}–\d{1,3}(?:\d?OT\d?)?)?(?:TV|LIVE)*$/;
     expect(r.lineTexts.every((t) => line.test(t)), r.lineTexts.find((t) => !line.test(t))).toBe(true);
     if (project === 'desktop' || project === 'desktop-xl') {
-      // the one-week lines are scaled to the day cell: at least the 11 px / 16 px two-row line at 1280; at 1920 one
-      // line per game (CK-60, CK-117), 10.56 px letters and 13.4 px logos, the widest line as wide as the cell
-      const one = project === 'desktop-xl';
-      expect(r.scale).toBeGreaterThanOrEqual(one ? 0.96 : 1);
-      expect(parseFloat(r.font)).toBeGreaterThanOrEqual(one ? 10.56 : 11);
-      expect(r.logo).toBeGreaterThanOrEqual(one ? 13.4 : 16);
+      // the lines are scaled to the day cell (CK-153): about 16.4 px letters at 1920, 10.8 px at 1280
+      const xl = project === 'desktop-xl';
+      expect(parseFloat(r.font)).toBeGreaterThanOrEqual(xl ? 16 : 10.5);
+      expect(r.logo).toBeGreaterThanOrEqual(xl ? 20 : 13);
     }
-    // the aligned 155 px line: one column of games per day at 1280 and 1920
+    // one column of games per day at 1280 and 1920
     expect(r.cols).toBe(1);
     expect(r.flow).toHaveLength(1);
     expect(r.flow[0]!.lefts).toHaveLength(1);
@@ -174,14 +171,14 @@ test('league week view: every game listed with local logos, no broken images, no
   expect(errors).toEqual([]);
 });
 
-test('Rotations action on a finished day only when ROTATIONKIT_BASE_URL is set', async ({ page }) => {
+test('Rotations action on a finished day only when ROTATIONS_ON_CARDS is on', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/calendar/?view=league&date=2026-10-21'); // opening night week: long over
   const day = page.locator('[data-day="2026-10-21"]');
   await expect(day.locator('[data-game-id]').first()).toBeVisible();
   const games = await day.locator('[data-game-id]').count();
-  await expect(day.getByTestId('open-game')).toHaveCount(isRotationkitConfigured() ? games : 0);
-  if (!isRotationkitConfigured()) await expect(page.getByTestId('open-game')).toHaveCount(0);
+  await expect(day.getByTestId('open-game')).toHaveCount(ROTATIONS_ON_CARDS ? games : 0);
+  if (!ROTATIONS_ON_CARDS) await expect(page.getByTestId('open-game')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -216,7 +213,7 @@ test('live: /calendar/api/odds answers (200 for a day, 400 without a date)', asy
 
 // CK-120: the private site wears a small "PRIVATE" mark in the header's corner, on every page, covering nothing; its
 // name is CalendarKit. (This build is private only with the private key: CI's secret, the owner's .env.local.)
-test('the private site: CalendarKit, with the PRIVATE mark in the header corner', async ({ page }) => {
+test('the private site: CalendarKit, with the PRIVATE mark in the header corner @size', async ({ page }) => {
   await page.goto('/calendar/');
   await expect(page).toHaveTitle(/— CalendarKit$/);
   await expect(page.getByTestId('app-name')).toHaveText('CalendarKit');

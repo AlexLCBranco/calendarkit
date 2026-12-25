@@ -48,14 +48,14 @@
 /* one grid for the header and every pill, so W, L and DIFF line up */
 .ck-cup-row {
   display: grid;
-  /* W and L 22 → 18 px, DIFF 50 → 42 px (its chip 44 → 40 px), so the squares' "vs" / "@" fit beside
+  /* W and L 22 → 18 px, DIFF 50 → 42 px (its chip 44 → 40 px), so the squares' "@" fit beside
      "Minnesota Timberwolves" at 1600 × 1000 */
   grid-template-columns: 26px 24px minmax(0, 1fr) 18px 18px 42px;
   align-items: center;
   /* Gaps 6 → 4 px and side padding 8 → 6 px (column widths unchanged) give the name's column the 14 px the
      game slots need beside "Minnesota Timberwolves" at 1600 × 1000 */
   column-gap: 4px;
-  /* 6 → 4 px, room for "vs MEM" beside "Minnesota Timberwolves" with Linux's font metrics too (CI) */
+  /* 6 → 4 px, room for "@MEM" beside "Minnesota Timberwolves" with Linux's font metrics too (CI) */
   padding: 0 4px;
 }
 .ck-cup-pill .ck-cup-slot {
@@ -117,6 +117,39 @@
   line-height: 13px;
   font-weight: 600;
 }
+/* CK-162: on Groups the opponents' names are as big as the teams' where the longest name leaves the room (a past season's
+   cards, the same parts, keep the small ones) */
+@media (min-width: 1600px) {
+  .ck-cup-groups .ck-cup-slots {
+    line-height: 14px;
+  }
+  .ck-cup-groups .ck-cup-slot {
+    height: 32px;
+  }
+  .ck-cup-groups .ck-cup-slot-opp {
+    font-size: 14px;
+    line-height: 16px;
+  }
+  /* the small "@" must not push the W / L under it down */
+  .ck-cup-groups .ck-cup-slot-at {
+    line-height: 0;
+  }
+}
+/* the card's side padding 10 → 6 px: 8 px more for the squares' "vs" (CK-179) beside "Oklahoma City Thunder", which
+   Linux's wider letters need (CI) */
+@media (min-width: 1600px) and (max-width: 1799.98px) {
+  .ck-cup-groups .ck-cup-card {
+    padding-inline: 6px;
+  }
+}
+@media (min-width: 1800px) {
+  .ck-cup-groups .ck-cup-slots {
+    grid-auto-columns: minmax(40px, max-content);
+  }
+  .ck-cup-groups .ck-cup-slot {
+    padding: 0 3px;
+  }
+}
 /* the squares themselves: src/slate/styles/cup-square.css (one square everywhere) */
 .ck-cup-markcell {
   display: flex;
@@ -177,6 +210,37 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 14px;
+}
+/* CK-162: what the star and "WC" mean, one line under the groups; the page's height stays as it was: the line stands in
+   the gap to the panels, and the panels' rows are a little lower */
+.ck-cup-marks {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 0 4px;
+  color: var(--ck-muted);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ck-cup-marks .ck-cup-wc {
+  padding: 1px 4px;
+}
+.ck-cup-groups {
+  gap: 5px;
+}
+.ck-cup-groups > .ck-cup-capture {
+  padding-bottom: 0;
+}
+.ck-cup-groups .ck-cup-race-row {
+  padding-block: 1px;
+}
+.ck-cup-groups .ck-cup-panel {
+  padding-block: 5px;
+}
+/* each panel as tall as what is in it */
+.ck-cup-groups > .ck-cup-panels {
+  align-items: start;
 }
 .ck-cup-panel {
   --ck-logo: 20px;
@@ -314,7 +378,7 @@
 /* one grid per list; each row a subgrid of it, so the columns line up and every row is one line */
 .ck-cg-list {
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  grid-template-columns: auto auto auto 1fr;
   column-gap: 5px;
 }
 .ck-cg {
@@ -341,8 +405,16 @@
 .ck-cg-time {
   color: var(--ck-muted);
 }
-.ck-cg-res {
-  text-align: right;
+/* "Wed, Nov 25" (CK-137) in the room "Wed 25/11" had: at 14 px the rows ran out of their boxes below 1500 px */
+.ck-cg-date {
+  font-size: 12px;
+}
+/* CK-160: the score close to the teams, on their right in both layouts; a little more air where the panels have it (at
+   1600 px "117–125 OT", tonight's dot and the ↗ take all of East C's) */
+@media (min-width: 1700px) {
+  .ck-cg-res {
+    padding-left: 5px;
+  }
 }
 .ck-cg-res .ck-score-win,
 .ck-cg-final .ck-win {
@@ -372,7 +444,7 @@
 .ck-cg-link {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 1px;
   /* no min-width: one here replaces the grid item's "fit the content" minimum, so a squeezed panel (East C's "117–125 OT")
      shrank the column below the dot + ↗ and the dot slid over the time */
@@ -432,9 +504,6 @@
 .ck-cg-night .ck-cg-list {
   grid-template-columns: auto auto auto 1fr;
 }
-.ck-cg-night .ck-cg-res {
-  text-align: left;
-}
 .ck-cg-night .ck-cg.ck-cg-newgroup {
   margin-top: 4px;
 }
@@ -450,12 +519,44 @@
   gap: 18px;
   min-width: 0;
 }
+/* CK-159: the Schedule's title, at every Cup title's size on screen (its lists are zoomed) */
+.ck-cup-sched .ck-cup-title {
+  flex: none;
+  font-size: calc(18px / var(--ck-sched-zoom, 1));
+  white-space: nowrap;
+}
+.ck-cup-schedhead {
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  line-height: 18px;
+}
+.ck-cup-schedhead .ck-fm-legend {
+  margin: 0;
+  padding: 0;
+}
 .ck-cg-stakes-key .ck-cg-stakes {
   margin-right: 2px;
 }
 /* every Cup night in one row (11 in 2026-27), not the strip's fixed week */
 .ck-cup-strip {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px 14px;
+}
+.ck-cup-strip .ck-strip {
+  flex: 1;
+  min-width: 0;
+}
+/* no room for the title and 11 nights on one line */
+@media (max-width: 1500px) {
+  .ck-cup-strip {
+    flex-wrap: wrap;
+  }
+  .ck-cup-strip .ck-cup-title {
+    width: 100%;
+  }
 }
 .ck-cup-strip .ck-strip-days {
   grid-template-columns: repeat(var(--ck-nights), minmax(0, 1fr));
@@ -486,16 +587,42 @@
 .ck-cup-bydate .ck-cg-card {
   margin-bottom: 6px;
 }
+/* CK-160: at the owner's size (1900 × 870) every night down to the Final fits: lower rows, headings and gaps, the letters
+   the same; a group starts at a clearer line instead of a gap */
+@media (max-height: 939px) {
+  .ck-cup-bydate .ck-cg {
+    height: 22px;
+  }
+  .ck-cup-bydate .ck-cg-head {
+    margin-bottom: 1px;
+    line-height: 18px;
+  }
+  .ck-cup-bydate .ck-cg-card {
+    margin-bottom: 5px;
+    padding: 2px 5px 3px;
+  }
+  .ck-cup-bydate .ck-cg-night + .ck-cg-night {
+    margin-top: 2px;
+  }
+  .ck-cup-bydate .ck-cg.ck-cg-newgroup {
+    margin-top: 0;
+    border-top-color: color-mix(in srgb, var(--ck-muted) 60%, transparent);
+  }
+}
+/* CK-161: one team's Cup games at the left of the page, under the title: the Team List's rows, at its row's width */
 .ck-cup-team {
   flex: none;
   width: 100%;
-  max-width: 1110px;
-  margin: 0 auto;
+  max-width: 1100px;
   display: flex;
   flex-direction: column;
 }
 .ck-cup-section > .ck-team-list {
   max-width: none;
+}
+/* no gutter for a back-to-back's bracket: no team has two Cup games on two nights */
+.ck-cup-team .ck-team-rows {
+  padding-left: 0;
 }
 .ck-cup-sec-head {
   margin: 10px 0 4px;
@@ -507,7 +634,7 @@
 }
 .ck-cup-none,
 .ck-cup-pick {
-  text-align: center;
+  text-align: left;
 }
 
 /* ---- The simulator — one screen: the games by night, the six tables (West | East), the wild-card
@@ -522,14 +649,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.ck-sim-banner {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #e0a526;
-  color: #1a1205;
-  font-weight: 800;
-  letter-spacing: 0.08em;
 }
 .ck-sim-note {
   color: var(--ck-muted);
@@ -1071,116 +1190,6 @@ button.ck-kb-team:hover {
   font-size: 10px;
 }
 
-/* ---- Cup history — the summary (West | East), then one season's tables and bracket */
-.ck-history {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 12px;
-  --ck-logo: 16px;
-}
-.ck-history h3 {
-  margin: 0 0 4px;
-  font-size: 13px;
-}
-.ck-hist-confs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.ck-hist-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-.ck-hist-table th,
-.ck-hist-table td {
-  padding: 0 4px;
-  height: 17px;
-  text-align: center;
-  font-size: 11px;
-}
-.ck-hist-table th {
-  color: var(--ck-muted);
-  font-size: 10px;
-}
-.ck-hist-table td:first-child,
-.ck-hist-table th:first-child {
-  text-align: left;
-}
-.ck-hist-sort {
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  padding: 0;
-}
-.ck-hist-sorted {
-  color: var(--ck-accent);
-  text-decoration: underline;
-}
-.ck-hist-stage {
-  color: var(--ck-muted);
-}
-.ck-hist-qf,
-.ck-hist-sf,
-.ck-hist-final {
-  color: var(--ck-text);
-  font-weight: 700;
-}
-.ck-hist-champion {
-  font-weight: 800;
-}
-.ck-hist-shead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-.ck-hist-shead h3 {
-  margin: 0;
-}
-.ck-hist-notes {
-  color: var(--ck-muted);
-  font-size: 11px;
-}
-.ck-hist-groups {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-.ck-hist-trow {
-  display: grid;
-  grid-template-columns: 22px 34px minmax(0, 1fr) 30px 40px;
-  align-items: center;
-  gap: 3px;
-  height: 26px;
-}
-.ck-hist-squares {
-  display: flex;
-  gap: 2px;
-  justify-content: flex-end;
-  font-size: 10px;
-  line-height: 10px;
-  font-weight: 700;
-}
-.ck-hist-squares .ck-cup-slot {
-  height: 24px;
-  min-width: 34px;
-  color: #fff;
-}
-.ck-hist-bgame {
-  color: var(--ck-text);
-  text-decoration: none;
-}
-@media (max-width: 1800px) {
-  .ck-hist-groups {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-}
 /* the name in its own box, so the game slots keep the row's room */
 .ck-cup-namebox {
   flex: none;
@@ -1198,280 +1207,4 @@ button.ck-kb-team:hover {
 .ck-sim[data-focus='bracket'] .ck-kb-panel {
   border-color: var(--ck-cup);
   box-shadow: 0 0 0 2px var(--ck-cup);
-}
-
-/* ---- CK-43: a past season laid out like Cup › Groups, and its full-screen bracket ---- */
-.ck-hist-shead {
-  align-items: center;
-}
-.ck-hist-shead .ck-tabs,
-.ck-history > .ck-cup-head .ck-tabs {
-  height: 28px;
-}
-.ck-hist-shead .ck-tab,
-.ck-history > .ck-cup-head .ck-tab {
-  padding: 0 10px;
-  font-size: 13px;
-}
-/* the small bracket where Groups has "Who advances": the bracket, then the extras (venue, prize, rules then) */
-.ck-hb-mini {
-  cursor: pointer;
-  min-width: 0;
-}
-.ck-hb-mini:hover {
-  border-color: var(--ck-accent);
-}
-.ck-hb-open {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.ck-hb-open:hover {
-  color: var(--ck-accent);
-}
-.ck-hb-mbody {
-  display: flex;
-  gap: 18px;
-  align-items: flex-start;
-}
-.ck-hb-mgrid {
-  display: grid;
-  grid-template-columns: repeat(5, max-content);
-  gap: 0 12px;
-  align-items: center;
-  flex: none;
-}
-.ck-hb-mcol {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-self: stretch;
-  justify-content: center;
-}
-.ck-hb-mround {
-  color: var(--ck-cup);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-.ck-hb-mgame {
-  display: grid;
-  grid-template-columns: max-content auto;
-  grid-template-rows: auto auto;
-  column-gap: 6px;
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.04);
-  border: 1px solid var(--ck-border);
-  cursor: default;
-}
-.ck-hb-mteam {
-  grid-column: 1;
-  display: grid;
-  grid-template-columns: 16px 32px 26px auto;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  font-size: 12px;
-}
-.ck-hb-mscore {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.ck-hb-mlink {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  align-self: center;
-  color: var(--ck-muted);
-  font-size: 11px;
-  text-decoration: none;
-}
-.ck-hb-mlink:hover {
-  color: var(--ck-text);
-}
-.ck-hb-won {
-  font-weight: 700;
-}
-.ck-hb-lost {
-  color: var(--ck-muted);
-}
-.ck-hb-mchamp {
-  font-size: 12px;
-  font-weight: 800;
-}
-.ck-hb-mextra {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  font-size: 11px;
-}
-.ck-hb-mextra p {
-  margin: 0;
-}
-.ck-hb-mextra .ck-prize {
-  font-size: 11px;
-}
-
-/* the full-screen bracket: fills the window below the header, never scrolls */
-.ck-hb-page {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-.ck-hb-full {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.ck-hb-grid {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.ck-hb-col {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  gap: 4px;
-}
-.ck-hb-games {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  gap: 10px;
-  min-height: 0;
-}
-.ck-hb-center .ck-hb-games {
-  flex: none;
-}
-.ck-hb-center {
-  justify-content: center;
-}
-.ck-hb-champ {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px;
-  margin-bottom: 8px;
-  border: 1px solid var(--ck-cup);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ck-cup) 16%, transparent);
-  --ck-logo: 64px;
-  text-align: center;
-}
-.ck-hb-trophy {
-  font-size: 30px;
-  line-height: 1;
-}
-.ck-hb-champ-name {
-  display: flex;
-  flex-direction: column;
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.15;
-}
-.ck-hb-champ-what {
-  color: var(--ck-muted);
-  font-size: 12px;
-}
-.ck-hb-game {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 10px 8px;
-  border: 1px solid var(--ck-border);
-  border-radius: 10px;
-  background: var(--ck-surface);
-  font-size: 12px;
-}
-.ck-hb-ghead {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--ck-muted);
-  font-size: 11px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.ck-hb-ghead:hover {
-  color: var(--ck-text);
-}
-.ck-hb-gdate {
-  color: var(--ck-cup);
-  font-weight: 800;
-}
-.ck-hb-venue {
-  color: var(--ck-muted);
-  font-size: 11px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ck-hb-team {
-  --ck-logo: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 4px 6px;
-  border-radius: 6px;
-}
-.ck-hb-team.ck-hb-won {
-  background: color-mix(in srgb, var(--ck-cup) 14%, transparent);
-  box-shadow: inset 3px 0 0 var(--ck-cup);
-  color: var(--ck-text);
-}
-.ck-hb-line1 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-}
-.ck-hb-seed {
-  width: 12px;
-  color: var(--ck-muted);
-  font-size: 11px;
-  text-align: right;
-}
-.ck-hb-tri {
-  font-size: 16px;
-  font-weight: 800;
-}
-.ck-hb-record {
-  color: var(--ck-muted);
-  font-size: 11px;
-  font-weight: 400;
-}
-.ck-hb-score {
-  margin-left: auto;
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-}
-.ck-hb-ot {
-  color: var(--ck-cup);
-  font-size: 11px;
-}
-.ck-hb-sub {
-  padding-left: 18px;
-  color: var(--ck-muted);
-  font-size: 11px;
-  font-weight: 400;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ck-hb-note {
-  margin: 0;
 }

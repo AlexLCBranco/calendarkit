@@ -1,4 +1,4 @@
-// Hovering a streak ("W6", "L2") opens a popup of the streak's games, newest first: date, "vs" / "@"
+// Hovering a streak ("W6", "L2") opens a popup of the streak's games, newest first: date, "DET @ BOS"
 // + the opponent (logo, tricode: a team link), the result, final score and margin ("W 118–104, +14"), OT when it went
 // there. Each game is its hoopsjunkie page (new tab). Built on the series popup's behaviour (useHoverPopup): it stays
 // open while the pointer is in it, never in a copy, and needs no request — the games come from the schedule loaded.
@@ -55,6 +55,12 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
         {games.map((s) => {
           const url = gameLink?.(s.game);
           const text = `${s.win ? 'W' : 'L'} ${Math.max(s.score, s.oppScore)}–${Math.min(s.score, s.oppScore)}, ${s.score > s.oppScore ? '+' : '−'}${Math.abs(s.score - s.oppScore)}`;
+          const own = <span className="ck-streak-own">{tri}</span>;
+          const opp = (
+            <TeamLink teamId={s.opponentId} className="ck-streak-opp" {...triBadge(s.opponentId)}>
+              {s.opponent}
+            </TeamLink>
+          );
           const game = (
             <>
               <span className="ck-streak-date">{fmtDay(s.game.dateEt)}</span>
@@ -66,11 +72,11 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
           );
           return (
             <div key={s.game.gameId} className="ck-streak-row" data-game-id={s.game.gameId} data-testid="streak-row">
-              <span className="ck-streak-at" {...neutralProps(s.game.isNeutral)}>{atMark(s.game, s.home)}</span>
               <TeamLogo team={{ teamId: s.opponentId, teamTricode: s.opponent } as Parameters<typeof TeamLogo>[0]['team']} beside />
-              <TeamLink teamId={s.opponentId} className="ck-streak-opp" {...triBadge(s.opponentId)}>
-                {s.opponent}
-              </TeamLink>
+              {/* away @ home (CK-135): the streak's team muted, the opponent a link */}
+              <span className="ck-streak-match" data-testid="streak-match">
+                {s.home ? opp : own} <span className="ck-streak-at" {...neutralProps(s.game.isNeutral)}>{atMark(s.game)}</span> {s.home ? own : opp}
+              </span>
               {url ? (
                 <a className="ck-streak-game" href={url} target="_blank" rel="noopener noreferrer" title={GAME_LINK_TIP}>
                   {game}

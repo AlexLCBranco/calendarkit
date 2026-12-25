@@ -74,7 +74,7 @@ test('Team List: the band runs down the rows, every game of the run labelled wit
   expect(rows[0]!.run).toMatch(/^(road|home)$/);
   const labels = rows.filter((r) => !r.rest).map((r) => r.label);
   expect(labels.length).toBeGreaterThanOrEqual(3);
-  labels.forEach((l, n) => expect(l).toMatch(new RegExp(`^(Road trip|Homestand) · ${n + 1}/\\d+$`)));
+  labels.forEach((l, n) => expect(l).toMatch(new RegExp(`^(Road|Home) ${n + 1}/\\d+$`)));
   expect(rows.filter((r) => r.rest).every((r) => r.label === null)).toBe(true);
   const held = (await copyHolds(page))!;
   expect(held.labels.length).toBeGreaterThan(0);

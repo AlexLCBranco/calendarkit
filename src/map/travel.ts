@@ -16,7 +16,7 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { gameLocation, type GameLocation } from './location';
 
 // the clock change between two games: in the data layer (Spots uses it without the map)
-export { ianaZone, tzChange, tzLabel, utcOffset } from '../data/tz';
+export { clockText, ianaZone, tzChange, tzLabel, utcOffset } from '../data/tz';
 
 export interface Leg {
   /** The team's other game: the previous one (for `prev`) or the next one (for `next`). */

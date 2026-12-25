@@ -5,7 +5,6 @@ import { lazyPart } from '../lazyPart';
 import { CUP_GROUP_END } from '../data/cup';
 import { GAUNTLET_DAY_TYPE, gauntletDayText } from '../data/gauntletDay';
 import { PRIVATE_SITE } from '../gate';
-import { cupNights, cupStageLabel } from '../data/cupSchedule';
 import { TEAM_BY_ID } from '../data/teams';
 import { CUP_START, seasonDay, type CupState } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
@@ -13,6 +12,7 @@ import type { SimMode, SimPicks } from './CupSimulator';
 import type { BracketPicks } from '../data/cupBracket';
 import { cupCodec } from '../data/scenarios';
 import { useScenarios } from './ScenarioBar';
+import { usePageKey } from './PageKey';
 import { DestinationFrame, SelectionCopyStage, useSelectionCopy, type DestinationApi, type DestinationProps } from './destination';
 import { Segmented } from './Segmented';
 import { SelectionBar } from './SelectionBar';
@@ -73,6 +73,7 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
   const [selCapture, copySelection] = useSelectionCopy(root, selection);
   useEffect(() => selection.clear(), [cupView.tab, cupView.list, cupView.by, cupView.teamId, cupView.night, selection]);
   useEffect(() => p.rendered());
+  usePageKey(p.pageKey, active, cupView.tab === 'standings' ? 'cup-groups' : cupView.tab === 'bracket' ? 'cup-bracket' : cupView.tab === 'simulator' ? 'cup-simulator' : cupView.tab === 'schedule' ? (cupTeam ? (cupView.teamId === undefined ? undefined : 'cup-team') : 'cup-schedule') : !cupView.hs ? undefined : cupView.hv === 'bracket' ? 'cup-season-bracket' : 'cup-season');
 
   p.api.current = {
     state: cupView,
@@ -104,7 +105,6 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
   };
 
   if (!active) return null;
-  const stage = cupStageLabel(cupNights(data), today);
   return (
     <DestinationFrame
       slots={slots}
@@ -134,11 +134,6 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
             </>
           )}
         </PageRow>
-      }
-      info={
-        <span className="ck-info-cup">
-          NBA Cup: <span data-testid="cup-stage">{stage}</span>
-        </span>
       }
     >
       {cupSim && headRow && (

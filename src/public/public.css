@@ -45,6 +45,14 @@
   text-align: center;
   font-size: 0.92em;
 }
+/* the league week's tiredness marks (CK-153) go around or over the whole badge, not a strip in its middle; the 3-in-4
+   underline is light enough for every team's color */
+.ck-root .ck-week-view .ck-mtri[data-tri-badge] .ck-mtri-text {
+  display: block;
+}
+.ck-root .ck-week-view .ck-mtri[data-tri-badge] .ck-mtri-text.ck-fm-tif:not(.ck-fm-n2) {
+  text-decoration-color: #d8c4ff;
+}
 /* rows with a fixed logo track: the badge takes the logo's and the tricode's room (a filled Cup pill: the name alone) */
 .ck-root .ck-cup-pill {
   grid-template-columns: 26px 0 minmax(0, 1fr) 18px 18px 42px;
@@ -84,23 +92,14 @@
 #root .app {
   padding-bottom: 30px;
 }
-.app-foot {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 20;
-  box-sizing: border-box;
+#root .app-foot {
   height: 24px;
   padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 16px;
-  border-top: 1px solid #2a2f3a;
-  background: #0f1115;
-  color: #8b93a3;
   font-size: 12px;
-  line-height: 1;
-  white-space: nowrap;
+}
+.app-foot-text {
+  flex: none;
 }
 .app-foot a {
   color: #b6bdca;
@@ -108,15 +107,7 @@
 .app-foot a:hover {
   color: #4ea1ff;
 }
-.app-foot .app-version {
-  position: static;
-  padding: 0;
-}
-/* what else sits at the window's bottom: the stale-data strip on the line (its middle is free), the selection bar above it */
-.ck-root .ck-stale-banner {
-  bottom: 5px;
-  z-index: 21;
-}
+/* what else sits at the window's bottom: the selection bar, above the line */
 .ck-root .ck-selbar {
   bottom: 34px;
 }
@@ -162,10 +153,78 @@
 .ck-root .ck-fx-full.ck-fx-mirror > .ck-fx-rest-b {
   justify-self: end;
 }
-/* the wider cards leave the Slate's side panel less room: a chip on two lines keeps them inside its box */
-.ck-root .ck-slate-side .ck-spot-chip {
-  height: auto;
-  min-height: 28px;
-  padding-block: 4px;
-  line-height: 1.25;
+/* The team calendar's cell (CK-169, StackedTeams.tsx): two rows, the same columns on both; the badges are equally wide and
+   their names start at one x, the scores end at one. The names keep the size they had on one line. */
+.ck-two {
+  --ck-two-row: 22px;
+  display: flex;
+  align-self: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+.ck-root .ck-two-teams {
+  display: grid;
+  grid-template-columns: 1.1em auto;
+  grid-auto-rows: var(--ck-two-row);
+  align-items: center;
+  column-gap: 5px;
+}
+.ck-root .ck-two-teams.ck-two-scores {
+  grid-template-columns: 1.1em auto auto;
+}
+.ck-two-at {
+  text-align: center;
+}
+.ck-root .ck-two .ck-team {
+  text-align: left;
+}
+.ck-two-score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ck-two-side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-auto-rows: var(--ck-two-row);
+}
+.ck-two-chips {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-x: clip;
+  white-space: nowrap;
+}
+.ck-two-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+.ck-two-chip + .ck-two-chip {
+  padding-left: 4px;
+}
+/* left out: kept for measuring, never seen or reached */
+.ck-two-chip[data-out] {
+  position: absolute;
+  left: 0;
+  visibility: hidden;
+}
+.ck-two .ck-streak.ck-cstreak {
+  font-size: 11px;
+  font-weight: 700;
+}
+.ck-two-rec {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.ck-two-more {
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 1px solid var(--ck-border);
+  color: var(--ck-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

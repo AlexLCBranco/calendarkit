@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-// CK-15: the Slate card's game button and its links; the team injury links.
+// CK-15, CK-165: the Slate card's game button and its links to that game; the team injury links.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { gameLinks, injuryUrl, NBA_INJURY_REPORT_URL, PLAYER_PROPS_URL, useGameLinksPopup } from '../src/slate/gameLinks';
+import { injuryUrl, useGameLinksPopup } from '../src/slate/gameLinks';
+import * as gate from '../src/gate';
+import * as publicGate from '../src/gate.public';
 import { SlateCopy, SlateDay } from '../src/slate/SlateCard';
 import { TEAMS } from '../src/data/teams';
 import type { CalendarData } from '../src/data/model';
@@ -19,10 +21,27 @@ describe('ESPN injury pages', () => {
     expect(injuryUrl(1610612744)).toBe('https://www.espn.com/nba/team/injuries/_/name/gs/golden-state-warriors');
     expect(injuryUrl(0)).toBeUndefined();
   });
-  it('a game: props, away injuries, home injuries, the official report', () => {
-    expect(gameLinks(1610612738, 1610612743).map((l) => l.label)).toEqual(['Player props', 'BOS injuries', 'DEN injuries', 'Official NBA injury report']);
-    expect(gameLinks(1610612738, 1610612743)[0]!.url).toBe(PLAYER_PROPS_URL);
-    expect(NBA_INJURY_REPORT_URL).toMatch(/^https:\/\/official\.nba\.com\/nba-injury-report/);
+});
+
+describe('a game\'s links (CK-165)', () => {
+  const g = data.games.find((x) => x.gameId.startsWith('002') && x.startTimeUtc)!;
+  const tip = Date.parse(g.startTimeUtc!);
+  const HOUR = 3_600_000;
+  const href = `${g.awayTeam.teamTricode}-vs-${g.homeTeam.teamTricode}`.toLowerCase();
+  it('a finished game: Hoop Rotations, then NBA.com, each that game\'s own page', () => {
+    expect(gate.gameLinks(g, tip + 4 * HOUR)).toEqual([
+      { label: 'Hoop Rotations', url: `https://rotationkit.vercel.app/?game=${g.gameId}` },
+      { label: 'NBA.com', url: `https://www.nba.com/game/${href}-${g.gameId}` },
+    ]);
+  });
+  it('not started, or still being played: no Hoop Rotations link', () => {
+    for (const now of [tip - HOUR, tip + HOUR]) expect(gate.gameLinks(g, now).map((l) => l.label)).toEqual(['NBA.com']);
+  });
+  it('a game whose teams are not known yet has no NBA.com page', () => {
+    expect(gate.gameLinks({ ...g, homeTeam: { ...g.homeTeam, teamId: 0, teamTricode: '' } }, tip - HOUR)).toEqual([]);
+  });
+  it('the public site: none', () => {
+    expect(publicGate.gameLinks(g, tip + 4 * HOUR)).toEqual([]);
   });
 });
 
@@ -38,14 +57,16 @@ function Host({ data, date }: { data: CalendarData; date: string }) {
 
 describe('the button', () => {
   const date = [...data.byDate.keys()].sort()[12]!;
-  it('one per card, in the away row; it opens the 4 links', () => {
+  it('one per card, in the away row; it opens that game\'s links', () => {
     render(<Host data={data} date={date} />);
     const buttons = screen.getAllByTestId('game-menu');
     expect(buttons).toHaveLength(document.querySelectorAll('.ck-slate-card').length);
     for (const b of buttons) expect(b.closest('.ck-slate-row')!.getAttribute('data-side')).toBe('away');
     fireEvent.mouseOver(buttons[0]!);
     const links = [...screen.getByTestId('game-links-popup').querySelectorAll('a')];
-    expect(links).toHaveLength(4);
+    const id = buttons[0]!.getAttribute('data-game-links')!;
+    expect(links.length).toBeGreaterThan(0);
+    for (const a of links) expect(a.getAttribute('href')).toContain(id);
     for (const a of links) expect(a.getAttribute('target')).toBe('_blank');
   });
   it('not without gameMenu: a copy (the images of calendarkit), the Slate', () => {
@@ -79,7 +100,7 @@ describe('the button', () => {
     }
     expect(markup(container)).toEqual(slate);
     fireEvent.mouseOver(buttons[0]!);
-    expect(screen.getByTestId('game-links-popup').querySelectorAll('a')).toHaveLength(4);
+    expect([...screen.getByTestId('game-links-popup').querySelectorAll('a')].at(-1)!.textContent).toBe('NBA.com ↗');
   });
 });
 
@@ -92,7 +113,7 @@ describe('the kit\'s button', () => {
     const b = container.querySelector('button.ck-game-menu')!;
     expect(b.getAttribute('data-game-links')).toBe(g.gameId);
     expect(b.getAttribute('data-testid')).toBe('game-menu');
-    expect(b.getAttribute('aria-label')).toMatch(/^Links for .+ at .+: player props, injuries$/);
+    expect(b.getAttribute('aria-label')).toMatch(/^Links for .+ at .+: Hoop Rotations after the game, NBA\.com$/);
     expect(b.textContent).toBe('');
     expect([...b.children].map((c) => c.tagName.toLowerCase())).toEqual(['svg']);
   });

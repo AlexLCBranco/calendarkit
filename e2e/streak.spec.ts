@@ -16,6 +16,8 @@ test('Slate: hover a streak → its games; move into the popup; a game opens hoo
   await expect(streak).toBeVisible();
   const label = (await streak.textContent())!;
   const n = Number(label.slice(1));
+  // the cards' own logos first: one still on its way is not a request of the hover
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
   const requests: string[] = [];
   page.on('request', (r) => requests.push(r.url()));
   await streak.hover();

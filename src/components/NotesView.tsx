@@ -1,6 +1,6 @@
 // The Notes page (CK-107), the Slate section's third page: every game with text in a note space, newest first, by
-// month — the game's line (date, teams with logos, the score once final), then each filled space whole. Filters on one
-// line (a team home or away, a month with notes, one space, a search that marks the words it finds). Team names and
+// month — the game's line (date, teams with logos, the score once final), then each filled space whole. Filters in a
+// column at the left, which stays while the notes scroll (CK-142: a team home or away, a month with notes, one space, a search that marks the words it finds). Team names and
 // logos are team links; the date and the score open that day's Slate with the game's card in view; a text is edited in
 // place with the Slate's own field and save rule (typing is saved as typed, at once when the field loses the focus).
 // The notes never leave the browser: the page has no picture to copy and its link carries no note.
@@ -22,7 +22,8 @@ import { fmtMonth } from './widget';
 
 const SPACES: ['all' | Slot, string][] = [['all', 'All'], ...SLOTS.map((s) => [s, SLOT_LABEL[s]] as [Slot, string])];
 
-const fmtDay = (date: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
+/** "Fri, Nov 6": the year is in the month's heading. */
+const fmtDay = (date: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
 
 /** A game's night as an address (the Share menu's "night" link): the league Slate on its day, the game outlined. */
 export const nightUrl = (g: ScheduleGame, pathname = window.location.pathname) => `${pathname}?${new URLSearchParams({ view: 'league', layout: 'slate', on: g.dateEt, games: g.gameId })}`;
@@ -55,7 +56,7 @@ export function NotesView({ data, filter, onFilter, onOpenNight, onSlate }: Note
     return (
       <section className="ck-notes-page" data-testid="notes-page" data-empty="">
         <p className="ck-notes-empty" data-testid="notes-empty">
-          No notes yet. Notes are written on the Slate, under each game’s card.{' '}
+          No notes yet. Notes are your own words on a game, before, during or after it. Notes are written on the Slate: click “Show notes”, then the box on a game’s card.{' '}
           <a
             href={`${window.location.pathname}?view=league&layout=slate`}
             data-testid="notes-to-slate"
@@ -72,11 +73,11 @@ export function NotesView({ data, filter, onFilter, onOpenNight, onSlate }: Note
     );
 
   return (
-    <section className="ck-notes-page" data-testid="notes-page" aria-label="All my notes">
-      <p className="ck-notes-count" data-testid="notes-count">
-        {filtered ? `${shown.length} of ${all.length} games with notes` : `${all.length} ${all.length === 1 ? 'game' : 'games'} with notes`}
-      </p>
+    <section className="ck-notes-page ck-notes-split" data-testid="notes-page" aria-label="All my notes">
       <div className="ck-notes-filters" data-testid="notes-filters">
+        <p className="ck-notes-count" data-testid="notes-count">
+          {filtered ? `${shown.length} of ${all.length} games with notes` : `${all.length} ${all.length === 1 ? 'game' : 'games'} with notes`}
+        </p>
         <span className="ck-scope-join ck-notes-team">
           <AllTeamsButton on={filter.teamId === undefined} onClick={() => set({ teamId: undefined })} />
           <TeamPicker teamId={filter.teamId} onChange={(teamId) => set({ teamId })} />
@@ -92,6 +93,7 @@ export function NotesView({ data, filter, onFilter, onOpenNight, onSlate }: Note
         <Segmented label="Space" className=" ck-tabs-small" value={filter.slot ?? 'all'} options={SPACES} onChange={(v) => set({ slot: v === 'all' ? undefined : v })} />
         <input className="ck-notes-search" data-testid="notes-search" type="search" placeholder="Search the notes" aria-label="Search the notes" value={filter.query ?? ''} onChange={(e) => set({ query: e.target.value })} />
       </div>
+      <div className="ck-notes-list" data-testid="notes-list">
       {!shown.length && (
         <p className="ck-notes-none" data-testid="notes-none">
           No notes match.
@@ -105,6 +107,7 @@ export function NotesView({ data, filter, onFilter, onOpenNight, onSlate }: Note
           ))}
         </section>
       ))}
+      </div>
     </section>
   );
 }
@@ -127,10 +130,11 @@ function NoteBlock({ entry, slot, query, editing, onEdit, onOpenNight }: { entry
   const tip = 'Open this night on the Slate';
   return (
     <article className="ck-notes-game" data-testid="notes-game" data-game-id={g.gameId}>
+      {/* the Slate cards' rail (CK-139), the date in it */}
+      <a className="ck-notes-date" href={href} data-testid="notes-night" title={tip} onClick={click}>
+        {fmtDay(g.dateEt)}
+      </a>
       <div className="ck-notes-line" data-testid="notes-line">
-        <a className="ck-notes-date" href={href} data-testid="notes-night" title={tip} onClick={click}>
-          {fmtDay(g.dateEt)}
-        </a>
         <TeamLogo team={g.awayTeam} beside />
         <TeamLink teamId={g.awayTeam.teamId} className="ck-notes-tri" {...triBadge(g.awayTeam.teamId)}>
           {g.awayTeam.teamTricode || 'TBD'}

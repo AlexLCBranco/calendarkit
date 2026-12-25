@@ -74,7 +74,7 @@ describe('the league calendar', () => {
 
   it('a late-night game (past local midnight) stays in the column of its own day', () => {
     const zone = 'Asia/Tokyo'; // every evening game in the US tips off after midnight there
-    const late = data.dates.flatMap((d) => data.byDate.get(d) ?? []).find((g) => g.dateEt >= '2026-12-11' && tipoff(g, zone).label.includes('(+1)'))!;
+    const late = data.dates.flatMap((d) => data.byDate.get(d) ?? []).find((g) => g.dateEt >= '2026-12-11' && tipoff(g, zone).dayOffset === 1)!;
     expect(late).toBeTruthy();
     open(Date.parse(`${late.dateEt}T03:00:00Z`), zone); // noon in Tokyo on the game's own day
     const cell = screen.getByRole('region', { name: 'League week' }).querySelector(`[data-game-id="${late.gameId}"]`)!.closest<HTMLElement>('[role="gridcell"]')!;

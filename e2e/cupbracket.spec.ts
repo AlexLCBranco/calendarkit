@@ -126,7 +126,7 @@ test('CK-50: the trophy is a still picture (no running animation, also on the tr
   const trophy = page.locator('.ck-lb-trophy');
   await expect(trophy).toBeVisible();
   const moving = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('.ck-lb-trophy, .ck-lb-champ, .ck-kb-trophy, .ck-hb-trophy')].map((e) => ({
+    [...document.querySelectorAll<HTMLElement>('.ck-lb-trophy, .ck-lb-champ, .ck-kb-trophy')].map((e) => ({
       cls: e.className,
       name: getComputedStyle(e).animationName,
       running: e.getAnimations().length,

@@ -24,7 +24,7 @@ test('Month, 1 week, 2 weeks: only today\'s cell, outlined', async ({ page }) =>
   expect(await page.locator('.ck-cell-today').evaluate((c) => getComputedStyle(c).outlineColor)).toBe(TODAY);
   for (const span of ['1 week', '2 weeks']) {
     await page.getByRole('tab', { name: span }).click();
-    await expect(page.locator('.ck-team-grid')).toHaveAttribute('data-weeks', span === '1 week' ? '1' : '2');
+    await expect(page.getByTestId('week-view')).toHaveAttribute('data-span', span === '1 week' ? '1w' : '2w');
     expect(await highlighted(page), span).toEqual(['2026-11-15']);
   }
   // another week: none

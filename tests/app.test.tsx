@@ -126,6 +126,15 @@ describe('App: URL state for the List | Calendar switch', () => {
     expect(screen.getByRole('region', { name: /^(League week|Month navigator)$/ })).toBeTruthy(); // by width
   });
 
+  it('CK-154: layout=grid is All teams’ alone; a team with it opens the Calendar, a matchup its List (CK-155)', async () => {
+    const { readUrlState } = await import('../src/App');
+    expect(readUrlState('?view=league&layout=grid').layout).toBe('grid');
+    expect(readUrlState('?view=team&layout=grid&team=BOS').layout).toBe('calendar');
+    expect(readUrlState('?view=matchup&layout=grid&game=0022600026').layout).toBe('list');
+    expect(readUrlState('?view=matchup&game=0022600026').layout).toBe('list');
+    expect(readUrlState('?view=matchup&layout=calendar&game=0022600026').layout).toBe('calendar');
+  });
+
   it('a team link’s on= date is read (v1.35.0 bug: the check had no backslashes, so on= never matched)', async () => {
     const { readUrlState } = await import('../src/App');
     expect(readUrlState('?view=team&layout=list&team=MIA&on=2026-11-15').teamDate).toBe('2026-11-15');

@@ -1,5 +1,5 @@
 // The Slate's Cup track on a real layout — on a Cup night every Cup game's team row shows its 4
-// group games (in order, tonight's ringed, "vs"/"@" before the opponent, W/L + margin for played ones) and its group
+// group games (in order, tonight's ringed, "@" before an away opponent, W/L + margin for played ones) and its group
 // record over its differential; non-Cup cards keep the track empty; the cards don't get taller and stay 2 columns at
 // 1920; every square opens hoopsjunkie in a new tab; the copy has the squares too. Desktop widths.
 
@@ -11,7 +11,7 @@ test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info
 
 const NOW = new Date('2026-11-06T15:00:00Z'); // Fri Nov 6: a Cup night (9 group games)
 
-test('Cup night: the squares, the record; same card height; 2 columns at 1920; links; nothing cut off', async ({ page }, info) => {
+test('Cup night: the squares, the record; same card height; 2 columns at 1920; links; nothing cut off @size', async ({ page }, info) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.clock.setFixedTime(NOW);
   // the card height on a night without Cup games (Nov 7), to compare
@@ -35,7 +35,7 @@ test('Cup night: the squares, the record; same card height; 2 columns at 1920; l
         for (const s of sq) {
           if (s.tagName !== 'A' || (s as HTMLAnchorElement).target !== '_blank') out.push(`${t.dataset.team}: square not a new-tab link`);
           if (s.scrollWidth > s.clientWidth + 0.5 || s.scrollHeight > s.clientHeight + 0.5) out.push(`${t.dataset.team}: "${s.textContent}" cut off`);
-          if (!/^(vs|@)[A-Z]{3}/.test(s.textContent!)) out.push(`${t.dataset.team}: "${s.textContent}" without vs/@`);
+          if (!/^(@|vs|N)[A-Z]{3}/.test(s.textContent!)) out.push(`${t.dataset.team}: "${s.textContent}" is no opponent`);
           if (s.classList.contains('ck-cup-slot-next') ? s.querySelector('.ck-cup-slot-res') : !/^[WL] [+−]?\d+$/.test(s.querySelector('.ck-cup-slot-res')?.textContent ?? '')) out.push(`${t.dataset.team}: "${s.textContent}" result`);
         }
         if (!/^\d-\d(0|[+−]\d+)$/.test(t.querySelector('.ck-slate-cup-rec')!.textContent!)) out.push(`${t.dataset.team}: record "${t.querySelector('.ck-slate-cup-rec')!.textContent}"`);

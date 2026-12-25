@@ -3,7 +3,7 @@
 // load fails. The page then reloads itself once (the new page has the new names); a second failure within a minute
 // (no network, a broken deploy) shows one line with a Reload button where the part would be. Never a blank page.
 
-import { Component, lazy, type ComponentType, type ReactNode } from 'react';
+import { Component, lazy, useState, type ComponentProps, type ComponentType, type ReactNode } from 'react';
 
 /** sessionStorage key: when this tab last reloaded itself for a failed load (ms). */
 export const RELOAD_KEY = 'ck:part-reload';
@@ -44,6 +44,25 @@ export function onPartLoadError(err: unknown, reload: () => void = () => window.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function lazyPart<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
   return lazy(() => load().catch((err: unknown) => onPartLoadError(err)));
+}
+
+/**
+ * A part that can be asked for before it is drawn (`preload`). Once its code is here it is drawn at once: `React.lazy`
+ * always waits first, and React then holds the finished part back up to 300 ms.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function earlyPart<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
+  let here: T | undefined;
+  const get = () => load().then((m) => ((here = m.default), m));
+  const Later = lazyPart(get);
+  function Part(props: ComponentProps<T>) {
+    // chosen once per place it is drawn in: changing the component later would start it anew
+    const [Now] = useState<ComponentType<ComponentProps<T>>>(() => here ?? (Later as unknown as T));
+    return <Now {...props} />;
+  }
+  // a failed early load is left to the drawing one, which knows what to do (onPartLoadError)
+  Part.preload = () => void get().catch(() => {});
+  return Part;
 }
 
 /** The one line shown instead of a part that could not load (or broke): never a blank page. */

@@ -32,7 +32,7 @@ a.ck-cup-slot:focus-visible {
 .ck-cup-slot-res {
   font-weight: 800;
 }
-/* "vs" / "@": smaller and muted, so the square barely widens; the tricode and W / L stay dominant */
+/* "@": smaller and muted, so the square barely widens; the tricode and W / L stay dominant */
 .ck-cup-slot-at {
   font-size: 0.64em;
   font-weight: 600;
@@ -42,7 +42,7 @@ a.ck-cup-slot:focus-visible {
 .ck-cup-slot-margin {
   font-weight: 700;
 }
-/* not played yet: the opponent alone, outlined and faded */
+/* not played yet: no result, outlined and faded */
 .ck-cup-slot-next {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
   background: rgb(0 0 0 / 0.18);

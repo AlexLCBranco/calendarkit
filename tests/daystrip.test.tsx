@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The tooltip day strips (3-in-4 stretch, road trip / homestand): bigger squares with the matchup ("vs NYK" /
+// The tooltip day strips (3-in-4 stretch, road trip / homestand): bigger squares with the matchup ("NYK" /
 // "@ LAL", the opponent's logo) on game days, rest days empty, tonight highlighted; a game square is the game's
 // hoopsjunkie page, and the tooltip stays while the pointer moves onto it. The season-series popup's squares say
 // where each meeting is played ("BOS @ DEN" with the home logo). The always-visible chips don't change.
@@ -28,9 +28,9 @@ describe('stripGamesOf', () => {
   it('each game day from the shared team’s side, with its page', () => {
     const m = stripGamesOf(data, link)(G.map((g) => g.gameId))!;
     expect([...m]).toEqual([
-      ['2026-11-01', { at: 'vs', opponentId: TEAM.NYK, opponent: 'NYK', url: link(G[0]!), game: G[0] }],
-      ['2026-11-02', { at: '@', opponentId: TEAM.LAL, opponent: 'LAL', url: link(G[1]!), game: G[1] }],
-      ['2026-11-04', { at: 'vs', opponentId: TEAM.DEN, opponent: 'DEN', url: link(G[2]!), game: G[2] }],
+      ['2026-11-01', { home: true, opponentId: TEAM.NYK, opponent: 'NYK', url: link(G[0]!), game: G[0] }],
+      ['2026-11-02', { home: false, opponentId: TEAM.LAL, opponent: 'LAL', url: link(G[1]!), game: G[1] }],
+      ['2026-11-04', { home: true, opponentId: TEAM.DEN, opponent: 'DEN', url: link(G[2]!), game: G[2] }],
     ]);
     expect(stripGamesOf(data, link)([G[0]!.gameId])).toBeUndefined(); // one game: whose side is unknown
   });
@@ -98,19 +98,19 @@ describe('season-series popup squares', () => {
 });
 
 describe('CK-78: a strip square’s result from the team’s side', () => {
-  const at = (g: ReturnType<typeof game>, side: 'vs' | '@') => ({ at: side, opponentId: 0, opponent: 'X', game: g });
+  const at = (g: ReturnType<typeof game>, home: boolean) => ({ home, opponentId: 0, opponent: 'X', game: g });
   // BOS 110 at home vs NYK 100: BOS won; BOS 100 at LAL 120: BOS lost
   const won = game({ date: '2026-11-01', home: TEAM.BOS, away: TEAM.NYK, final: [100, 110] });
   const lost = game({ date: '2026-11-02', home: TEAM.LAL, away: TEAM.BOS, final: [100, 120] });
   const coming = game({ date: '2026-11-04', home: TEAM.BOS, away: TEAM.DEN });
   it('win / loss once final, nothing before, nothing on a rest day', () => {
-    expect(stripResult(at(won, 'vs'))).toBe('win');
-    expect(stripResult(at(won, '@'))).toBe('loss'); // the same game from NYK's side
-    expect(stripResult(at(lost, '@'))).toBe('loss');
-    expect(stripResult(at(lost, 'vs'))).toBe('win');
-    expect(stripResult(at(coming, 'vs'))).toBeUndefined();
+    expect(stripResult(at(won, true))).toBe('win');
+    expect(stripResult(at(won, false))).toBe('loss'); // the same game from NYK's side
+    expect(stripResult(at(lost, false))).toBe('loss');
+    expect(stripResult(at(lost, true))).toBe('win');
+    expect(stripResult(at(coming, true))).toBeUndefined();
     expect(stripResult(undefined)).toBeUndefined(); // rest day
-    expect(stripResult({ at: 'vs', opponentId: 0, opponent: 'X' })).toBeUndefined(); // no game behind it
+    expect(stripResult({ home: true, opponentId: 0, opponent: 'X' })).toBeUndefined(); // no game behind it
   });
   it('the squares carry data-result: win, loss, none for the game to come and the rest day', () => {
     const G2 = [won, lost, coming];

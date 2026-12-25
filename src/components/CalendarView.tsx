@@ -1,13 +1,17 @@
 // CalendarView: the widget's shell. It holds the state every destination shares (CalendarState: what the host stores
-// in the URL), the pinned header (CK-48: page history ← →, the app's name, the main sections, "Go anywhere", the Options / ⓘ /
-// Copy buttons; under them the open section's parts and the page's own controls: What, How, dates), page history, team links,
+// in the URL), the pinned header (CK-48: page history ← →, the app's name, the main sections, "Go anywhere", the Options / Key /
+// Share buttons; under them the open section's parts and the page's own controls: What, How, dates), page history, team links,
 // sizing and the overlays; Schedule, Cup and Standings each own their own state and fill the slots with their own parts
 // (ScheduleDestination, CupDestination, StandingsDestination). The layout is backlogkit's NAV_PATTERN.md.
 // Self-contained: inputs are the calendar data and a size. No routing, no global state, no page layout; the
 // host gets user intents through callbacks (onOpenGame, onStateChange, onNavigate).
 
 import { SITE_NAME } from '../pageTitle';
-import { PRIVATE_SITE, PrivateMark } from '../gate';
+import { PRIVATE_SITE, PrivateMark, RightClick } from '../gate';
+import type { RightClickHost } from '../slate/rightClickHost';
+import { copyElement } from './copyAsImage';
+import { onPartLoadError } from '../lazyPart';
+import { createValueStore } from './valueStore';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { nbaToday, type CalendarData } from '../data/model';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';
@@ -17,21 +21,24 @@ import type { SlateCold } from '../slate/weather';
 import { useSeriesPopup } from '../slate/series';
 import { useGameLinksPopup } from '../slate/gameLinks';
 import { useStreakPopup } from '../slate/streakPopup';
+import { useTeamAroundPopup } from '../slate/teamAround';
 import { stripGamesOf } from '../slate/stripGames';
 import { TeamLinkContext, teamLinkTarget, type TeamLinks } from '../slate/teamLink';
 import { CupLinkContext, cupLinkTarget, useCupPopup, type CupLinks } from '../slate/cupLink';
 import { BigDayLinkContext, bigDayLinkTarget, type BigDayLinks } from '../slate/bigDay';
+import { DayListContext, dayLinkTarget } from './dayLink';
 import { MatchupLinkContext, matchupTarget } from '../slate/matchupLink';
 import { MatchupDestination, type MatchupApi } from './MatchupDestination';
 import { cupFocusOf, cupFocusParam, type CupFocus } from '../data/cupPopup';
 import { useTooltip } from '../slate/tooltip';
+import { tripMap } from '../map/tripMap';
 import { NotePopHost } from '../slate/NoteMark';
 import { setNoteMarks, useNoteMarks } from '../slate/noteMarks';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { BAR_SHORT_BELOW, seasonDay, type CalendarHandle, type CalendarState, type CupState, type Destination, type PageHistory, type TeamLayout, type TeamTarget, type ViewSnapshot } from './calendarState';
 import { ClockProvider, useClock } from './clock';
 import { GameShare, GameShareLines, pictureLines, ShareMenu, StripSwitch, type ShareLine } from './ShareMenu';
-import { copyLink, ShareContext, type ShareLinks } from './share';
+import { copyLink, pictureOut, ShareContext, type ShareLinks } from './share';
 import { GameShareContext, type GameShareRender } from './share';
 import type { SpotFlag } from '../data/spots';
 import { CupDestination, type CupApi } from './CupDestination';
@@ -45,18 +52,20 @@ import { SLATE_MIN_WIDTH } from './SlateView';
 import { StandingsDestination, type StandingsApi } from './StandingsDestination';
 import { GoAnywhere, OptionsIcon, Sections } from './Header';
 import { PopoverButton } from './Popover';
+import { NotesBackup } from './NotesBackup';
 import { sectionsShown, setHideCupTab, useHideCupTab } from './cupTab';
-import { entry, SECTIONS, type SearchEntry, type Section } from './nav';
+import { entry, SECTIONS, teamEntries, type SearchEntry, type Section } from './nav';
 import { cupTabs, CUP_SEASONS } from './CupDestination';
-import { SET_OPTIONS, type StandingsSet } from './standingsSets';
+import { FIRST_SET, SET_OPTIONS, type StandingsSet } from './standingsSets';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
-import { BarInfo, PageArrows, StaleBanner } from './TopBar';
+import { createKeyStore, KeyButton } from './PageKey';
+import { PageArrows } from './TopBar';
 import { DistanceSwitch } from './DistanceSwitch';
 import { fullName, isCompact, type WidgetSize } from './widget';
 import './calendar.css';
 
 // The widgets live in their own files; re-exported here so hosts and tests keep one entry point.
-export { monthCellInner, MONTH_LINE, MONTH_LINE_WIDTH, WEEK_MIN_WIDTH, WEEK_SCALE_MAX, weekScale } from './dayflow';
+export { monthCellInner, WEEK_MIN_WIDTH, weekScale } from './dayflow';
 export { LeagueListView, type LeagueListViewProps } from './LeagueListView';
 export { LeagueWeekView, type LeagueWeekViewProps } from './LeagueWeekView';
 export { MonthNavigator, type MonthNavigatorProps } from './MonthNavigator';
@@ -79,7 +88,7 @@ export interface CalendarViewProps {
    * opened in a new tab): the Team view opens on this date instead of the next game. `snap` (a reloaded tab): the page
    * as it was — its months, weeks, the Team List's row at the top and the scroll position (the state comes in the rest).
    */
-  initial?: Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; /** Standings, a past season: the playoff series outlined */ ss?: string; /** The matchup page's game (a shared link) */ mu?: { game: string; from?: string }; /** The Team Calendar's zoomed stretch (CK-79, a shared link) */ zm?: ZoomSpan; /** Spots: the count filtering the list (a shared link) */ sf?: SpotFlag; /** A shared link's games, outlined as a selection (CK-103) */ games?: string[]; snap?: ViewSnapshot };
+  initial?: Partial<CalendarState> & { teamDate?: string; cup?: Partial<CupState>; st?: StandingsSet; sy?: number; /** Standings, a past season: the playoff series outlined */ ss?: string; /** Standings: the team highlighted */ hl?: number; /** The matchup page's game (a shared link) */ mu?: { game: string; from?: string }; /** The Team Calendar's zoomed stretch (CK-79, a shared link) */ zm?: ZoomSpan; /** Spots: the count filtering the list (a shared link) */ sf?: SpotFlag; /** A shared link's games, outlined as a selection (CK-103) */ games?: string[]; snap?: ViewSnapshot };
   /**
    * The URL of a team's Team view (team links: Ctrl / middle-click → new tab). Given → every team name, logo
    * and tricode is a link (a plain click switches to that Team view here); none → no team links.
@@ -89,6 +98,8 @@ export interface CalendarViewProps {
   cupHref?: (focus: CupFocus) => string;
   /** A big-day label's URL (the league Slate of its date); none: the labels stay plain. */
   dayHref?: (date: string) => string;
+  /** The URL of a team calendar's day number (the league List on that day, CK-166); none: the numbers stay plain. */
+  dayListHref?: (date: string) => string;
   /** The URL of a past season's page in Standings, on one of its playoff series ("View series": Ctrl / middle-click → new tab). */
   seasonHref?: (year: number, series: string) => string;
   /**
@@ -106,10 +117,8 @@ export interface CalendarViewProps {
   onStateChange?: (state: CalendarState) => void;
   /** Shown first in the top bar (e.g. "NBA schedule 2026-27"). */
   title?: string;
-  /** Small muted note at the end of the top bar (e.g. the time zone); a tooltip icon on phones. */
+  /** Small muted note in the pictures' heading (the time zone; on screen it is in the page's bottom line). */
   note?: string;
-  /** When the data was generated (ISO): "Data updated …" under the note, orange (--ck-stale) once older than STALE_AFTER_MS. */
-  updatedAt?: string;
   /**
    * Told after every change of the view, as a whole snapshot: "push" for a new page (a destination,
    * a team, a view, an option, a picked date, Today), "replace" for a day step (‹ ›, ← →, the strip) or the first render.
@@ -138,7 +147,7 @@ const DATE_GAP = 8;
 export const TEAM_LINK_LAYOUT: TeamLayout = 'calendar';
 /** The condensed standings popup, in the Standings destination's chunk, loaded on first use. */
 
-export function CalendarView({ data, odds, cold, size: outerSize, initial, now: fixedNow, timeZone, onOpenGame, gameLink, onStateChange, title, note, updatedAt, teamHref, cupHref, dayHref, seasonHref, shareHref, onNavigate, handle, pageHistory }: CalendarViewProps) {
+export function CalendarView({ data, odds, cold, size: outerSize, initial, now: fixedNow, timeZone, onOpenGame, gameLink, onStateChange, title, note, teamHref, cupHref, dayHref, dayListHref, seasonHref, shareHref, onNavigate, handle, pageHistory }: CalendarViewProps) {
   // The clock (moves when "today" turns over, at 06:00 local, and on waking, no minute tick); today's date and the stale stamp read it.
   // `now` (the default day, the next game, games over) is the time the widget opened.
   const clock = useClock(fixedNow, timeZone, nbaToday);
@@ -159,15 +168,17 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   stateRef.current = state;
   // the day strips' squares: the matchup and its hoopsjunkie page
   const stripGames = useMemo(() => stripGamesOf(data, gameLink), [data, gameLink]);
-  const tooltip = useTooltip(stripGames);
+  const tooltip = useTooltip(stripGames, useMemo(() => tripMap?.(data), [data]));
   // A square of the season-series popup is its game's hoopsjunkie page
   const streakPop = useStreakPopup(data, { gameLink });
+  // A Slate card's team name or logo: the team's games around that one (CK-170)
+  const aroundPop = useTeamAroundPopup(data, { gameLink, timeZone });
   const seasonHrefRef = useRef(seasonHref);
   seasonHrefRef.current = seasonHref;
   const viewSeriesRef = useRef<(year: number, key: string) => void>(undefined);
   const [viewSeries] = useState(() => ({ href: (year: number, key: string) => seasonHrefRef.current?.(year, key) ?? '', open: (year: number, key: string) => viewSeriesRef.current?.(year, key) }));
   const series = useSeriesPopup(data, { gameLink, viewSeries });
-  // A Slate card's game button: player props and injury links
+  // A Slate card's game button: the links to that game
   const gameLinksPop = useGameLinksPopup(data, { cold, extra: gameShareLines });
   // A Cup label's group table (or the two teams' way through the Cup)
   const cupPop = useCupPopup(data, { linked: !!cupHref });
@@ -194,10 +205,11 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // the team (or All teams) and the view it was last left on.
   const section: Section = destination === 'schedule' && slate ? 'slate' : destination === 'matchup' ? 'schedule' : destination;
   const lastScope = useRef<'league' | 'team'>(state.mode === 'team' ? 'team' : 'league');
-  const lastLayout = useRef<'list' | 'calendar'>(state.layout === 'calendar' ? 'calendar' : 'list');
+  const scheduleLayout = state.layout === 'calendar' || state.layout === 'grid' ? state.layout : 'list';
+  const lastLayout = useRef<'list' | 'calendar' | 'grid'>(scheduleLayout);
   if (destination === 'schedule' && section === 'schedule') {
     lastScope.current = state.mode === 'team' ? 'team' : 'league';
-    lastLayout.current = state.layout === 'calendar' ? 'calendar' : 'list';
+    lastLayout.current = scheduleLayout;
   }
   // CK-90: "Hide the Cup tab" takes the Cup out of the main tabs, except while a Cup page is open
   const hideCup = useHideCupTab();
@@ -211,13 +223,14 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   // The bar's slots, filled by the active destination (through portals) once they are in the page. They stay the same
-  // elements for the page's life (the ⓘ slot sits in its popover, which stays in the page closed); only a change of
-  // note swaps the ⓘ's.
+  // elements for the page's life.
   const [slots, setSlots] = useState<BarSlots>();
   useLayoutEffect(() => {
     const q = (sel: string) => root.current!.querySelector<HTMLElement>(sel)!;
-    setSlots({ what: q('.ck-bar-what'), sub: q('.ck-bar-sub'), date: q('.ck-bar-date'), options: q('.ck-bar-options'), info: q('.ck-info-slot') });
-  }, [note, headRow]);
+    setSlots({ what: q('.ck-bar-what'), sub: q('.ck-bar-sub'), date: q('.ck-bar-date'), options: q('.ck-bar-options') });
+  }, [headRow]);
+  // which key the Key button holds: the destination on show says it
+  const [pageKey] = useState(createKeyStore);
 
   // What each destination tells the shell (its date on show, page label, copy, selection kind, page-history parts)
   const scheduleApi = useRef<ScheduleApi>(undefined);
@@ -274,6 +287,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   }));
   /** A team link's plain click (or the scope picker's team, in its own mode): that team's Team view here, on the date being looked at. */
   const openTeam = (teamId: number, view?: TeamLayout, fromRecord = false) => {
+    aroundPop.close();
     const date = lookingAt();
     const layout = view ?? TEAM_LINK_LAYOUT;
     const s = stateRef.current;
@@ -282,6 +296,13 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     update({ mode: 'team', teamId, layout, ...rest });
     scheduleApi.current!.showTeam(teamId, layout, date, { ...s, ...rest });
   };
+  /** A team's place in the standings (CK-145): this season's Standings, today's table, the team's row highlighted. */
+  const openPlace = (teamId: number) => {
+    update({ mode: 'standings' });
+    standingsApi.current!.showTeam(teamId);
+  };
+  const openPlaceRef = useRef(openPlace);
+  openPlaceRef.current = openPlace;
   const openTeamRef = useRef(openTeam);
   openTeamRef.current = openTeam;
   const openTeamStable = useCallback((teamId: number, view?: TeamLayout) => openTeamRef.current(teamId, view), []);
@@ -318,9 +339,9 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     update({ mode: 'matchup', layout: lastMatchupView.current });
     matchupApi.current!.open(gameId);
   };
-  // the matchup page's view (CK-63: List or Calendar), as last left: the next "@" opens it
-  const lastMatchupView = useRef<'list' | 'calendar'>(state.mode === 'matchup' && state.layout === 'list' ? 'list' : 'calendar');
-  if (state.mode === 'matchup') lastMatchupView.current = state.layout === 'list' ? 'list' : 'calendar';
+  // the matchup page's view (List first, CK-155), as last left: the next "@" opens it
+  const lastMatchupView = useRef<'list' | 'calendar'>(state.mode === 'matchup' && state.layout === 'calendar' ? 'calendar' : 'list');
+  if (state.mode === 'matchup') lastMatchupView.current = state.layout === 'calendar' ? 'calendar' : 'list';
   const openMatchupRef = useRef(openMatchup);
   openMatchupRef.current = openMatchup;
   const openCupRef = useRef(openCup);
@@ -330,6 +351,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   dayHrefRef.current = dayHref;
   const [dayLinks] = useState<BigDayLinks>(() => ({ href: (date) => dayHrefRef.current?.(date) ?? '' }));
   const openBigDayRef = useRef<(date: string) => void>(() => {});
+  // A team calendar's day number (CK-166): every team's games of that day, as a new page
+  const openDayListRef = useRef<(date: string) => void>(() => {});
   // One handler pair for every team link of the widget (popups included: they render inside it), capture phase so it
   // runs before the game link around a team (MatchLink) or a calendar cell's own click.
   const teamPress = useCallback(
@@ -348,6 +371,15 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         if (dayHit.el instanceof HTMLAnchorElement && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // the browser's new tab / window
         e.preventDefault();
         openBigDayRef.current(dayHit.date);
+        return;
+      }
+      const listDay = dayLinkTarget(e.target);
+      if (listDay) {
+        // never the cell's own click behind the number
+        e.stopPropagation();
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // the browser's new tab / window
+        e.preventDefault();
+        openDayListRef.current(listDay);
         return;
       }
       const matchupHit = matchupTarget(e.target);
@@ -374,6 +406,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       hit.a.href = teamLinks.href(hit.teamId, hit.view);
       if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // the browser's new tab / window
       e.preventDefault();
+      if (hit.view === 'standings') return openPlaceRef.current(hit.teamId);
       openTeamRef.current(hit.teamId, hit.view === 'list' ? 'list' : undefined, hit.view === 'list');
     },
     [teamLinks],
@@ -387,6 +420,10 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   openBigDayRef.current = (date) => {
     jump.current = true;
     update({ mode: 'league', layout: 'slate', date });
+  };
+  openDayListRef.current = (date) => {
+    jump.current = true;
+    update({ mode: 'league', layout: 'list', date });
   };
   /** CK-107: every note, the Slate section's Notes page (the note pop-up's "All my notes", Go anywhere). */
   const openAllNotesRef = useRef<() => void>(() => {});
@@ -407,6 +444,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // the shared state and size as last rendered (the destinations' parts come from their own last render)
   const shown = useRef({ state, slateFits });
   shown.current = { state, slateFits };
+  // CK-167: counts the page changes (the right-click menu closes on one)
+  const [pageMoves] = useState(() => createValueStore(0));
   const history = {
     /** What makes a new page vs. a day step (the date-only fields); a view's parts that aren't on show don't count. */
     keys: () => {
@@ -416,18 +455,19 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       const inMatchup = s.mode === 'matchup' && fits;
       const other = inCup || inMatchup || (s.mode === 'standings' && fits);
       return {
-        page: JSON.stringify([s.mode, other && !inMatchup ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.teamSpan, s.showRest, s.mode === 'team' ? scheduleApi.current!.pageKey() : 0, inCup ? c.pageKey() : '', other && !inCup && !inMatchup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0] : '', inMatchup ? matchupApi.current!.keys()[0] : '']),
+        page: JSON.stringify([s.mode, other && !inMatchup ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.teamSpan, s.showRest, s.mode === 'team' ? scheduleApi.current!.pageKey() : 0, inCup ? c.pageKey() : '', other && !inCup && !inMatchup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0, standingsApi.current!.team ?? 0] : '', inMatchup ? matchupApi.current!.keys()[0] : '']),
         date: JSON.stringify([s.date, ...scheduleApi.current!.dateKey(), inCup ? c.night : '', inMatchup ? matchupApi.current!.keys()[1] : '']),
       };
     },
     snap: (): ViewSnapshot => {
       const sch = scheduleApi.current!.snap();
-      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, zm: sch.zm, sf: sch.sf, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, mu: matchupApi.current!.page, top: sch.top, at: lookingAt(), label: apiOf().label() };
+      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, zm: sch.zm, sf: sch.sf, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, hl: stateRef.current.mode === 'standings' ? standingsApi.current!.team : undefined, mu: matchupApi.current!.page, top: sch.top, at: lookingAt(), label: apiOf().label() };
     },
     check: () => {
       const k = history.keys();
       const was = last.current;
       if (was.page === k.page && was.date === k.date) return;
+      pageMoves.set(pageMoves.get() + 1);
       const snap = history.snap();
       const how = !was.snap ? 'replace' : was.page !== k.page || jump.current ? 'push' : 'replace';
       const prev = was.snap && { ...was.snap, scroll: scrollAt.current };
@@ -480,8 +520,9 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     onStateChange?.(s);
     scheduleApi.current!.restore(snap);
     cupApi.current!.restore(snap.cup);
-    standingsApi.current!.setSet(snap.st ?? 'main');
+    standingsApi.current!.setSet(snap.st ?? FIRST_SET);
     standingsApi.current!.setSeason(snap.sy);
+    standingsApi.current!.setTeam(snap.hl);
     matchupApi.current!.restore(snap.mu);
     pendingScroll.current = snap.scroll && snap.scroll.id !== 'team-list' ? snap.scroll : undefined;
     scrollAt.current = undefined;
@@ -500,11 +541,9 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       fn();
     };
     const out: SearchEntry[] = SECTIONS.filter(([d]) => shown.current.slateFits || d === 'schedule').map(([d, label, tip]) => entry(label, 'Section', tip + (d === 'slate' ? (PRIVATE_SITE ? ' cards notes odds' : ' cards notes') : ''), go(() => goSectionRef.current(d)), 0));
-    for (const [layout, label] of [['list', 'List'], ['calendar', 'Calendar']] as const) out.push(entry(`All teams · ${label}`, 'Schedule', 'league every team', go(() => update({ mode: 'league', layout })), 1));
+    for (const [layout, label] of [['list', 'List'], ['calendar', 'Calendar'], ...(shown.current.slateFits ? [['grid', 'Grid'] as const] : [])] as const) out.push(entry(`All teams · ${label}`, 'Schedule', 'league every team', go(() => update({ mode: 'league', layout })), 1));
     for (const t of TEAMS) {
-      const words = `${t.tricode} ${t.conference} ${t.division}`;
-      out.push(entry(fullName(t), 'Team', `${words} calendar`, go(() => openTeamRef.current(t.id, 'calendar')), 1));
-      out.push(entry(`${fullName(t)} · List`, 'Team', words, go(() => openTeamRef.current(t.id, 'list')), 2));
+      out.push(...teamEntries(fullName(t), `${t.tricode} ${t.conference} ${t.division}`, (view) => openTeamRef.current(t.id, view)));
     }
     if (shown.current.slateFits) {
       out.push(entry('Notes', 'Slate', 'all my notes pre live post written', go(() => openAllNotesRef.current()), 1));
@@ -559,12 +598,14 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     row.style.setProperty('--ck-tabs-mid', `${mid}px`);
     const box = row.querySelector('.ck-date-block .ck-date-box')?.getBoundingClientRect();
     const today = row.querySelector('.ck-date-block .ck-today')?.getBoundingClientRect();
+    const link = row.querySelector('.ck-date-block .ck-date-link')?.getBoundingClientRect(); // after Today (CK-177)
     const what = row.querySelector('.ck-bar-what')?.getBoundingClientRect();
     const end = row.querySelector('.ck-bar-sub')?.getBoundingClientRect();
     const half = (box?.width ?? 0) / 2;
-    const left = (what?.right ?? b.left) - b.left;
+    const note = row.querySelector('.ck-next-bigday')?.getBoundingClientRect(); // the next big day, right after the team's zone
+    const left = Math.max(what?.right ?? b.left, note?.right ?? b.left) - b.left;
     const right = end && end.width ? end.left - b.left : b.width;
-    const fits = left + ZONE_GAP <= mid - half && mid + half + (today ? DATE_GAP + today.width : 0) + ZONE_GAP <= right;
+    const fits = left + ZONE_GAP <= mid - half && mid + half + (today ? DATE_GAP + today.width : 0) + (link ? DATE_GAP + link.width : 0) + ZONE_GAP <= right;
     row.dataset.centre = fits ? 'on' : 'off';
   };
   useLayoutEffect(() => placeDate.current!());
@@ -590,7 +631,38 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     // the Notes page: no picture (the notes never leave the browser, CK-107)
     ...(destination === 'schedule' && notesPage ? [] : pictureLines((el, out) => apiOf().copy(el, out), () => apiOf().label(), () => shareLinks.page(), { copy: 'copy-view', save: 'save-view', share: 'share-system' })),
   ];
-  const shared: DestinationProps = { active: false, data, size, now, today, timeZone, compact, barShort, headRow, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, selection, jump: markJump, rendered };
+  // CK-167: what a right-click's menu needs, read when it opens: the actions the left clicks have
+  const rightClick = useRef<() => RightClickHost>(undefined);
+  rightClick.current = () => ({
+    data,
+    now: clock.get(),
+    timeZone,
+    gameLink,
+    mode: destination === 'schedule' && state.mode !== 'team' ? 'league' : state.mode,
+    layout: state.layout,
+    teamId: state.mode === 'team' ? state.teamId : standings ? standingsApi.current!.team : undefined,
+    matchup: matchupApi.current?.page?.game,
+    stretch: scheduleApi.current?.stretch,
+    date: lookingAt(),
+    wide: slateFits,
+    teamHref: teamHref && ((teamId) => teamLinks.href(teamId)),
+    openTeam: (teamId, view) => openTeamRef.current(teamId, view === 'list' ? 'list' : undefined, view === 'list'),
+    openPlace,
+    openMatchup,
+    openList: (date) => openDayListRef.current(date),
+    openSlate: (date) => openBigDayRef.current(date),
+    openStretch: (teamId, span, map) => {
+      if (state.mode !== 'team' || state.teamId !== teamId) openTeamRef.current(teamId);
+      scheduleApi.current!.openStretch(span);
+      if (map) showRouteMap(root);
+    },
+    goHome: () => goHomeRef.current(),
+    history: pageHistory,
+    copyView: destination === 'schedule' && notesPage ? undefined : (button) => apiOf().copy(button, pictureOut(true)),
+    copyNode: (node) => copyElement(node, undefined, undefined, pictureOut(true)),
+  });
+  const [rightClickHost] = useState(() => () => rightClick.current!());
+  const shared: DestinationProps = { active: false, data, size, now, today, timeZone, compact, barShort, headRow, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, pageKey, selection, jump: markJump, rendered };
 
   // The page's own controls (What, How, dates), filled by the active destination: in the header's second row, or (a
   // narrow window) in page rows under it
@@ -612,6 +684,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     <CupLinkContext.Provider value={cupHref && slateFits ? cupLinks : undefined}>
     {/* the Slate needs a desktop window: narrower, the big-day labels stay plain */}
     <BigDayLinkContext.Provider value={dayHref && slateFits ? dayLinks : undefined}>
+    <DayListContext.Provider value={dayListHref}>
     {/* the matchup page is a desktop page: narrower, the "@" stays plain */}
     <MatchupLinkContext.Provider value={slateFits}>
     {/* live scores (CK-21) from the odds store: every view reads them through useLive */}
@@ -626,16 +699,16 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
           if (apiOf().selKind) onMarquee(e);
         }}
         style={{ maxWidth: outerSize.width, height: fill ? size.height : undefined, minHeight: fill || compact ? undefined : size.height + stretch }}
-        onMouseOver={(e) => (tooltip.handlers.onMouseOver(e), series.handlers.onMouseOver(e), streakPop.handlers.onMouseOver(e), gameLinksPop.handlers.onMouseOver(e), cupPop.handlers.onMouseOver(e))}
-        onFocus={(e) => (tooltip.handlers.onFocus(e), series.handlers.onFocus(e), streakPop.handlers.onFocus(e), gameLinksPop.handlers.onFocus(e), cupPop.handlers.onFocus(e))}
-        onMouseLeave={() => (tooltip.handlers.onMouseLeave(), series.handlers.onMouseLeave(), streakPop.handlers.onMouseLeave(), gameLinksPop.handlers.onMouseLeave(), cupPop.handlers.onMouseLeave())}
+        onMouseOver={(e) => (tooltip.handlers.onMouseOver(e), series.handlers.onMouseOver(e), streakPop.handlers.onMouseOver(e), aroundPop.handlers.onMouseOver(e), gameLinksPop.handlers.onMouseOver(e), cupPop.handlers.onMouseOver(e))}
+        onFocus={(e) => (tooltip.handlers.onFocus(e), series.handlers.onFocus(e), streakPop.handlers.onFocus(e), aroundPop.handlers.onFocus(e), gameLinksPop.handlers.onFocus(e), cupPop.handlers.onFocus(e))}
+        onMouseLeave={() => (tooltip.handlers.onMouseLeave(), series.handlers.onMouseLeave(), streakPop.handlers.onMouseLeave(), aroundPop.handlers.onMouseLeave(), gameLinksPop.handlers.onMouseLeave(), cupPop.handlers.onMouseLeave())}
         onBlur={tooltip.handlers.onBlur}
         // CK-88: a click pins the clicked thing's pop-up (each hook acts only on its own elements)
-        onClick={(e) => (tooltip.handlers.onClick(e), series.handlers.onClick(e), streakPop.handlers.onClick(e), gameLinksPop.handlers.onClick(e), cupPop.handlers.onClick(e))}
+        onClick={(e) => (tooltip.handlers.onClick(e), series.handlers.onClick(e), streakPop.handlers.onClick(e), aroundPop.handlers.onClick(e), gameLinksPop.handlers.onClick(e), cupPop.handlers.onClick(e))}
         onScrollCapture={onScrollCapture}
       >
         {/* The pinned header (CK-48; the same on every page, never changing height): ← →, the app's name, the main
-            sections, Go anywhere and the icon buttons — Options, ⓘ, Copy — and under
+            sections, Go anywhere, Options, Key and Share — and under
             them the open section's parts, then the page's own controls: nothing with controls sits under its line. */}
         <header className="ck-header" data-testid="top-bar" data-destination={destination}>
           {title && <h1 className="ck-title ck-sr">{title}</h1>}
@@ -660,7 +733,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
             <span className="ck-head-end">
               <GoAnywhere entries={searchEntries} />
               {/* Options on every page: the Schedule's switches (portalled into the slot), then the shell's own */}
-              <PopoverButton label="Options" testId="options-button" buttonClass={tvOn ? ' ck-opt-on' : ''} title={tvOn ? 'Options — TV games only is on' : 'Options'} icon={<OptionsIcon />}>
+              <PopoverButton label="Options" text testId="options-button" buttonClass={tvOn ? ' ck-opt-on' : ''} title={tvOn ? 'Options — TV games only is on' : 'Options'} icon={<OptionsIcon />}>
                 <span className="ck-pop-head">Options</span>
                 <div className="ck-bar-options" />
                 <DistanceSwitch />
@@ -670,13 +743,9 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                     <input type="checkbox" aria-label="Hide the Cup tab" checked={hideCup} onChange={(e) => setHideCupTab(e.target.checked)} /> Hide the Cup tab
                   </label>
                 )}
+                {slateFits && <NotesBackup />}
               </PopoverButton>
-              {note && (
-                <BarInfo note={note} updatedAt={compact ? undefined : updatedAt} now={now} timeZone={timeZone}>
-                  <div className="ck-info-slot" />
-                </BarInfo>
-              )}
-              {!note && <div className="ck-info-slot" hidden />}
+              <KeyButton store={pageKey} data={data} today={today} />
               <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={PRIVATE_SITE && <StripSwitch />} />
             </span>
           </div>
@@ -684,30 +753,43 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         </header>
         {!headRow && controls}
         {/* every destination stays mounted, so its state lasts as long as the page; only the active one renders */}
-        <ScheduleDestination {...shared} openStandings={() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(undefined))} size={scheduleSize} active={destination === 'schedule'} odds={odds} cold={cold} teamDate={initial?.teamDate} initialSnap={initial?.snap} initialZoom={initial?.zm} initialSpots={initial?.sf} openTeam={openTeamStable} onTop={onTop} api={scheduleApi} />
+        <ScheduleDestination {...shared} openStandings={openPlace} size={scheduleSize} active={destination === 'schedule'} odds={odds} cold={cold} teamDate={initial?.teamDate} initialSnap={initial?.snap} initialZoom={initial?.zm} initialSpots={initial?.sf} openTeam={openTeamStable} onTop={onTop} api={scheduleApi} />
         <CupDestination {...shared} active={cup} initial={initial?.cup} api={cupApi} />
         <MatchupDestination {...shared} active={matchup} initial={initial?.snap?.mu ?? initial?.mu} api={matchupApi} />
-        <StandingsDestination {...shared} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} api={standingsApi} />
-        {updatedAt && !compact && <StaleBanner updatedAt={updatedAt} now={now} timeZone={timeZone} />}
+        <StandingsDestination {...shared} openTeam={openTeamStable} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} initialTeam={initial?.hl ?? initial?.snap?.hl} api={standingsApi} />
         {tooltip.node}
         {series.node}
         {streakPop.node}
+        {aroundPop.node}
         {gameLinksPop.node}
         {cupPop.node}
         {/* CK-106: the page's one note pop-up (the note marks' hover, pinned to edit) */}
         <NotePopHost allNotes={slateFits ? openAllNotes : undefined} />
+        <RightClick host={rightClickHost} moves={pageMoves} onLoadError={onPartLoadError} />
         <div ref={marquee} className="ck-marquee" aria-hidden="true" data-testid="marquee" />
         <SelectionStyle store={selection} scope=".ck-select-area" />
       </div>
     </ClockProvider>
     </LiveScores.Provider>
     </MatchupLinkContext.Provider>
+    </DayListContext.Provider>
     </BigDayLinkContext.Provider>
     </CupLinkContext.Provider>
     </TeamLinkContext.Provider>
     </GameShareContext.Provider>
     </ShareContext.Provider>
   );
+}
+
+/** "Show it on the map" (CK-167): the stretch's route map, brought into view and outlined for a moment, once it is drawn. */
+function showRouteMap(root: RefObject<HTMLElement | null>, until = Date.now() + 4000) {
+  setTimeout(() => {
+    const map = root.current?.querySelector<HTMLElement>('[data-testid="stretch-map"]');
+    if (!map) return void (Date.now() < until && showRouteMap(root, until));
+    map.scrollIntoView({ block: 'nearest' });
+    map.dataset.shown = '';
+    setTimeout(() => delete map.dataset.shown, 1500);
+  }, 50);
 }
 
 /** "Note marks" (CK-106): the N on every game with a note, outside the Slate. On by default; "off" is remembered. */

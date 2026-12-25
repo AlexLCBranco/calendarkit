@@ -1,6 +1,6 @@
 // CK-62: the matchup view's days (the game's day, 7 before, 6 after) and the days the two teams share.
 import { describe, expect, it } from 'vitest';
-import { matchupDays, matchupFrom, matchupTeams, meetings, sharedDays, MATCHUP_DAYS } from '../src/data/matchup';
+import { matchupDays, matchupFrom, matchupTeams, meetings, sharedDays, situationFacts, MATCHUP_DAYS } from '../src/data/matchup';
 import { addDays, teamGames } from '../src/data/model';
 import { TEAMS } from '../src/data/teams';
 import { data } from './feed';
@@ -55,5 +55,33 @@ describe('days two teams share', () => {
   it('a team that rests every day of the window shares none', () => {
     const before = addDays(teamGames(data, BOS)[0]!.dateEt, -30);
     expect(sharedDays(data, BOS, NYK, matchupDays(before))).toEqual([]);
+  });
+});
+
+describe('situationFacts (CK-155): a team’s night in plain facts', () => {
+  const BOS = id('BOS');
+  const games = teamGames(data, BOS);
+  const facts = (g: (typeof games)[number]) => situationFacts(data, g, BOS);
+  const at = (i: number) => Date.parse(games[i]!.dateEt) / 86_400_000;
+
+  it('rest is the difference of the game dates; a back-to-back is said by its night; the first game has no rest', () => {
+    expect(facts(games[0]!)[0]).toBe('first game of the season');
+    for (let i = 1; i < games.length; i++) {
+      const days = at(i) - at(i - 1);
+      expect(facts(games[i]!)[0], games[i]!.dateEt).toBe(days === 1 ? '2nd night of a back-to-back' : `${days} days rest`);
+      expect(facts(games[i - 1]!).includes('1st night of a back-to-back'), games[i - 1]!.dateEt).toBe(days === 1);
+    }
+  });
+
+  it('the place in a road trip or homestand, else where the team plays; the stretch when there is one', () => {
+    const all = games.flatMap(facts);
+    expect(all.some((f) => /^road game \d of \d+$/.test(f))).toBe(true);
+    expect(all.some((f) => /^home game \d of \d+$/.test(f))).toBe(true);
+    expect(all.some((f) => /^\d(st|nd|rd|th) of \d games in \d+ days$/.test(f))).toBe(true);
+    for (const g of games) {
+      const where = facts(g).filter((f) => /^(road|home) game|^neutral court/.test(f));
+      expect(where, g.dateEt).toHaveLength(1);
+      expect(where[0]!.startsWith(g.isNeutral ? 'neutral' : g.homeTeam.teamId === BOS ? 'home' : 'road'), g.dateEt).toBe(true);
+    }
   });
 });

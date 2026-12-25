@@ -16,9 +16,9 @@ export const seasonTip = ({ game, record, streak, after }: SeasonLine) =>
   game ? `Game ${game}${record ? `, record ${record.wins}-${record.losses} ${after ? 'after it' : 'going in'}` : ''}${streak ? `, on a ${streak.n}-game ${streak.kind === 'W' ? 'winning' : 'losing'} streak` : ''}` : '';
 
 /** Team logo on its light disc (a team link); an undecided team gets an empty slot of the same size. */
-export function TeamLogo({ team, link = true, beside }: { team: ScheduleGame['homeTeam']; /** false: never a link (the team picker) */ link?: boolean; /** its tricode is written right beside it (LogoImg) */ beside?: boolean }) {
+export function TeamLogo({ team, link = true, beside, attrs }: { /** more attributes for its box */ attrs?: Record<string, string | undefined>; team: ScheduleGame['homeTeam']; /** false: never a link (the team picker) */ link?: boolean; /** its tricode is written right beside it (LogoImg) */ beside?: boolean }) {
   return TEAM_BY_ID.has(team.teamId) ? (
-    <TeamLink teamId={link ? team.teamId : 0} className="ck-logo-backing" aria-label={team.teamTricode || undefined}>
+    <TeamLink teamId={link ? team.teamId : 0} className="ck-logo-backing" aria-label={team.teamTricode || undefined} {...attrs}>
       <LogoImg teamId={team.teamId} size={16} beside={beside} />
     </TeamLink>
   ) : (
@@ -27,16 +27,12 @@ export function TeamLogo({ team, link = true, beside }: { team: ScheduleGame['ho
 }
 
 /**
- * Tip-off time, the same on every day, today included (a countdown "in 2h 35m" on today's games
+ * Tip-off time ("00:00" past midnight too, no "(+1)": CK-136), its full local date and time on hover. The same on every
+ * day, today included (a countdown "in 2h 35m" on today's games
  * was dropped for now, on purpose — docs/HISTORY.md).
  */
 export function TipTime({ tip }: { tip: Tipoff }) {
-  return (
-    <>
-      {tip.time}
-      {tip.dayOffset !== 0 && <span className="ck-dayoff" title="Local calendar day after the NBA game date">{` (${tip.dayOffset > 0 ? '+' : ''}${tip.dayOffset})`}</span>}
-    </>
-  );
+  return tip.tbd ? <>{tip.time}</> : <span title={tip.full}>{tip.time}</span>;
 }
 
 /**

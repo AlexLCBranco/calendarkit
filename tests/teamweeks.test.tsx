@@ -22,7 +22,7 @@ const sunday = (d: string) => add(d, -new Date(`${d}T00:00:00Z`).getUTCDay());
 
 const spanTab = (name: string) => within(screen.getByRole('tablist', { name: 'Span' })).getByRole('tab', { name });
 const title = () => screen.getByTestId('period-title').textContent;
-const shownDates = () => [...document.querySelectorAll<HTMLElement>('.ck-team-grid [data-date]')].map((c) => c.dataset.date!);
+const shownDates = () => [...document.querySelectorAll<HTMLElement>('.ck-team-grid [data-date]')].flatMap((c) => c.dataset.dates?.split(' ') ?? [c.dataset.date!]); // a rest strip has every day of its run (CK-150)
 const open = (initial: object = {}, size = WIDE) => render(<CalendarView data={data} size={size} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'calendar', teamId: TEAM.BOS, ...initial }} />);
 
 describe('control + URL', () => {
@@ -138,7 +138,7 @@ describe('cells and bars', () => {
           const dates = shownDates();
           expect(dates).toHaveLength(7 * span);
           for (const d of dates) {
-            const cell = document.querySelector(`.ck-team-grid [data-date="${d}"]`)!;
+            const cell = document.querySelector(`.ck-team-grid :is([data-date="${d}"]:not([data-dates]), [data-dates~="${d}"])`)!;
             const ids = [...cell.querySelectorAll('[data-game-id]')].map((e) => e.getAttribute('data-game-id'));
             expect(ids, d).toEqual(byDate.has(d) ? [byDate.get(d)] : []);
             seen.push(...(ids as string[]));

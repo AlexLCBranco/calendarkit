@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// Team List "Show rest days": one quiet row per day without a game of the team, between its first and last game.
+// Team List "Show rest days": one quiet line per stretch of days without a game of the team (CK-148), between its first
+// and last game.
 // Expected rest days are worked out here from the feed's own game dates with Date arithmetic (not model.ts helpers).
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -7,9 +8,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { CalendarView } from '../src/components/CalendarView';
 import { hasNationalTv, teamGames, teamRestDays } from '../src/data/model';
 import { data } from './feed';
-import { TEAM } from './synthetic';
+import { dataOf, game, TEAM } from './synthetic';
+import { foldRest, TeamListView } from '../src/components/TeamListView';
 import { TEAM_BY_ID } from '../src/data/teams';
-import { acrossMonths, shownMonth } from './teamMonths';
+import { acrossMonths, rowDays, shownMonth } from './teamMonths';
 import { clearScope, pickScope } from './nav';
 
 afterEach(cleanup);
@@ -32,9 +34,9 @@ function expectedRest(teamId: number): string[] {
   return out;
 }
 
-/** Rows in order: a game id or "rest:<date>". */
+/** Rows in order: a game id, or "rest:<date>" for each day of a rest line. */
 const rows = () =>
-  [...screen.getByTestId('team-list').querySelectorAll('[data-game-id], [data-rest]')].map((e) => (e.hasAttribute('data-rest') ? `rest:${e.getAttribute('data-rest')}` : e.getAttribute('data-game-id')!));
+  [...screen.getByTestId('team-list').querySelectorAll<HTMLElement>('[data-game-id], [data-rest]')].flatMap((e) => (e.dataset.rest ? rowDays(e).map((d) => `rest:${d}`) : [e.dataset.gameId!]));
 const restRows = () => rows().filter((r) => r.startsWith('rest:')).map((r) => r.slice(5));
 /** The Team List shows a month; these walk every month of the team's season. */
 const allRows = (teamId: number, tvOnly = false) => acrossMonths(data, teamId, rows, tvOnly);
@@ -63,7 +65,7 @@ describe('Team List rest rows', () => {
   });
 
   // One test per team (was one for all 5: ~5 s under a busy full suite, past Vitest's 5 s)
-  it.each(TEAMS.map((t) => [TEAM_BY_ID.get(t)!.tricode, t] as const))('on: one row per gap day in date order among the game rows ("Wed 21/10" + "Rest"), %s', (_, teamId) => {
+  it.each(TEAMS.map((t) => [TEAM_BY_ID.get(t)!.tricode, t] as const))('on: every gap day in date order among the game rows, days in a row on one line ("Wed 21 – Thu 22 · 2 days off"), %s', (_, teamId) => {
     {
       render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId, showRest: true }} />);
       const games = teamGames(data, teamId);
@@ -71,15 +73,33 @@ describe('Team List rest rows', () => {
         .sort((a, b) => a.date.localeCompare(b.date))
         .map((x) => x.key);
       expect(allRows(teamId)).toEqual(expected);
-      const first = document.querySelector<HTMLElement>('[data-rest]')!;
-      const d = first.getAttribute('data-rest')!;
-      const wd = new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
-      expect(first.querySelector('.ck-date')!.textContent).toBe(`${wd} ${d.slice(8)}/${d.slice(5, 7)}`);
-      expect(first.textContent).toBe(`${wd} ${d.slice(8)}/${d.slice(5, 7)}Rest`);
-      // nothing else in a rest row: no logos, tags, season line, copy button
-      expect(first.querySelectorAll('img, .ck-tag, .ck-season, button')).toHaveLength(0);
+      const day = (d: string) => `${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} ${Number(d.slice(8))}`;
+      const lines = [...document.querySelectorAll<HTMLElement>('[data-rest]')];
+      for (const line of lines) {
+        const days = rowDays(line);
+        const n = days.length;
+        const label = [...line.querySelectorAll('[data-testid="big-day"]')].map((e) => e.textContent).join('');
+        expect(line.textContent).toBe(`${n > 1 ? `${day(days[0]!)} – ${day(days.at(-1)!)}` : day(days[0]!)} · ${n} day${n > 1 ? 's' : ''} off${label}`);
+        // days in a row are one line: the row before is a game's
+        expect(line.previousElementSibling?.hasAttribute('data-rest') ?? false).toBe(false);
+        // nothing else in a rest row: no logos, tags, season line, copy button
+        expect(line.querySelectorAll('img, .ck-tag, .ck-season, button')).toHaveLength(0);
+      }
       cleanup();
     }
+  });
+
+  it('a holiday on a rest day keeps its label on the line, in the middle of a stretch too', () => {
+    const games = [game({ date: '2026-11-23', utc: '2026-11-24T00:00:00Z', home: TEAM.BOS }), game({ date: '2026-11-28', utc: '2026-11-29T00:00:00Z', home: TEAM.BOS })]; // Thanksgiving: Thu, Nov 26
+    render(<TeamListView data={dataOf(games)} teamId={TEAM.BOS} tvOnly={false} showRest month="2026-11" size={WIDE} now={NOW} timeZone="UTC" />);
+    expect([...document.querySelectorAll('[data-rest]')].map((e) => e.textContent)).toEqual(['Tue 24 – Fri 27 · 4 days offThanksgiving']);
+  });
+
+  it('a stretch stops at the month’s edge and at a game day hidden by the TV filter', () => {
+    const g = teamGames(data, TEAM.BOS)[0]!;
+    const { rows: folded, off } = foldRest(['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-03', g, '2026-12-04', '2026-12-05']);
+    expect(folded).toEqual(['2026-11-28', '2026-12-01', '2026-12-03', g, '2026-12-04']);
+    expect(Object.fromEntries(off)).toEqual({ '2026-11-28': { to: '2026-11-30', days: 3 }, '2026-12-01': { to: '2026-12-01', days: 1 }, '2026-12-03': { to: '2026-12-03', days: 1 }, '2026-12-04': { to: '2026-12-05', days: 2 } });
   });
 
   it('TV filter: the same rest rows (no fake rest days); a day with a non-TV game shows nothing', () => {
@@ -137,9 +157,9 @@ describe('Team List rest rows', () => {
     fireEvent.click(screen.getByTestId('copy-view'));
     const stage = await waitFor(() => document.querySelector<HTMLElement>('.ck-capture')!);
     // The shown month, every row of it (games and rest days), not only what's on screen
-    expect([...stage.querySelectorAll('[data-rest]')].map((e) => e.getAttribute('data-rest'))).toEqual(expectedRest(TEAM.BOS).filter((d) => d.startsWith(month)));
+    expect([...stage.querySelectorAll<HTMLElement>('[data-rest]')].flatMap(rowDays)).toEqual(expectedRest(TEAM.BOS).filter((d) => d.startsWith(month)));
     const want = [...teamGames(data, TEAM.BOS).map((g) => g.dateEt), ...expectedRest(TEAM.BOS)].filter((d) => d.startsWith(month)).length;
-    expect(stage.querySelectorAll('.ck-team-rows > [data-row-date]')).toHaveLength(want);
+    expect([...stage.querySelectorAll<HTMLElement>('.ck-team-rows > [data-row-date]')].flatMap(rowDays)).toHaveLength(want);
     expect(stage.querySelector('[data-testid="team-month"]')!.textContent).toBe(title);
   });
 });

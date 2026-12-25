@@ -1,7 +1,7 @@
 {
   "name": "calendarkit",
   "private": true,
-  "version": "1.181.0",
+  "version": "1.218.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -21,6 +21,7 @@
     "check-version": "tsx scripts/check-version.ts",
     "measure-scroll": "tsx scripts/measure-scroll-headed.ts",
     "e2e:all": "tsx scripts/e2e-all.ts",
+    "full-check": "node scripts/full-check.mjs --limit 120 \"npx tsx scripts/check-all.ts\"",
     "perf": "playwright test --project=perf --no-deps",
     "lint": "eslint ."
   },

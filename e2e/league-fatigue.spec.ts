@@ -58,7 +58,7 @@ const geometry = (page: Page, lineSel: string) =>
 for (const [name, search] of [
   ['week view, 1 week', '?view=league&layout=calendar&date=2027-01-03'],
 ] as const) {
-  test(`${name}: marks take no width, plane clear of "@" / TV / tricodes, colours, tooltip, legend`, async ({ page }, info) => {
+  test(`${name}: marks take no width, plane clear of "@" / TV / tricodes, colours, tooltip, legend @size`, async ({ page }, info) => {
     await open(page, search);
     const r = await geometry(page, '.ck-month-game');
     console.log(`[league-fatigue] ${info.project.name} ${name}: ${r.marks} marks, line widths ${r.widths.join(', ')}`);
@@ -67,12 +67,12 @@ for (const [name, search] of [
     // tooltip for that team, on hover and on focus
     const tip = page.getByTestId('tooltip');
     const scope = '';
-    // a team on its 2nd night (where the component is shown the tricode has no yellow fill — found by its tooltip)
+    // a team on its 2nd night, found by its tooltip
     const mark = page.locator(`${scope}.ck-fm[data-tip*="2/2 · "]`).first();
     await mark.hover();
     await expect(tip).toContainText((await mark.getAttribute('data-tip'))!.replace(/\n/g, ' '));
     expect(await tip.evaluate((t) => t.firstChild!.textContent)).toBe(await mark.getAttribute('data-tip'));
-    expect(await mark.getAttribute('data-tip')).toMatch(/^[A-Z]{3} — 2\/2 · (HH|HA|AH|AA) \(2nd night of a back-to-back\)\n/);
+    expect(await mark.getAttribute('data-tip')).toMatch(/^[A-Z]{3} — 2\/2 · (HH|HA|AH|AA) \(2nd night of a back-to-back\)(\n|$)/);
     const box = (await tip.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
@@ -80,11 +80,10 @@ for (const [name, search] of [
     const plain = page.locator(`${scope}.ck-fm:not(.ck-fm-n1):not(.ck-fm-n2):not(.ck-fm-tif)`).first();
     await plain.focus();
     // no back-to-back or 3-in-4: its rest (2+ days off on a side)
-    await expect(tip).toHaveText(/^[A-Z]{3} — (rested|\d+ days off)/);
+    await expect(tip).toHaveText(/^[A-Z]{3} — (rested|\d+ days (since|until))/);
     // legend: visible, inside the window, under the grid / list
     const legend = page.getByTestId('fatigue-legend');
-    // the view has the Fatigue component, and the legend explains it
-    await expect(legend).toHaveText(/^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · 3in4 3 games in 4 days$/);
+    await expect(legend).toHaveText(/^BOS 2nd night of a back-to-back \(played yesterday\) · BOS 1st night \(again tomorrow\) · BOS 3 games in 4 days$/);
     // inside the window once the page rows have scrolled away (NAV_PATTERN.md)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const lb = (await legend.boundingBox())!;

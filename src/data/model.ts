@@ -146,24 +146,30 @@ export function nbaToday(ms: number, timeZone?: string): string {
   return Number(part('hour')) < DAY_TURNS_AT ? addDays(date, -1) : date;
 }
 
+const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 export interface Tipoff {
   tbd: boolean;
   /** "19:30", or "TBD". */
   time: string;
   /** Local calendar day of tip-off minus the game's NBA (ET) date: usually 0, +1 for late games east of ET. */
   dayOffset: number;
-  /** What the card shows: "19:30", "00:30 (+1)" or "TBD". */
+  /** The full local date and time, for the time's hover: "Mon Dec 21, 00:30" (CK-136); "TBD". */
+  full: string;
+  /** For tooltips and labels that already say the NBA date: `time`, or `full` when tip-off is on another local day. */
   label: string;
 }
 
 /** Tip-off in the local time zone, from the real UTC start (never the ET strings). */
 export function tipoff(g: ScheduleGame, timeZone?: string): Tipoff {
-  if (!g.startTimeUtc) return { tbd: true, time: 'TBD', dayOffset: 0, label: 'TBD' };
+  if (!g.startTimeUtc) return { tbd: true, time: 'TBD', dayOffset: 0, full: 'TBD', label: 'TBD' };
   const ms = Date.parse(g.startTimeUtc);
   const time = dateFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms);
-  const dayOffset = daysBetween(g.dateEt, localDate(ms, timeZone));
-  const label = dayOffset ? `${time} (${dayOffset > 0 ? '+' : ''}${dayOffset})` : time;
-  return { tbd: false, time, dayOffset, label };
+  const local = localDate(ms, timeZone);
+  const dayOffset = daysBetween(g.dateEt, local);
+  const full = `${WEEKDAY[weekday(local)]} ${MONTH[Number(local.slice(5, 7)) - 1]} ${Number(local.slice(8))}, ${time}`;
+  return { tbd: false, time, dayOffset, full, label: dayOffset ? full : time };
 }
 
 /**
@@ -304,8 +310,11 @@ export function perspective(g: ScheduleGame, teamId: number): { home: boolean; t
   return undefined;
 }
 
-/** "vs BKN" / "@ LAL" from the team's side; "N LAL" on a neutral court (CK-69: the same rule as the slate's atMark). */
-export const sideLabel = (g: ScheduleGame, teamId: number) => {
+/** "BKN @ LAL", away team first (CK-135: never "vs"); "BKN N LAL" on a neutral court (CK-69: the slate's atMark rule). */
+export const matchupText = (g: ScheduleGame) => `${teamLabel(g.awayTeam)} ${g.isNeutral ? 'N' : '@'} ${teamLabel(g.homeTeam)}`;
+
+/** The opponent alone, from one team's side (CK-179): "vs BKN" at home, "@ LAL" away, "N LAL" on a neutral court. Both teams written: matchupText. */
+export const oppLabel = (g: ScheduleGame, teamId: number) => {
   const p = perspective(g, teamId)!;
   return `${g.isNeutral ? 'N' : p.home ? 'vs' : '@'} ${teamLabel(p.opponent)}`;
 };
@@ -326,8 +335,6 @@ export interface B2BPair {
   toCity: string;
   /** The team changes metro area between the nights (arena cities via metroOf); false if either city is missing. */
   travels: boolean;
-  /** "Back-to-back: vs BKN (home) → @ LAL (away) · travels Boston → Los Angeles" */
-  tip: string;
 }
 
 /** Every back-to-back of a team, in date order (from all its games, regardless of any filter). */
@@ -343,23 +350,19 @@ export function teamB2BPairs(data: CalendarData, teamId: number): B2BPair[] {
     const fromCity = String(first.arenaCity ?? '').trim();
     const toCity = String(second.arenaCity ?? '').trim();
     const travels = !!fromCity && !!toCity && metroOf(fromCity) !== metroOf(toCity);
-    const where = (home: boolean) => (home ? 'home' : 'away');
-    const tip = `Back-to-back: ${sideLabel(first, teamId)} (${where(h1)}) → ${sideLabel(second, teamId)} (${where(h2)})${travels ? ` · travels ${fromCity} → ${toCity}` : ''}`;
-    out.push({ teamId, first, second, code: `${h1 ? 'H' : 'A'}${h2 ? 'H' : 'A'}` as B2BCode, fromCity, toCity, travels, tip });
+    out.push({ teamId, first, second, code: `${h1 ? 'H' : 'A'}${h2 ? 'H' : 'A'}` as B2BCode, fromCity, toCity, travels });
   }
   return out;
 }
 
 /**
- * The opponent's side when it plays the 2nd night of a back-to-back in this game: tooltip
- * "CHI on 2nd night of a back-to-back · played @ MIA yesterday". Undefined otherwise (incl. its 1st night).
+ * The opponent's side when it plays the 2nd night of a back-to-back in this game: "CHI on 2nd night of a back-to-back"
+ * (whom it played yesterday is in its squares, CK-178). Undefined otherwise (incl. its 1st night).
  */
 export function opponentSecondNight(data: CalendarData, g: ScheduleGame, teamId: number): string | undefined {
   const opp = perspective(g, teamId)?.opponent;
   if (!opp?.teamId || !isBackToBack(data, opp.teamId, g.dateEt)) return undefined;
-  const yesterday = addDays(g.dateEt, -1);
-  const prev = data.byDate.get(yesterday)?.find((x) => x.homeTeam.teamId === opp.teamId || x.awayTeam.teamId === opp.teamId);
-  return `${teamLabel(opp)} on 2nd night of a back-to-back${prev ? ` · played ${sideLabel(prev, opp.teamId)} yesterday` : ''}`;
+  return `${teamLabel(opp)} on 2nd night of a back-to-back`;
 }
 
 /** Number of shown games per date (for the month navigator), optionally TV games only. */

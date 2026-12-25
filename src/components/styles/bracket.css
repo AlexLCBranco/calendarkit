@@ -1,4 +1,4 @@
-/* Cup › Bracket (CupLiveBracket.tsx): the real knockout bracket, full window, team colours and the trophy. */
+/* The full-page knockout bracket (CupKnockout.tsx): Cup › Bracket's, and a past Cup's, full window, team colours and the trophy. */
 
 .ck-lb-page {
   position: relative;
@@ -20,19 +20,6 @@
   align-items: baseline;
   gap: 18px;
   flex-wrap: wrap;
-}
-.ck-lb-title {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-}
-.ck-lb-title-cup {
-  background: linear-gradient(90deg, #f6d36b, var(--ck-cup), #f6d36b);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 .ck-lb-status {
   color: var(--ck-muted);
@@ -96,7 +83,16 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  gap: 4px;
+  gap: 5px;
+}
+/* CK-159: a round's heading, its games and its prize line are one block. The quarterfinals' starts at the top and ends at
+   the bottom of the window (the second game's room is the lines' and the semifinal's); the semifinal's sits half-way
+   between its two games, so a heading is never far above its card, nor a prize line far below it. */
+.ck-lb-col:has(.ck-lb-game:only-child) {
+  justify-content: center;
+}
+.ck-lb-col:has(.ck-lb-game:only-child) .ck-lb-games {
+  flex: none;
 }
 .ck-lb-colhead {
   display: flex;
@@ -121,7 +117,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
+  justify-content: space-between;
   gap: 12px;
   min-height: 0;
 }
@@ -129,8 +125,14 @@
   justify-content: center;
   align-items: stretch;
 }
+/* the line from the Final up to the champion passes behind its heading's words */
 .ck-lb-center .ck-lb-colhead {
+  z-index: 1;
+  align-self: center;
   align-items: center;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: #14161a;
 }
 .ck-lb-games-final {
   flex: none;
@@ -259,27 +261,33 @@ a.ck-lb-ghead:hover {
 .ck-lb-team {
   --ck-logo: 40px;
   display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 48px;
+  flex-direction: column;
+  justify-content: center;
+  /* CK-159: taller rows in a taller window, 48 px at least */
+  min-height: clamp(48px, 6.6vh, 64px);
   padding: 3px 10px 3px 4px;
   border-radius: 7px;
   box-shadow: inset 4px 0 0 var(--ck-team);
   background: linear-gradient(90deg, color-mix(in srgb, var(--ck-team) 18%, transparent), transparent 60%);
+}
+.ck-lb-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 .ck-lb-team.ck-lb-won {
   background: linear-gradient(90deg, color-mix(in srgb, var(--ck-team) 60%, transparent), color-mix(in srgb, var(--ck-team) 12%, transparent));
   box-shadow: inset 4px 0 0 color-mix(in srgb, var(--ck-team) 50%, white), 0 0 14px color-mix(in srgb, var(--ck-team) 45%, transparent);
 }
 .ck-lb-team.ck-lb-lost {
-  opacity: 0.42;
-  filter: grayscale(0.7);
+  opacity: 0.72;
+  filter: grayscale(0.5);
 }
 .ck-lb-team.ck-lb-lead .ck-lb-score {
   color: var(--ck-text);
 }
 .ck-lb-open {
-  justify-content: center;
+  align-items: center;
   box-shadow: none;
   border: 1px dashed var(--ck-border);
   background: none;

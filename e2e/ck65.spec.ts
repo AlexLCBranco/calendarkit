@@ -43,7 +43,7 @@ for (const [name, search] of [
   ['Team List', '?view=team&layout=list&team=HOU'],
   ['Team Calendar', '?view=team&layout=calendar&team=HOU'],
 ] as const) {
-  test(`${name}: ‹ date › calendar in one outline, thin lines either side of the date, Today after it`, async ({ page }) => {
+  test(`${name}: ‹ date › calendar in one outline, thin lines either side of the date, Today after it @size`, async ({ page }) => {
     await open(page, search);
     const o = await outline(page);
     expect(o.box).toEqual([1, 1, 1, 1]);

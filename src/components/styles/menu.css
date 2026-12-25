@@ -1,5 +1,5 @@
 /* The page rows (CalendarView): What, then How and the date controls, packed to the left; and the header's icon
-   buttons with their popovers (Options, ⓘ). */
+   buttons with their popovers (Options, Key). */
 .ck-toolbar.ck-bar1 {
   flex-wrap: nowrap;
   justify-content: flex-start;
@@ -30,7 +30,7 @@
   flex-wrap: wrap;
 }
 
-/* Icon buttons with a popover (Options, ⓘ) */
+/* The buttons with a popover (Options, Key) */
 .ck-pop-wrap {
   position: relative;
   display: inline-flex;
@@ -74,6 +74,25 @@
   font-size: 13px;
   color: var(--ck-text);
 }
+/* CK-134: Export / Import notes, what happened under them; a long reason wraps, never widening the popover */
+.ck-notes-backup .ck-tool {
+  flex: none;
+  white-space: nowrap;
+}
+.ck-notes-backup-msg {
+  display: block;
+  width: 0;
+  min-width: 100%;
+  margin-top: 6px;
+  color: var(--ck-muted);
+  overflow-wrap: anywhere;
+}
+.ck-notes-backup-msg:empty {
+  display: none;
+}
+.ck-notes-backup-msg.ck-error {
+  color: var(--ck-playoffs);
+}
 .ck-pop .ck-check input {
   margin: 0;
 }
@@ -97,42 +116,104 @@
   border-radius: 50%;
   background: var(--ck-accent);
 }
-/* ⓘ: the round "i" inside the 32 px icon button, in the button's colour (muted; orange once the data is 36 h old) */
-.ck-info-button .ck-info {
-  pointer-events: none;
-  color: inherit;
-  border-color: currentColor;
-  cursor: inherit;
+/* CK-132: the Key: one mark a row, its words beside it */
+.ck-key-pop {
+  width: 440px;
+  max-height: calc(100vh - 80px);
+  box-sizing: border-box;
+  overflow-y: auto;
 }
-.ck-info-button.ck-info-stale {
-  color: var(--ck-stale);
-  border-color: var(--ck-stale);
+.ck-key-rows.ck-fm-legend {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 5px 12px;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  white-space: normal;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ck-text);
 }
-.ck-info-lines {
+.ck-key-row {
+  display: contents;
+}
+.ck-key-row dt {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 18px;
+}
+.ck-key-row dd {
+  margin: 0;
+  align-self: center;
+}
+.ck-key-row dt > * {
+  flex: none;
+}
+.ck-key-row .ck-fx-icon {
+  width: 14px;
+  height: 14px;
+}
+.ck-key-row .ck-fm {
+  padding: 0 3px;
+  line-height: 16px;
+}
+.ck-key-row .ck-run-label {
+  display: block;
+}
+.ck-key-row .ck-note-mark.ck-key-note {
+  position: static;
+}
+.ck-key-row .ck-stake,
+.ck-key-row .ck-cup-mark {
+  width: 26px;
+}
+.ck-key-row .ck-race-res {
+  display: inline-block;
+}
+.ck-key-row .ck-po-home {
+  margin-left: 0;
+}
+.ck-key-row .ck-bigday-mark {
+  position: static;
+  font-size: 13px;
+}
+.ck-key-plane {
+  color: var(--ck-b2b);
+}
+/* the corner dot of a row with a back-to-back and a stretch */
+.ck-key-tick {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ck-rest);
+}
+.ck-key-green {
+  width: 22px;
+  height: 14px;
+  box-sizing: border-box;
+  border-left: 2px solid var(--ck-tv);
+  background: color-mix(in srgb, var(--ck-tv) 22%, transparent);
+}
+.ck-key-map,
+.ck-info-cup {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
-.ck-info-lines .ck-info-stale-line {
-  color: var(--ck-stale);
-}
-.ck-info-pop {
-  width: 420px;
-}
-/* The League List's legend in the ⓘ popover: wraps in the popover's width, its keys as under the list */
-.ck-info-key {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   padding-top: 8px;
   border-top: 1px solid var(--ck-border);
 }
-.ck-info-key .ck-fm-legend {
-  height: auto;
+.ck-info-cup {
+  display: block;
+}
+.ck-key-pop .ck-map-legend {
+  flex-wrap: wrap;
+  margin: 0;
+}
+.ck-key-pop .ck-st-legend {
   margin: 0;
   white-space: normal;
-  overflow: visible;
-  font-size: 12px;
   line-height: 1.7;
-  color: var(--ck-text);
 }

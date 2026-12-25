@@ -41,15 +41,19 @@ test('◀ ▶, the picker and Today move the table’s date; the arrows name the
   await expect(page.getByTestId('st-next')).toBeDisabled();
   expect(await shownRecords(page)).toEqual(records(games, today));
 
-  // ◀: the day before, in the title and in every record
-  await page.getByTestId('st-prev').click();
-  await expect(title).toHaveText(`Standings on ${label(last)}`);
-  expect(await shownRecords(page)).toEqual(records(games, last));
+  // ◀: no game finished today, so the table is the last day's already: one click is the day before that (CK-157)
   await page.getByTestId('st-prev').click();
   const earlier = day(last, -1);
   await expect(title).toHaveText(`Standings on ${label(earlier)}`);
   expect(await shownRecords(page)).toEqual(records(games, earlier));
   expect(records(games, earlier)).not.toEqual(records(games, today));
+  // ▶ ▶: the last day by its own name, then today
+  await page.getByTestId('st-next').click();
+  await expect(title).toHaveText(`Standings on ${label(last)}`);
+  await page.getByTestId('st-next').click();
+  await expect(title).toHaveText('Standings');
+  await page.getByTestId('st-prev').click();
+  await expect(title).toHaveText(`Standings on ${label(earlier)}`);
 
   // the picker: ten days back; the other column sets and the cells' lists follow the date
   const picked = day(last, -10);

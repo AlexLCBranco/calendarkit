@@ -7,14 +7,30 @@ import { APP } from './app';
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths'));
 
+const TODAY = '2026-12-16';
+type RawGame = { gameDateEst: string; gameStatus: number; gameStatusText: string; homeTeam: { score: number }; awayTeam: { score: number } };
+
 async function open(page: Page) {
-  await page.clock.setFixedTime(new Date('2026-12-16T15:00:00Z'));
+  // the served schedule as it stood on TODAY: the daily update keeps adding results, and once a team's last game of the
+  // 14 days is final no row to come is left on its side
+  await page.route('**/data/schedule.json', async (route) => {
+    const raw = await (await route.fetch()).json();
+    for (const d of raw.leagueSchedule.gameDates as { games: RawGame[] }[])
+      for (const g of d.games) {
+        if (g.gameDateEst.slice(0, 10) < TODAY) continue;
+        g.gameStatus = 1;
+        g.gameStatusText = '7:00 pm ET';
+        g.homeTeam.score = g.awayTeam.score = 0;
+      }
+    await route.fulfill({ json: raw });
+  });
+  await page.clock.setFixedTime(new Date(`${TODAY}T15:00:00Z`));
   await page.goto(`${APP}?view=matchup&game=0022600368&layout=list`);
   await expect(page.getByTestId('matchup-lists')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
 
-test('WAS | BOS: the "@" in one column per side, scores or not; away @ home, no "vs"; own team underlined', async ({ page }) => {
+test('WAS | BOS: the "@" in one column per side, scores or not; away @ home, no "vs"; own team underlined @size', async ({ page }) => {
   await open(page);
   for (const side of ['away', 'home']) {
     const rows = await page.locator(`.ck-mlist-${side} .ck-mlist-game .ck-card`).evaluateAll((cs) =>
@@ -52,7 +68,7 @@ test('WAS | BOS: the "@" in one column per side, scores or not; away @ home, no 
   expect(await page.getByTestId('matchup-lists').innerText()).not.toMatch(/\bvs\b/);
 });
 
-test('WAS | BOS: road-trip / homestand labels inside their rows, over nothing; "Rest" centred; no page scroll', async ({ page }) => {
+test('WAS | BOS: road-trip / homestand labels inside their rows, over nothing; "Rest" centred; no page scroll @size', async ({ page }) => {
   await open(page);
   const labels = await page.locator('.ck-mlists .ck-card').evaluateAll((cs) =>
     cs.flatMap((c) => {
@@ -70,7 +86,7 @@ test('WAS | BOS: road-trip / homestand labels inside their rows, over nothing; "
   );
   expect(labels.length).toBeGreaterThan(2);
   for (const l of labels) {
-    expect(l.text).toMatch(/^(Road trip|Homestand) · \d+\/\d+$/);
+    expect(l.text).toMatch(/^(Road|Home) \d+\/\d+$/);
     expect(l.inside, `${l.date} ${l.text}`).toBe(true);
     // the owner's window: the label covers nothing of its row
     if (test.info().project.name === 'desktop-xl') expect(l.over, `${l.date} ${l.text}`).toEqual([]);

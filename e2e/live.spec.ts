@@ -64,6 +64,21 @@ test('Team Calendar: LIVE and the score in the cell', async ({ page }) => {
   expect(await cell.locator('.ck-live-tag').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(RED);
 });
 
+test('League Calendar: the score so far after the teams and LIVE at the end of the line, inside its cell; then the final with OT (CK-153) @size', async ({ page }) => {
+  const m = await open(page, `${APP}?view=league&layout=calendar&date=${DATE}`, { ...live, inPlay: { [KEY]: { away: 112, home: 111, period: 4, clock: '0:12', status: 'STATUS_IN_PROGRESS' } } });
+  const line = page.locator(`.ck-month-game[data-game-id="${g.gameId}"]`);
+  await expect(line).toHaveText(`${g.awayTeam.teamTricode}@${g.homeTeam.teamTricode}112–111LIVE`);
+  const r = await line.evaluate((l) => {
+    const box = (s: string) => l.querySelector(s)!.getBoundingClientRect();
+    return { tag: box('.ck-live-tag').right, cell: l.closest('.ck-cell')!.getBoundingClientRect().right, score: box('.ck-mscore:last-child').right, tagLeft: box('.ck-live-tag').left };
+  });
+  expect(r.tag).toBeLessThanOrEqual(r.cell);
+  expect(r.tagLeft).toBeGreaterThanOrEqual(r.score);
+  m.finish();
+  await page.clock.runFor(61_000);
+  await expect(line).toHaveText(`${g.awayTeam.teamTricode}@${g.homeTeam.teamTricode}101–99OT`);
+});
+
 test('Slate: LIVE Q3 4:12 in the status, the scores by the names; then Final OT', async ({ page }) => {
   const m = await open(page, `${APP}?view=league&layout=slate&date=${DATE}`);
   const card = page.locator(`.ck-slate-card[data-game-id="${g.gameId}"]`);
@@ -75,7 +90,7 @@ test('Slate: LIVE Q3 4:12 in the status, the scores by the names; then Final OT'
   await expect(card.locator('.ck-slate-score')).toHaveText(['101', '99']);
 });
 
-test('Slate: the live status stays clear of the game button beside it, the widest one too ("2OT 10:59")', async ({ page }) => {
+test('Slate: the live status stays clear of the game button beside it, the widest one too ("2OT 10:59") @size', async ({ page }) => {
   const widest = { ...live, inPlay: { [KEY]: { ...live.inPlay[KEY]!, period: 6, clock: '10:59' } } };
   await open(page, `${APP}?view=league&layout=slate&date=${DATE}`, widest);
   const card = page.locator(`.ck-slate-card[data-game-id="${g.gameId}"]`);
@@ -94,7 +109,7 @@ test('Slate: the live status stays clear of the game button beside it, the wides
 for (const [period, clock, text] of [[4, '4:54', 'LIVE Q4'], [6, '10:59', 'LIVE 2OT']] as const) {
   for (const width of [1366, 1920]) {
     for (const span of ['month', '2w'] as const) {
-      test(`Team Calendar ${span} at ${width}: "${text}" with no clock, clear of the series chip`, async ({ page }, info) => {
+      test(`Team Calendar ${span} at ${width}: "${text}" with no clock, clear of the series chip @size`, async ({ page }, info) => {
         test.skip(info.project.name !== 'desktop', 'sets its own window sizes');
         await page.setViewportSize({ width, height: width === 1366 ? 768 : 1080 });
         await open(page, `${APP}?view=team&layout=calendar&team=${g.awayTeam.teamTricode}&date=${DATE}${span === '2w' ? '&span=2w' : ''}`, { ...live, inPlay: { [KEY]: { away: 112, home: 111, period, clock, status: 'STATUS_IN_PROGRESS' } } });

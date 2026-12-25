@@ -30,7 +30,7 @@ const PAGES: [string, string][] = [
   ['Standings, a past season', '?view=standings&season=2016'],
 ];
 
-test('every page: 92 px header, two rows (36 + 38), the four sections all on screen, the open one lit, no menu down the side', async ({ page }) => {
+test('every page: 92 px header, two rows (36 + 38), the four sections all on screen, the open one lit, no menu down the side @size', async ({ page }) => {
   for (const [name, search] of PAGES) {
     await open(page, search);
     const m = await page.evaluate(() => {

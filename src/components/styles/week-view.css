@@ -1,6 +1,6 @@
-/* League week view. Every game of a day, grouped by local tip-off time (one column of games for 1 week, as many
-   as fit for 2). Line geometry comes from MONTH_LINE in dayflow.ts (set as variables on .ck-week-view); all
-   widths are fixed, which is safe because the text is the bundled Inter font. Rows are equal (1fr). */
+/* League week view. Every game of a day, grouped by local tip-off time, one line each. Line geometry comes from WEEK_LINE
+   in dayflow.ts (set as variables on .ck-week-view); all widths are fixed, which is safe because the text is the bundled
+   Inter font. */
 .ck-month-cell {
   min-height: 92px;
   justify-content: flex-start;
@@ -97,18 +97,19 @@
 }
 .ck-month-game {
   display: grid;
-  /* logo | gap | AWAY | sgap | score | "@" | score | sgap | HOME | gap | logo | gap | TV — every column at one x */
+  /* logo | gap | AWAY | "@" | HOME | gap | logo | sgap | score | dash | score | gap | TV — every column at one x */
   grid-template-columns:
-    var(--ck-logo-w, var(--ck-logo)) var(--ck-gap) var(--ck-tri) var(--ck-sgap) var(--ck-score) var(--ck-sep) var(--ck-score)
-    var(--ck-sgap) var(--ck-tri) var(--ck-gap) var(--ck-logo-w, var(--ck-logo)) var(--ck-pill-gap) var(--ck-pill);
+    var(--ck-logo-w, var(--ck-logo)) var(--ck-gap) var(--ck-tri) var(--ck-sep) var(--ck-tri) var(--ck-gap) var(--ck-logo-w, var(--ck-logo))
+    var(--ck-sgap) var(--ck-score) var(--ck-dash) var(--ck-score) var(--ck-pill-gap) var(--ck-pill);
   align-items: center;
+  position: relative;
   height: var(--ck-logo);
   font-size: var(--ck-font);
   font-weight: 600;
   white-space: nowrap;
 }
-/* logos, tricodes, scores and "@" (the game-page link): a subgrid over columns 1–11, so its parts keep the
-   line's columns; the TV slot is column 13 */
+/* logos, tricodes, "@" and scores (the game-page link): a subgrid over columns 1–11, so its parts keep the line's
+   columns; the TV slot is column 13 */
 .ck-mline {
   grid-row: 1;
   grid-column: 1 / 12;
@@ -119,21 +120,40 @@
 }
 .ck-mline > :nth-child(1) { grid-column: 1; }
 .ck-mline > :nth-child(2) { grid-column: 3; }
-.ck-mline > :nth-child(3) { grid-column: 5; }
-.ck-mline > :nth-child(4) { grid-column: 6; }
+.ck-mline > :nth-child(3) { grid-column: 4; }
+.ck-mline > :nth-child(4) { grid-column: 5; }
 .ck-mline > :nth-child(5) { grid-column: 7; }
 .ck-mline > :nth-child(6) { grid-column: 9; }
-.ck-mline > :nth-child(7) { grid-column: 11; }
+.ck-mline > :nth-child(7) { grid-column: 10; }
+.ck-mline > :nth-child(8) { grid-column: 11; }
 .ck-month-game > .ck-tv-slot { grid-row: 1; grid-column: 13; }
-/* tricodes against their logos (away left-aligned, home right-aligned); scores against the "@" */
+/* the names and the "@" have clicks of their own: the empty part of the row, after the teams, opens the game too */
+.ck-mline.ck-mlink::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(2 * (var(--ck-logo-w, var(--ck-logo)) + var(--ck-gap) + var(--ck-tri)) + var(--ck-sep));
+}
+.ck-tv-slot {
+  position: relative;
+  z-index: 1; /* over that part: "TV" keeps its tooltip */
+}
+/* the two tricodes against the "@", the two scores against the dash */
+.ck-mline > :nth-child(2),
 .ck-mline > :nth-child(6) {
   text-align: right;
 }
-.ck-mline > :nth-child(3) {
-  text-align: right;
-}
-.ck-mline > :nth-child(5) {
+.ck-mline > :nth-child(4),
+.ck-mline > :nth-child(8) {
   text-align: left;
+}
+/* a day without a score yet: no score slots, "TV" follows the teams */
+.ck-noscore {
+  --ck-sgap: 0px;
+  --ck-score: 0px;
+  --ck-dash: 0px;
 }
 /* "@" between the teams, centered in the away/home gap; smaller and muted like the other "@"s */
 .ck-at {
@@ -203,15 +223,17 @@
   gap: 2px;
 }
 
-/* Final game: each score in its own slot (scoreFontFor: 8.2 px → "188" is 15.9 of 16 px), against the "@"; no TV pill
-   (the column stays reserved; OT goes there). Empty before the game. */
-.ck-mscore {
+/* Scores after the teams, each in its own slot against the dash (scoreFontFor: 3 digits always fit). Empty before the game. */
+.ck-mscore,
+.ck-mdash {
   font-size: var(--ck-score-font);
   line-height: var(--ck-logo);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--ck-muted);
-  text-align: right;
+}
+.ck-mdash {
+  text-align: center;
 }
 .ck-mscore.ck-score-win {
   color: var(--ck-text);
@@ -227,63 +249,32 @@
   letter-spacing: -0.03em;
 }
 
-/* One line per game (data-line="one", ONE_LINE in dayflow.ts): logo · AWAY · its chips · score · "@" · score · its
-   chips · HOME · logo · TV/OT, as wide as the day column. The link's subgrid keeps its parts on the line's columns
-   (1–15); the two Fatigue components sit on the same row in columns 5 and 11 (beside their team), the TV slot in 17.
-   Every slot is reserved, so the "@" is at one x down a day. */
-.ck-week-view[data-line='one'] .ck-month-game,
-.ck-week-view[data-line='one'] .ck-month-game.ck-month-fx {
-  grid-template-columns:
-    var(--ck-logo-w, var(--ck-logo)) var(--ck-gap) var(--ck-tri) var(--ck-fx-side) var(--ck-fx-w) var(--ck-sgap) var(--ck-score)
-    var(--ck-sep) var(--ck-score) var(--ck-sgap) var(--ck-fx-w) var(--ck-fx-side) var(--ck-tri) var(--ck-gap)
-    var(--ck-logo-w, var(--ck-logo)) var(--ck-pill-gap) var(--ck-pill);
-  grid-template-rows: var(--ck-logo);
-  row-gap: 0;
-  height: var(--ck-logo);
+/* LIVE in the TV slot: as wide as the pill */
+.ck-tv-slot .ck-live-tag {
+  padding: 0 0.2em;
+  font-size: calc(var(--ck-font) * 0.52);
+  letter-spacing: 0;
 }
-.ck-week-view[data-line='one'] .ck-mline {
-  grid-column: 1 / 16;
+/* the 3-in-4 underline: the brighter purple for all three nights, thicker with the letters */
+.ck-mtri-text.ck-fm-tif {
+  text-decoration-color: #7c4dcc;
+  text-decoration-thickness: max(2px, 0.14em);
 }
-.ck-week-view[data-line='one'] .ck-mline > :nth-child(1) { grid-column: 1; }
-.ck-week-view[data-line='one'] .ck-mline > :nth-child(2) { grid-column: 3; }
-.ck-week-view[data-line='one'] .ck-mline > :nth-child(3) { grid-column: 7; }
-.ck-week-view[data-line='one'] .ck-mline > :nth-child(4) { grid-column: 8; }
-.ck-week-view[data-line='one'] .ck-mline > :nth-child(5) { grid-column: 9; }
-.ck-week-view[data-line='one'] .ck-mline > :nth-child(6) { grid-column: 13; }
-.ck-week-view[data-line='one'] .ck-mline > :nth-child(7) { grid-column: 15; }
-.ck-week-view[data-line='one'] .ck-month-game > .ck-tv-slot { grid-column: 17; }
-/* the chips: on the line's row, after the link (so they take the pointer over its empty columns) */
-.ck-week-view[data-line='one'] .ck-month-game > .ck-mfx {
-  display: contents;
+/* the key under the grid (WEEK_LEGEND_H: 18 px line + 8 px above), its samples a little apart from the words */
+.ck-fm-legend.ck-week-legend {
+  height: 18px;
+  margin-top: 8px;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 18px;
 }
-.ck-week-view[data-line='one'] .ck-mfx > .ck-fx {
-  grid-row: 1;
-  height: 1.4em;
+.ck-fm-legend.ck-week-legend > .ck-fm {
+  margin: 0 3px 0 2px;
+  color: var(--ck-text);
+  font-weight: 600;
 }
-.ck-week-view[data-line='one'] .ck-mfx > .ck-fx:first-child { grid-column: 5; }
-.ck-week-view[data-line='one'] .ck-mfx > .ck-fx:last-child { grid-column: 11; }
-/* a day without a score yet: no score slots, the teams close around the "@" */
-.ck-week-view[data-line='one'] .ck-noscore {
-  --ck-score: 0px;
-}
-/* the legend's two B2B keys at one height: on the baseline the first one's dot pushed it down, out of the line */
-.ck-week-view > .ck-fx-legend .ck-fx-b2b {
-  vertical-align: middle;
-}
-/* the legend under the grid: at the lines' size, on one line (its keys in em) */
-.ck-week-view[data-line='one'] > .ck-fm-legend {
-  font-size: var(--ck-font);
-  height: calc(var(--ck-font) * 16 / 11);
-  line-height: calc(var(--ck-font) * 16 / 11);
-  margin-top: calc(var(--ck-font) * 6 / 11);
-}
-.ck-week-view[data-line='one'] > .ck-fx-legend .ck-fx-b2b {
-  height: 1.18em;
-  padding: 0 0.27em;
-  font-size: 0.91em;
-}
-.ck-week-view[data-line='one'] > .ck-fm-legend .ck-fx-chip {
-  font-size: 0.82em;
+.ck-fm-legend.ck-week-legend > .ck-fm-n2 {
+  color: #1f1a02;
 }
 
 /* National TV and Cup games: the whole line marked, not only the TV pill — a bar in the cell's padding at the line's

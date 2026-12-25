@@ -171,7 +171,7 @@ function Match({ m, testId, mode, onPick, from, prep, venue, gameLink, depends }
             min={1}
             max={99}
             placeholder="±"
-            aria-label={`Winning margin, ${m.a ? tri(m.a.teamId) : ''} vs ${m.b ? tri(m.b.teamId) : ''}`}
+            aria-label={`Winning margin, ${m.a ? tri(m.a.teamId) : ''} and ${m.b ? tri(m.b.teamId) : ''}`}
             disabled={m.winner === undefined}
             value={m.margin ?? ''}
             onChange={(e) => {

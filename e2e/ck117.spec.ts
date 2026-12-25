@@ -1,5 +1,6 @@
-// CK-117: a game's line in the league week calendar shows the teams, the yellow B2B mark and the "3in4" mark only. Rest
-// days, the home / plane pictures and longer stretches ("4in6") are in the hover; the legend lists only what is drawn.
+// CK-117, as CK-153 redrew it: a game's line in the league week calendar marks back-to-backs and "3 games in 4 days"
+// only, on the team's letters. Rest days, the home / plane pictures and longer stretches ("4in6") are in the hover; the
+// key under the grid lists only what is drawn.
 
 import { expect, test, type Page } from './fixtures';
 
@@ -11,30 +12,18 @@ async function openWeek(page: Page, date = '2026-12-18') {
   await page.waitForFunction(() => [...document.images].every((i) => i.complete));
 }
 
-test('CK-117: Dec 18–24, only B2B and 3in4 on the lines; the rest in the hover; the legend has no other mark', async ({ page }, info) => {
+test('CK-117: Dec 18–24, only the back-to-back and 3-in-4 marks on the lines; the rest in the hover; the legend has no other mark @size', async ({ page }, info) => {
   await openWeek(page);
   const week = page.locator('.ck-week-view');
   await expect(week.locator('[role="gridcell"]').first()).toHaveAttribute('data-date', '2026-12-18');
   await expect(week.locator('[role="gridcell"]').last()).toHaveAttribute('data-date', '2026-12-24');
 
-  // the whole view, its legend included: no rest chip, no home / plane picture, no underline
-  await expect(week.locator('.ck-fx-rest, .ck-fx-icon, .ck-fm-plane, .ck-fm-tif')).toHaveCount(0);
-  const chips = await week.locator('.ck-month-game .ck-fx-chip').allTextContents();
-  expect(chips.length).toBeGreaterThan(3);
-  expect([...new Set(chips)]).toEqual(['3in4']);
-  expect(await week.locator('.ck-month-game .ck-fx-b2b[data-leg="1"]').count()).toBeGreaterThan(3);
-  expect(await week.locator('.ck-month-game .ck-fx-b2b[data-leg="2"]').count()).toBeGreaterThan(3);
-  await expect(page.getByTestId('fatigue-legend')).toHaveText(/^B2B back-to-back, 1st night \(again tomorrow\) · B2B 2nd night \(played yesterday\) · 3in4 3 games in 4 days$/);
+  // the whole view, its key included: no chip, no home / plane picture
+  await expect(week.locator('.ck-fx, .ck-fx-b2b, .ck-fx-chip, .ck-fx-rest, .ck-fx-icon, .ck-fm-plane')).toHaveCount(0);
+  for (const mark of ['n1', 'n2', 'tif']) expect(await week.locator(`.ck-month-game .ck-fm-${mark}`).count(), mark).toBeGreaterThan(3);
+  await expect(page.getByTestId('fatigue-legend')).toHaveText(/^BOS 2nd night of a back-to-back \(played yesterday\) · BOS 1st night \(again tomorrow\) · BOS 3 games in 4 days$/);
 
-  // the legend's two B2B keys at one height, inside the legend's line
-  const keys = await page.getByTestId('fatigue-legend').evaluate((l) => {
-    const b = l.getBoundingClientRect();
-    return [...l.querySelectorAll('.ck-fx-b2b')].map((e) => e.getBoundingClientRect()).map((r) => ({ top: r.top, cut: r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5 }));
-  });
-  expect(keys.map((k) => k.cut)).toEqual([false, false]);
-  expect(Math.abs(keys[0]!.top - keys[1]!.top)).toBeLessThan(0.5);
-
-  // the hover on a team: rest days with home (vs) / away (@), the back-to-back's nights, the longer stretch
+  // the hover on a team: the rest days, the back-to-back's night, the longer stretch; the games as squares (CK-178)
   const tip = page.getByTestId('tooltip');
   const hover = async (has: RegExp) => {
     const i = await week.locator('.ck-mtri-text').evaluateAll((els, src) => els.findIndex((e) => new RegExp(src).test(e.getAttribute('data-tip') ?? '')), has.source);
@@ -42,8 +31,10 @@ test('CK-117: Dec 18–24, only B2B and 3in4 on the lines; the rest in the hover
     await week.locator('.ck-mtri-text').nth(i).hover();
     await expect(tip).toContainText(has);
   };
-  await hover(/\d days off, last played \w{3}, \w{3} \d+ (@|vs) [A-Z]{3}/);
-  await hover(/\((home|away)\) → /);
+  await hover(/\d days since the last game/);
+  await expect(tip.locator('.ck-tip-rest').first()).toBeVisible();
+  await hover(/[12]\/2 · [HA]{2} \(/);
+  await expect(tip.locator('.ck-tip-day[data-b2b]').first()).toBeVisible();
   await hover(/[4-9]in\d+ · /);
   await page.mouse.move(2, 2);
   await page.screenshot({ path: `test-output/ck117/week-${info.project.name}.png` });
@@ -71,16 +62,13 @@ test('CK-117: bigger teams and logos at the 1920 × 913 window, the 15-game day 
       logo: box(document.querySelector('.ck-month-game .ck-logo-backing')!).width,
       page: document.scrollingElement!.scrollHeight - document.scrollingElement!.clientHeight,
       cell: Math.max(...cells.map((c) => c.scrollHeight - c.clientHeight)),
-      // each chip's text inside its chip and its track
-      spill: [...document.querySelectorAll<HTMLElement>('.ck-month-game .ck-fx > *')].filter((c) => c.scrollWidth > Math.ceil(box(c).width) + 0.5 || box(c).right > box(c.parentElement!).right + 0.5 || box(c).left < box(c.parentElement!).left - 0.5).length,
     };
   });
   console.log(`[ck117] tricodes ${r.tri} px, logos ${r.logo} px, Dec 23: ${r.games} games, ${r.spare.toFixed(0)} px to spare`);
   expect(r.games).toBe(15);
-  expect(r.tri).toBeGreaterThan(10); // 9.02 px before
-  expect(r.logo).toBeGreaterThan(13); // 11.48 px before
+  expect(r.tri).toBeGreaterThan(10);
+  expect(r.logo).toBeGreaterThan(13);
   expect(r.spare).toBeGreaterThanOrEqual(0);
   expect(r.page).toBeLessThanOrEqual(0);
   expect(r.cell).toBeLessThanOrEqual(0);
-  expect(r.spill).toBe(0);
 });

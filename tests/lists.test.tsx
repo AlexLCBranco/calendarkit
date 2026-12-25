@@ -33,7 +33,7 @@ function view(): string {
 }
 
 describe('List | Calendar switch', () => {
-  it('shows the same options for All teams and for a team (CK-48: the Slate is a section, not a view), current one highlighted', () => {
+  it('shows the same options for All teams and for a team (CK-48: the Slate is a section, not a view; CK-154: a window under 1179 px has no Grid), current one highlighted', () => {
     render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="UTC" />);
     for (const scope of ['All teams', 'Atlanta Hawks']) {
       if (scope !== 'All teams') pickScope(scope);
@@ -236,7 +236,7 @@ describe('team list', () => {
     const el = render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="America/Sao_Paulo" initial={{ mode: 'team', teamId: TEAM.LAL }} />);
     const g = lal.find((x) => x.dateEt === '2026-10-28')!; // @ LAC, B2B
     const row = el.container.querySelector(`[data-game-id="${g.gameId}"]`)!;
-    expect(row.querySelector('.ck-date')!.textContent).toBe('Wed 28/10');
+    expect(row.querySelector('.ck-date')!.textContent).toBe('Wed, Oct 28');
     expect(row.querySelector('[data-testid="tipoff"]')!.textContent).toBe('23:30');
     expect(row.textContent).toMatch(/LAL\s*@\s*LAC/);
     const imgs = [...row.querySelectorAll('img')];
@@ -244,10 +244,12 @@ describe('team list', () => {
     for (const i of imgs) expect(i.parentElement!.classList).toContain('ck-logo-backing');
   });
 
-  it('late tips show (+1); TBD shows TBD', () => {
+  it('late tips show the time alone, the date on hover (CK-136)', () => {
     const el = render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="America/Sao_Paulo" initial={{ mode: 'team', teamId: TEAM.LAL }} />);
     const late = lal.find((g) => g.homeTeam.teamId === TEAM.LAL && g.startTimeUtc && new Date(g.startTimeUtc).getUTCHours() >= 3)!;
-    expect(el.container.querySelector(`[data-game-id="${late.gameId}"] [data-testid="tipoff"]`)!.textContent).toMatch(/^\d\d:\d\d \(\+1\)$/);
+    const time = el.container.querySelector(`[data-game-id="${late.gameId}"] [data-testid="tipoff"]`)!;
+    expect(time.textContent).toMatch(/^0\d:\d\d$/);
+    expect(time.querySelector('[title]')!.getAttribute('title')).toMatch(new RegExp(`^\\w{3} \\w{3} \\d+, ${time.textContent}$`));
     // Cup knockout games: teams TBD, so they're in no team's list; time TBD is covered by the league list.
   });
 

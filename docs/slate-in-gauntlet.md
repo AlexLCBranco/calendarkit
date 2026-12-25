@@ -18,8 +18,8 @@ rewrites (`/calendar`, `/calendar/`, `/calendar/:path+` → calendarkit-brown.ve
   memory; every widget of the page shares the one promise). Parse errors reject; call it again to retry.
 - `date: string` — the NBA game date, `YYYY-MM-DD` (US Eastern date, the feed's `gameDateEst`). A date without games
   renders "No games."
-- `timeZone?: string` — IANA zone for the tip-off times (default: the browser's). A game after local midnight shows
-  "(+1)".
+- `timeZone?: string` — IANA zone for the tip-off times (default: the browser's). The time's hover gives the full
+  local date and time ("Mon Dec 21, 00:30"); a game after local midnight has no other mark (CK-136).
 - `notes?: SlateNotes` — the notes store (below). Leave it out for info-only cards (no note boxes).
 - `width?: number` — the CSS width the grid fills (default 1840); decides one or two columns.
 - `gameLink?: GameLink` — pass `hoopsjunkieLink` for the "↗" icon after each time (opens the game's hoopsjunkie.io
@@ -57,8 +57,8 @@ or `[text, { c?: "white"|"red"|"yellow"|"green"|"blue"|"grey", b?, i?, u?, s?, h
 only while its texts put together are exactly that slot's text — a writer that changes the text without it makes the slot
 plain again, never wrongly styled; the note field is an editable box, `RichField`, in NoteBox and NoteLive); a game whose note is empty, on PRE and without marks is removed; the key is removed when no note is left. A save writes only the games
 changed in that tab onto what is stored then (another tab's notes on other games survive); last edit wins; a tab's own
-unsaved typing is never replaced by another tab's save. Notes live in that browser on that PC only (Export / Import in
-calendarkit's Slate toolbar is the backup).
+unsaved typing is never replaced by another tab's save. Notes live in that browser on that PC only (Options › Export / Import notes in
+calendarkit is the backup).
 
 **What it renders:** `<SlateDay>` = "No games." on an empty day, else `<div class="ck-slate-grid">` of
 `<article class="ck-slate-card" data-game-id>` in tip-off order. Card: a narrow strip on the left (start time or
@@ -70,8 +70,8 @@ rows, full width; its label and ⇄ in the card's top-right corner). Wrap
 the grid in an element with class `ck-root` (the colours and font are variables on it) and `ck-slate-widget` (no
 background: nothing is drawn between or around the cards, only the cards are opaque); import `src/slate/slate.css` once
 (calendarkit's widget stylesheet, every rule scoped to `.ck-*`, no html/body rules; 35.7 KB, 7.6 KB gz). Tooltips
-(records, streaks, fatigue — with the day strip): `useTooltip()` gives `handlers` to spread on the wrapper and a
-`node` to render inside it (as slate.html does). The season-series popup's squares are links of their own (this season: the host's `gameLink`; an earlier season: NBA.com's games of that date, nothing to pass). The tooltip, `useStreakPopup` and `useSeriesPopup` are one popup at a time across every widget on the page, and each
+(records, streaks, fatigue — with the day strip): `useTooltip(stripGamesOf(data, gameLink))` (without the lookup the squares are empty, and since CK-178 a back-to-back's or a break's games are only in the squares) gives `handlers` to spread on the wrapper and a
+`node` to render inside it (as slate.html does). The season-series popup's squares are links of their own (this season: the host's `gameLink`; an earlier season: NBA.com's games of that date, nothing to pass). `useTeamAroundPopup(data, { gameLink, timeZone })` (CK-170) opens a team's seven games around the card's game from its name or logo: the same `handlers` and `node`, and `close` for a host that navigates in place. The tooltip, `useStreakPopup` and `useSeriesPopup` are one popup at a time across every widget on the page, and each
 closes within 100 ms of the pointer leaving its element (an 80 ms grace, `POPUP_GRACE_MS`, for the trip into a popup's links; CK-6). `SlateCopy` is the copied image's layout; with `editNotes` (a host showing it live: the gauntlet widget, its GT-4) a click on a note opens it for typing in calendarkit's field, with ⇄, saved to the game's note as typed and at once when the field is left (`NoteLive`); without it (images): no controls, the note box as
 static text) if the widget ever copies.
 
@@ -149,7 +149,7 @@ inside it. `SLATEKIT_API` stays 1. Try it: `/calendar/slate.html?date=2026-11-16
 A count before the arrow (gauntlet GT-76): the arrow is the button's own child (`svg.ck-game-menu-icon`), so
 `.ck-game-menu[…]::before { content: "3" }` draws the count left of it. The box grows to the left, its right edge stays
 1 px from the logo and no card, row or logo moves. It grows over the strip's first line: there is free room after
-"19:30", none after "00:30 (+1)".
+the time ("00:30 (+1)" had none, until CK-136 took the "(+1)" away).
 
 ## Countdown to the first game (v1.94.0, CK-22; removed in v1.165.0, CK-114)
 
@@ -192,6 +192,6 @@ The Slate cards now carry three more things; each works only when the host asks 
 - **"@" → both teams' schedules (v1.167.0, CK-116).** Wrap the cards in `<MatchupLinkContext.Provider value>` (the kit's
   own context) and each "@" gets the pointer, the hover look and the tooltip `MATCHUP_TIP` ("Both schedules"). It is not an `<a>`: in
   the host's click handler `matchupTarget(event.target)` gives the game id and `matchupUrl(gameId, calendarkitBase)` the
-  address to open. A neutral court's "N" opens the same page. Without a provider the mark is plain text.
+  address to open (on its List since v1.203.0). A neutral court's "N" opens the same page. Without a provider the mark is plain text.
 - **Holidays and big NBA dates** need nothing: the header line gets the day's label and each card a star, from the
   schedule data already passed in.

@@ -6,6 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CalendarData } from '../data/model';
+import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { addDays, dateFormat } from '../data/model';
 import { cellGames, CLINCH_TEXT, fmtPct, fmtRec, leagueStandings, MOVE_DAYS, placesMoved, PLAY_IN_SEEDS, PLAYOFF_SEEDS, standingsDates, standingsOn, tieText, type CellGamesKey, type Rec, type SeededTeam, type SeedMove } from '../data/standings';
 import { DatePickButton, DatePicker } from './DatePicker';
@@ -25,6 +26,8 @@ import { LogoImg, PRIVATE_SITE } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import { TeamLink } from '../slate/teamLink';
 import { COLUMN_SETS, type StandingsSet } from './standingsSets';
+import { TeamSquares } from './StandingsSquares';
+import { StandingsLegend } from './StandingsLegend';
 import './styles/standings.css';
 import { StreakChip } from '../slate/streakPopup';
 
@@ -34,16 +37,21 @@ const fmtGb = (gb: number) => (gb === 0 ? '—' : gb.toFixed(1).replace(/\.0$/, 
 const fmt1 = (n: number) => n.toFixed(1);
 const signed1 = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n < 0 ? `−${(-n).toFixed(1)}` : '0.0');
 const recPct = (r: Rec) => (r.w + r.l ? r.w / (r.w + r.l) : -1);
-const name = (id: number) => {
-  const t = TEAM_BY_ID.get(id);
-  return t ? `${t.city} ${t.name}` : String(id);
-};
 
 /**
  * A standings line plus its ratings, once ratings.json has loaded, and, on a past date, the game its streak ends with
  * (the streak's popup lists the games up to it).
  */
 type Team = SeededTeam & { rating?: TeamRating; streakGame?: string };
+
+/** What a cell needs beside its team. */
+interface CellContext {
+  /** The schedule as of the table. */
+  games: readonly ScheduleGame[];
+  gameLink?: GameLink;
+  timeZone?: string;
+  onTeam?: (teamId: number) => void;
+}
 
 interface Column {
   key: string;
@@ -52,12 +60,14 @@ interface Column {
   tip: string;
   /** Group header above it. */
   group: string;
-  cell: (t: Team) => ReactNode;
+  cell: (t: Team, x: CellContext) => ReactNode;
   /** Sort value, higher = better. */
   sort: (t: Team) => number;
   /** Lower is better (GB, L, points against): the first click sorts ascending. */
   asc?: boolean;
   className?: string;
+  /** Nothing to sort by: a plain header. */
+  unsorted?: boolean;
 }
 
 const rec = (key: string, label: string, group: string, tip: string, get: (t: SeededTeam) => Rec): Column => ({ key, label, group, tip, cell: (t) => fmtRec(get(t)), sort: (t) => recPct(get(t)) * 1000 + get(t).w });
@@ -88,12 +98,12 @@ const COLUMNS: Column[] = [
   rec('road', 'Road', 'Splits', 'Road record', (t) => t.road),
   rec('conf', 'Conf', 'Splits', 'Conference record', (t) => t.conf),
   rec('div', 'Div', 'Splits', 'Division record', (t) => t.div),
-  rec('over500', '.500+', 'Games', 'vs teams at .500 or better going into the game', (t) => t.over500),
+  rec('over500', '.500+', 'Games', 'against teams at .500 or better going into the game', (t) => t.over500),
   rec('close', 'Close', 'Games', 'Games decided by 5 points or fewer', (t) => t.close),
   rec('ot', 'OT', 'Games', 'Overtime games', (t) => t.ot),
   rec('close3', '3-pt', 'Games', 'Games decided by 3 points or fewer — on the final score, overtime included', (t) => t.close3),
   rec('ten', '10-pt', 'Games', 'Games decided by 10 points or more — on the final score, overtime included', (t) => t.ten),
-  rec('under500', '<.500', 'Games', 'vs teams below .500 going into the game (the rest of the games after “.500+”)', (t) => t.under500),
+  rec('under500', '<.500', 'Games', 'against teams below .500 going into the game (the rest of the games after “.500+”)', (t) => t.under500),
   rec('l10', 'L10', 'Form', 'Last 10 games', (t) => t.last10),
   {
     key: 'streak', label: 'Strk', group: 'Form', tip: 'Current streak',
@@ -103,6 +113,7 @@ const COLUMNS: Column[] = [
   num('ppg', 'PF', 'Per game', 'Points for, per game', (t) => t.ppg, { cell: (t) => fmt1(t.ppg) }),
   num('oppg', 'PA', 'Per game', 'Points against, per game', (t) => t.oppg, { cell: (t) => fmt1(t.oppg), asc: true }),
   num('diff', 'Diff', 'Per game', 'Point differential, per game', (t) => t.diffPg, { cell: (t) => <span className={t.diffPg > 0 ? 'ck-st-good' : t.diffPg < 0 ? 'ck-st-bad' : ''}>{signed1(t.diffPg)}</span> }),
+  { key: 'squares', label: 'Last 5 · next 3', group: '', tip: 'The last 5 games, newest at the right, then the next 3', cell: (t, x) => <TeamSquares teamId={t.teamId} {...x} />, sort: () => 0, unsorted: true },
   num('left', 'Left', 'Remaining', 'Regular-season games left on the schedule', (t) => t.left.total, { asc: true }),
   num('leftHome', 'Home', 'Remaining', 'Home games left', (t) => t.left.home),
   num('leftRoad', 'Road', 'Remaining', 'Road games left', (t) => t.left.road, { asc: true }),
@@ -164,7 +175,8 @@ function TeamCell({ t }: { t: SeededTeam }) {
     <span className="ck-st-teamcell">
       <Logo teamId={t.teamId} />
       <TeamLink teamId={t.teamId} className="ck-st-name">
-        {name(t.teamId)}
+        <span className="ck-st-city">{`${TEAM_BY_ID.get(t.teamId)?.city} `}</span>
+        {TEAM_BY_ID.get(t.teamId)?.name ?? t.tricode}
       </TeamLink>
       {t.clinch && (
         <span className={`ck-st-clinch${t.clinch === 'o' ? ' ck-st-out' : ''}`} data-tip={CLINCH_TEXT[t.clinch]} data-testid="clinch">
@@ -182,9 +194,13 @@ export interface StandingsViewProps {
   data: CalendarData;
   /** The column set both tables show. */
   set: StandingsSet;
+  /** The team highlighted: its place was clicked elsewhere (CK-145). */
+  team?: number;
   /** The game page of the cells' game lists (CK-18); none: plain rows. */
   gameLink?: GameLink;
   timeZone?: string;
+  /** Opens a team's schedule (a click on a square of its row). */
+  onTeam?: (teamId: number) => void;
   /** Today (ET date): the newest date the table can show, and what "Today" goes back to. */
   today?: string;
   /** The past date shown; none: today's table. */
@@ -209,7 +225,7 @@ export interface SimControl {
 const CELL_GAMES: Partial<Record<string, CellGamesKey>> = { wl: 'wl', w: 'wl', l: 'wl', left: 'left', leftHome: 'leftHome', leftRoad: 'leftRoad', leftB2b: 'leftB2b', b2b1: 'b2b1', b2b2: 'b2b2' };
 
 /** West and East side by side, one column set for both, one sort for both (each within its own conference). */
-export default function StandingsView({ data, set, gameLink, timeZone, today, date, onDate, playoff, race }: StandingsViewProps) {
+export default function StandingsView({ data, set, team, gameLink, timeZone, onTeam, today, date, onDate, playoff, race }: StandingsViewProps) {
   // a past date is worked out when it is opened (cached per date), never ahead of it
   const dated = date ? standingsOn(data, date) : undefined;
   const games = dated?.games ?? data.games;
@@ -236,6 +252,8 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
   const [picking, setPicking] = useState(false);
   const pickRef = useRef<HTMLSpanElement>(null);
   const canNav = !!onDate && !!range && !!today && today > range.first;
+  // a day with no finished game shows the last day's table: the first ◀ goes to the day before that one (CK-157)
+  const dayBefore = shown && addDays(!date && range && range.last < shown ? range.last : shown, -1);
   const go = (d: string) => onDate?.(!today || d >= today ? undefined : range && d < range.first ? range.first : d);
   const cols = useMemo(() => COLUMN_SETS[set].keys.map((k) => COLUMN_BY_KEY.get(k)!), [set]);
   const [sort, setSort] = useState<Sort>(SEED_SORT);
@@ -248,13 +266,22 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
   // a sort by a column the new set doesn't show goes back to seeds
   useEffect(() => setSort((cur) => (cur.key === 'seed' || COLUMN_SETS[set].keys.includes(cur.key) ? cur : SEED_SORT)), [set]);
   const lines = sort.key === 'seed' && sort.asc;
+  // the highlighted row, in view when the page is taller than the window
+  const marked = useRef<HTMLTableRowElement>(null);
+  useEffect(() => {
+    if (team) marked.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [team]);
   const groups: { group: string; span: number; start: number }[] = [];
+  const groupOf = (c: Column) => (COLUMN_SETS[set].plain ? '' : c.group);
   cols.forEach((c, i) => {
     const last = groups[groups.length - 1];
-    if (last && last.group === c.group) last.span++;
-    else groups.push({ group: c.group, span: 1, start: i });
+    if (last && last.group === groupOf(c)) last.span++;
+    else groups.push({ group: groupOf(c), span: 1, start: i });
   });
-  const gstart = (i: number) => i > 0 && cols[i - 1]!.group !== cols[i]!.group;
+  const cellCtx: CellContext = { games, gameLink, timeZone, onTeam };
+  // CK-157: a short set's columns stay beside the team; an empty column takes the rest of the width
+  const fill = !COLUMN_SETS[set].wide;
+  const gstart = (i: number) => i > 0 && (cols[i]!.key === 'squares' || groupOf(cols[i - 1]!) !== groupOf(cols[i]!));
   const click = (key: string, asc: boolean) => setSort((cur) => (cur.key === key ? { key, asc: !cur.asc } : { key, asc }));
   const aria = (key: string) => (sort.key === key ? (sort.asc ? 'ascending' : 'descending') : undefined);
   const arrow = (key: string) => (sort.key === key ? (sort.asc ? ' ▲' : ' ▼') : '');
@@ -271,7 +298,7 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
         <header className="ck-st-head">
           {canNav && shown && (
             <span className="ck-st-datenav" data-capture-exclude="true">
-              <button type="button" className="ck-arrow" aria-label="Previous day" title="The day before" data-testid="st-prev" disabled={shown <= range.first} onClick={() => go(addDays(shown, -1))}>
+              <button type="button" className="ck-arrow" aria-label="Previous day" title="The day before" data-testid="st-prev" disabled={shown <= range.first} onClick={() => go(dayBefore!)}>
                 ◀
               </button>
               <button type="button" className="ck-arrow" aria-label="Next day" title="The day after" data-testid="st-next" disabled={!date} onClick={() => go(addDays(shown, 1))}>
@@ -379,7 +406,7 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
           />
         ) : (
         <>
-        <div className="ck-st-pair">
+        <div className="ck-st-pair" data-set={set}>
           {(['West', 'East'] as const).map((conf) => (
             <table key={conf} className="ck-st-table" data-conference={conf} data-testid="standings-table">
               <thead>
@@ -392,6 +419,7 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
                       {g.group}
                     </th>
                   ))}
+                  {fill && <th className="ck-st-fill" />}
                 </tr>
                 <tr className="ck-st-cols">
                   <th aria-sort={aria('seed')} className="ck-st-seed">
@@ -406,17 +434,24 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
                   <th className="ck-st-team">Team</th>
                   {cols.map((c, i) => (
                     <th key={c.key} aria-sort={aria(c.key)} className={gstart(i) ? 'ck-st-gstart' : undefined}>
-                      <button type="button" onClick={() => click(c.key, !!c.asc)} data-tip={c.tip} data-col={c.key}>
-                        {c.label}
-                        {arrow(c.key)}
-                      </button>
+                      {c.unsorted ? (
+                        <span data-tip={c.tip} data-col={c.key}>
+                          {c.label}
+                        </span>
+                      ) : (
+                        <button type="button" onClick={() => click(c.key, !!c.asc)} data-tip={c.tip} data-col={c.key}>
+                          {c.label}
+                          {arrow(c.key)}
+                        </button>
+                      )}
                     </th>
                   ))}
+                  {fill && <th className="ck-st-fill" />}
                 </tr>
               </thead>
               <tbody>
                 {sorted(s[conf]).map((t, i) => (
-                  <tr key={t.teamId} data-team={t.tricode} data-seed={t.seed} className={`ck-st-row${lineClass(i, lines)}`}>
+                  <tr key={t.teamId} data-team={t.tricode} data-seed={t.seed} ref={t.teamId === team ? marked : undefined} aria-current={t.teamId === team || undefined} className={`ck-st-row${t.teamId === team ? ' ck-st-marked' : ''}${lineClass(i, lines)}`}>
                     <td className="ck-st-seed">
                       <Seed t={t} />
                     </td>
@@ -430,20 +465,21 @@ export default function StandingsView({ data, set, gameLink, timeZone, today, da
                       <td key={c.key} data-col={c.key} className={gstart(j) ? 'ck-st-gstart' : undefined}>
                         {CELL_GAMES[c.key] ? (
                           <span className="ck-st-games" {...{ [CELL_ATTR]: `${t.teamId}:${CELL_GAMES[c.key]}` }} tabIndex={0} role="button" aria-label={`${t.tricode} ${c.tip}: show the games`}>
-                            {c.cell(t)}
+                            {c.cell(t, cellCtx)}
                           </span>
                         ) : (
-                          c.cell(t)
+                          c.cell(t, cellCtx)
                         )}
                       </td>
                     ))}
+                    {fill && <td className="ck-st-fill" />}
                   </tr>
                 ))}
               </tbody>
             </table>
           ))}
         </div>
-        <Legend ratings={set === 'ratings'} past={!!date} />
+        <StandingsLegend games={set === 'games'} ratings={set === 'ratings'} past={!!date} />
         </>
         )}
       </div>
@@ -552,14 +588,3 @@ interface MiniDrag {
   onClear: () => void;
 }
 
-function Legend({ ratings, past }: { ratings: boolean; past: boolean }) {
-  return (
-    <p className="ck-st-legend" data-testid="standings-legend">
-      <span className="ck-st-key ck-st-key-playoffs" /> Playoffs (1–6) <span className="ck-st-key ck-st-key-playin" /> Play-in (7–10) ·{' '}
-      x playoffs · pi play-in · o eliminated · w / e conference · a c se nw p sw division · Underlined seed: tied, hover for the tiebreakers (NBA
-      rules, L.2) · ▲ ▼ places moved in {MOVE_DAYS} days · Cup games count, the Cup Championship doesn’t
-      {PRIVATE_SITE && ratings && ' · Ratings: points per 100 possessions, possessions from ESPN’s team statistics (updated daily); small text: league rank'}
-      {PRIVATE_SITE && ratings && past && ' · Ratings are today’s, on every date'}
-    </p>
-  );
-}

@@ -28,7 +28,7 @@ const SCREENS = [
   `slate.html?date=2026-11-16`,
 ];
 
-test('neither button on any screen, and no text naming them', async ({ page }) => {
+test('neither button on any screen, and no text naming them @size', async ({ page }) => {
   for (const s of SCREENS) {
     await page.goto(`${APP}${s}`);
     await expect(page.locator('[data-testid="top-bar"], .ck-slate-card').first(), s).toBeVisible();
@@ -39,7 +39,7 @@ test('neither button on any screen, and no text naming them', async ({ page }) =
   }
 });
 
-test('the Slate header: Underdog right after the label, no gap where the Countdown was', async ({ page }) => {
+test('the Slate header: Underdog right after the label, no gap where the Countdown was @size', async ({ page }) => {
   for (const url of [`${APP}?view=league&layout=slate&date=2026-11-16`, `${APP}slate.html?date=2026-11-16&copy=1`]) {
     await page.goto(url);
     const header = page.getByTestId('slate-header').first();
@@ -55,7 +55,7 @@ test('the Slate header: Underdog right after the label, no gap where the Countdo
   }
 });
 
-test('cards and lists still show the scores of played games', async ({ page }) => {
+test('cards and lists still show the scores of played games @size', async ({ page }) => {
   await page.goto(`${APP}?view=league&layout=slate&date=2026-11-02`);
   await expect(page.locator('.ck-slate-card').first()).toBeVisible();
   expect(await page.locator('.ck-slate-card a.ck-score-link').count()).toBeGreaterThan(0);

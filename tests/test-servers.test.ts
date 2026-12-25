@@ -29,17 +29,20 @@ describe('freePort', () => {
 
 describe('wiring', () => {
   const config = readFileSync('playwright.config.ts', 'utf8');
+  const serve = readFileSync('scripts/serve-build.ts', 'utf8');
   const all = readFileSync('scripts/e2e-all.ts', 'utf8');
   it('Playwright serves the build on a free port of its own and never reuses another server', () => {
     expect(config).toMatch(/process\.env\.E2E_PORT \?\?= String\(await freePort\(\)\)/);
     expect(config).toMatch(/reuseExistingServer: false/);
     expect(config).not.toMatch(/4180|4190/);
   });
-  it('npm run e2e:all serves on a free port and stops its server on exit, signals and errors', () => {
-    expect(all).toMatch(/const PORT = await freePort\(\)/);
-    expect(all).not.toMatch(/'4180'|:4180/);
-    for (const hook of [/process\.on\('exit', stopServer\)/, /'SIGINT', 'SIGTERM'/, /process\.on\('uncaughtException'/, /finally \{\s*stopServer\(\);/]) expect(all).toMatch(hook);
-    expect(all).toMatch(/E2E_PORT: String\(PORT\), E2E_SERVER_UP: '1'/);
+  it('npm run e2e:all and the full check serve on a free port and stop the server on exit, signals and errors', () => {
+    expect(serve).toMatch(/const PORT = await freePort\(\)/);
+    expect(serve + all).not.toMatch(/'4180'|:4180/);
+    for (const hook of [/process\.on\('exit', stopServer\)/, /'SIGINT', 'SIGTERM'/, /process\.on\('uncaughtException'/]) expect(serve).toMatch(hook);
+    expect(serve).toMatch(/E2E_PORT: String\(PORT\), E2E_SERVER_UP: '1'/);
+    expect(all).toMatch(/finally \{\s*server\.stop\(\);/);
+    expect(readFileSync('scripts/check-all.ts', 'utf8')).toMatch(/await serveBuild\(\)/);
   });
   it('the odds live check runs only with E2E_LIVE=1, which CI\'s live job and e2e:live set', () => {
     expect(readFileSync('e2e/smoke.spec.ts', 'utf8')).toMatch(/test\.skip\(process\.env\.E2E_LIVE !== '1', 'live only: runs only in the CI live job/);

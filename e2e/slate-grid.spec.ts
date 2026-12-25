@@ -1,7 +1,8 @@
 // CK-7: the Slate as a tight grid — cards touch, one 1 px divider line between them (shared borders), all corners
 // square, the outer edge too; a card and its note box are one cell; the national-TV card's teal highlight is an inset
-// outline inside its cell (the dividers stay grey, its neighbours untouched). Nothing a card shows changes: every
-// card's parts (class, text, size) are compared with the same cards drawn by the last build before CK-7 (BEFORE, built
+// outline inside its cell (the dividers stay grey, its neighbours untouched). Since CK-139 that grid is the gauntlet
+// widget's and the copies' only; the site's Slate page has separate, bigger cards (ck139.spec.ts). Nothing a card shows
+// changed with either: on the page, every card's parts (class, text, size) are compared with the same cards drawn by the last build before CK-7 (BEFORE, built
 // and served in the same run by refbuild.ts, so on the same machine's fonts) — same parts in the same order with the
 // same text, none smaller, none outside its card. The copy: e2e/slate.spec.ts and the touch check here.
 import type { Server } from 'node:http';
@@ -40,12 +41,14 @@ const partsOf = (page: Page) =>
       const box = c.getBoundingClientRect();
       const out: string[] = [];
       const parts = [...c.querySelectorAll<HTMLElement>('*')]
-        .filter((e) => (!e.closest('.ck-gnote') || e.classList.contains('ck-gnote')) && !e.closest('.ck-marks, .ck-marks-anchor, .ck-slate-markcol, .ck-game-menu > *'))
+        .filter((e) => (!e.closest('.ck-gnote') || e.classList.contains('ck-gnote')) && !e.closest('.ck-marks, .ck-marks-anchor, .ck-slate-markcol, .ck-game-menu > *') && !e.matches('.ck-slate-info, .ck-slate-teams'))
         .map((e) => {
           const r = e.getBoundingClientRect();
           const cls = `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').trim().replace(/\s+/g, '.')}`;
           if (r.width && (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5)) out.push(cls);
-          return [cls, e.children.length ? '' : (e.textContent ?? '').trim(), Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10] as [string, string, number, number];
+          // a Cup square's opponent: its whole text, less the "vs" CK-135 took out
+          const text = e.matches('.ck-cup-slot-opp') ? (e.textContent ?? '').replace(/^vs/, '') : e.children.length ? '' : (e.textContent ?? '');
+          return [cls, text.trim(), Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10] as [string, string, number, number];
         });
       return { id: c.dataset.gameId!, parts, out };
     }),
@@ -53,12 +56,13 @@ const partsOf = (page: Page) =>
 
 /**
  * Parts in a fixed order, with what changed on purpose since BEFORE left out: CK-12 put the score right after the name
- * (one wrapper, the score's place in the order), CK-8 marks some series chips (a class), CK-13 shortened two names, CK-15 put the game button in the away row's empty "@" cell.
+ * (one wrapper, the score's place in the order), CK-8 marks some series chips (a class), CK-13 shortened two names, CK-15 put the game button in the away row's empty "@" cell,
+ * CK-135 took "vs" out of the Cup squares (a home game is the opponent alone, so that text is narrower).
  */
 type Part = [string, string, number, number];
 const same = (parts: Part[]) =>
   parts
-    .filter((p) => p[0] !== 'span.ck-slate-namecell' && p[0] !== 'button.ck-game-menu')
+    .filter((p) => p[0] !== 'span.ck-slate-namecell' && p[0] !== 'button.ck-game-menu' && !(p[0] === 'span.ck-cup-slot-at' && p[1] === 'vs'))
     // the record and the Cup label became links (CK-28, CK-26): the same parts, as an <a>
     .map((p): Part => [p[0] === 'a.ck-slate-rec.ck-tlink' ? 'span.ck-slate-rec' : p[0] === 'a.ck-tag.ck-cup.ck-cuplink' ? 'span.ck-tag.ck-cup' : p[0], p[1], p[2], p[3]])
     .map((p): Part => [p[0].replace('.ck-series-rematch', ''), p[1] === 'Timberwolves' ? 'Wolves' : p[1] === 'Trail Blazers' ? 'Blazers' : p[1], p[2], p[3]])
@@ -85,7 +89,8 @@ test('every part of every card is still there, no smaller, inside its card (note
         for (const [j, p] of c.parts.entries()) {
           const [, , w, h] = was.parts[j]!;
           // the name's and the score's boxes are their text since CK-12 (the score follows the name), no longer whole tracks
-          if (!/^a.ck-slate-(name|score)/.test(p[0])) expect(p[2], `${where}: ${p[0]} "${p[1]}" width`).toBeGreaterThanOrEqual(w - 0.5);
+          // (CK-139: the time is centred in its rail, its box its text; the note box gives the rail's width)
+          if (!/^a.ck-slate-(name|score)|^span.ck-cup-slot-opp|^span.ck-slate-status|^div.ck-gnote$/.test(p[0])) expect(p[2], `${where}: ${p[0]} "${p[1]}" width`).toBeGreaterThanOrEqual(w - 0.5);
           expect(p[3], `${where}: ${p[0]} "${p[1]}" height`).toBeGreaterThanOrEqual(h - 0.5);
         }
       }
@@ -140,10 +145,15 @@ function expectTouching(cards: Awaited<ReturnType<typeof gridOf>>, label: string
   expect(pairs, `${label}: neighbours checked`).toBeGreaterThan(0);
 }
 
-test('/calendar: cards touch, one 1 px line between them, square corners; the TV card keeps an inset teal outline', async ({ page }) => {
+test('the widget: cards touch, one 1 px line between them, square corners; the TV card keeps an inset teal outline', async ({ page }) => {
   for (const notes of [false, true]) {
-    await open(page, DAYS[0]!, notes);
-    const cards = await gridOf(page, '[data-testid="slate"]');
+    await page.route('**/api/odds**', (r) => r.fulfill({ status: 404, body: '' }));
+    await page.setViewportSize({ width: 1920, height: 950 });
+    await page.clock.setFixedTime(NOW);
+    await page.goto(`${APP}slate.html?date=${DAYS[0]}&notes=${notes ? 1 : 0}`);
+    await expect(page.locator('.ck-slate-card').first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const cards = await gridOf(page, '[data-testid="slate-widget"]');
     expectTouching(cards, `notes ${notes ? 'shown' : 'hidden'}`);
     const tv = cards.filter((c) => c.tv);
     expect(tv.length).toBeGreaterThan(0);

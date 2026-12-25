@@ -19,8 +19,8 @@ export const POPUP_CLOSE_MS = POPUP_GRACE_MS;
  * element moves the pin. A click on a link pins nothing (the link is followed). `box.pin: false` turns the click pin
  * off; `box.pinInside`: the element's own click does something else (it is a link), and a click inside the popup pins.
  */
-export function useHoverPopup(attr: string, render: (value: string, close: () => void) => ReactNode, box: { className: string; label: string; testId: string; pin?: boolean; /** a click inside the popup pins it (its element's own click does something else) */ pinInside?: boolean }) {
-  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number; /** --slate-pop-scale (CK-66) */ s: number }>();
+export function useHoverPopup(attr: string, render: (value: string, close: () => void) => ReactNode, box: { className: string; label: string; testId: string; pin?: boolean; /** a click inside the popup pins it (its element's own click does something else) */ pinInside?: boolean; /** where it sits: by `anchor` (default: the element itself), over it first when `above` (CK-170; default: under it first) */ place?: (el: Element) => { anchor: Element; above: boolean } }) {
+  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number; above?: boolean; /** --slate-pop-scale (CK-66) */ s: number }>();
   const ref = useRef<HTMLDivElement>(null);
   const closer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isOpen = useRef(false);
@@ -55,10 +55,12 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     if (!claimPopup(close)) return;
     keep();
     isOpen.current = true;
-    const r = el.getBoundingClientRect();
+    const at = box.place?.(el);
+    const r = (at?.anchor ?? el).getBoundingClientRect();
+    const above = at?.above;
     const value = el.getAttribute(attr)!;
     const s = popScale(el);
-    setOpen((o) => (o && o.value === value && o.top === r.top && o.x === r.left + r.width / 2 && o.s === s ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, s }));
+    setOpen((o) => (o && o.value === value && o.top === r.top && o.x === r.left + r.width / 2 && o.s === s ? o : { value, above, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, s }));
   };
   useLayoutEffect(() => {
     const el = ref.current;
@@ -67,7 +69,10 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     const { w, h } = drawScaled(el, open.s);
     el.style.left = `${clampX(open.x - w / 2, w)}px`;
     const below = open.bottom + 6;
-    el.style.top = `${below + h <= window.innerHeight - 4 ? below : Math.max(4, open.top - h - 6)}px`;
+    const over = open.top - h - 6;
+    // over its element only where it covers nothing of the top bar
+    if (open.above && over >= (document.querySelector('[data-testid="top-bar"]')?.getBoundingClientRect().bottom ?? 0) + 4) el.style.top = `${over}px`;
+    else el.style.top = `${below + h <= window.innerHeight - 4 ? below : Math.max(4, over)}px`;
   });
   useEffect(() => {
     if (!open) return;

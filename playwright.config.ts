@@ -32,7 +32,9 @@ export default defineConfig({
     ? { command: `npm run build && node node_modules/vite/bin/vite.js preview --port ${process.env.E2E_PORT} --strictPort`, url: `${baseURL}/calendar/`, reuseExistingServer: false, timeout: 120_000 }
     : undefined,
   projects: [
-    { name: 'desktop', testIgnore: ['perf.spec.ts', 'public/**'], use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },
+    // CK-174: desktop-xl (the owner's size) runs everything; desktop (1280) only the tests tagged @size in their title,
+    // the ones a window's size can change (tests/size-tags.test.ts fails on a size check without the tag)
+    { name: 'desktop', grep: /@size/, testIgnore: ['perf.spec.ts', 'public/**'], use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },
     { name: 'desktop-xl', testIgnore: ['perf.spec.ts', 'public/**'], use: desktopXl },
     ...(narrow
       ? [

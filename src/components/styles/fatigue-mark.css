@@ -46,7 +46,7 @@
   width: 100%;
   height: 100%;
 }
-/* the line under the week grid and the League List (FATIGUE_LEGEND_H: 16 px line + 6 px above) */
+/* the line under the week grid (its own size: week-view.css) and the League List */
 .ck-fm-legend {
   flex: none;
   margin-top: 6px;

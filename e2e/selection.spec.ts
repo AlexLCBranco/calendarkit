@@ -68,7 +68,7 @@ const rectOf = (page: Page, sel: string, i = 0) =>
   );
 const count = (page: Page) => page.getByTestId('selection-count').textContent();
 
-test('team list: box selects the rows it touches; Shift adds; click and Escape clear; rest rows never selected', async ({ page }) => {
+test('team list: box selects the rows it touches; Shift adds; click and Escape clear; rest rows never selected @size', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=BOS&rest=1');
   // The list holds one month and opens at Nov 15 (its second half); from the month's top there's room below
   await page.getByTestId('team-list').evaluate((e) => (e.scrollTop = 0));
@@ -115,7 +115,7 @@ test('team list: box selects the rows it touches; Shift adds; click and Escape c
   expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
 });
 
-test('team list: dragging to the bottom edge auto-scrolls and selects rows beyond the first screen; wheel mid-drag stays right', async ({ page }) => {
+test('team list: dragging to the bottom edge auto-scrolls and selects rows beyond the first screen; wheel mid-drag stays right @size', async ({ page }) => {
   // A month at a time — a short window, so the month is more than a screen, and from the month's top
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 640 });
   await open(page, '?view=team&layout=list&team=LAL');
@@ -135,9 +135,10 @@ test('team list: dragging to the bottom edge auto-scrolls and selects rows beyon
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.mouse.move(a.x + 10, lb.bottom - 6, { steps: 15 }); // into the bottom edge zone
-  await expect.poll(() => list.evaluate((e) => e.scrollTop), { timeout: 10_000 }).toBeGreaterThan(top0 + lb.height);
+  await expect.poll(() => list.evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop), { timeout: 10_000 }).toBeLessThan(2); // to the list's end, so the rows reached don't depend on the PC's speed
+  expect(await list.evaluate((e) => e.scrollTop)).toBeGreaterThan(top0);
   await page.mouse.move(a.x + 12, lb.bottom - 200, { steps: 5 }); // out of the zone: scrolling stops
-  await page.mouse.wheel(0, 120); // wheel mid-drag: the box follows the content
+  await page.mouse.wheel(0, -120); // wheel mid-drag: the box follows the content
   await page.waitForTimeout(300);
   const end = { x: a.x + 12, y: lb.bottom - 200 };
   await page.mouse.up();
@@ -157,7 +158,7 @@ test('team list: dragging to the bottom edge auto-scrolls and selects rows beyon
   expect(got.length).toBeGreaterThan(onScreen);
 });
 
-test('league list, team calendar (month / 1 week / 2 weeks), league week view: exactly the games the box touches', async ({ page }, info) => {
+test('league list, team calendar (month / 1 week / 2 weeks), league week view: exactly the games the box touches @size', async ({ page }, info) => {
   const cases: { search: string; sel: string; from: number; to: number }[] = [
     { search: '?view=league&layout=list&date=2026-11-15', sel: '.ck-lday .ck-card', from: 1, to: 4 },
     { search: '?view=team&layout=calendar&team=BOS', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 1, to: 3 },
@@ -192,7 +193,7 @@ test('league list, team calendar (month / 1 week / 2 weeks), league week view: e
   }
 });
 
-test('changing view, team, period, span or a toggle clears the selection', async ({ page }) => {
+test('changing view, team, period, span or a toggle clears the selection @size', async ({ page }) => {
   const select = async (sel: string) => {
     const p = await rectOf(page, sel, 0);
     const q = await rectOf(page, sel, 1);
@@ -224,7 +225,7 @@ test('changing view, team, period, span or a toggle clears the selection', async
   expect(await highlighted(page)).toEqual([]);
 });
 
-test('Copy and Ctrl+C put a PNG on the clipboard; controls and the top bar never start a box', async ({ page }) => {
+test('Copy and Ctrl+C put a PNG on the clipboard; controls and the top bar never start a box @size', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page, '?view=team&layout=list&team=BOS');
   const r1 = await rectOf(page, '.ck-team-rows > .ck-card', 0);

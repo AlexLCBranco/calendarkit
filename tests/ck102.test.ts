@@ -63,7 +63,7 @@ describe('"already here": one line instead of a "stayed · 0 mi" per team and le
   it('WAS @ BOS on 2026-12-16 (both there since the 14th): one merged line at the arena', () => {
     const g = game('WAS', 'BOS', '2026-12-16');
     const tv = gameTravel(data, g);
-    expect(alreadyHereText(tv)).toBe('WAS and BOS already here since Mon 14/12');
+    expect(alreadyHereText(tv)).toBe('WAS and BOS already here since Mon, Dec 14');
     const lay = focusLayout(tv, colors(g.awayTeam.teamId), W);
     const texts = lay.points.flatMap((p) => p.lines.map((l) => l.text));
     expect(texts.filter((t) => t.includes('already here'))).toHaveLength(1);
@@ -73,14 +73,14 @@ describe('"already here": one line instead of a "stayed · 0 mi" per team and le
     const g = game('WAS', 'BOS', '2026-12-16');
     const lay = focusLayout(gameTravel(data, g), colors(g.awayTeam.teamId), 284);
     const self = lay.points.find((p) => p.isThis)!;
-    expect(self.lines.map((l) => l.text).slice(-2)).toEqual(['WAS and BOS already here', 'since Mon 14/12']);
+    expect(self.lines.map((l) => l.text).slice(-2)).toEqual(['WAS and BOS already here', 'since Mon, Dec 14']);
     const r = lay.labels.get(`pt:${self.key}`)!;
     expect(r.x).toBeGreaterThanOrEqual(0);
     expect(r.x + r.w).toBeLessThanOrEqual(284);
   });
   it('a home stand: the home team only, since the first game of the stand', () => {
     const g = game('UTA', 'BOS', '2026-12-18');
-    expect(alreadyHereText(gameTravel(data, g))).toBe('BOS already here since Mon 14/12');
+    expect(alreadyHereText(gameTravel(data, g))).toBe('BOS already here since Mon, Dec 14');
   });
   it('both teams travelled (WAS @ BOS on the 14th: WAS from Washington, BOS from Brooklyn): no line', () => {
     expect(alreadyHereText(gameTravel(data, game('WAS', 'BOS', '2026-12-14')))).toBeUndefined();

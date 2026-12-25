@@ -194,7 +194,7 @@ const bosNovember = (page: Page) =>
       .map((g) => g.gameId);
   });
 
-test('"Note marks" off hides every mark (remembered); a blank note has no mark; the month\'s cells keep their heights', async ({ page }) => {
+test('"Note marks" off hides every mark (remembered); a blank note has no mark; the month\'s cells keep their heights @size', async ({ page }) => {
   await page.goto(`${APP}?view=team&layout=calendar&team=BOS&on=${DAY}`);
   const ids = await bosNovember(page);
   expect(ids.length).toBeGreaterThan(10);

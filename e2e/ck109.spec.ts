@@ -33,7 +33,7 @@ test('the homestand pop-up on Spots: the same squares as on the team’s calenda
   expect(spots.length).toBeGreaterThanOrEqual(2);
   for (const [, kind, text] of spots) {
     if (kind === 'rest') expect(text).toBe('');
-    else expect(text).toMatch(/^(vs|@|N) [A-Z]{3}/);
+    else expect(text).toMatch(/^(@|N|vs) [A-Z]{3}/);
   }
   // a click on a square has the game's link (hoopsjunkie)
   const squares = page.getByTestId('tooltip').locator('a[data-testid="tip-game"]');
@@ -58,6 +58,6 @@ test('every pop-up with a day strip on Spots shows its games (B2B, stretch, road
   expect(n).toBeGreaterThan(5);
   for (let i = 0; i < n; i++) {
     const el = els.nth(i);
-    for (const [date, kind, text] of await strip(page, el)) if (kind !== 'rest') expect(text, `${await el.getAttribute('data-tip')} ${date}`).toMatch(/^(vs|@|N) [A-Z]{3}/);
+    for (const [date, kind, text] of await strip(page, el)) if (kind !== 'rest') expect(text, `${await el.getAttribute('data-tip')} ${date}`).toMatch(/^(@|N|vs) [A-Z]{3}/);
   }
 });

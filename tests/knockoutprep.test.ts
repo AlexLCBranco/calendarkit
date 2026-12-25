@@ -30,7 +30,7 @@ describe('prepFor', () => {
     expect(p.rest).toBe(1);
     const mi = Math.round(miles(msg, garden));
     expect(p.text).toBe(`1d rest · ✈ ${mi.toLocaleString('en-US')} mi`); // New York → Boston: both ET
-    expect(p.tip).toMatch(/^DEN: last played 2026-12-02 \(@ NYK, New York\) — 1 day off; \d+ miles to Boston/);
+    expect(p.tip).toMatch(/^DEN: last played Wed, Dec 2 \(DEN @ NYK, New York\) — 1 day off; \d+ miles to Boston/);
   });
   it('no date yet: TBD; the simulator before the night is set: the trip, "rest TBD"', () => {
     expect(prepFor(data, TEAM.DEN, undefined, garden).text).toBe('TBD');

@@ -1,6 +1,6 @@
 // The Slate's tight cards at 1920 × 950 and 1600 × 1000. Notes hidden: as many columns as fit, filled
-// left to right then down in tip-off order, the busiest night with no scrolling; cards ≥ 30 % shorter than the old
-// 117 px; every row one line with nothing overlapping, also in the worst case written into a real card ("Timberwolves"
+// left to right then down in tip-off order, the busiest night with no scrolling (CK-139's bigger cards too); cards still
+// shorter than the old 117 px; every row one line with nothing overlapping, also in the worst case written into a real card ("Timberwolves"
 // / "Trail Blazers" with B2B + night icons + "7in11"); the strip never taller than the two team rows on any night of
 // the season. Notes shown: two columns, the note box taking the rest of the card.
 
@@ -58,7 +58,7 @@ function checkRows(cards: Awaited<ReturnType<typeof cardsOf>>) {
     expect(c.sh, `${c.id} card overflows down`).toBeLessThanOrEqual(c.ch + 1);
     expect(c.stripRight, `${c.id} strip reaches the rows`).toBeLessThanOrEqual(c.teamsLeft);
     for (const row of c.rows) {
-      expect(row.height, `${c.id} row taller than its logo`).toBeLessThanOrEqual(29);
+      expect(row.height, `${c.id} row taller than its logo`).toBeLessThanOrEqual(33); // the 32 px logo (CK-139)
       for (let i = 0; i < row.parts.length; i++) {
         const p = row.parts[i]!;
         // the game button's box is wider than its "@" cell on purpose, 3 px toward the logo (CK-119; ck119.spec.ts checks it covers nothing)
@@ -74,7 +74,7 @@ for (const size of SIZES) {
   test.describe(`${size.width}×${size.height}`, () => {
     test.use({ viewport: size });
 
-    test('notes hidden: as many columns as fit, left to right then down in tip-off order; the busiest night without scrolling; cards ≥ 30 % shorter', async ({ page }) => {
+    test('notes hidden: as many columns as fit, left to right then down in tip-off order; the busiest night without scrolling; cards shorter than the old ones', async ({ page }) => {
       await openSlate(page, '2026-11-02', true);
       const nights = await counts(page);
       const busiest = Object.entries(nights).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]!;
@@ -82,13 +82,12 @@ for (const size of SIZES) {
       await openSlate(page, busiest[0], true);
       const cards = await cardsOf(page);
       expect(cards).toHaveLength(busiest[1]);
-      // the Slate's width (CK-101: the cards' scroller is narrowed to the cards when the right-hand panel takes the band)
       const width = await page.locator('.ck-slate').evaluate((e) => e.getBoundingClientRect().width);
       const cols = Number(await page.locator('.ck-slate-grid').getAttribute('data-cols'));
       const w = cards[0]!.w;
       // the most columns of these cards that fit
-      expect(cols * w + (cols - 1) * 12).toBeLessThanOrEqual(width + 0.5);
-      expect((cols + 1) * w + cols * 12).toBeGreaterThan(width);
+      expect(cols * w + (cols - 1) * 8).toBeLessThanOrEqual(width + 0.5);
+      expect((cols + 1) * w + cols * 8).toBeGreaterThan(width);
       // 3 at 1920; at 1600 2 since CK-91's marks column (each card 52 px wider: 3 need 1681 px, the Slate has ~1520)
       expect(cols).toBeGreaterThanOrEqual(size.width >= 1920 ? 3 : 2);
       // row-major: card i at column i % cols, row ⌊i / cols⌋ (DOM order = tip-off order, checked in slate.spec)
@@ -99,7 +98,7 @@ for (const size of SIZES) {
         expect(Math.round(c.y), `card ${i} row`).toBe(ys[Math.floor(i / cols)]);
       });
       // shorter cards, nothing to scroll
-      for (const c of cards) expect(c.h).toBeLessThanOrEqual(OLD_CARD * 0.7);
+      for (const c of cards) expect(c.h).toBeLessThan(OLD_CARD);
       const scroll = await page.locator('.ck-slate-scroll').evaluate((e) => e.scrollHeight - e.clientHeight);
       expect(scroll, 'the Slate scrolls').toBeLessThanOrEqual(0);
       expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);

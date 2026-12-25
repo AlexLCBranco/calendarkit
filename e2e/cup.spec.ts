@@ -84,7 +84,7 @@ async function openCup(page: Page) {
 test.describe('Cup view', () => {
   test.beforeEach(({}, info) => test.skip(!desktop(info.project.name), 'desktop only'));
 
-  test('3 × 2 group cards with every team’s W, L and DIFF from the snapshot; markers; panels', async ({ page }) => {
+  test('3 × 2 group cards with every team’s W, L and DIFF from the snapshot; markers; panels @size', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await openCup(page);
@@ -171,7 +171,7 @@ test.describe('Cup view', () => {
     expect(errors).toEqual([]);
   });
 
-  test('copy as image: the group grid (not the panels) on the clipboard, game slots included', async ({ page }) => {
+  test('copy as image: the group grid (not the panels) on the clipboard, game slots included @size', async ({ page }) => {
     mkdirSync(OUT, { recursive: true });
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await allPlayed(page); // every slot played: 120 W / L slots to find in the image
@@ -251,7 +251,7 @@ test.describe('Cup standings: game slots', () => {
         const played = g.gameStatus === 3 && date >= '2026-10-30' && date <= '2026-11-27';
         const tip = played ? `${g.awayTeam.teamTricode} ${g.awayTeam.score} @ ${g.homeTeam.teamTricode} ${g.homeTeam.score} · ${g.gameStatusText.trim()}` : null;
         for (const [me, opp] of [[g.homeTeam, g.awayTeam], [g.awayTeam, g.homeTeam]] as const)
-          // "vs" (home) / "@" (away) before the opponent
+          // "vs" before the opponent at home, "@" away (CK-179)
           (out[me.teamTricode] ??= []).push({ opp: `${me === g.homeTeam ? 'vs' : '@'}${opp.teamTricode}`, res: played ? (me.score > opp.score ? 'W' : 'L') : null, tip });
       }
       return out;

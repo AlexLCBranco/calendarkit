@@ -51,7 +51,9 @@ describe('widgets: a real <a> to the game page (round 5: the matchup; round 16: 
       const win = vi.spyOn(window, 'open').mockImplementation(() => null);
       const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={initial} gameLink={appGameLink} />).container;
       const target = el.querySelector(`${sel}[data-game-id="${late.gameId}"], ${sel}:has([data-game-id="${late.gameId}"])`)!;
-      const links = target.querySelectorAll<HTMLAnchorElement>('a[data-testid="game-link"]');
+      const cell = name === 'Team Calendar';
+      const all = [...target.querySelectorAll<HTMLAnchorElement>('a[data-testid="game-link"]')];
+      const links = cell ? all.filter((x) => x.classList.contains('ck-mlink')) : all;
       expect(links).toHaveLength(1);
       const a = links[0]!;
       expect(a.getAttribute('href')).toBe('https://hoopsjunkie.io/games/2026-11-10/lal-vs-den');
@@ -66,14 +68,21 @@ describe('widgets: a real <a> to the game page (round 5: the matchup; round 16: 
         expect(a.title).toBe('Open on hoopsjunkie');
         expect(a.getAttribute('aria-label')).toBe('Open on hoopsjunkie');
         expect(a.dataset.captureExclude).toBe('true');
-        expect(a.parentElement!.classList.contains('ck-tags')).toBe(true);
+        expect(a.parentElement!.className).toBe(name === 'Team List' ? 'ck-row-links' : 'ck-tags');
         expect(target.querySelector('.ck-mlink')).toBeNull();
         expect(target.querySelector('.ck-matchup')!.closest('a')).toBeNull();
       } else {
         // calendar cells and week lines: the link is the matchup — both tricodes (or the opponent), nothing hover-only
         expect(a.textContent).toMatch(/DEN/);
         expect(a.classList.contains('ck-mlink')).toBe(true);
-        expect(target.querySelector('.ck-slate-link')).toBeNull();
+        // a team calendar cell has the "↗" as well (CK-149), to the same page, last on its first line
+        const icons = target.querySelectorAll<HTMLAnchorElement>('.ck-slate-link');
+        expect(icons).toHaveLength(cell ? 1 : 0);
+        if (cell) {
+          expect(icons[0]!.href).toBe(a.href);
+          expect(icons[0]!.matches('.ck-mc-top > :last-child')).toBe(true);
+          expect(icons[0]!.dataset.captureExclude).toBe('true');
+        }
       }
       expect(el.querySelector('[data-testid="open-link"], .ck-open-link')).toBeNull();
       // the copy button, fatigue components and records are not inside it
@@ -102,7 +111,7 @@ describe('round 16: room for the "↗" in the desktop Team List (fatigue columns
     const tag = row.querySelector<HTMLElement>('.ck-tag.ck-cup')!;
     expect(tag.textContent).toBe('NBA Cup');
     expect(tag.title).toBe('NBA Cup');
-    expect(row.querySelector('.ck-tags')!.firstElementChild!.textContent).toBe('↗');
+    expect(row.querySelector('.ck-row-links')!.textContent!.trim()).toMatch(/↗$/); // after the series chip (CK-148)
     cleanup();
     const league = render(<CalendarView data={d} size={XL} now={NOW} timeZone="UTC" initial={{ date: '2026-11-10' }} gameLink={appGameLink} />).container;
     expect(league.querySelector('.ck-tag.ck-cup')!.textContent).toBe('Cup');

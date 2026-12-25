@@ -215,6 +215,9 @@ describe('Slate cards with notes', () => {
     vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => (created.push(b as Blob), 'blob:x'));
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    // CK-134: in Options, not on the Slate's notes line
+    expect(screen.getByTestId('options-button-pop').contains(screen.getByTestId('notes-export'))).toBe(true);
+    expect(screen.getByTestId('notes-tools').textContent).not.toMatch(/export|import/i);
     fireEvent.click(screen.getByTestId('notes-export'));
     expect(click).toHaveBeenCalled();
     const file = JSON.parse(await created[0]!.text());

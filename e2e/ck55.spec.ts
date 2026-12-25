@@ -44,7 +44,7 @@ async function mark(page: Page, i: number, ...ids: string[]) {
   await expect(menu).toHaveCount(0);
 }
 
-test('sizes: the cards, the notes and the Slate keep their exact sizes with no mark, one mark and four marks', async ({ page }) => {
+test('sizes: the cards, the notes and the Slate keep their exact sizes with no mark, one mark and four marks @size', async ({ page }) => {
   await openSlate(page);
   const before = await sizes(page);
   // unset: one faint pair of eyes
@@ -141,7 +141,7 @@ test('stay away dims the card\'s names and odds; the counts filter the night', a
   await expect(page.locator('[data-testid="slate"] .ck-slate-card')).toHaveCount(total);
 });
 
-test('copy as image draws the set marks only (no faint eyes), inside each card, clear of the odds', async ({ page }) => {
+test('copy as image draws the set marks only (no faint eyes), inside each card, clear of the odds @size', async ({ page }) => {
   await openSlate(page);
   await mark(page, 0, 'will-live', 'part-4q', 'stay-away', 'one-bet');
   await mark(page, 1, 'watched-rec');

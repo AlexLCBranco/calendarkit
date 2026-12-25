@@ -7,9 +7,9 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'one de
 
 for (const [tab, file, title, line, done] of [
   ['Bracket', 'CupLiveBracket', 'NBA Cup · Knockout bracket', 'Loading the bracket…', 'cup-bracket'],
-  ['History', 'CupHistory', 'NBA Cup history', 'Loading the Cup history…', 'cup-history'],
+  ['History', 'CupHistory', 'NBA Cup · History', 'Loading the Cup history…', 'cup-history'],
 ] as const)
-  test(`Cup › ${tab}: while it loads, the sub-tabs, its title and the loading line`, async ({ page }) => {
+  test(`Cup › ${tab}: while it loads, the sub-tabs, its title and the loading line @size`, async ({ page }) => {
     let release!: () => void;
     const held = new Promise<void>((r) => (release = r));
     await page.route(new RegExp(`/assets/${file}-[^/]*\\.js$`), async (r) => {

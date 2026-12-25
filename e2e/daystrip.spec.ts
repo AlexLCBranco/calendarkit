@@ -6,7 +6,7 @@ import { expect, test } from './fixtures';
 const NOW = new Date('2026-11-15T15:00:00Z');
 test.beforeEach(({}, info) => test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop only'));
 
-test('hover a strip, move onto a game square, click: its hoopsjunkie page; never over the top bar', async ({ page, context }) => {
+test('hover a strip, move onto a game square, click: its hoopsjunkie page; never over the top bar @size', async ({ page, context }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/calendar/?view=team&layout=list&team=BOS');
   const label = page.locator('[data-testid="run-label"][data-tip-games]').first();
@@ -16,7 +16,7 @@ test('hover a strip, move onto a game square, click: its hoopsjunkie page; never
   await expect(tip.getByTestId('tip-days')).toBeVisible();
   const squares = tip.locator('a[data-testid="tip-game"]');
   expect(await squares.count()).toBeGreaterThanOrEqual(3);
-  await expect(squares.first()).toHaveText(/^(vs|@) [A-Z]{3}$/);
+  await expect(squares.first()).toHaveText(/^(@|vs) [A-Z]{3}(\d+-\d+)?$/);
   const bar = (await page.getByTestId('top-bar').boundingBox())!;
   expect((await tip.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
   // move onto the square (the tip stays), click it

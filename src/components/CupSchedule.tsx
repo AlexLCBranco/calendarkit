@@ -8,7 +8,7 @@
 //  Rows are compact (one line): the tricodes carry the League views' fatigue marks (FatigueMark: yellow back-to-back,
 //  purple 3-in-4) with one legend line; the teams are team links, the game page the shared "↗" icon; the rest (each
 //  team's group game number, season series, national TV) is in the row's tooltip.
-// Team: one team's Cup games under "Played" and "Remaining", drawn with the Team List.
+// Team: one team's Cup games under "Played" and "Remaining", drawn with the Team List's rows, at the left (CK-161).
 // Fatigue and records come from the whole schedule (leagueFatigue reads `data`, not the Cup games). Part of the Cup
 // view's chunk; nothing here runs until the Schedule tab is opened.
 
@@ -80,7 +80,7 @@ function rowTip(data: CalendarData, g: ScheduleGame, timeZone?: string) {
   const stage = g.isCupGroupGame ? `Group play · ${groupShort(g.gameSubLabel)}` : cupTag(g);
   return [
     `${fmtDate(g.dateEt, { weekday: 'short', month: 'short', day: 'numeric' })} · ${away} @ ${home} · ${stage}`,
-    r ? `Final: ${away} ${r.score}, ${home} ${r.oppScore}${ot ? ` (${ot})` : ''}` : tip.tbd ? 'Tip-off: TBD' : `Tip-off: ${tip.label}`,
+    r ? `Final: ${away} ${r.score}, ${home} ${r.oppScore}${ot ? ` (${ot})` : ''}` : tip.tbd ? 'Tip-off: TBD' : `Tip-off: ${tip.full}`,
     groupNumberLine(data, g),
     seriesLine(data, g),
     tv.length ? `US national TV: ${tv.join(' · ')}` : undefined,
@@ -90,7 +90,8 @@ function rowTip(data: CalendarData, g: ScheduleGame, timeZone?: string) {
 }
 
 /**
- * One game on one line. By group: date · matchup · score or time · ↗. By date: time or score · matchup · group pill · ↗.
+ * One game on one line, the score or time right after the matchup in both layouts (CK-160). By group: date · matchup ·
+ * score or time · ↗. By date: matchup · score or time · group pill · ↗.
  * The cells sit in the list's grid columns (subgrid), so every row of a list lines up.
  */
 function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, groupStart }: { g: ScheduleGame; data: CalendarData; fatigue: Fatigue; by: CupLayout; pill?: string; timeZone?: string; gameLink?: GameLink; groupStart?: boolean }) {
@@ -142,7 +143,7 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
     <article className={`ck-cg${r ? ' ck-cg-final' : ''}${groupStart ? ' ck-cg-newgroup' : ''}`} data-game-id={g.gameId} data-tip={[rowTip(data, g, timeZone), ...(stakes.length ? [`Stakes tonight — ${stakes.join(' · ')}`] : []), ...preps].join(' · ')} aria-label={label} data-share-card="">
       {/* CK-103: the game's Share menu, on hover */}
       {url && shareGame?.(g)}
-      {by === 'group' ? <span className="ck-cg-date">{rowDate(g.dateEt)}</span> : result}
+      {by === 'group' && <span className="ck-cg-date">{rowDate(g.dateEt)}</span>}
       <span className="ck-cg-match">
         <TeamLogo team={g.awayTeam} beside />
         {team(g.awayTeam, !!r?.win)} <MatchupAt gameId={g.gameId} className="ck-vsat" neutral={g.isNeutral}>{atMark(g)}</MatchupAt> {team(g.homeTeam, !!r && !r.win)}
@@ -152,7 +153,8 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
         {/* CK-106: the game's note mark where the row has room (else its Share menu's Notes line) */}
         <NoteMark game={g} places={cupRowPlaces} />
       </span>
-      {by === 'group' ? result : pill ? <CupLabel game={g} className="ck-tag ck-cup ck-cg-pill" long={`NBA Cup · ${pill}`}>{pill}</CupLabel> : venue?.kind === 'tbd' ? <VenueBadge venue={venue} /> : <span />}
+      {result}
+      {by === 'group' ? null : pill ? <CupLabel game={g} className="ck-tag ck-cup ck-cg-pill" long={`NBA Cup · ${pill}`}>{pill}</CupLabel> : venue?.kind === 'tbd' ? <VenueBadge venue={venue} /> : <span />}
       <span className="ck-cg-link">
         {stakes.length > 0 && <span className="ck-cg-stakes" data-testid="cg-stakes" role="img" aria-label="Big game tonight" title={stakes.join(' · ')} />}
         {url && <GameLinkIcon url={url} />}
@@ -163,8 +165,11 @@ function CupRow({ g: snapshotGame, data, fatigue, by, pill, timeZone, gameLink, 
 
 const zoomStyle = (width: number) => {
   const zoom = leagueZoom(width);
-  return { zoom, width: Math.floor(width / zoom) } as CSSProperties;
+  return { zoom, width: Math.floor(width / zoom), '--ck-sched-zoom': zoom } as CSSProperties;
 };
+
+/** The Schedule's title, in the style of every Cup sub-tab (CK-159). */
+const Title = () => <h2 className="ck-cup-title">NBA Cup · Schedule</h2>;
 
 /** "Dec 4 – 5", "Dec 8": the ET dates a set of games spans. */
 const span = (games: ScheduleGame[]) => {
@@ -185,6 +190,13 @@ function Panel({ title, games, testId, group, ...row }: { title: string; games: 
     </section>
   );
 }
+
+/** What the rows' other marks mean (CK-160), on the fatigue keys' line. */
+const RowKey = () => (
+  <div className="ck-fm-legend ck-cg-rowkey" data-testid="cup-row-key">
+    <HostTag compact /> plays at home · <b>bold team</b> won
+  </div>
+);
 
 /** Tonight has a Cup game that can decide something: the rows show a purple dot, explained by this line under the schedule. */
 function StakesKey({ data, today }: { data: CalendarData; today: string }) {
@@ -210,6 +222,13 @@ function CupByGroup({ data, size, today, timeZone, gameLink }: CupScheduleProps)
   return (
     <section className="ck-cup-sched ck-cup-bygroup" aria-label="NBA Cup schedule by group" data-testid="cup-league" data-by="group" style={zoomStyle(size.width)}>
       <div className="ck-cup-copy" data-testid="cup-copy">
+        {/* one line: the title, the fatigue keys, then (on a night with stakes) the dot's key */}
+        <header className="ck-cup-keys ck-cup-schedhead">
+          <Title />
+          <FatigueLegend />
+          <RowKey />
+          <StakesKey data={data} today={today} />
+        </header>
         <div className="ck-cup-board" data-testid="cup-board" data-select-scroller>
           {[0, 1, 2].map(panel)}
           <div className="ck-cg-ko" data-testid="cup-knockout">
@@ -221,11 +240,6 @@ function CupByGroup({ data, size, today, timeZone, gameLink }: CupScheduleProps)
             {ko('Final', board.final, 'cup-final')}
           </div>
           {board.groups.slice(6).map((_, k) => panel(6 + k))}
-        </div>
-        {/* one line: the fatigue keys, then (on a night with stakes) the dot's key */}
-        <div className="ck-cup-keys">
-          <FatigueLegend />
-          <StakesKey data={data} today={today} />
         </div>
       </div>
     </section>
@@ -276,7 +290,9 @@ function CupByDate({ data, size, today, timeZone, gameLink, onNight }: CupSchedu
   const pillOf = (g: ScheduleGame) => (g.isCupGroupGame ? groupShort(g.gameSubLabel) : undefined);
   return (
     <section className="ck-cup-sched ck-cup-bydate" aria-label="NBA Cup schedule by date" data-testid="cup-league" data-by="date" data-night={n.date} style={zoomStyle(size.width)}>
+      {/* the title and the nights on one line: a line of its own would push the last rows off the screen */}
       <div className="ck-cup-strip" style={{ '--ck-nights': nights.length } as CSSProperties}>
+        <Title />
         <WeekStrip days={strip} selected={n.date} today={today} onPick={setDate} onPrev={() => go(i - 1)} onNext={() => go(i + 1)} prevDisabled={i <= 0} nextDisabled={i >= nights.length - 1} unit="night" label="Cup nights" />
       </div>
       <div className="ck-cup-copy" data-testid="cup-copy">
@@ -312,6 +328,7 @@ function CupByDate({ data, size, today, timeZone, gameLink, onNight }: CupSchedu
         {/* one line: the fatigue keys, then (on a night with stakes) the dot's key */}
         <div className="ck-cup-keys">
           <FatigueLegend />
+          <RowKey />
           <StakesKey data={data} today={today} />
         </div>
       </div>
@@ -325,13 +342,17 @@ function CupTeam({ data, teamId, size, now, timeZone, onOpenGame, gameLink }: Cu
   const ids = useMemo(() => games && { played: new Set(games.played.map((g) => g.gameId)), remaining: new Set(games.remaining.map((g) => g.gameId)) }, [games]);
   if (teamId === undefined || !games || !ids)
     return (
-      <p className="ck-empty ck-cup-pick" data-testid="cup-pick">
-        Pick a team above to see its Cup games.
-      </p>
+      <>
+        <Title />
+        <p className="ck-empty ck-cup-pick" data-testid="cup-pick">
+          Pick a team above to see its Cup games.
+        </p>
+      </>
     );
   const rows = { width: size.width, height: 1e6 }; // every row shown: the page never scrolls (at most 7 Cup games)
   return (
     <section className="ck-cup-team" aria-label="NBA Cup games" data-testid="cup-team">
+      <Title />
       <TeamHeader teamId={teamId} period="NBA Cup" link injuries />
       {games.played.length > 0 && (
         <div className="ck-cup-section" data-testid="cup-played">

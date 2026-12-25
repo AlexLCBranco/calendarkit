@@ -1,5 +1,6 @@
-// Spots (CK-100), the Slate section's second page: every team playing on the Slate's day, one row each, the two teams of
-// a game on neighbouring rows — tip-off, team, opponent, days of rest, back-to-back night, 3-in-4 stretch, road trip or
+// Spots (CK-100), the Slate section's second page: every team playing on the Slate's day, one row each. By time, a game's
+// two teams share one card with the Slate's time rail and no opponent column (CK-141); sorted by another column or
+// filtered by a count, each team is its own rounded row, with its opponent. The columns — tip-off, team, opponent, days of rest, back-to-back night, 3-in-4 stretch, road trip or
 // homestand, miles and clock change since the last game, rest edge over the opponent — and above them the night's
 // unusual ones counted, each count a filter. "Next 7 days" lists the same teams day by day, to plan ahead. The numbers
 // come from src/data/spots.ts (the rules every other view uses); unusual values use the site's colours (B2B yellow,
@@ -9,14 +10,16 @@ import { useEffect, useMemo, useState, useRef } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { addDays, dateFormat, tipoff, type CalendarData } from '../data/model';
 import { mergedChip, mergedDays, mergedTip, ordinal } from '../data/scheduleTags';
-import { restLines } from '../data/rest';
+import { markTipProps } from '../data/fatigue';
+import { restWords } from '../data/rest';
 import { runName, runTip, runTipDays, runTipGames } from '../data/runs';
 import { distanceText, useDistanceUnit } from './distance';
-import { daysText, edgeText, milesFlag, SPOT_EDGE_DAYS, SPOT_FLAGS, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
-import { tzLabel } from '../data/tz';
-import { slateGames } from '../slate/SlateCard';
+import { daysText, edgeText, SPOT_EDGE_DAYS, spotFlags, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
+import { clockText } from '../data/tz';
+import { RailChips, slateGames } from '../slate/SlateCard';
 import { triBadge } from '../gate';
 import { TeamLogo, TipTime } from '../slate/parts';
+import { oppMark } from '../slate/matchupLink';
 import { TeamLink, teamListTip } from '../slate/teamLink';
 import { StreakChip } from '../slate/streakPopup';
 import type { GameLink } from '../slate/links';
@@ -62,16 +65,18 @@ function sortValue(r: SpotRow, k: SortKey): number | string {
 }
 const cmp = (a: number | string, b: number | string) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b)));
 
-/** The rows by game (a game's teams stay together, away first), games ordered by the column: by the pair's most unusual value. */
-export function sortSpots(rows: readonly SpotRow[], key: SortKey, desc: boolean): SpotRow[][] {
-  const games = new Map<string, SpotRow[]>();
-  for (const r of rows) games.set(r.game.gameId, [...(games.get(r.game.gameId) ?? []), r]);
-  const pick = (pair: SpotRow[]) => pair.map((r) => sortValue(r, key)).sort(cmp)[desc ? pair.length - 1 : 0]!;
-  return [...games.values()].sort((a, b) => (desc ? -1 : 1) * cmp(pick(a), pick(b)) || tipMs(a[0]!.game) - tipMs(b[0]!.game));
+/** The page's cards: with `byGame` a card per game (away team first), else one per team; ordered by the column, then by time. */
+export function sortSpots(rows: readonly SpotRow[], key: SortKey, desc: boolean, byGame: boolean): SpotRow[][] {
+  const cards = new Map<string | SpotRow, SpotRow[]>();
+  for (const r of rows) {
+    const k = byGame ? r.game.gameId : r;
+    cards.set(k, [...(cards.get(k) ?? []), r]);
+  }
+  return [...cards.values()].sort(([a], [b]) => (desc ? -1 : 1) * cmp(sortValue(a!, key), sortValue(b!, key)) || tipMs(a!.game) - tipMs(b!.game));
 }
 
 /** "Thu 17". */
-const dayLabel = (iso: string) => `${dateFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(Date.parse(`${iso}T12:00:00Z`))} ${Number(iso.slice(8, 10))}`;
+const dayLabel = (iso: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${iso}T12:00:00Z`));
 
 export interface SpotsViewProps {
   data: CalendarData;
@@ -103,13 +108,15 @@ export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false
     setFilter(undefined);
   }, [date, setFilter]);
   const shown = filter ? rows.filter((r) => r.flags.has(filter)) : rows;
-  const games = sortSpots(shown, sort.key, sort.desc);
+  // a game's two teams in one card: by time, everyone shown (a filter leaves single teams, which need their opponent)
+  const byGame = sort.key === 'time' && !filter;
+  const cards = sortSpots(shown, sort.key, sort.desc, byGame);
   const sortBy = (key: SortKey) => setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: !ASCENDING_FIRST.has(key) }));
   return (
     <section className="ck-spots" aria-label="Spots: rest and travel tonight" data-day={date} data-testid="spots">
       <div className="ck-spots-tools" data-capture-exclude={copy ? undefined : 'true'}>
         <span className="ck-spots-chips" role="group" aria-label="Show only">
-          {SPOT_FLAGS.map((flag) => ({ ...flag, ...(flag.id === 'miles' ? milesFlag(unit) : {}) })).map((f) => (
+          {spotFlags(unit).map((f) => (
             <button
               key={f.id}
               type="button"
@@ -137,10 +144,10 @@ export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false
         ) : !rows.length ? (
           <p className="ck-empty">No games.</p>
         ) : (
-          <table className="ck-spots-table" data-testid="spots-table">
+          <table className="ck-spots-table" data-testid="spots-table" data-by-game={byGame || undefined}>
             <thead>
               <tr>
-                {COLUMNS.map(([key, label, tip]) => (
+                {COLUMNS.filter(([key]) => !byGame || key !== 'opp').map(([key, label, tip]) => (
                   <th key={key} scope="col" className={`ck-spots-${key}`} aria-sort={sort.key === key ? (sort.desc ? 'descending' : 'ascending') : undefined}>
                     <button type="button" className="ck-spots-sort" title={`${tip} — sort by it`} data-testid={`spots-sort-${key}`} onClick={() => sortBy(key)}>
                       {label}
@@ -150,10 +157,10 @@ export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false
                 ))}
               </tr>
             </thead>
-            {games.map((pair) => (
-              <tbody key={pair[0]!.game.gameId} className="ck-spots-game" data-game-id={pair[0]!.game.gameId}>
-                {pair.map((r, i) => (
-                  <SpotLine key={r.teamId} r={r} first={i === 0} last={i === pair.length - 1} timeZone={timeZone} url={gameLink?.(r.game)} />
+            {cards.map((card) => (
+              <tbody key={byGame ? card[0]!.game.gameId : card[0]!.teamId} className="ck-spots-game" data-testid="spots-card" data-game-id={card[0]!.game.gameId}>
+                {card.map((r, i) => (
+                  <SpotLine key={r.teamId} data={data} r={r} first={i === 0} byGame={byGame} timeZone={timeZone} url={gameLink?.(r.game)} />
                 ))}
               </tbody>
             ))}
@@ -164,7 +171,7 @@ export function SpotsView({ data, date, tvOnly, timeZone, gameLink, copy = false
   );
 }
 
-function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolean; /** the game's last line: its time cell is free for the note mark (CK-106) */ last: boolean; timeZone?: string; url?: string }) {
+function SpotLine({ data, r, first, byGame, timeZone, url }: { data: CalendarData; r: SpotRow; /** the card's first line: it has the rail and the note mark */ first: boolean; /** in a game's card: the Slate's rail, no opponent */ byGame: boolean; timeZone?: string; url?: string }) {
   const g = r.game;
   const unit = useDistanceUnit();
   const team = r.home ? g.homeTeam : g.awayTeam;
@@ -173,12 +180,12 @@ function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolea
   const f = r.fatigue;
   const m = f?.tif?.merged;
   const after = f?.rest?.after;
-  const restTip = r.rest === undefined ? 'First game of the season' : after ? restLines({ teamId: r.teamId, after }, r.teamId).join('\n') : r.rest === 1 ? 'Played yesterday' : undefined;
+  const restTip = r.rest === undefined ? 'First game of the season' : after ? restWords({ teamId: r.teamId, after }).join('\n') : r.rest === 1 ? 'Played yesterday' : undefined;
   return (
     <tr className="ck-spots-row" data-testid="spot-row" data-team={r.tricode} data-flags={[...r.flags].join(' ')}>
-      <td className="ck-spots-time">
-        {first &&
-          (url ? (
+      {first && (
+        <td className="ck-spots-time" rowSpan={byGame ? 2 : undefined} data-testid="spots-rail">
+          {url && !byGame ? (
             <a href={url} target="_blank" rel="noopener noreferrer" className="ck-mlink" title="Game page" data-testid="spot-time">
               <TipTime tip={tip} />
             </a>
@@ -186,11 +193,14 @@ function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolea
             <span data-testid="spot-time">
               <TipTime tip={tip} />
             </span>
-          ))}
-        {last && <NoteMark game={g} places={['spot', 'spot-top']} />}
-      </td>
+          )}
+          {byGame && <RailChips data={data} game={g} url={url} />}
+        </td>
+      )}
       <td className="ck-spots-team">
         <span className="ck-spots-teamcell">
+        {/* a game's card: "@" (or "N") before the home team, as on the Slate */}
+        {byGame && <span className="ck-spots-at">{r.home ? (g.isNeutral ? 'N' : '@') : ''}</span>}
         <TeamLogo team={team} beside />
         <TeamLink teamId={r.teamId} className="ck-spots-tri" data-testid="spot-team" {...triBadge(r.teamId)}>
           {r.tricode}
@@ -203,22 +213,24 @@ function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolea
         <StreakChip teamId={r.teamId} gameId={g.gameId} streak={r.line?.streak} base="ck-slate-streak" />
         </span>
       </td>
-      <td className="ck-spots-opp">
-        <span className="ck-spots-at">{g.isNeutral ? 'N' : r.home ? 'vs' : '@'}</span>{' '}
-        <TeamLink teamId={r.oppId} className="ck-spots-tri">
-          {r.oppTricode}
-        </TeamLink>
-      </td>
+      {!byGame && (
+        <td className="ck-spots-opp">
+          <span className="ck-spots-at">{oppMark(g, r.home)}</span>{' '}
+          <TeamLink teamId={r.oppId} className="ck-spots-tri">
+            {r.oppTricode}
+          </TeamLink>
+        </td>
+      )}
       <td className="ck-spots-rest">
         {r.rest !== undefined && (
-          <span className={`ck-spot-val${r.rest >= SPOT_REST_DAYS ? ' ck-spot-rest-long' : r.rest === 2 ? ' ck-spot-rest-short' : ''}`} data-tip={restTip}>
+          <span className={`ck-spot-val${r.rest >= SPOT_REST_DAYS ? ' ck-spot-rest-long' : r.rest === 2 ? ' ck-spot-rest-short' : ''}`} {...markTipProps(f, restTip)}>
             {daysText(r.rest)}
           </span>
         )}
       </td>
       <td className="ck-spots-b2b">
         {r.b2b && (
-          <span className={`ck-spot-val ck-spot-b2b${r.b2b.night === 2 ? ' ck-spot-b2b-2' : ''}`} data-tip={f?.tip} data-tip-days={f?.days} data-tip-games={m?.ids.join(' ')} data-testid="spot-b2b">
+          <span className={`ck-spot-val ck-spot-b2b${r.b2b.night === 2 ? ' ck-spot-b2b-2' : ''}`} {...markTipProps(f)} data-testid="spot-b2b">
             {ordinal(r.b2b.night)} · {r.b2b.code}
           </span>
         )}
@@ -232,16 +244,16 @@ function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolea
       </td>
       <td className="ck-spots-run">
         {r.run && (
-          <span className={`ck-spot-val ck-spot-${r.run.run.kind}${r.run.run.kind === 'road' && r.run.index + 1 >= SPOT_ROAD_GAME ? ' ck-spot-road-long' : ''}`} data-tip={runTip(r.run.run, r.run.index)} data-tip-days={runTipDays(r.run.run, r.run.index)} data-tip-games={runTipGames(r.run.run)}>
+          <span className={`ck-spot-val ck-spot-${r.run.run.kind}${r.run.run.kind === 'road' && r.run.index + 1 >= SPOT_ROAD_GAME ? ' ck-spot-road-long' : ''}`} data-run={r.run.run.kind} data-tip={runTip(r.run.run, r.run.index)} data-tip-days={runTipDays(r.run.run, r.run.index)} data-tip-games={runTipGames(r.run.run)}>
             {runName(r.run.run.kind)} {r.run.index + 1}/{r.run.run.games.length}
           </span>
         )}
       </td>
       <td className="ck-spots-miles">
         {r.miles !== undefined && (
-          <span className={`ck-spot-val${r.miles >= SPOT_MILES ? ' ck-spot-far' : ''}`} data-tip={r.miles ? `${distanceText(r.miles, unit)} (straight line) from the last game's arena; clock ${tzLabel(r.tz)}` : 'Same arena as the last game'}>
+          <span className={`ck-spot-val${r.miles >= SPOT_MILES ? ' ck-spot-far' : ''}`} data-tip={r.miles ? `${distanceText(r.miles, unit)} (straight line) from the last game's arena${r.tz ? `; ${clockText(r.tz)}` : ''}` : 'Same arena as the last game'}>
             {r.miles ? distanceText(r.miles, unit) : 'same arena'}
-            {!!r.tz && <span className="ck-spots-tz"> {tzLabel(r.tz)}</span>}
+            {!!r.tz && <span className="ck-spots-tz"> {clockText(r.tz)}</span>}
           </span>
         )}
       </td>
@@ -251,6 +263,7 @@ function SpotLine({ r, first, last, timeZone, url }: { r: SpotRow; first: boolea
             {edgeText(r.edge)}
           </span>
         )}
+        {first && <NoteMark game={g} places={['spot']} />}
       </td>
     </tr>
   );

@@ -1,4 +1,4 @@
-// CK-24: a past NBA season from the Standings' season strip — its standings, play-in and bracket render, a series'
+// CK-24: a past NBA season from the Standings' season menu — its standings, play-in and bracket render, a series'
 // hover lists its games with links, the address keeps the season, and the history loads only when opened.
 
 import { expect, test } from './fixtures';
@@ -12,7 +12,8 @@ test('pick 2015-16: standings and bracket render, a series hover shows its games
   await page.goto(`${APP}?view=standings`);
   await expect(page.getByTestId('standings-table')).toHaveCount(2);
   expect(asked, 'nothing of the history loads with this season').toEqual([]);
-  await page.getByTestId('season-strip').getByRole('radio', { name: '2015-16' }).click();
+  await page.getByTestId('season-menu').click();
+  await page.getByTestId('season-list').getByRole('option', { name: '2015-16' }).click();
   const h = page.getByTestId('nba-history');
   await expect(h).toHaveAttribute('data-year', '2016');
   await expect(page).toHaveURL(/season=2016/);
@@ -34,7 +35,8 @@ test('pick 2015-16: standings and bracket render, a series hover shows its games
   await page.reload();
   await expect(page.getByTestId('nba-history')).toHaveAttribute('data-year', '2023');
   // back to this season
-  await page.getByTestId('season-strip').getByRole('radio', { name: 'This season' }).click();
+  await page.getByTestId('season-menu').click();
+  await page.getByTestId('season-list').getByRole('option', { name: 'this season' }).click();
   await expect(page.getByTestId('standings-table')).toHaveCount(2);
   await expect(page).not.toHaveURL(/season=/);
 });

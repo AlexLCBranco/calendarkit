@@ -1,6 +1,6 @@
-/* Spots (CK-100): the chips with counts, then one table, a row per team, a game's two rows together (a thin line
-   between games). Unusual values in the site's colours: B2B yellow, the 3-in-4 stretch purple, rest teal, road trips
-   the runs' pink, the more rested side green. The table is only as wide as its columns: never a left-right scrollbar. */
+/* Spots (CK-100): the chips with counts, then one table as wide as the page, drawn as the Slate's rounded cards
+   (CK-141): a card per game with the time rail, or per team when sorted by another column. Unusual values in the site's colours: B2B yellow, the 3-in-4 stretch purple, rest teal, road trips
+   the runs' pink, the more rested side green. Never a left-right scrollbar. */
 .ck-spots {
   display: flex;
   flex-direction: column;
@@ -35,9 +35,12 @@
   overflow-x: hidden;
 }
 .ck-spots-table {
-  --ck-logo: 18px;
-  border-collapse: collapse;
-  font-size: 14px;
+  --ck-logo: 26px;
+  --ck-spots-line: #5b6476; /* the Slate cards' border */
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -52,7 +55,7 @@
 }
 .ck-spots-sort {
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--ck-muted);
   background: none;
@@ -67,17 +70,57 @@
 }
 .ck-spots-table td {
   padding: 3px 8px;
-  height: 26px;
+  height: 36px;
+  box-sizing: border-box;
+  background: var(--ck-surface-2);
 }
-.ck-spots-game + .ck-spots-game .ck-spots-row:first-child td {
-  border-top: 1px solid var(--ck-border);
+/* the cards: 8 px apart, their border and corners on the outer cells */
+.ck-spots-game::before {
+  content: '';
+  display: block;
+  height: 8px;
 }
-.ck-spots-row:hover td {
+.ck-spots-row:first-child td {
+  border-top: 1px solid var(--ck-spots-line);
+}
+.ck-spots-row:last-child td,
+.ck-spots-table td[rowspan] {
+  border-bottom: 1px solid var(--ck-spots-line);
+}
+.ck-spots-row td:last-child {
+  border-right: 1px solid var(--ck-spots-line);
+}
+.ck-spots-row:first-child td:last-child {
+  border-top-right-radius: 10px;
+}
+.ck-spots-row:last-child td:last-child {
+  border-bottom-right-radius: 10px;
+}
+.ck-spots-row:hover td:not(.ck-spots-time) {
   background: var(--ck-surface);
 }
-.ck-spots-time {
-  color: var(--ck-muted);
-  min-width: 5.5em;
+/* the rail (slate-cards.css's): the time, under it the Slate's chips */
+.ck-spots-table td.ck-spots-time {
+  width: 84px;
+  padding: 4px;
+  border-left: 1px solid var(--ck-spots-line);
+  border-right: 1px solid var(--ck-border);
+  border-radius: 10px 0 0 10px;
+  background: linear-gradient(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.22)), var(--ck-surface-2);
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+.ck-spots-time .ck-slate-chips {
+  justify-content: center;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.ck-spots-time .ck-slate-chips :is(.ck-tag, .ck-series, .ck-slate-tv-pill) {
+  font-size: 11px;
+}
+.ck-spots-table th.ck-spots-time {
+  text-align: center;
 }
 .ck-spots-time a {
   color: inherit;
@@ -105,6 +148,34 @@
 }
 .ck-spots-at {
   color: var(--ck-muted);
+}
+.ck-spots-teamcell .ck-spots-at {
+  width: 1.1em;
+  text-align: center;
+}
+.ck-spots-teamcell .ck-slate-streak {
+  font-size: 0.8em;
+}
+.ck-spots-table .ck-spot-val {
+  line-height: 1.5;
+}
+@media (min-width: 1600px) {
+  .ck-spots-table {
+    --ck-logo: 30px;
+    font-size: 18px;
+  }
+  .ck-spots-table td {
+    height: 40px;
+  }
+  .ck-spots-sort {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1200px) {
+  .ck-spots-table {
+    --ck-logo: 20px;
+    font-size: 14px;
+  }
 }
 .ck-spot-val {
   display: inline-block;

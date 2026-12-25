@@ -28,7 +28,7 @@ async function open(page: Page, width: number, zoom?: [string, string]) {
 const rowHeight = (page: Page) => page.getByTestId('head-controls').evaluate((el) => el.getBoundingClientRect().height);
 
 for (const width of WIDTHS) {
-  test(`the zoomed range is never cut short at ${width} px`, async ({ page }) => {
+  test(`the zoomed range is never cut short at ${width} px @size`, async ({ page }) => {
     await open(page, width);
     const plain = await rowHeight(page);
     for (const range of RANGES) {

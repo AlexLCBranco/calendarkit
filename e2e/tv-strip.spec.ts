@@ -24,7 +24,7 @@ async function stripWithTv(page: Page) {
 }
 
 for (const hideScores of [false, true]) {
-  test(`a stretch pop-up marks its national TV games${hideScores ? ' (results hidden by the host)' : ''}`, async ({ page }) => {
+  test(`a stretch pop-up marks its national TV games${hideScores ? ' (results hidden by the host)' : ''} @size`, async ({ page }) => {
     await page.clock.setFixedTime(NOW);
     await page.goto('/calendar/?view=team&layout=list&team=LAL');
     await page.waitForFunction(() => !!document.querySelector('[data-game-id]'));
@@ -44,7 +44,7 @@ for (const hideScores of [false, true]) {
     const t = (await tag.boundingBox())!;
     expect(t.x + t.width).toBeLessThanOrEqual(sq.x + sq.width + 0.5);
     expect(t.y).toBeGreaterThanOrEqual(sq.y - 0.5);
-    expect(Math.round(sq.width)).toBe(50);
+    expect(Math.round(sq.width)).toBe(56);
     // hovering the square names the broadcasters
     await day.locator('.ck-tip-sq').hover();
     await expect(tip.getByTestId('tip-tv-text')).toHaveText(/^National TV: \S/);

@@ -25,7 +25,7 @@ const measure = (page: Page) =>
   }));
 
 for (const width of [1920, 1366]) {
-  test(`${width} wide: a 13-game night with B2B and stretch chips on both sides fits side to side`, async ({ page }) => {
+  test(`${width} wide: a 13-game night with B2B and stretch chips on both sides fits side to side @size`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto(`${APP}?view=league&layout=list&date=2027-02-17`);
     await expect(list(page).locator('.ck-card')).toHaveCount(13);
@@ -44,7 +44,7 @@ for (const width of [1920, 1366]) {
     expect(await list(page).evaluate((l) => l.scrollWidth - l.clientWidth)).toBe(0);
   });
 
-  test(`${width} wide: every day of the season fits side to side`, async ({ page }) => {
+  test(`${width} wide: every day of the season fits side to side @size`, async ({ page }) => {
     test.setTimeout(180_000);
     await page.setViewportSize({ width, height: 1000 });
     await page.goto(`${APP}?view=league&layout=list&date=2026-10-20`);

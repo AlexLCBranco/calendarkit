@@ -40,13 +40,13 @@ describe('League List rows', () => {
     const c = render(<CalendarView data={data} size={SIZE} now={NOW} timeZone="UTC" initial={{ date: '2026-11-07' }} />).container;
     // a past game still shows the position now
     expect(posOf(c, G[3]!.gameId)).toEqual([
-      ['3rd E', '3rd in the East now'],
-      ['2nd E', '2nd in the East now'],
+      ['3rd E', '3rd in the East now: open Standings'],
+      ['2nd E', '2nd in the East now: open Standings'],
     ]);
     cleanup();
     const c2 = render(<CalendarView data={data} size={SIZE} now={NOW} timeZone="UTC" initial={{ date: '2026-11-09' }} />).container;
     expect(posOf(c2, G[4]!.gameId)).toEqual([
-      ['2nd E', '2nd in the East now'],
+      ['2nd E', '2nd in the East now: open Standings'],
       ['', ''],
     ]);
   });

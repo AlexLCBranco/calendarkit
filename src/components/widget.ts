@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { dateFormat, teamB2BPairs, type CalendarData } from '../data/model';
 import type { Team } from '../data/teams';
+import { leagueFatigue } from '../data/fatigue';
 import type { B2BNight } from './GameCard';
 
 export interface WidgetSize {
@@ -45,17 +46,21 @@ export function leagueZoom(width: number): number {
 /** Room beside the list for the map: LEAGUE_MAP_MIN px at least, after a LEAGUE_MAP_GAP gap. */
 export const LEAGUE_MAP_MIN = 260;
 export const LEAGUE_MAP_GAP = 24;
+/** What the pinned header (92 px on every page) and the gap under it take of the page's height: the rest is the list's, and its map's (CK-146). */
+export const HEAD_ROOM = 98;
 /** Desktop League List: left-aligned column with the map on its right, when the map gets LEAGUE_MAP_MIN; else (tablets) the centered list. */
 export const leagueSideBySide = (width: number) => width >= LEAGUE_LIST_COLUMN * leagueZoom(width) + LEAGUE_MAP_GAP + LEAGUE_MAP_MIN;
 
 /**
  * Team List column cap: wider than the League List so a row with the fatigue columns stays on one line with every
- * part at a fixed x. Measured 2026-10-24 over every row of all 30 teams at 1920 px: widest tags 239.7 px (DEN vs DAL
- * Nov 24: Cup group label + "NBC · Peacock"), widest matchup 211.0 px ("GSW 108 vs MEM 111"), season line 110.6 px;
+ * part at a fixed x. Measured 2026-10-24 over every row of all 30 teams at 1920 px: widest tags 239.7 px (DAL @ DEN
+ * Nov 24: Cup group label + "NBC · Peacock"), widest matchup 211.0 px ("MEM 111 @ GSW 108"), season line 110.6 px;
  * with the fixed columns and 7 gaps of 8 px a row needs 1055 px (+ the 10 px bracket gutter): 1080 left ~15 px.
- * 2026-10-28: 1110, so the matchup slot fits an overtime marker ("MEM 188 vs MEM 188 2OT", 242.5 px; slot 214 → 244).
+ * 2026-10-28: 1110, so the matchup slot fits an overtime marker ("MEM 188 @ MEM 188 2OT", 242.5 px; slot 214 → 244).
  */
 export const TEAM_LIST_MAX_WIDTH = 1110;
+/** The Team List keeps its 1110 px column; the map comes where LEAGUE_MAP_MIN is left beside it (1920: ~706 px; 1280: none). */
+export const teamMapFits = (width: number) => width >= TEAM_LIST_MAX_WIDTH + LEAGUE_MAP_GAP + LEAGUE_MAP_MIN;
 
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -89,7 +94,7 @@ export function useTeamB2B(data: CalendarData, teamId: number) {
   return useMemo(() => {
     const pairs = teamB2BPairs(data, teamId);
     const byGame = new Map<string, B2BNight[]>();
-    const add = (g: ScheduleGame, n: B2BNight) => byGame.set(g.gameId, [...(byGame.get(g.gameId) ?? []), n]);
+    const add = (g: ScheduleGame, n: B2BNight) => byGame.set(g.gameId, [...(byGame.get(g.gameId) ?? []), { ...n, tip: leagueFatigue(data).get(g.gameId)?.get(teamId) }]);
     for (const pair of pairs) {
       add(pair.first, { pair, night: 1 });
       add(pair.second, { pair, night: 2 });

@@ -15,7 +15,7 @@ export { UnderdogLink, UNDERDOG_TIP } from './UnderdogLink';
 // The Countdown button is gone (CK-114); the gauntlet's own button still names NBA games with this until its GT-70 ships
 export { countdownName, type CountdownTarget } from './countdown';
 export { gameLinkUrl, hoopsjunkieLink, UNDERDOG_URL, type GameLink } from './links';
-// "SLATE · Wed 18-11 · NBA" — the header line's text; a combined Slate passes every sport ("NBA + Football")
+// "SLATE · Wed, Nov 18 · NBA" — the header line's text; a combined Slate passes every sport ("NBA + Football")
 export { slateHeaderLabel } from './header';
 export {
   createNotesStore,
@@ -38,7 +38,7 @@ export { slateColumns, slateCopyCardWidth, slateCopyColumns, slateImageSize, sla
 export { useTooltip, type StripGame, type StripGames } from './tooltip';
 // The CSS custom property a host sets to draw the popups smaller or bigger (CK-66; footykit FK-116 uses the same name)
 export { POP_SCALE_VAR } from './popScale';
-// The day strips' matchups for useTooltip (opponent, vs / @, its page), as CalendarView gives them
+// The day strips' matchups for useTooltip (opponent, home / away, its page), as CalendarView gives them
 export { stripGamesOf } from './stripGames';
 // Team links: a host provides TeamLinkContext (calendarkit's CalendarView; the gauntlet's widget with teamCalendarUrl)
 export { TeamLinkContext, teamLinkTarget, teamCalendarUrl, teamListTip, type TeamLinks, type TeamLinkView } from './teamLink';
@@ -50,8 +50,11 @@ export { cupFocusOf, type CupFocus } from '../data/cupPopup';
 // The streak popup and the series popup, for a host that wants them on its cards
 export { useStreakPopup } from './streakPopup';
 export { useSeriesPopup } from './series';
-// A card's game button (SlateDay gameMenu) and its pop-up: player props, the teams' ESPN injury pages, the official report
-export { gameLinks, injuryUrl, useGameLinksPopup } from './gameLinks';
+// A team's seven games around this one, on its name or logo (CK-170; private only), for a host that wants it on its cards
+export { useTeamAroundPopup } from './teamAround';
+// A card's game button (SlateDay gameMenu) and its pop-up: that game on Hoop Rotations (once over) and NBA.com (CK-165; private only)
+export { gameLinks } from '../gate';
+export { injuryUrl, useGameLinksPopup } from './gameLinks';
 // Cold-weather flags (Open-Meteo): pass liveColdStore() to SlateDay cold and useGameLinksPopup
 export { createColdStore, liveColdStore, type NightCold, type SlateCold } from './weather';
 export { COLD_ATTRIBUTION, COLD_FEELS_LIKE_C } from '../data/cold';

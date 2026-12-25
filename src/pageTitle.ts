@@ -37,8 +37,8 @@ export function pagePart(snap: ViewSnapshot): string {
   if (s.layout === 'slate') return `Slate · ${md(snap.at)}`;
   if (s.layout === 'spots') return `Spots · ${md(snap.at)}`;
   if (s.layout === 'notes') return 'Notes';
-  if (s.layout === 'calendar') {
-    return `League · ${range(s.date, addDays(s.date, 6))}`;
+  if (s.layout === 'calendar' || s.layout === 'grid') {
+    return `${s.layout === 'grid' ? 'Grid' : 'League'} · ${range(s.date, addDays(s.date, 6))}`;
   }
   return `League · ${md(snap.at)}`;
 }

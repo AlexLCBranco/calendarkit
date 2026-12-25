@@ -17,7 +17,7 @@ test('hover a cell: the right games, links to the games; click pins; the team na
   await expect(pop).toContainText('BOS · 5 last 5 results');
   await expect(pop.getByTestId('st-game-link')).toHaveCount(5);
   await expect(pop.getByTestId('st-game-link').first()).toHaveAttribute('href', /hoopsjunkie/);
-  await expect(pop.getByTestId('st-game-link').first()).toHaveText(/(vs|@) [A-Z]{3}[WL] \d+–\d+/);
+  await expect(pop.getByTestId('st-game-link').first()).toHaveText(/[A-Z]{3} [@N] [A-Z]{3}[WL] \d+–\d+/);
   // Left: as many games as the number, unplayed
   const left = Number(await row.locator('td[data-col="left"]').textContent());
   await row.locator('td[data-col="left"] .ck-st-games').hover();

@@ -1,4 +1,4 @@
-// The "@" (or "vs") between a game's two teams opens the matchup view (CK-62): both teams' schedules over the same
+// The "@" between a game's two teams opens the matchup view (CK-62): both teams' schedules over the same
 // days. Like the team links: the "@" is marked only under a `MatchupLinkContext` provider (calendarkit's CalendarView; a
 // host outside it opens `matchupUrl`); elsewhere (images, tests without a host) it is the plain text it always was. The host handles
 // every "@" with its one capture-phase click handler (`matchupTarget`), so no listener per game.
@@ -11,17 +11,23 @@ export const MatchupLinkContext = createContext(false);
 export const MATCHUP_TIP = 'Both schedules';
 export const MATCHUP_ATTR = 'data-matchup';
 
-/** A neutral-court game's mark (CK-69): it stands where the "@" / "vs" would, since neither team is at home. */
+/** A neutral-court game's mark (CK-69): it stands where the "@" would, since neither team is at home. */
 export const NEUTRAL_MARK = 'N';
 export const NEUTRAL_TIP = 'Neutral court: nobody is at home';
 
-/** The mark between a game's two teams: "N" on a neutral court, else "vs" (from the home team's side) or "@". */
-export const atMark = (g: { isNeutral?: boolean } | undefined, home = false): 'N' | 'vs' | '@' => (g?.isNeutral ? NEUTRAL_MARK : home ? 'vs' : '@');
+/** The mark between a game's two teams, away team first (CK-135: never "vs"): "N" on a neutral court, else "@". */
+export const atMark = (g: { isNeutral?: boolean } | undefined): 'N' | '@' => (g?.isNeutral ? NEUTRAL_MARK : '@');
+
+/**
+ * The mark before the opponent where only the opponent is written, on one team's row, square or chip (CK-179): "vs" at
+ * home, "@" away, "N" on a neutral court ("vs NOP", "@ BKN"). Where both teams are written: atMark, never "vs".
+ */
+export const oppMark = (g: { isNeutral?: boolean } | undefined, home: boolean): 'N' | '@' | 'vs' => (g?.isNeutral ? NEUTRAL_MARK : home ? 'vs' : '@');
 
 /** The neutral mark's own attributes (its tooltip and class), or none on a game with a home team. */
 export const neutralProps = (neutral: boolean | undefined) => (neutral ? { title: NEUTRAL_TIP, 'data-neutral': '' } : {});
 
-/** The "@" / "vs" / "N" of a game: a press opens both teams' schedules under a host; plain text elsewhere. */
+/** The "@" / "N" of a game: a press opens both teams' schedules under a host; plain text elsewhere. */
 export function MatchupAt({ gameId, className, neutral, children }: { gameId: string; className: string; /** a neutral court: the "N" and its tooltip */ neutral?: boolean; children: ReactNode }) {
   const on = useContext(MatchupLinkContext);
   if (!on || !gameId) return <span className={className} {...neutralProps(neutral)}>{children}</span>;
@@ -52,5 +58,5 @@ export function matchupTarget(target: EventTarget | null): string | undefined {
  * opens (App.tsx urlOf) with the default options, under `base` (calendarkit's root).
  */
 export function matchupUrl(gameId: string, base = '/calendar/'): string {
-  return `${base}?${new URLSearchParams({ view: 'matchup', game: gameId, layout: 'calendar' })}`;
+  return `${base}?${new URLSearchParams({ view: 'matchup', game: gameId, layout: 'list' })}`;
 }

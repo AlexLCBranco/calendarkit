@@ -94,7 +94,7 @@ describe('Cup group game numbers (tooltip and Team list tag)', () => {
 /** What a row's result cell must say: the final score (away–home, OT after it) or the local tip-off. */
 const expected = (g: ScheduleGame) => {
   const r = finalScore(g, g.awayTeam.teamId);
-  return r ? `${r.score}–${r.oppScore}${/OT$/i.test(g.statusText) ? ` ${g.statusText.split('/')[1]}` : ''}` : tipoff(g, 'UTC').label;
+  return r ? `${r.score}–${r.oppScore}${/OT$/i.test(g.statusText) ? ` ${g.statusText.split('/')[1]}` : ''}` : tipoff(g, 'UTC').time;
 };
 
 describe('Cup League list · By group', () => {
@@ -139,13 +139,13 @@ describe('Cup League list · By group', () => {
     expect(text(row(G.qf2.gameId).querySelector('[data-testid="cup-result"]'))).toBe('TBD');
     expect(row(G.qf2.gameId).querySelector('img')).toBeNull();
     expect(text(row(G.bosNyk.gameId).querySelector('[data-testid="cup-result"]'))).toBe('100–110');
-    expect(text(row(G.miaBos.gameId).querySelector('[data-testid="cup-result"]'))).toBe('00:00 (+1)');
+    expect(text(row(G.miaBos.gameId).querySelector('[data-testid="cup-result"]'))).toBe('00:00');
   });
 
   it('the row’s tooltip: date, matchup, group, tip-off, each team’s group game number, the season series', () => {
     league('2026-10-01');
     const tip = row(G.miaBos.gameId).dataset.tip!;
-    expect(tip.split('\n')).toEqual(['Tue, Nov 10 · MIA @ BOS · Group play · East C', 'Tip-off: 00:00 (+1)', "MIA's 1st group game, BOS's 2nd", expect.stringMatching(/^Season series: G1\//)]);
+    expect(tip.split('\n')).toEqual(['Tue, Nov 10 · MIA @ BOS · Group play · East C', 'Tip-off: Wed Nov 11, 00:00', "MIA's 1st group game, BOS's 2nd", expect.stringMatching(/^Season series: G1\//)]);
     expect(row(G.bosNyk.gameId).dataset.tip!.split('\n')[1]).toBe('Final: NYK 100, BOS 110');
     // no "G2/G1" chip, no series chip on the row itself
     expect(row(G.miaBos.gameId).querySelector('.ck-series, .ck-tag')).toBeNull();
@@ -237,11 +237,11 @@ describe('Cup Team list', () => {
     team(TEAM.BOS);
     expect(heads()).toEqual(['Played', 'Remaining']);
     expect(ids('[data-testid="cup-played"]')).toEqual([G.bosNyk.gameId]);
-    expect(row(G.bosNyk.gameId).querySelector('.ck-teams')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('BOS 110 vs 100 NYK');
+    expect(row(G.bosNyk.gameId).querySelector('.ck-teams')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('NYK 100 @ 110 BOS');
     expect(ids('[data-testid="cup-remaining"]')).toEqual([G.miaBos.gameId, G.qf1.gameId]); // never the non-Cup games
     expect(row(G.miaBos.gameId).querySelector('.ck-tag.ck-cup')!.textContent).toBe('Group round 2 · East C');
     expect(row(G.qf1.gameId).querySelector('.ck-tag.ck-cup')!.textContent).toBe('Quarterfinal');
-    expect(row(G.qf1.gameId).querySelector('.ck-date')!.textContent).toBe('Fri 04/12');
+    expect(row(G.qf1.gameId).querySelector('.ck-date')!.textContent).toBe('Fri, Dec 4');
     // the next game is marked in Remaining, nothing in Played
     expect(section('played')!.querySelector('[data-next]')).toBeNull();
     expect(section('remaining')!.querySelector('[data-next]')?.getAttribute('data-game-id')).toBe(G.miaBos.gameId);

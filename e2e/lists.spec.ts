@@ -86,7 +86,7 @@ const rowsWithoutLogosDiffer = (page: Page) =>
   });
 const prevDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 
-test('List | Calendar switch: both options in League and Team, four views, layout kept and in the URL', async ({ page }, info) => {
+test('List | Calendar switch: both options in League and Team, four views, layout kept and in the URL @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const cdn = collectCdn(page);
   const project = info.project.name;
@@ -169,7 +169,7 @@ const shownList = (page: Page) =>
   }));
 
 // One day on screen; only the arrows, the arrow keys, the date picker, Today and the day strip change it.
-test('league list: one day at a time, never changed by scrolling, every navigation lands on the right day', async ({ page }, info) => {
+test('league list: one day at a time, never changed by scrolling, every navigation lands on the right day @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const cdn = collectCdn(page);
   const project = info.project.name;
@@ -226,7 +226,7 @@ test('league list: one day at a time, never changed by scrolling, every navigati
 });
 
 // On a busy night the list scrolls within that day only.
-test('league list: a 15-game night scrolls within the day only', async ({ page }, info) => {
+test('league list: a 15-game night scrolls within the day only @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths');
   const width = page.viewportSize()!.width;
   await page.setViewportSize({ width, height: 640 }); // a short window, so the 15 rows can't fit
@@ -250,7 +250,7 @@ test('league list: a 15-game night scrolls within the day only', async ({ page }
 });
 
 // The list starts at the page's left edge; the right side is free for the map.
-test('league list: left-aligned at 1280 and 1920, right side free', async ({ page }, info) => {
+test('league list: left-aligned at 1280 and 1920, right side free @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths');
   await open(page, '');
   const r = await page.evaluate(() => {
@@ -266,7 +266,7 @@ test('league list: left-aligned at 1280 and 1920, right side free', async ({ pag
   expect(r.root[1] - r.right).toBeGreaterThan(260);
 });
 
-test('team list: every game in order, opens at the next game, earlier games above, markers and B2B', async ({ page }, info) => {
+test('team list: every game in order, opens at the next game, earlier games above, markers and B2B @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   await open(page, '?view=team&layout=list&team=LAL');
   const list = page.getByTestId('team-list');
@@ -275,7 +275,9 @@ test('team list: every game in order, opens at the next game, earlier games abov
   // opens at the next game not over (first game on or after Nov 15 at 15:00 UTC), at the top of the list (its month)
   const atOpen = await list.evaluate((el) => {
     const a = el.querySelector<HTMLElement>('article[data-next]')!;
-    return { id: a.dataset.gameId!, offset: a.getBoundingClientRect().top - el.getBoundingClientRect().top };
+    // CK-148: the list ends with its rows, so near a month's end it opens at its end, the next game on screen
+    const left = el.scrollHeight - el.clientHeight - el.scrollTop;
+    return { id: a.dataset.gameId!, offset: Math.min(a.getBoundingClientRect().top - el.getBoundingClientRect().top, Math.max(0, left)) };
   });
   // One month at a time — every month in turn
   const rows = (await eachTeamMonth(page, 'LAL', () => list.evaluate((el) =>
@@ -295,8 +297,8 @@ test('team list: every game in order, opens at the next game, earlier games abov
   expect(rows.map((r) => r.b2b)).toEqual(expected.map((g) => dates.has(prevDay(g.date))));
   expect(rows.filter((r) => r.b2b).length).toBeGreaterThan(5);
   for (const r of rows) {
-    expect(r.date).toMatch(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d\/\d\d$/);
-    expect(r.matchup).toMatch(/^LAL (vs|@) [A-Z]{3}/);
+    expect(r.date).toMatch(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), [A-Z][a-z]{2} \d{1,2}$/);
+    expect(r.matchup).toMatch(/^(LAL [@N] [A-Z]{3}|[A-Z]{3} [@N] LAL)/);
     expect(r.imgs).toBe(2);
   }
   const nextIdx = rows.findIndex((r) => r.next);
@@ -309,8 +311,8 @@ test('team list: every game in order, opens at the next game, earlier games abov
   await expect(list.locator('.ck-cup').first()).toBeAttached();
   await expect(list.locator('[data-testid="tv-badge"]').first()).toHaveText(/\w/);
   if (info.project.name !== 'phone') expect(await rowsWithoutLogosDiffer(page)).toEqual([]);
-  // every width, phones included: date, time and "LAL vs OPP" (both logos, plus the final score) always share one
-  // line. Desktop/tablet: rows without tags are single-line (the season line "G12 5-6" fits at the right). Phone:
+  // Desktop (CK-148): the date over the time in the rail, the matchup beside them on one line, every row one height.
+  // Phone: date, time and "LAL vs OPP" (both logos, plus the final score) always share one line;
   // the selected team's logo leaves no room on that line, so tags and the season line take a second line (every
   // row is two lines; three when B2B + long TV names fill line 2), and a played game's row leaves out its tip-off
   // time (measured; see docs/HISTORY.md).
@@ -321,6 +323,7 @@ test('team list: every game in order, opens at the next game, earlier games abov
       return {
         id: a.dataset.gameId,
         oneLine: new Set(shown.map((r) => Math.round(r.top + r.height / 2))).size === 1,
+        railed: shown[0]!.bottom <= shown[1]!.top + 0.5 && shown[2]!.left > shown[0]!.right && shown[2]!.top > a.getBoundingClientRect().top && shown[2]!.height < 30,
         time: a.querySelector('[data-testid="tipoff"]')!.getBoundingClientRect().height > 0,
         final: !!a.querySelector('.ck-score'),
         tags: a.querySelector('.ck-tags')!.children.length,
@@ -329,12 +332,15 @@ test('team list: every game in order, opens at the next game, earlier games abov
       };
     }),
   ))).flat();
-  expect(lines.filter((l) => !l.oneLine)).toEqual([]);
+  expect(lines.filter((l) => !(phone ? l.oneLine : l.railed))).toEqual([]);
   expect(lines.filter((l) => l.time !== (!phone || !l.final))).toEqual([]); // time left out only on played phone rows
   if (phone) {
     expect(lines.filter((l) => !l.tags && l.h > 47.5).map((l) => `${l.id} ${l.h} ${l.text}`)).toEqual([]);
     expect(lines.filter((l) => l.h > 66.5).map((l) => `${l.id} ${l.h} ${l.text}`)).toEqual([]); // long tags (B2B + "Peacock · NBC Sports Network"): season on a 3rd line
-  } else expect(Math.max(...lines.filter((l) => !l.tags).map((l) => l.h))).toBeLessThanOrEqual(36.5);
+  } else {
+    expect(new Set(lines.map((l) => Math.round(l.h))).size).toBe(1);
+    expect(Math.max(...lines.map((l) => l.h))).toBeLessThanOrEqual(38.5);
+  }
   // earlier games: scroll up
   await list.hover();
   for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -600);
@@ -350,7 +356,7 @@ test('team list: every game in order, opens at the next game, earlier games abov
   expect(errors).toEqual([]);
 });
 
-test('team list season line: game number + record + streak on the right (after a final game, going in before), final score beside the names', async ({ page }, info) => {
+test('team list season line: game number + record + streak on the right (after a final game, going in before), final score beside the names @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   await open(page, '?view=team&layout=list&team=BOS');
   const list = page.getByTestId('team-list');
@@ -381,7 +387,7 @@ test('team list season line: game number + record + streak on the right (after a
         rec = `${won}-${lost}`;
         streak = streak.startsWith(k) ? `${k}${Number(streak.slice(1)) + 1}` : `${k}1`;
       }
-      const row = { id: g.gameId, game: regular ? `G${++n}` : null, record: regular ? (rec ?? '') : null, streak: regular ? (rec === null ? '' : streak) : null, scores: final ? [String(self.score), String(opp.score)] : [] };
+      const row = { id: g.gameId, game: regular ? `G${++n}` : null, record: regular ? (rec ?? '') : null, streak: regular ? (rec === null ? '' : streak) : null, scores: final ? [String(g.awayTeam.score), String(g.homeTeam.score)] : [] /* away @ home (CK-135) */ };
       if (regular && !final) rec = null;
       return row;
     });
@@ -392,17 +398,19 @@ test('team list season line: game number + record + streak on the right (after a
       const s = a.querySelector('[data-testid="season"]');
       const b = a.getBoundingClientRect();
       const r = s?.getBoundingClientRect();
+      const rail = !!a.querySelector(':scope > .ck-rail'); // desktop (CK-148): the block's fixed columns, no longer the row's right end
       const pad = parseFloat(getComputedStyle(a).paddingRight) + parseFloat(getComputedStyle(a).borderRightWidth);
       return {
         id: a.dataset.gameId!,
-        game: s?.children[0]!.textContent ?? null,
-        record: s ? s.children[1]!.textContent : null,
-        streak: s ? s.children[2]!.textContent : null,
+        game: a.querySelector('.ck-gnum')?.textContent || null,
+        record: s ? s.querySelector('.ck-record')!.textContent : null,
+        streak: s ? s.lastElementChild!.textContent : null,
         scores: [...a.querySelectorAll('.ck-score')].map((x) => x.textContent),
-        // right side: the block ends at the row's content edge, inside the row
-        right: r ? b.right - pad - r.right : 0,
+        // phones: the block ends at the row's content edge
+        right: r && !rail ? b.right - pad - r.right : 0,
         inside: !r || (r.left >= b.left && r.right <= b.right + 0.5),
-        recRight: s ? s.children[1]!.getBoundingClientRect().right : 0,
+        recRight: s ? s.querySelector('.ck-record')!.getBoundingClientRect().right : 0,
+        month: a.dataset.rowDate!.slice(0, 7),
       };
     }),
   ))).flat();
@@ -412,8 +420,8 @@ test('team list season line: game number + record + streak on the right (after a
     expect(r.inside, r.id).toBe(true);
     expect(Math.abs(r.right), r.id).toBeLessThanOrEqual(0.5);
   }
-  // records line up down the list (same right edge)
-  expect(new Set(rows.filter((r) => r.game).map((r) => Math.round(r.recRight))).size).toBe(1);
+  // records line up down each month's list (same right edge; a month with scores has their slots before it)
+  for (const m of new Set(rows.map((r) => r.month))) expect(new Set(rows.filter((r) => r.game && r.month === m).map((r) => Math.round(r.recRight))).size, m).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await list.evaluate((el) => (el.scrollTop = 0));
   await page.mouse.move(0, 0);

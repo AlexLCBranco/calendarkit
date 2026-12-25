@@ -155,8 +155,8 @@ measurement; open it only when a question needs the backstory.
 - **v1.108.0** (2026-12-10, CK-53): **Playoff race** — a button beside "If the season ended today" (one of the two at a time, in place of the wide tables; `PlayoffRace.tsx`, `src/data/playoffRace.ts`, `styles/race.css`): both conferences, every team, a line row after 6th ("Straight to the playoffs") and 10th ("Last play-in spot"), 7–10 marked Play-in; games from each line (games behind against the team across it), left, last 5, next 3, race games (hover lists them). In a race = within `RACE_GAP` (3) games of a line; race games = left against a team in a race this one is in too; teams in no race dimmed (owner's choices, 2026-12-10). Under the tables the tie-breakers in plain words (`TWO_TEAM_ORDER` / `MULTI_TEAM_ORDER`, shared with the engine) and a real two-team tie from the table on show. Follows the past date. Fits 1920 × 913.
 - **v1.110.0** (2026-12-11, CK-55): **a game's marks on the Slate** (`src/slate/marks.ts` = the one list `MARKS`; `MarksSpot.tsx`, `styles/marks.css`): a spot under the note's ⇄ (absolutely placed, sizes unchanged; only on cards with notes shown): faint cartoon eyes when unset, else up to 3 icons ("+N" past that). A click opens a fixed menu: one watch (will / watched × live / recorded), a part (2H / 4Q) only beside a planned watch, stay away (dims names and odds via `:has`), the one bet. Saved as `marks` on the game's note (`ck:notes:v1`). The notes bar counts eyes / stay away / one bet, a click filters (`SlateDay only`); the counts drop out when they'd add a row. Copies draw the set marks only, under the label; icon colours are SVG attributes (html-to-image ignores CSS on SVG shapes).
 - **v1.111.0** (2026-12-11, CK-56): **styled words in Slate notes** (`src/slate/richNote.ts`, `RichField.tsx`): the note field is an editable box (no editor library: the browser's formatting commands with inline styles), read back into segments by the drawn style of each text node; a bar over a selection (six colours, B I U S, highlight). Stored as the plain text in the slot plus `fmt` (used only while it is exactly that text). Enter = a line break, a paste is plain text. Copies draw the spans (`RichText`).
-- **v1.116.0–1.117.0** (2026-12-11, CK-62, CK-63): **the matchup page** (`view=matchup&game=<id>&layout=calendar|list`; `MatchupDestination.tsx`, `MatchupView.tsx`, `src/data/matchup.ts`, `styles/matchup.css`): a plain click on any game's "@" / "vs" (`MatchupAt`, `src/slate/matchupLink.tsx`: marked only under `MatchupLinkContext`, handled by the shell's one click handler; ctrl / middle clicks stay the browser's) opens both teams over the same 14 days (7 before the game, 6 after; arrows ±7, day steps like the date arrows). Calendar: a lane per team (away on top), each cell the team's game (score in the time's place once played, own marks, the opponent's line, "Home · 2/5"), the text scaled to the largest size every cell on show fits (≥ the team's 2-weeks calendar at 1920 × 913 in a 30-game sweep). List: the two Team List rows side by side (`GameCard` `cut`: no game number, series, ↗, TV / Cup tags — they are the row's hover), dates once in the middle, 14 equal rows. Desktop only (`slateFits`). Section lit: Schedule.
-- **v1.133.0** (2026-12-14, CK-79): **zoom on a stretch** of the Team Calendar (`TeamZoomView.tsx`, `src/data/zoom.ts`, `styles/zoom.css`): the marquee also records the day cells it touches (`SelectionStore.days`, `daysTouching`); two or more → "Zoom on these days" in the selection bar (greyed past `ZOOM_MAX_DAYS` 14). The stretch (first to last day touched) shows as 1 row (≤ 7 days) or 2 (`zoomRows`), cells headed "Thu 10 Dec", the month cell with both team lines always on, plus the opponent's record / streak, the series chip and status, the miles from the previous game's arena (`milesSincePrev`: geo.ts, the map's number); a day off says "Rest · day 2 of 3". Text: the largest `--ck-zoom-scale` every cell fits (binary search). State `zoom` in ScheduleDestination, `zm` in the snapshot, `zoom=<from>..<to>` in the address; entering / leaving is a new page, ← / → (keys and arrows) move it a day (a day step). Another team, view or span leaves it.
+- **v1.116.0–1.117.0** (2026-12-11, CK-62, CK-63): **the matchup page** (`view=matchup&game=<id>&layout=calendar|list`; `MatchupDestination.tsx`, `MatchupView.tsx`, `src/data/matchup.ts`, `styles/matchup.css`): a plain click on any game's "@" / "vs" (`MatchupAt`, `src/slate/matchupLink.tsx`: marked only under `MatchupLinkContext`, handled by the shell's one click handler; ctrl / middle clicks stay the browser's) opens both teams over the same 14 days (7 before the game, 6 after; arrows ±7, day steps like the date arrows). Calendar: a lane per team (away on top), each cell the team's game (score in the time's place once played, own marks, the opponent's line, "Home · 2/5"), the text scaled to the largest size every cell on show fits (≥ the team's 2-weeks calendar at 1920 × 913 in a 30-game sweep). List: the two Team List rows side by side (`GameCard` `cut`: no game number, series, ↗, TV / Cup tags — they are the row's hover), dates once in the middle, 14 equal rows. Desktop only (`slateFits`). Section lit: Schedule. **Since v1.203.0 (CK-155)** it opens on the List (`layout=calendar` for the other; `matchupUrl` too), and one line over both layouts compares the two teams' night (`situationFacts` in `src/data/matchup.ts`). A Calendar cell is the time or score, "↗" and the opponent with the league week's marks on its letters (`FatigueMark` `essentials quiet`); everything else is the cell's one hover (`laneTip`). A List row is one line in fixed columns with the short run chip and "↗"; under 810 px a side it is drawn smaller (`--ck-row-zoom`).
+- **v1.133.0** (2026-12-14, CK-79): **zoom on a stretch** of the Team Calendar (then `TeamZoomView.tsx` and `styles/zoom.css`, since CK-150 `TeamStretchView.tsx` and `styles/stretch.css`; `src/data/zoom.ts`): the marquee also records the day cells it touches (`SelectionStore.days`, `daysTouching`); two or more → "Zoom on these days" in the selection bar (greyed past `ZOOM_MAX_DAYS` 14). The stretch (first to last day touched) shows as 1 row (≤ 7 days) or 2 (`zoomRows`), cells headed "Thu 10 Dec", the month cell with both team lines always on, plus the opponent's record / streak, the series chip and status, the miles from the previous game's arena (`milesSincePrev`: geo.ts, the map's number); a day off says "Rest · day 2 of 3". Text: the largest `--ck-zoom-scale` every cell fits (binary search). State `zoom` in ScheduleDestination, `zm` in the snapshot, `zoom=<from>..<to>` in the address; entering / leaving is a new page, ← / → (keys and arrows) move it a day (a day step). Another team, view or span leaves it.
 - **v1.157.0** (2026-12-16, CK-103): **Share** (`ShareMenu.tsx`, `share.ts`, `styles/share.css`): the header's Copy icon is a labelled "Share" button with a menu (Copy link, Copy picture = the old copy, test id `copy-view`, Save picture, "Share…" only where `canShareFiles`: a touch screen whose browser shares files; "Copied ✓" for 2 s, the menu stays until Esc / a press outside). Links: `shareUrlOf` (App.tsx) = `urlOf` with the day as `on=` (now read on every Schedule / Slate page and the matchup page; `date=` still never), the Spots filter `sf=` (in the snapshot now, kept in ScheduleDestination), the games to outline `games=` (≤ `SHARE_GAMES_MAX` 60; opened as the marquee selection). A game's menu (`GameShare` through `GameShareContext`, share.ts) replaces the row's hover copy button wherever a row has "↗" (League / Team List, Cup schedule rows): its night = the league Slate on its day with it outlined, its picture. A Slate card has no free corner (top right: ⇄ or "⋯"; 11 px under the strip with notes hidden), so its two lines end its "⋯" pop-up instead (`GameShareLines`, `useGameLinksPopup` `extra`); the card itself is unchanged. The selection bar gains "Copy link". Pictures from Share get `withStrip` (copyAsImage.ts: the site's name + address, 22 CSS px) when "Site name on pictures" is on: default `PUBLIC_SITE` (config.ts, `VITE_PUBLIC_SITE=1`), else off; a choice that differs is kept in `ck:sharestrip:v1`. e2e: `copyViewButton` (e2e/shareMenu.ts) opens the menu.
 - **v1.159.0** (2026-12-17, CK-106): **note marks** (`src/slate/NoteMark.tsx`, `src/slate/noteMarks.ts`, `styles/note-marks.css`): a game with text in any note space (blank / whitespace = none) gets a small "N" with three dots (PRE / LIVE / POST, filled = text; `noteDots`) wherever it is drawn outside the Slate card: GameCard (`noteMark`, default with `watch`: team month / weeks / zoom cells, Team / League List rows, the matchup lists), the matchup lanes, the stretch day strips, series squares (both: "+" on a note-less square while hovered, `note-plus`), the streak pop-up rows, Cup schedule rows, Spots (the game's second time cell). Measured spots (`MarkPlaces`, `cardPlaces`, `markFits`: inside its box, over no text, image or icon — the watch eyes count, so they never collide); no free spot = `data-place="none"`. The Cup standings' squares have no room: their tooltip gets "Notes" + "PRE: …" lines (`noteTipLines`). One pop-up per page (`NotePopHost` in the shell; no host = no marks, so the gauntlet's Slate part shows none): hover = the game's line (score in `[data-score]` for a host that hides scores; calendarkit has no such switch) and each filled space whole; a click pins it (popupGate) and edits in place with `RichField` (same store, flush on blur / close); a pinned one has the three spaces as buttons. "+ note" / "Notes" ends every game Share menu (`NoteAddButton`). Options: "Note marks" (on; `ck:notemarks:v1` = "off" when off). Reads `localNotesStore()` only (one map per page). Never in copies (`data-capture-exclude`). Test ids `note-mark`, `note-pop`, `note-pop-slot`, `note-pop-open-<slot>`, `note-add`, `note-marks-switch`; e2e `ck106.spec.ts`, unit `tests/noteMarks.test.tsx`.
 - **v1.160.0** (2026-12-17, CK-107): **the Notes page** (`?view=league&layout=notes`, the Slate section's third part: Slate · Spots · Notes; `NotesView.tsx`, the pure list `notesList.ts`, `styles/notes-page.css`): every game with text in a note space (`localNotesStore().all()`), newest first, a heading per month; the game's line (date, logos and tricodes as team links, the score in `[data-score]` once final), then each filled space whole. Filters on one line, kept in ScheduleDestination (not in the address): All teams + the team box (home or away), a month with notes, the space (All / PRE / LIVE / POST: only that space shown), a search (any case; matches marked across styled pieces, `markHits`). A text click edits in place with `RichField` (flush on blur); the game being edited stays listed whatever the filters. The date and the score open the night (`openNight`: league Slate on its day, `slateFocus` lights the card and scrolls it in; TV filter off when it would hide the game); ctrl / middle click: `nightUrl` (games= outline). Notes on games not in the loaded schedule are left out. No date block, no header team box, no marquee; the page scrolls (not `fill`). Share: Copy link only (no `on=`, no filters, no note text), no picture lines. Also "All my notes" at the foot of every note pop-up (`NotePopHost allNotes`, desktop) and Go anywhere "Notes". Title "Notes — CalendarKit". Test ids `notes-page`, `notes-count`, `notes-filters`, `notes-month`, `notes-search`, `notes-group`, `notes-game`, `notes-line`, `notes-night`, `notes-slot`, `notes-text`, `notes-hit`, `notes-empty`, `notes-to-slate`, `note-pop-all`; e2e `ck107.spec.ts` (+ a Notes view in `click-audit.spec.ts`), unit `tests/notesList.test.ts`.
@@ -166,35 +166,68 @@ measurement; open it only when a question needs the backstory.
 - **v1.167.0** (2026-12-19, CK-116): the Slate kit exports `MatchupLinkContext`, `matchupTarget`, `MATCHUP_TIP` and `matchupUrl(gameId, base)` (the address urlOf writes for a matchup), for gauntlet GT-69; guide in docs/slate-in-gauntlet.md, unit `tests/ck116.test.tsx`.
 - **v1.168.0** (2026-12-19, CK-117, a try the owner judges live): a league week calendar line has the teams, the B2B badge and a "3in4" chip only (`hasLineMark` / `plainTif` in fatigue.ts; `Fatigue size="compact"`, used nowhere else); no rest chips, night icons, longer stretches ("4in6") or purple underline: they are in the tricode's tooltip. Own legend (`WeekLegend`). One-line scale at 1920: 0.82 → 0.96 (width-bound); `ONE_LINE_MIN_WIDTH_FONT` keeps narrower windows on the two-row line. e2e `ck117.spec.ts`.
 - **v1.169.0** (2026-12-19, CK-118): "Christmas Eve" (Dec 24, holidays.ts `XMAS_EVE`; not in `HOLIDAYS`, its sentence depends on whether the day has games); `nextBigDay` skips it, so the header counts to Christmas. The List's and the Slate's "No games on …" line now carries the day's big-day label (Thanksgiving and the All-Star break too). e2e `ck118.spec.ts`.
+- **v1.189.0–1.190.0** (2026-12-23, CK-139, CK-140): **the Slate page's own cards**: `SlateDay cards` (class `ck-slate-cards`, `src/slate/styles/slate-cards.css`, sizes `SLATE_CARDS_*` in `layout.ts`): separate rounded cards, the strip as a time rail, a CSS-only change over the same elements. A host's widget, `SlateGame` and every copied image keep the tight grid (`slate-same.spec.ts` pins `slate.html` and the copies; a copy's sizes no longer come from the page's cards). The side panel (CK-101) and its map are gone; the night's spots are one line above the cards (`SpotsLine` in `SlateView.tsx`), each opening the Spots page filtered by it.
+- **v1.191.0** (2026-12-23, CK-141): **Spots as cards** (`SpotsView.tsx`, `styles/spots.css`): still one table, a `<tbody>` per card (borders and corners on the outer cells), as wide as the page. By time and unfiltered = a card per game (rail = a `rowspan` cell with the Slate's `RailChips`, "@" / "N" before the home team, no Opp.); any other column, or a count's filter = a card per team with Opp. (`sortSpots(…, byGame)`). The note mark is at the right end of the card's first line.
+- **v1.192.0** (2026-12-23, CK-142): **the Notes page in two columns** (`NotesView.tsx`, `styles/notes-page.css`): the filters in a sticky 282 px left column (the page still does the scrolling), the notes in the rest as cards with the date in a rail (no year: the month headings have it); no notes: one line on what they are and how to write one.
+- **v1.195.0** (2026-12-23, CK-146, CK-147): **the League map as tall as the list** (`mapSize` in LeagueMap.tsx, `frameOf` in TravelMap.tsx): the frame is taller than the map (the basemap's neighbours are drawn past its box, `AROUND` in scripts/make-basemap.ts); a focused game's panel takes the frame's lower end, the key never moves and the whole country never goes under the panel. The key (`LegendKeys.tsx`): dots and the list's underline always, line keys only with a game focused; the same entries in the header's Key. Labels (`placeLabels` in view.ts): lines and dots are weighted boxes (`lineBlocks`), a day label in a crowded corner stands off with a thin line to its dot. `clockText` (tz.ts): "clock +1h" or nothing, on the maps and Spots. The map's chunk is asked for with the schedule (`src/map/parts.tsx`, `earlyPart`).
+- **v1.216.0** (2026-12-25, CK-172): **the travel in one plain line per team** (`src/map/travelLine.ts`: `travelLine`, `sizeWord`, `flightText`), first thing in the maps' panel (`.ck-tv-say`): "tomorrow" / "2 days ago" on the game's own day, "the next day" / "2 days before" on any other. The panel's height depends on the map's width (`panelH`; `widthFor` sizes the map with it; in a short window the League map stays 280 px wide and the panel's last lines are cut). Two teams' legs over the same stretch are paired (`pairLines`, `data-pair`): one arc in both colours, each half a line beside the middle, a distance label each.
+- **v1.216.1** (2026-12-25, CK-173): the Team List's month break (`.ck-month-divider`, `.ck-month-name`, team.css) has no height: a line in the 6 px gap between two rows, the month's name on it at the far right, so a B2B's bracket and a run's stripe go through a month's end.
+- **v1.216.2** (2026-12-25, CK-176): **a game without a score closes up** in one team's lists (Team List, two-schedules List): `closed` in GameCard (`scoreSlots`, no score, not live) drops the empty slots and gives the row `.ck-card-closed` (team.css), which moves both `.ck-fat` in by the room a score takes; the "@" and the columns after it stay. The League List keeps its slots.
+- **v1.217.0** (2026-12-25, CK-177): **"NBA Nightly ↗" beside the date on today's Slate** (`src/private/NightlyLink.tsx`, through the gate; the address is on the public blocklist). Only while the day on show is the NBA day (`nbaToday`). `.ck-date-after` has no width while the date box is centred, so the box never moves; `placeDate` counts the link when it checks the room.
+- **v1.218.0** (2026-12-25, CK-178): hovering a fatigue mark shows day squares (`src/data/dayRow.ts`: which days, days off left out beyond nine squares; `MarkTip` in `src/data/fatigue.ts`: words, days and games of a mark, spread with `markTipProps`), drawn by the shared tooltip (`src/slate/tooltip.tsx`). A host passes `stripGamesOf` to `useTooltip` to name the opponents.
+- **v1.218.1** (2026-12-25, CK-179): the opponent alone is "vs NOP" / "@ NYK" / "N NOP" everywhere: `oppLabel` (text) and `oppMark` (the mark on its own); both teams written: `matchupText` / `atMark`, never "vs" (`tests/ck135.test.tsx` holds both halves).
 - **Waiting on Alex**: whether the League List rows look right (then they can leave "in flux").
 
 ## What the app is
-- **Sections** (the header's top row, CK-48): **Slate** (the league's day as cards), **Schedule** (All teams or a team by the "All teams" button and the team box; views List · Calendar), **Cup** (Groups · Bracket ·
-  Schedule · Simulator · History), **Standings** (West | East side by side, five column sets: Main · Splits · Extended · Form & scoring · Schedule & B2B). Page history ← → with
+- **Sections** (the header's top row, CK-48): **Slate** (the league's day as cards), **Schedule** (All teams or a team by the "All teams" button and the team box; views List · Calendar, and Grid for All teams), **Cup** (Groups · Bracket ·
+  Schedule · Simulator · History; every one opens with the same plain title, `.ck-cup-title` "NBA Cup · …", CK-159; Schedule's rows read teams, score, tag, ↗ in both layouts, By date in lower rows under 940 px of height so the Final fits, CK-160; one team's Cup games are the Team List's rows in a list at the left, CK-161; Groups' squares have the opponent at the team names' size from 1600 px of width and a line under the groups explaining ★ and WC, `.ck-cup-groups` in cup.css, so History's season pages keep the small ones, CK-162; History (private; its styles are in `styles/cuphistory.css`, loaded by `CupHistory.tsx` alone, so the public build never has them) opens on the Summary: a card per Cup, a click opens its year, then West beside East with a chip per year, CK-163; a year's full-page bracket and this season's are drawn by the same parts, `CupKnockout.tsx` + `styles/bracket.css`, History's with record, rest and miles as each team's `foot`; the small brackets, the Simulator's `ck-kb-*` and the strip's `ck-hb-m*`, keep their own shape, CK-164), **Standings** (West | East side by side, column sets: Games (the one it opens on, CK-156: Main without Conf / Home / Road + each team's last 5 and next 3 as squares ("vs DEN" home, "@ DEN" away), `StandingsSquares.tsx`; under 1860 px the margin in place of the score and no cities) · Main · Splits · Extended · Form & scoring · Schedule & B2B · Ratings, private; all but Games and Main at their own width beside the team, CK-157). Page history ← → with
   real browser history entries.
 - **Header** (`Header.tsx`, `nav.ts`, `styles/nav.css`; two rows since CK-48): pinned at the top (`position: sticky`), 92 px on
   every page (36 + 38). Row 1: page history ← →, "calendarkit", the sections Slate · Schedule · Cup · Standings (the open one
   lit), "Go anywhere" (Ctrl+K: places, views, every team as
-  Calendar and List, Cup views and seasons, column sets), then the icon buttons (Options — Schedule only: TV games
-  only, Rest days in the Team List —, ⓘ) and Share (CK-103). Row 2: the open section's parts at the left, then
+  Calendar and List, Cup views and seasons, column sets), then Options, Key (CK-132) and Share (CK-103), all in words. Row 2: the open section's parts at the left, then
   the page's own controls (`.ck-hrow`, test id `head-controls`), one line that never wraps: **What** = "All teams" +
-  the team box (+ Injuries ↗ on a team's pages; the Slate: the box alone); the Cup's pages; Standings: the season strip,
-  scrolling inside the room left; **How** = the view switch (List · Calendar; the Cup's list switches and, on its Team
+  the team box (+ Injuries ↗ on a team's pages; the Slate: the box alone); the Cup's pages; Standings: the season menu
+  ("Season: 2026-27 ▾", private, `src/private/SeasonMenu.tsx`, CK-158); **How** = the view switch (List · Calendar, All teams also Grid; the Cup's list switches and, on its Team
   schedule, All teams + the team box — its "All teams" opens the Cup's League list; the standings' column sets); then weeks or span and the date block (a
   month's name has a fixed width, so its arrows never move). No `<select>` anywhere. The standings' column set is in
   the address (`set=`) and page history.
+- **Key** (`PageKey.tsx`, CK-132): what the open page's chips and marks mean, drawn like the marks themselves. A page
+  names its key with `usePageKey`; one with nothing to explain (Notes, past seasons, the Cup's History summary) has no
+  Key button. A new mark on a page gets a row in `rowsOf`.
+- **Bottom line** (`SiteFooter` + `PageFacts.tsx`, on every page): time zone, "Data updated" (orange past 36 h, with an
+  orange strip in the line), the public site's credits, the version at its right end. On the private site it is 16 px, in
+  the page's own bottom margin.
 - **Narrow windows** (content under `HEAD_ROW_MIN_WIDTH` 1200 px; tablets and phones, parked): the same controls in
   **page rows** under the header (`.ck-prows`, test id `page-rows`), which wrap and scroll away.
 - **Quick standings popup**: drag the header to move, the edges / corners to resize (min 360 × 200), kept in the
   window; place and size in localStorage `ck:stpop:v1`; "↺" resets. It never starts a selection marquee
   (`data-no-marquee`).
-- **League List**: one game day at a time, week strip, map of the night's games beside it (desktop; see Maps). Rows: time,
-  [away tags] [record] logo AWAY (score) @ (score) HOME logo [record] [home tags] — the tags (Fatigue components) in
-  fixed-width columns on the outside, so names, "@" and records line up down the list; its legend is in the ⓘ popover.
-  **League Calendar**: week view, 1 or 2 weeks. **Slate**: a day of games as cards with a note box per game.
-  **Team List**: one calendar month, records / streaks / scores, rest rows, the travel map (1920); no day strip
-  (date picker, ‹ › game, Today, load more). **Team Calendar**: month grid or 1–2 week spans; no lines between cells.
-- Game info everywhere: local tip-off ((+1) past local midnight, TBD), national TV (NBA TV excluded), Cup / play-in /
+- **League List**: one game day at a time, week strip, map of the night's games beside it (desktop; see Maps). Rows (CK-143): the Slate's
+  time rail (`rail` on GameCard: time over ↗, series chip, TV, Cup), then, centred, [away tags] [streak] [place] [record]
+  logo AWAY (score) @ (score) (OT) HOME logo and the same mirrored; the right end is three fixed spots (hover Share, eyes,
+  note mark; `styles/layout.css`). The tags (Fatigue components) are in
+  fixed-width columns on the outside, so names, "@" and records line up down the list; its legend is the Key.
+  **League Calendar**: one week (CK-153): a game is one line, AWAY @ HOME together, then the score or TV (`WEEK_LINE` in dayflow.ts,
+  one scale from the cell's width and the season's busiest day); tiredness on the tricode (`FatigueMark essentials`), no chips.
+  **League Grid** (CK-154, `layout=grid`, `LeagueGridView.tsx`, `styles/league-grid.css`): teams by days on the Calendar's seven days, All teams
+  only, from `WEEK_MIN_WIDTH`; the 30 rows share the window's height, a whole cell is the game's link; no marquee (a game is there twice). **Slate**: a day of games as cards with a note box per game.
+  **Team List**: one calendar month, records / streaks / scores, a line per stretch of days off, the travel map (1920); no day strip
+  (date picker, ‹ › game, Today, load more). Rows (CK-148, `.ck-card-trow` in `styles/team.css`): the rail with date over time, then one
+  grid of fixed columns, filled or not: game number, run chip ("Home 4/7"), tags, matchup, tags, series + ↗, Cup / TV, record, streak.
+  The list ends with its rows, so a row near a month's end can't reach the top; the title still goes by the row asked for. **Team Calendar**: month grid or 1–2 week spans; no lines between cells; every
+  game cell ends its first line with the "↗" (CK-149), and its matchup is the game link too. In every span a day's number (a strip: its
+  first and last date) is the link to All teams › List on that day (CK-166, `dayLink.tsx`; one click handler in CalendarView; none in images).
+  **1 week, 2 weeks and a stretch cut with the marquee** (≤ 14 days) are one view (CK-150, `TeamStretchView.tsx`, `styles/stretch.css`,
+  `stretchItems` in `src/data/zoom.ts`): a card per game as tall as its content, a narrow strip per run of days off, a row per week.
+  Title: the range and its counts (CK-151, `stretchSummary` / `summaryText`: the whole schedule whatever the TV filter shows; miles = the cards'
+  `milesSincePrev` added up; a back-to-back counts with either night in). Under the cards the route (`src/map/StretchMap.tsx`, lazy, in the height
+  the cards leave, never in a copy). A cut stretch is its own entry in the span switch (`span-zoom`), ✕ = `zoomBack`.
+  Other ways in (CK-152), from the month: a run tag's click opens the whole run (up to `STRETCH_MAX_DAYS`, 21; the season's longest is 16) and
+  "Pick days" takes a first and a last day (`pickDays.tsx`; `ZOOM_MAX_DAYS`, 14, as the marquee). The line under the month says which click is next.
+  One text size per window (a hidden probe row of the fullest cards; `fitStretch`), rows at most 55 % of the height; at 1280 px the
+  rail sits on top of the card. A strip is one `.ck-day-cell` with all its days in `data-dates` (the marquee takes them all).
+- Game info everywhere: local tip-off (its full local date on hover; TBD), national TV (NBA TV excluded), Cup / play-in /
   playoff tags, final scores, back-to-backs and 3-in-4 (Fatigue component), rest badge (2 days quiet, ≥ 3 days strong),
   season-series chip and popup, streaks (`StreakChip`: one element, colours and popup everywhere), moneyline odds on the Slate.
 - **Click rule**: game things (matchup, score, Cup square, series square, ↗) open the game's hoopsjunkie page in a new
@@ -202,10 +235,17 @@ measurement; open it only when a question needs the backstory.
   keeps the current layout). Nothing with a pointer cursor is dead
   (`e2e/click-audit.spec.ts`).
 - **Road trips / homestands** (Team List and Team Calendar): `RUN_MIN_GAMES` (3) or more away / home games in a row
-  over the whole season; a neutral site or a break of `RUN_BREAK_DAYS` (6) ends one. Team List: a band down the rows
+  over the whole season; a neutral site or a break of `RUN_BREAK_DAYS` (6) ends one. Team List: a band on the games' rows and a stripe down all of them (CK-171, private only: rest lines have no band, `ck-rest-tint` keeps it on the public site)
   (rose: road, periwinkle: home); both views: an always-on label on **every game** of the run with its place ("Road trip · 3/5"); its
-  tooltip: game k of N, dates, cities. In the
+  tooltip: game k of N, dates, cities (in a Team List row the short chip "Road 3/5"). In the
   copies; not in selection images.
+  **The trip's map** (CK-168, private only): under the day squares of a road trip's pop-up, wherever the tag is (Spots' Run column too).
+  `useTooltip`'s second argument draws it (`TipUnder`; `src/map/tripMap.tsx` reads `data-run` and `data-tip-games`), `src/map/RunMap.tsx`, a file
+  of its own loaded with the first such pop-up, reuses the stretch map's route and label placer (`RouteLook`). The pop-up opens first with
+  the map's 190 px kept free; where neither side of the tag has room the map gets lower, under 90 px it is left out.
+- **A team's games around one** (CK-170, private only): a Slate card's team name or logo (`data-team-around="<team>|<game>"`) opens up to seven games in a row
+  on hover (`src/slate/teamAround.tsx`, `gamesAround` in `src/data/teamAround.ts`, on `useHoverPopup`: over the away row, under the home row). Its chips
+  carry no `data-tip` (`Fatigue tips={false}`): a tooltip of their own would close the pop-up. The kit exports `useTeamAroundPopup` for the gauntlet (GT-110).
 - **Calendar side arrows**: League and Team Calendar, large borderless chevrons sized to the page margin beside the grid, the bar's ‹ › step; never in a
   copy. **Tab title**: "BOS schedule · Nov 2026 — calendarkit", set on every navigation and back / forward.
 - **Maps** (desktop, beside the League List / Team List; never in a copy): one dot per game; nothing focused: "AWAY @
@@ -229,13 +269,13 @@ measurement; open it only when a question needs the backstory.
 - `src/components/` — one file per view/component. `CalendarView.tsx` is the shell: the shared `CalendarState`, the
   pinned header with the controls' slots, "Go anywhere"'s entries, page history, team links, sizing,
   overlays; it re-exports the widgets (hosts and tests import from it). One component per destination, each owning its
-  state and filling the slots (What, How, date controls, Options, ⓘ lines) through portals:
+  state and filling the slots (What, How, date controls, Options, the page's Key) through portals:
   `ScheduleDestination.tsx` (League + Team),
   `CupDestination.tsx`, `StandingsDestination.tsx`. All three stay mounted (their state lasts as long as the page);
   only the active one renders. `destination.tsx` = the shell ↔ destination contract and the shared selection copy;
   `calendarState.ts` = state / page types and pure helpers; `Header.tsx` = the header's parts (the sections, Go anywhere, page-row captions);
-  `nav.ts` = the sections and Go anywhere's matching; `TeamPicker.tsx` = the team box, the "All teams" button, the Injuries link; `TopBar.tsx` = ← →, ⓘ, the
-  stale banner; `Popover.tsx` = the header's icon-button popovers.
+  `nav.ts` = the sections and Go anywhere's matching; `TeamPicker.tsx` = the team box, the "All teams" button, the Injuries link; `TopBar.tsx` = ← →;
+  `Popover.tsx` = the header's icon-button popovers.
   Styles: `calendar.css` is an ordered list of `@import`s of `styles/*.css`.
 - `src/data/` — pure derivations (`model.ts`, `cup*.ts` (`cupBracket.ts`: the simulator's playable bracket), `fatigue.ts`, `rest.ts`, `streak.ts`, `standings.ts`,
   `odds.ts`, `regulation.ts`), loading (`load.ts`).
@@ -256,11 +296,15 @@ measurement; open it only when a question needs the backstory.
   CK-121: logos go through the gate (`LogoImg`, `triBadge`: tricode badges in `src/public/`); `api/odds.ts` answers 404 without the key.
   CK-122: a game's link and its hover words go through the gate (`appGameLink`, `GAME_LINK_TIP`…: hoopsjunkie / a Google search).
   CK-123: the bottom line (`SiteFooter`, `PAGE_FOOT`) and its settings are in `src/public/`. CK-131: the B2B badge differs per site (`B2BBadge`).
+  CK-169: the team calendar's cell stacks the teams (`StackedTeams`, `src/public/StackedTeams.tsx`, none in the private gate): "@" slot, badge,
+  score, then the streak and chips; what does not fit goes behind a "+1" (`chipsThatFit`). The text's size is still measured on the four-line card (`month.probe`).
   CK-124: every public build scans its files (`scripts/scan-public.ts`, `scripts/public-blocklist.ts`) and fails on a hit.
+- **Full check** (before a push, once per batch): `npm run full-check` (`scripts/check-all.ts`, parts and limits in
+  `scripts/check-parts.ts`; CK-175).
 - **Unit**: `npm test` (Vitest, jsdom; `*.tz.test.*` run under America/New_York and America/Sao_Paulo).
 - **Lint**: `npm run lint` (ESLint flat config, typescript-eslint + react-hooks).
-- **E2E**: `npm run e2e:all` — builds once, serves on a free port, runs the desktop groups (desktop-xl and desktop,
-  each halved by test), merges the reports. `npx playwright test --project=desktop-xl` for one project. Specs import
+- **E2E**: `npm run e2e:all` — builds once, serves on a free port, runs the groups (desktop-xl halved by test;
+  desktop, 1280 px, only the tests tagged `@size` in their title: CK-174, guard `tests/size-tags.test.ts`), merges the reports. `npx playwright test --project=desktop-xl` for one project. Specs import
   `test` from `./fixtures` (it hands a URL's `date=` to the app's test hook), except `open-today.spec.ts`.
   Parked narrow projects: `E2E_NARROW=1 npx playwright test --project=tablet --project=phone`.
 - **Test tiers.** Every view is either *settled* or *in flux*:
@@ -278,8 +322,8 @@ measurement; open it only when a question needs the backstory.
 - **Perf guard**: `npm run perf` (alone on the machine; compares main-thread time against a reference build run in the
   same session, `scripts/perf-ref.ts`; frame baselines per OS in `e2e/perf-baseline.json`).
 - **Live**: `npm run e2e:live -- https://gauntlet-home.vercel.app` (move, smoke, version against the deployed site).
-- **CI** (`.github/workflows/ci.yml`, on `main` and `claude/**`): `unit` (version check, lint, tests, build), `e2e` ×4
-  (desktop-xl ½ ½, desktop ½ ½), `perf`, and on `main` pushes `live` (waits for the deploy, then live e2e + data
+- **CI** (`.github/workflows/ci.yml`, on `main` and `claude/**`): `unit` (version check, lint, tests, build), `e2e` ×3
+  (desktop-xl ½ ½, desktop), `perf`, and on `main` pushes `live` (waits for the deploy, then live e2e + data
   freshness).
 - **Deploy**: push to `main` → Vercel project `calendarkit` (calendarkit-brown.vercel.app), served to users at
   **https://gauntlet-home.vercel.app/calendar/** through the gauntlet's rewrite (one origin with the whiteboard, so
@@ -301,7 +345,7 @@ measurement; open it only when a question needs the backstory.
   - Scores: the daily job's `public` job copies only the two daily data files to the branch.
   - After each deploy: `wait-live.ts` (the commit is live), then `check-public.ts` (one page load: starts, right version,
     noindex, blocklist). `data-freshness.yml` watches both sites.
-  - Back to an older version: publish an older commit (keeps today's scores). Faster: Instant Rollback in Vercel, to the
+  - Back to an older version: publish an older commit, v1.181.0 or newer (keeps today's scores). Faster: Instant Rollback in Vercel, to the
     previous deploy only (free plan); Vercel then stops putting new deploys live, daily scores included, until a
     deployment is promoted there.
   - `scripts/ignore-build.mjs` decides which project builds which push.
@@ -339,9 +383,9 @@ measurement; open it only when a question needs the backstory.
   is the Slate *page*'s "First tip-off in 2h 14m" (CK-14): `useMinuteTick` in clock.ts, ticking only while it shows,
   never in the Slate part or a copy.
 - Slate cards (v1.80–1.85): the season-series chip is drawn inverted for a back-to-back meeting (`leagueRematches`);
-  the score follows the name (one track); a header line "SLATE · 18-11 · NBA" (`slateHeaderLabel`, shared pattern
-  with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (links: FanDuel NBA props, ESPN injuries, the
-  official report), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
+  the score follows the name (one track); a header line "SLATE · Wed, Nov 18 · NBA" (`slateHeaderLabel`, shared pattern
+  with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (CK-165, private only: that
+  game on Hoop Rotations once it is over, and on NBA.com; no StatsHub, whose game pages need its own number), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
   like the odds; e2e and unit tests never call it). The gauntlet gets the button and the flag only once it passes
   `gameMenu` / `cold` and renders `useGameLinksPopup`; `SlateCopy` (what the whiteboard draws) takes `gameMenu` too
   (v1.102.0, CK-47), the copied image never passes it.
@@ -350,14 +394,19 @@ measurement; open it only when a question needs the backstory.
 - Standings cells W-L / W / L, Remaining and B2B legs list their games (`cellGames`), hover; a click pins
   (`useHoverPopup` `pin`).
 - League List score slots per day: a day with any final score keeps empty score slots on its unplayed rows too (every
-  row in the same columns); a day with none stays tight around the "@" ("CHA @ WAS"). Elsewhere (Team List) unplayed
-  rows still have no score slots.
+  row in the same columns); a day with none stays tight around the "@" ("CHA @ WAS"). One team's lists do not: a row without
+  a score closes up around its "@", which stays in the played rows' column (CK-176).
 - List rows (League / Team List, Cup schedule) open the game from the "↗" icon; calendar cells and week lines keep the
   matchup as the link.
 - Compact week-view chip shows the stretch only ("7in11"): two full chips don't fit a 1280 × 900 day cell.
 - Slate copies follow the largest-cards rule; with notes the info is zoomed (CSS `zoom`, ≤ ×1.35) inside the card width.
-- The rotationkit "Rotations ↗" action is hidden until `ROTATIONKIT_BASE_URL` in `src/config.ts` is set (the only
-  step; tests follow the config).
+- The rotationkit "Rotations ↗" action on list rows and cards is off: `ROTATIONS_ON_CARDS` in
+  `src/private/rotationkit.ts` (the only step; tests follow it). The address is set there too (CK-165).
+- **Right-click** (CK-167, private only): `src/private/RightClick.tsx` listens on the document; the menu itself (`RightClickMenu.tsx`) loads
+  on the first right-button press. `rightClickThing.ts` finds what is under the pointer from the page's own marks (`data-game-id`, `data-date`,
+  `data-team-link`, `.ck-run-label`, `data-note-mark`…), the innermost wins, else the page: something new on a page gets its menu by carrying one of
+  these; a square without a game id of its own carries `data-menu-game`. What the lines do comes from CalendarView (`rightClickHost.ts`). The
+  browser's menu stays for Shift, touch and a text field being typed in.
 
 **Engineering**
 - Widget API: components take `data` + `size` (+ optional `now` / `timeZone`), raise events, never touch the URL.
@@ -367,7 +416,7 @@ measurement; open it only when a question needs the backstory.
 - Vitest 5 (rotationkit uses 3: 3 has open audit advisories).
 
 ## Open questions
-- **ROTATIONKIT_BASE_URL**: placeholder until rotationkit has a production URL.
+- **"Rotations ↗" on list rows and cards**: the address is known now; the owner has not said whether to show it there.
 - **rotationkit module gap**: `deriveGame` has no playoff round / series number; asked for upstream.
 - **Repo growth** from daily snapshot commits; revisit if it becomes a problem (Vercel Blob or a data branch).
 - **Team Calendar month view at 1280 × 900** stays at scale 0.8.

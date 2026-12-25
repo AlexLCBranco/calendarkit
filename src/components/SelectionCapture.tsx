@@ -5,14 +5,14 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { cupTag, hasNationalTv, leagueSeasonLines, opponentSecondNight, type CalendarData } from '../data/model';
-import { opponentSituation, teamStreak } from '../data/opponent';
+import { cupTag, hasNationalTv, leagueSeasonLines, type CalendarData } from '../data/model';
+import { opponentB2BTip, opponentSituation, teamStreak } from '../data/opponent';
 import { useFatigueInfo } from './fatigueInfo';
 import { cupNightHeading, cupNights, cupTeamTag } from '../data/cupSchedule';
 import { teamThreeInFour } from '../data/scheduleTags';
 import { timeGroups } from './dayflow';
 import { GameCard } from './GameCard';
-import { ZoomBody } from './TeamZoomView';
+import { StretchCard } from './TeamStretchView';
 import { leagueRematches, leagueSeries } from '../data/series';
 import { listDays } from './LeagueListView';
 import { FATIGUE_SLOTS_MIN_WIDTH, leagueListStyle, ListDaySection } from './LeagueListView';
@@ -36,8 +36,8 @@ export interface SelectionCaptureProps {
   cellWidth?: number;
   /** Team Calendar: the on-screen content scale. */
   teamScale?: number;
-  /** Team Calendar: the month view (the opponent's line in its short form, as on screen). */
-  teamMonth?: boolean;
+  /** Team Calendar, 1 week, 2 weeks or a cut stretch: where the cards' rail is on screen ("side" or "top"). None: the month's cells. */
+  stretchRail?: string;
   /** League week view: the on-screen line variables (`style` of .ck-week-view), so lines are drawn at the same size. */
   weekStyle?: string;
   /** Cup schedule: only its rows' Cup tags and night headings, as on screen. */
@@ -45,7 +45,7 @@ export interface SelectionCaptureProps {
 }
 
 /** "Fri 23 Oct · 2 games" */
-const dayHead = (date: string, n: number) => `${fmtDate(date, { weekday: 'short' })} ${Number(date.slice(8))} ${fmtDate(date, { month: 'short' })} · ${plural(n)}`;
+const dayHead = (date: string, n: number) => `${fmtDate(date, { weekday: 'short', month: 'short', day: 'numeric' })} · ${plural(n)}`;
 
 /** The selected games grouped by day, days in order (the shown games are already in date and tip-off order). */
 function byDay(games: ScheduleGame[]): [string, ScheduleGame[]][] {
@@ -79,22 +79,22 @@ export function SelectionCapture(p: SelectionCaptureProps) {
 }
 
 /** Team Calendar: each day with selected games as its cell (same card), header instead of the day number. */
-function TeamDays({ data, teamId, now, timeZone, games, cellWidth, teamScale = 1, teamMonth = false }: SelectionCaptureProps & { games: ScheduleGame[] }) {
+function TeamDays({ data, teamId, now, timeZone, games, cellWidth, teamScale = 1, stretchRail }: SelectionCaptureProps & { games: ScheduleGame[] }) {
   const b2b = useTeamB2B(data, teamId);
   const tif = teamThreeInFour(data, teamId);
   const fatigue = useFatigueInfo();
   return (
-    // the week ranges have the zoomed days' cells (CK-93), at the grid's zoom scale
-    <div className="ck-team-grid ck-sel-days" style={(teamMonth ? { '--ck-team-scale': teamScale } : { '--ck-team-scale': 1, '--ck-zoom-scale': teamScale }) as unknown as CSSProperties}>
+    // the week ranges and a zoomed stretch have their own cards (CK-150), at their scale; no run chip: it belongs to the run, not the game
+    <div className="ck-team-grid ck-sel-days" data-rail={stretchRail} style={(!stretchRail ? { '--ck-team-scale': teamScale } : { '--ck-team-scale': 1, '--ck-zoom-scale': teamScale }) as unknown as CSSProperties}>
       {byDay(games).map(([date, gs]) => (
         <div key={date} className="ck-cell ck-day-cell ck-sel-day" data-date={date} style={{ width: cellWidth }}>
           <span className="ck-sel-dayhead">{dayHead(date, gs.length)}</span>
           {gs.map((g) =>
-            teamMonth ? (
-              <GameCard key={g.gameId} game={g} teamId={teamId} b2b={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} tvPill opponentB2B={opponentSecondNight(data, g, teamId)} lines={leagueSeasonLines(data).get(g.gameId)} opp={opponentSituation(data, g, teamId)} oppShort month={{ fatigue, streak: teamStreak(data, g, teamId) }} series={leagueSeries(data).get(g.gameId)} rematch={leagueRematches(data).get(g.gameId)} now={now} timeZone={timeZone} teamFirst awayHome logos scores size="compact" />
+            !stretchRail ? (
+              <GameCard key={g.gameId} game={g} teamId={teamId} b2b={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} tvPill opponentB2B={opponentB2BTip(data, g, teamId)} lines={leagueSeasonLines(data).get(g.gameId)} opp={opponentSituation(data, g, teamId)} oppShort month={{ fatigue, streak: teamStreak(data, g, teamId) }} series={leagueSeries(data).get(g.gameId)} rematch={leagueRematches(data).get(g.gameId)} now={now} timeZone={timeZone} bothTeams logos scores size="compact" />
             ) : (
               <div key={g.gameId} className="ck-zoom-in">
-                <ZoomBody data={data} teamId={teamId} date={date} game={g} hidden={false} nights={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} now={now} timeZone={timeZone} />
+                <StretchCard data={data} teamId={teamId} game={g} nights={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} now={now} timeZone={timeZone} />
               </div>
             ),
           )}
@@ -120,7 +120,7 @@ function WeekDays({ data, timeZone, games, cellWidth, weekStyle }: SelectionCapt
             <div className="ck-mcol">
               {timeGroups(gs, timeZone).map((grp) => (
                 <div key={grp.label} className="ck-tgroup">
-                  <div className="ck-tlabel">{grp.label}</div>
+                  <div className="ck-tlabel"><span title={grp.full}>{grp.label}</span></div>
                   <ul className="ck-tgames">
                     {grp.games.map((g) => (
                       <MonthGameLine key={g.gameId} data={data} game={g} />

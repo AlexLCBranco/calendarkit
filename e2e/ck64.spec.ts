@@ -32,6 +32,7 @@ const measure = (page: Page) =>
     const span = row.querySelector('[role="tablist"][aria-label="Span"]');
     const seen = [...row.querySelectorAll<HTMLElement>('button, a, h2, [data-testid="team-pos"]')].filter((e) => e.offsetParent !== null);
     const mids = seen.map((e) => box(e).top + box(e).height / 2);
+    const pick = row.querySelector('[data-testid="pick-days"]');
     const all = row.querySelector('[data-testid="all-teams"]');
     const picker = row.querySelector('[data-testid="team-picker"]');
     return {
@@ -41,6 +42,8 @@ const measure = (page: Page) =>
       tabsMid: tabs.left + tabs.width / 2,
       layoutRight: layout ? box(layout).right : null,
       spanRight: span ? box(span).right : null,
+      pickLeft: pick ? box(pick).left : null,
+      pickRight: pick ? box(pick).right : null,
       rowRight: box(row).right,
       lines: Math.max(...mids) - Math.min(...mids),
       bottom: Math.max(...seen.map((e) => box(e).bottom)),
@@ -63,8 +66,9 @@ test('1920 × 1080: the row in three zones on the team list and calendar, the le
     expect(m.month, `${name}: no month text at the row's end`).toBe(false);
     if (name === 'Slate') expect(m.layoutRight, 'the Slate: nothing at the right').toBeNull();
     else if (name === 'Team Calendar') {
-      // "List | Calendar", then the span against the edge
-      expect(Math.abs(m.spanRight! - m.rowRight), name).toBeLessThanOrEqual(1);
+      // "List | Calendar", the span, then "Pick days" (CK-152) against the edge
+      expect(Math.abs(m.pickRight! - m.rowRight), name).toBeLessThanOrEqual(1);
+      expect(m.spanRight!).toBeLessThan(m.pickLeft!);
       expect(m.layoutRight!).toBeLessThan(m.spanRight!);
     } else expect(Math.abs(m.layoutRight! - m.rowRight), `${name}: List | Calendar at the right edge`).toBeLessThanOrEqual(1);
     if (name.startsWith('Team')) expect(m.allColor, `${name}: All teams as bright as the team box`).toBe(m.pickerColor);
@@ -100,7 +104,7 @@ test('All teams and the team box are one control; Injuries and the team place on
   expect(look.color).toBe('rgb(78, 161, 255)');
 });
 
-test('1280 wide: the row still fits, its controls overlap nothing', async ({ page }, info) => {
+test('1280 wide: the row still fits, its controls overlap nothing @size', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'at 1280');
   for (const [name, search] of PAGES) {
     await open(page, search);

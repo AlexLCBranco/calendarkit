@@ -102,6 +102,10 @@
 .ck-mcell .ck-mc-top {
   min-height: 17px;
 }
+/* the "↗" after the series chip (CK-149): its own padding is most of its gap, so the line stays short */
+.ck-mcell .ck-mc-top > .ck-slate-link {
+  margin: 0 -2px 0 -3px;
+}
 /* the matchup: the cell's biggest text; every piece one equal gap from the next, so a name sits next to its score */
 .ck-team-grid .ck-mcell .ck-matchup,
 .ck-team-grid .ck-mcell .ck-teams,
@@ -162,15 +166,17 @@
 .ck-team-grid .ck-run-outside {
   opacity: 0.4;
 }
-/* CK-81: calendar cells read away @ home, so the open team can be on either side: its tricode is always the strongest
+/* CK-81 / CK-135: calendar cells and team list rows read away @ home, so the open team can be on either side: its tricode is always the strongest
    (heaviest, underlined, also when it lost) and the opponent's is plain unless it won; no size change */
-.ck-team-grid .ck-matchup .ck-team.ck-self {
+.ck-team-grid .ck-matchup .ck-team.ck-self,
+.ck-team-rows .ck-matchup .ck-team.ck-self {
   font-weight: 800;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
-.ck-team-grid .ck-matchup .ck-team.ck-opp:not(.ck-loss) {
+.ck-team-grid .ck-matchup .ck-team.ck-opp:not(.ck-loss),
+.ck-team-rows .ck-matchup .ck-team.ck-opp:not(.ck-loss) {
   font-weight: 500;
 }
 .ck-team-grid .ck-card-final .ck-matchup .ck-team.ck-opp:not(.ck-loss) {

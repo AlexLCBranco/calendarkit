@@ -27,6 +27,9 @@ type Target = { width: number; height: number; regions: Region[]; ratio: number;
 
 /** Every area to check inside `root` (runs in the page). Exported as a string so it works for the stage too. */
 const MEASURE = `(root) => {
+  // a league list row's rail centres its chips: without the "↗", which is left out of the picture, they stand elsewhere
+  const gone = [...root.querySelectorAll('.ck-rail [data-capture-exclude="true"]')];
+  gone.forEach((e) => (e.style.display = 'none'));
   const r0 = root.getBoundingClientRect();
   const out = [];
   // d: grow the area by d px each side (a 1 px box-shadow ring lies just outside its element)
@@ -51,6 +54,7 @@ const MEASURE = `(root) => {
   // the Team List's rows and month in the copy
   const rows = root.querySelectorAll('.ck-team-rows > [data-row-date]').length;
   const month = root.querySelector('[data-testid="team-month"]')?.textContent ?? null;
+  gone.forEach((e) => (e.style.display = ''));
   return { width: z === 1 ? root.offsetWidth : r0.width, height: z === 1 ? root.offsetHeight : r0.height, regions: out, rows, month };
 }`;
 
@@ -257,12 +261,12 @@ test('whole view: team calendar and the whole Team List month', async ({ page },
   expect(rr.height / withRest.target.ratio, 'taller with the rest rows').toBeGreaterThan(r.height / view.target.ratio);
 });
 
-test('whole view and a day: team calendar in 1 and 2 weeks', async ({ page }) => {
+test('whole view and a day: team calendar in 1 and 2 weeks @size', async ({ page }) => {
   for (const span of ['1w', '2w']) {
     await open(page, `?view=team&layout=calendar&team=LAL&span=${span}`);
     await expect(page.locator('.ck-team-month')).toHaveAttribute('data-span', span);
     const view = await copyView(page);
-    // every game card of the shown weeks is in the image: every logo of its zoomed-day cell (CK-93: the matchup's two
+    // every game card of the shown weeks is in the image: every logo of its card (CK-150: the matchup's two
     // and each team line's), + the team header's
     const cards = await page.locator('.ck-team-grid .ck-card').count();
     expect(cards).toBeGreaterThan(span === '1w' ? 1 : 4);
@@ -296,7 +300,7 @@ test('whole view: league list copies the day on show, at its on-screen size', as
   expect(rowH).toBeCloseTo(52, 0);
 });
 
-test('a single day: week view cell, team calendar cell, league list day', async ({ page }) => {
+test('a single day: week view cell, team calendar cell, league list day @size', async ({ page }) => {
   await open(page, `?view=league&layout=calendar&date=${AHEAD}`);
   // a day with a TV pill still on show (a final line drops its pill, so a fixed date stops having one once played)
   const cell = page.locator('.ck-month-cell:has(.ck-tv-pill)').first();
@@ -318,7 +322,7 @@ test('a single game: league list card, team list card with B2B and TV', async ({
 
   await open(page, '?view=team&layout=list&team=ORL');
   // both teams' B2B badges (the opponent's dot is gone beside its component)
-  const row = page.locator('.ck-team-rows > .ck-card:has(.ck-fat-team .ck-fx-b2b:not(:empty)):has(.ck-fat-opp .ck-fx-b2b:not(:empty))').first();
+  const row = page.locator('.ck-team-rows > .ck-card:has([data-testid="fatigue-team"] .ck-fx-b2b:not(:empty)):has([data-testid="fatigue-opp"] .ck-fx-b2b:not(:empty))').first();
   await check(page, 'game-team-list', await copyPart(page, row, 'copy-game'), ['logo', 'text', 'b2b']);
 });
 
@@ -493,7 +497,7 @@ async function copySelectionImage(page: Page, how: 'button' | 'keys' = 'button')
   return { png, target: { ...stage, ratio: Number(ratio) }, stage };
 }
 
-test('selection images: only the selected games, in on-screen order, as drawn in the view', async ({ page }) => {
+test('selection images: only the selected games, in on-screen order, as drawn in the view @size', async ({ page }) => {
   test.setTimeout(180_000);
   const cases: { name: string; search: string; sel: string; from: number; to: number; heads: boolean }[] = [
     { name: 'team-list', search: '?view=team&layout=list&team=ORL&rest=1', sel: '.ck-team-rows > .ck-card', from: 0, to: 4, heads: false },
@@ -501,6 +505,7 @@ test('selection images: only the selected games, in on-screen order, as drawn in
     { name: 'team-calendar-month', search: '?view=team&layout=calendar&team=LAL', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 2, to: 5, heads: true },
     { name: 'team-calendar-1w', search: '?view=team&layout=calendar&team=LAL&span=1w', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 0, to: 2, heads: true },
     { name: 'team-calendar-2w', search: '?view=team&layout=calendar&team=LAL&span=2w', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 1, to: 4, heads: true },
+    { name: 'team-calendar-zoom', search: '?view=team&layout=calendar&team=LAL&zoom=2026-11-10..2026-11-19', sel: '.ck-team-grid .ck-day-cell .ck-card', from: 1, to: 3, heads: true },
     { name: 'league-week-1w', search: '?view=league&layout=calendar&date=2026-11-15', sel: '.ck-week-grid .ck-month-game', from: 2, to: 7, heads: true },
   ];
   for (const [i, k] of cases.entries()) {
@@ -533,7 +538,7 @@ test('selection images: only the selected games, in on-screen order, as drawn in
   }
 });
 
-test('selection image of the Team List: the B2B bracket only when both nights are selected', async ({ page }) => {
+test('selection image of the Team List: the B2B bracket only when both nights are selected @size', async ({ page }) => {
   await open(page, '?view=team&layout=list&team=ORL');
   await page.waitForFunction(() => [...document.images].every((i) => i.complete));
   // on-screen rows (clear of the auto-scroll zones), with their bracket

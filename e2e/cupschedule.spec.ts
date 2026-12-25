@@ -142,8 +142,8 @@ const rowsOf = (scope: Locator) =>
       return { id: e.getAttribute('data-game-id')!, date: t('.ck-cg-date'), match: m ? m.textContent!.replace(/\s+/g, ' ').trim() : '', host: e.querySelector('[data-testid="venue-host"]')?.textContent ?? '', result: t('[data-testid="cup-result"]'), pill: t('.ck-cg-pill') };
     }),
   );
-/** The Team List's row date, "Fri 06/11". */
-const fmtShort = (date: string) => `${new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} ${date.slice(8)}/${date.slice(5, 7)}`;
+/** The Team List's row date, "Fri, Nov 6". */
+const fmtShort = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const GROUPS = ['West Group A', 'West Group B', 'West Group C', 'East Group A', 'East Group B', 'East Group C'];
 const PILL_ORDER = ['West A', 'West B', 'West C', 'East A', 'East B', 'East C'];
 
@@ -184,7 +184,7 @@ test.describe('Cup schedule', () => {
   });
 
   for (const data of ['real', 'full Cup'] as const)
-    test(`By group (${data} data): each panel = its group's 10 games in date order, dates / teams / results right; the knockout column`, async ({ page }) => {
+    test(`By group (${data} data): each panel = its group's 10 games in date order, dates / teams / results right; the knockout column @size`, async ({ page }) => {
       if (data === 'full Cup') await fullCup(page);
       await openSchedule(page);
       const s = await snapshot(page);
@@ -223,7 +223,7 @@ test.describe('Cup schedule', () => {
       expect(await rowIds(page.getByTestId('cup-league'))).not.toContain(EXTRA_ID);
     });
 
-  test('By date: the strip = the Cup and knockout nights, all as dates; every night = its Cup games grouped by group, pills beside the teams, no game twice', async ({ page }) => {
+  test('By date: the strip = the Cup and knockout nights, all as dates; every night = its Cup games grouped by group, pills beside the teams, no game twice @size', async ({ page }) => {
     await fullCup(page);
     await openSchedule(page, 'date');
     const s = await snapshot(page);
@@ -254,8 +254,8 @@ test.describe('Cup schedule', () => {
     expect(new Set(all).size).toBe(all.length);
     expect(all).toHaveLength(67);
     expect(all).not.toContain(EXTRA_ID);
-    // the pill sits right after the teams (no dead space between)
-    const gaps = await page.locator('.ck-cg:has(.ck-cg-pill)').evaluateAll((els) => els.map((e) => e.querySelector('.ck-cg-pill')!.getBoundingClientRect().left - e.querySelector('.ck-cg-match')!.getBoundingClientRect().right));
+    // the pill sits right after the score, itself right after the teams (CK-160; no dead space between)
+    const gaps = await page.locator('.ck-cg:has(.ck-cg-pill)').evaluateAll((els) => els.map((e) => e.querySelector('.ck-cg-pill')!.getBoundingClientRect().left - e.querySelector('.ck-cg-res')!.getBoundingClientRect().right));
     expect(Math.max(...gaps)).toBeLessThan(20);
     // the strip picks a night: outlined, aria-current; ← / → step it
     await page.locator('.ck-cup-strip .ck-strip-day[data-date="2026-12-04"]').click();
@@ -324,7 +324,7 @@ test.describe('Cup schedule', () => {
     }
   });
 
-  test('the tooltip: each team’s group game number and the season series, no chip on the row', async ({ page }) => {
+  test('the tooltip: each team’s group game number and the season series, no chip on the row @size', async ({ page }) => {
     await openSchedule(page);
     const s = await snapshot(page);
     const count: Record<string, number> = {};
@@ -361,10 +361,10 @@ test.describe('Cup schedule', () => {
     const remaining = page.getByTestId('cup-remaining');
     await expect(played.locator('.ck-card')).toHaveCount(5);
     await expect(remaining.locator('.ck-card')).toHaveCount(2);
-    for (const t of await played.locator('.ck-teams').allTextContents()) expect(t.replace(/\s+/g, ' ').trim()).toMatch(/^BOS \d+ (vs|@|N) \d+ [A-Z]{3}$/);
+    for (const t of await played.locator('.ck-teams').allTextContents()) expect(t.replace(/\s+/g, ' ').trim()).toMatch(/^(?=.*BOS)[A-Z]{3} \d+ [@N] \d+ [A-Z]{3}$/);
     expect(await played.locator('.ck-tag.ck-cup').allTextContents()).toEqual(['Group round 1 · East C', 'Group round 2 · East C', 'Group round 3 · East C', 'Group round 4 · East C', 'Quarterfinal']);
     expect(await remaining.locator('.ck-tag.ck-cup, .ck-tag.ck-cup-final').allTextContents()).toEqual(['Semifinal', 'Final']);
-    expect((await remaining.locator('.ck-teams').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim())).toEqual(['BOS vs OKC', 'BOS N SAS']); // the Championship: a neutral court (CK-69)
+    expect((await remaining.locator('.ck-teams').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim())).toEqual(['OKC @ BOS', 'SAS N BOS']); // the Championship: a neutral court (CK-69)
     const dates = await page.locator('[data-testid="cup-team"] .ck-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-row-date')));
     expect(dates).toEqual([...dates].sort());
     // a team out of the Cup with every group game final: nothing left
@@ -465,7 +465,7 @@ test.describe('Cup schedule fits the window', () => {
           if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') out.push(`cut off: ${e.className} "${e.textContent}"`);
         }
         const rows = [...view.querySelectorAll<HTMLElement>(row!)];
-        // a row's parts never stick out of it (the longest tricodes, 3-digit scores with "2OT", "00:00 (+1)", "Quarterfinal")
+        // a row's parts never stick out of it (the longest tricodes, 3-digit scores with "2OT", "00:00", "Quarterfinal")
         for (const r of rows) {
           const rb = r.getBoundingClientRect();
           const pb = (r.closest('.ck-cg-panel') ?? r).getBoundingClientRect();

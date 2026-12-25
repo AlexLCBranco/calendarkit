@@ -124,9 +124,7 @@ export default function CupSimulator({ data, gameLink, picks, onPicks, mode, onM
   return (
     <section ref={top} className="ck-sim" aria-label="NBA Cup simulator" data-testid="cup-sim" data-mode={mode} data-focus={focusBracket ? 'bracket' : undefined}>
       <header className="ck-sim-head">
-        <span className="ck-sim-banner" data-testid="sim-banner">
-          SIMULATION
-        </span>
+        <h2 className="ck-cup-title">NBA Cup · Simulator</h2>
         <span className="ck-sim-note">What if: picks change nothing real. Real results stay; pick the games to come.</span>
         {scenarios && <ScenarioBar {...scenarios} codec={cupCodec} picks={onScreen} onLoad={(s) => (onPicks(new Map(s.games)), onBracket(new Map(s.bracket)))} />}
         <span className="ck-tabs ck-sim-mode" role="tablist" aria-label="Pick mode">

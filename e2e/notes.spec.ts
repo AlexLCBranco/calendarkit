@@ -30,36 +30,36 @@ const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getI
 /** Waits until the debounced save has written. */
 const saved = (page: Page, id: string, want: Record<string, string>) => expect.poll(async () => (await stored(page))[id]).toMatchObject(want);
 
-test('layout: from the left edge, two columns at 1920 and one at 1280; the info block at its round 14 width; the note box under the team rows across the whole card', async ({ page }, info) => {
+test('layout: from the left edge, two columns at 1920 and one at 1280; the note box under the team rows, from the time rail to the card\'s right side @size', async ({ page }, info) => {
   await openSlate(page);
   const r = await page.evaluate(() => {
     const grid = document.querySelector<HTMLElement>('.ck-slate-grid')!;
     const root = document.querySelector('.ck-root')!.getBoundingClientRect();
     const cs = [...document.querySelectorAll<HTMLElement>('.ck-slate-card')].map((c) => {
       const cr = c.getBoundingClientRect();
-      const pad = parseFloat(getComputedStyle(c).paddingLeft) + parseFloat(getComputedStyle(c).borderLeftWidth);
+      const rail = c.querySelector('.ck-slate-strip')!.getBoundingClientRect();
       const n = c.querySelector('.ck-gnote')!.getBoundingClientRect();
       const teams = c.querySelector('.ck-slate-teams')!.getBoundingClientRect();
-      return { x: Math.round(cr.left), w: cr.width, inner: cr.width - 2 * pad, noteW: n.width, noteLeft: n.left - cr.left - pad, noteTop: n.top, teamsBottom: teams.bottom, info: c.querySelector('.ck-slate-info')!.getBoundingClientRect().width };
+      return { x: Math.round(cr.left), w: cr.width, noteW: n.width, left: n.left - rail.right, right: cr.right - n.right, noteTop: n.top, teamsBottom: teams.bottom, rail: [rail.top - cr.top, cr.bottom - rail.bottom] };
     });
     return { cols: new Set(cs.map((c) => c.x)).size, left: grid.getBoundingClientRect().left - root.left, right: root.right - grid.getBoundingClientRect().right, cs, vw: innerWidth };
   });
-  console.log(`[notes] ${info.project.name} (${r.vw} px): ${r.cols} column(s), card ${r.cs[0]!.w} px, info ${r.cs[0]!.info} px, note box ${r.cs[0]!.noteW} px`);
+  console.log(`[notes] ${info.project.name} (${r.vw} px): ${r.cols} column(s), card ${r.cs[0]!.w} px, note box ${r.cs[0]!.noteW} px`);
   expect(r.cols).toBe(info.project.name === 'desktop-xl' ? 2 : 1);
   expect(Math.abs(r.left)).toBeLessThan(1);
   expect(r.right).toBeLessThan(1);
   for (const c of r.cs) {
-    expect(c.info).toBe(491); // SLATE_INFO_WIDTH (strip 68 + 6 + the row's fixed tracks)
-    // across the card: the card's full content width (not just under the info column), from its left edge
-    expect(Math.abs(c.noteW - c.inner)).toBeLessThan(1);
-    expect(c.noteW).toBeGreaterThan(c.info + 100);
-    expect(Math.abs(c.noteLeft)).toBeLessThan(1);
+    // CK-139: beside the rail (as tall as the card inside its border), 8 px from it and from the card's right edge
+    expect(c.rail.map(Math.round)).toEqual([1, 1]);
+    expect(Math.round(c.left)).toBe(8);
+    expect(Math.round(c.right)).toBe(9); // and the 1 px border
+    expect(c.noteW).toBeGreaterThan(700);
     // under the team rows
     expect(c.noteTop).toBeGreaterThanOrEqual(c.teamsBottom);
   }
 });
 
-test('the space label and ⇄: in the card\'s top-right corner beside the odds, outside the note box, small and visible', async ({ page }) => {
+test('the space label and ⇄: in the card\'s top-right corner beside the odds, outside the note box, small and visible @size', async ({ page }) => {
   await openSlate(page);
   const r = await cards(page).evaluateAll((cs) =>
     cs.map((c) => {
@@ -215,7 +215,7 @@ test('two tabs: typing and switching in one shows up in the other; the typing ta
   await other.close();
 });
 
-test('the wheel over a note: scrolls the page until the note is clicked into; then the note; after leaving it, the page again', async ({ page }) => {
+test('the wheel over a note: scrolls the page until the note is clicked into; then the note; after leaving it, the page again @size', async ({ page }) => {
   // a 15-game night, so the Slate scrolls (900 px tall: the tight grid, CK-7, made the night ~100 px shorter)
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 900 });
   await openSlate(page);
@@ -263,7 +263,7 @@ test('the wheel over a note: scrolls the page until the note is clicked into; th
   expect(await noteTop()).toBe(n0);
 });
 
-test('notes hidden: compact cards — exactly the info block, no room left where the notes were', async ({ page }) => {
+test('notes hidden: compact cards — the team rows, no room left where the notes were @size', async ({ page }) => {
   await openSlate(page);
   await card(page, 0).getByTestId('note-text').fill('Some note');
   await setNotes(page, false);
@@ -271,24 +271,17 @@ test('notes hidden: compact cards — exactly the info block, no room left where
   await expect(page.getByTestId('note-head')).toHaveCount(0);
   const r = await cards(page).evaluateAll((cs) =>
     cs.map((c) => {
-      const s = getComputedStyle(c);
-      const frame = parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
-      const side = parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
-      const info = c.querySelector('.ck-slate-info')!.getBoundingClientRect();
-      const cr = c.getBoundingClientRect();
-      // CK-91: the marks column after the info (its own width and the card's gap), nothing else
-      const col = c.querySelector('.ck-slate-markcol')?.getBoundingClientRect();
-      return { col: !!col, h: cr.height - frame - info.height, w: cr.width - side - info.width - (col ? col.width + parseFloat(s.columnGap) : 0) };
+      const teams = c.querySelector('.ck-slate-teams')!.getBoundingClientRect();
+      return { col: !!c.querySelector('.ck-slate-markcol'), h: c.getBoundingClientRect().height - 2 - teams.height };
     }),
   );
   for (const c of r) {
     expect(c.col).toBe(true);
     expect(Math.abs(c.h)).toBeLessThan(1);
-    expect(Math.abs(c.w)).toBeLessThan(1);
   }
 });
 
-test('export → clear → import: the same notes and slots; merge rule; a malformed file is refused, storage untouched', async ({ page }, info) => {
+test('export → clear → import: the same notes and slots; merge rule; a malformed file is refused, storage untouched @size', async ({ page }, info) => {
   await openSlate(page);
   const ids = await cards(page).evaluateAll((cs) => cs.slice(0, 2).map((c) => c.getAttribute('data-game-id')!));
   await card(page, 0).getByTestId('note-text').fill('A pre');
@@ -297,7 +290,16 @@ test('export → clear → import: the same notes and slots; merge rule; a malfo
   await card(page, 1).getByTestId('note-text').fill('B pre');
   await saved(page, ids[1]!, { pre: 'B pre' });
   const all = await stored(page);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('notes-export').click()]);
+  // CK-134: both are in Options, neither on the notes line
+  await expect(page.getByTestId('notes-tools')).not.toContainText(/export|import/i);
+  const options = page.getByTestId('options-button-pop');
+  await page.getByTestId('options-button').click();
+  await expect(options.getByRole('button', { name: 'Import notes' })).toBeVisible();
+  // each label on one line, inside its button
+  expect(await options.locator('.ck-notes-backup button').evaluateAll((bs) => bs.map((b) => b.scrollHeight <= b.clientHeight && b.scrollWidth <= b.clientWidth))).toEqual([true, true]);
+  const [download] = await Promise.all([page.waitForEvent('download'), options.getByRole('button', { name: 'Export notes' }).click()]);
+  await expect(page.getByTestId('notes-message')).toHaveText('Exported notes for 2 games.');
+  await page.keyboard.press('Escape');
   const path = info.outputPath('notes.json');
   await download.saveAs(path);
   const file = JSON.parse(readFileSync(path, 'utf8'));
@@ -309,8 +311,13 @@ test('export → clear → import: the same notes and slots; merge rule; a malfo
   await expect(page.getByTestId('slate')).toBeVisible();
   await setNotes(page, true);
   await expect(card(page, 0).getByTestId('note-text')).toHaveText('');
-  await page.getByTestId('notes-file').setInputFiles(path);
+  // the Import button opens the file picker; Options opened again has no old message
+  await page.getByTestId('options-button').click();
+  await expect(page.getByTestId('notes-message')).toHaveText('');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), options.getByRole('button', { name: 'Import notes' }).click()]);
+  await chooser.setFiles(path);
   await expect(page.getByTestId('notes-message')).toHaveText('Imported notes for 2 games.');
+  await page.keyboard.press('Escape');
   expect(await stored(page)).toEqual(all);
   await expect(card(page, 0).getByTestId('note-slot')).toHaveText('LIVE');
   await expect(card(page, 0).getByTestId('note-text')).toHaveText('A live');

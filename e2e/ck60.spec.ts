@@ -1,12 +1,11 @@
-// CK-60: the League Calendar draws every game as one line as wide as the day column (logo, team, its chips, score,
-// "@", score, its chips, team, logo, TV / OT), sized so the widest line fills the column and the season's busiest day
-// fits with no scroll bar. Window: 1920 × 1080 with the bookmarks bar on, a 1920 × 913 viewport.
-// The aim was 14 px letters and scores; the widest line (both teams' B2B and "3in4" slots) allows
-// REACHED px at that window, written here so a change shows.
+// CK-60, as CK-153 redrew it: the League Calendar draws every game as one line (logo, the two teams around the "@", logo,
+// the score, TV / OT), sized so the widest line fills the column and the season's busiest day fits with no scroll bar.
+// Window: 1920 × 1080 with the bookmarks bar on, a 1920 × 913 viewport.
 
 import { expect, test, type Page } from './fixtures';
+import { asOf } from './snapshot';
 
-const REACHED = 10.56; // 9.02 before CK-117 took the rest chips and the night icons off the line
+const REACHED = 16; // 10.56 before CK-153 took the chips off the line
 const VIEW = { width: 1920, height: 913 };
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-xl', 'the 1920 window'));
@@ -14,7 +13,7 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-xl', 'the
 async function openWeek(page: Page, date: string) {
   await page.setViewportSize(VIEW);
   await page.goto(`/calendar/?view=league&layout=calendar&date=${date}`);
-  await expect(page.locator('.ck-week-view[data-line="one"] .ck-month-game').first()).toBeVisible();
+  await expect(page.locator('.ck-week-view .ck-month-game').first()).toBeVisible();
   await page.waitForFunction(() => [...document.images].every((i) => i.complete));
 }
 
@@ -26,7 +25,7 @@ const measure = (page: Page) =>
     const multi = lines.filter((l) => {
       const b = box(l);
       // every visible part of the line sits inside the line's own single row
-      return [...l.querySelectorAll('.ck-logo-backing, .ck-mtri-text, .ck-at, .ck-mscore, .ck-fx:not(.ck-fx-empty), .ck-tv-pill, .ck-ot')].some((e) => {
+      return [...l.querySelectorAll('.ck-logo-backing, .ck-mtri-text, .ck-at, .ck-mscore, .ck-tv-pill, .ck-ot')].some((e) => {
         const r = box(e);
         return r.height > 0 && (r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5);
       });
@@ -39,13 +38,6 @@ const measure = (page: Page) =>
         return r.width > 0 && (r.left < cb.left - 0.5 || r.right > cb.right + 0.5 || r.bottom > cb.bottom + 0.5);
       });
     });
-    // chips beside their team, on the same line: away chips right of the away tricode, home chips left of the home one
-    const besides = lines.filter((l) => l.querySelector('.ck-fx:not(.ck-fx-empty)')).map((l) => {
-      const [a, h] = [...l.querySelectorAll('.ck-mtri-text')].map(box);
-      const [fa, fh] = [...l.querySelectorAll('.ck-mfx > .ck-fx')].map(box);
-      const at = box(l.querySelector('.ck-at')!);
-      return a!.right <= fa!.left + 0.5 && fa!.right <= at.left + 0.5 && at.right <= fh!.left + 0.5 && fh!.right <= h!.left + 0.5;
-    });
     const cells = [...document.querySelectorAll<HTMLElement>('.ck-week-view [role=gridcell]')];
     const sizes = (sel: string) => [...new Set([...document.querySelectorAll(sel)].filter((e) => e.textContent).map((e) => parseFloat(getComputedStyle(e).fontSize)))];
     const legend = document.querySelector<HTMLElement>('.ck-week-view > .ck-fm-legend')!;
@@ -54,7 +46,6 @@ const measure = (page: Page) =>
       counts: cells.map((c) => Number(c.dataset.count)),
       multi: multi.length,
       outside: outside.length,
-      besides,
       tri: sizes('.ck-mtri-text'),
       score: sizes('.ck-mscore'),
       lineW: Math.max(...lines.map((l) => box(l).width)),
@@ -72,19 +63,16 @@ test('CK-60: one line per game, as wide as the column; letters and scores at the
   expect(r.n).toBeGreaterThan(30);
   expect(r.multi).toBe(0);
   expect(r.outside).toBe(0);
-  expect(r.besides.length).toBeGreaterThan(5);
-  expect(r.besides.every(Boolean)).toBe(true);
-  // letters and scores: one size each, at least the reached size (the aim of 14 px is out of reach with every chip on the line)
+  // letters and scores: one size each, at least the reached size
   expect(r.tri).toHaveLength(1);
   expect(r.tri[0]).toBeGreaterThanOrEqual(REACHED);
-  expect(r.score.every((s) => s >= REACHED)).toBe(true);
+  expect(r.score.every((s) => s >= 15)).toBe(true);
   // the widest line fills the column (within a step of the scale)
   expect(r.lineW).toBeLessThanOrEqual(r.cellInner);
   expect(r.lineW).toBeGreaterThan(r.cellInner - 4);
   expect(r.pageScroll).toBeLessThanOrEqual(0);
   expect(r.cellScroll).toBeLessThanOrEqual(0);
-  // the legend at the lines' size, on one line, nothing cut
-  expect(r.legend.font).toBeCloseTo(r.tri[0]!, 2);
+  // the key on one line, nothing cut
   expect(r.legend.clipped).toBeLessThanOrEqual(0);
   expect(r.legend.h).toBeLessThan(r.legend.font * 2);
 });
@@ -125,7 +113,8 @@ test('CK-60: the loser’s letters and score stay readable (contrast 4.5 : 1 or 
     const losers = [...document.querySelectorAll('.ck-month-final .ck-loss .ck-mtri-text, .ck-month-final .ck-mscore:not(.ck-score-win)')];
     return {
       n: losers.length,
-      worst: Math.min(...losers.map((e) => ratio(rgb(getComputedStyle(e).color), rgb(getComputedStyle(e.closest('.ck-cell')!).backgroundColor)))),
+      // a 2nd night's letters are on their yellow fill (CK-153)
+      worst: Math.min(...losers.map((e) => ratio(rgb(getComputedStyle(e).color), rgb(getComputedStyle(e.classList.contains('ck-fm-n2') ? e : e.closest('.ck-cell')!).backgroundColor)))),
     };
   });
   console.log(`[ck60] ${r.n} loser parts, lowest contrast ${r.worst.toFixed(2)}`);
@@ -134,6 +123,7 @@ test('CK-60: the loser’s letters and score stay readable (contrast 4.5 : 1 or 
 });
 
 test('CK-60: a day with no score keeps the teams close around the "@" (no empty score slots)', async ({ page }) => {
+  await asOf(page, '2026-12-11');
   await page.clock.setFixedTime(new Date('2026-12-11T15:00:00Z'));
   await openWeek(page, '2026-12-18');
   const r = await page.evaluate(() => {

@@ -20,7 +20,7 @@ const teamLinks = () => [...document.querySelectorAll<HTMLAnchorElement>('[data-
 describe('team links open the Calendar', () => {
   it('from the League List; the link’s address says Calendar too', () => {
     open();
-    const a = teamLinks()[0]!;
+    const a = teamLinks().find((x) => x.closest('.ck-team'))!; // a name (a record opens the List, a place Standings)
     fireEvent.pointerDown(a);
     expect(a.getAttribute('href')).toMatch(/layout=calendar/);
     fireEvent.click(a);

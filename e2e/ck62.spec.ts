@@ -1,4 +1,4 @@
-// CK-62: a press on the "@" (or "vs") of a game opens both teams' schedules: two lanes (the away team on top) over the
+// CK-62: a press on the "@" of a game opens both teams' schedules (on the List: CK-155); here its Calendar: two lanes (the away team on top) over the
 // same 14 days (the game's day, 7 before, 6 after), the game's column highlighted in both lanes, arrows ± 7 days, its own
 // address and tab title. The other clicks keep going where they went: teams → the team's schedule, scores → the game
 // page. Window: the owner's 1920 × 1080 with the bookmarks bar on, a 1920 × 913 viewport.
@@ -17,6 +17,9 @@ async function gameOf(at: Locator) {
     return { id };
   });
 }
+
+/** The page opens on its List (CK-155): over to the Calendar. */
+const toCalendar = (page: Page) => page.getByRole('tab', { name: 'Calendar' }).click();
 
 async function expectMatchup(page: Page, id: string, focusOnShow = true) {
   await expect(page).toHaveURL(new RegExp(`view=matchup.*game=${id}|game=${id}.*view=matchup`));
@@ -45,6 +48,7 @@ test('CK-62: the "@" in the league list opens both schedules: lanes, the 14 days
   await expect(at).toHaveAttribute('title', 'Both schedules');
   const { id } = await gameOf(at);
   await at.click();
+  await toCalendar(page);
   const lanes = await expectMatchup(page, id);
   const [away, home] = await teamsOf(page, id);
   expect(lanes).toEqual([away, home]);
@@ -77,10 +81,14 @@ test('CK-62: the "@" in the league list opens both schedules: lanes, the 14 days
   expect(await expectMatchup(fresh, id)).toEqual(lanes);
   await expect(fresh.getByTestId('lane-day').nth(7)).toHaveAttribute('data-date', '2026-11-20');
   await fresh.close();
-  // back: the league list (the arrows are steps of the same page, like the date arrows elsewhere)
+  // back: the List it opened on, then the league list (the arrows are steps of the same page, like the date arrows elsewhere)
+  await page.goBack();
+  await expect(page.getByTestId('matchup-lists')).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/view=league/);
   await expect(page.locator('.ck-league-list')).toBeVisible();
+  await page.goForward();
+  await expect(page.getByTestId('matchup-lists')).toBeVisible();
   await page.goForward();
   await expectMatchup(page, id, false);
   await expect(page.getByTestId('lane-day').first()).toHaveAttribute('data-date', '2026-11-06');
@@ -94,6 +102,7 @@ test('CK-62: the "@" in the league calendar, a team calendar, the Slate and the 
     await expect(at).toBeVisible();
     const { id } = await gameOf(at);
     await at.click();
+    await toCalendar(page);
     const lanes = await expectMatchup(page, id);
     expect(lanes).toEqual(await teamsOf(page, id));
   };
@@ -123,6 +132,7 @@ test('CK-62: team clicks and score clicks go where they went before; the lanes\'
   const at = page.locator('.ck-league-list [data-testid="matchup-at"]').first();
   const { id } = await gameOf(at);
   await at.click();
+  await toCalendar(page);
   const [away] = await expectMatchup(page, id);
   await page.locator(`[data-testid="lane"][data-team-id="${away}"] [data-testid="lane-name"]`).click();
   await expect(page).toHaveURL(/view=team/);
@@ -145,6 +155,7 @@ test('CK-62: no scroll bar, and the text is at least as large as the team\'s 2-w
   for (const date of ['2027-03-16', '2026-11-20', '2027-01-15']) {
     await page.goto(`/calendar/?view=league&layout=list&date=${date}`);
     await page.locator('[data-testid="matchup-at"]').first().click();
+    await toCalendar(page);
     await expect(page.locator('.ck-lanes[data-scale]')).toBeVisible();
     const lanes = await size('.ck-lane-card .ck-opp');
     expect(lanes, `lane text on ${date}`).toBeGreaterThanOrEqual(twoWeeks - 0.01);

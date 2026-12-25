@@ -4,9 +4,9 @@
 // every other view (leagueSeasonLines, leagueFatigue).
 
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { leagueFatigue, type TeamFatigue } from './fatigue';
-import { leagueSeasonLines, perspective, teamLabel, teamSeason, type B2BPair, type CalendarData, type SeasonLine, type TeamRecord } from './model';
-import { restLines, restTier, REST_MARK_DAYS } from './rest';
+import { leagueFatigue, type MarkTip, type TeamFatigue } from './fatigue';
+import { leagueSeasonLines, opponentSecondNight, perspective, teamLabel, teamSeason, type B2BPair, type CalendarData, type SeasonLine, type TeamRecord } from './model';
+import { restWords, restTier, REST_MARK_DAYS } from './rest';
 import type { ThreeInFour } from './scheduleTags';
 
 export interface OpponentSituation {
@@ -21,8 +21,10 @@ export interface OpponentSituation {
   tif?: ThreeInFour;
   /** Days since the opponent's previous game, when 2 or more (a back-to-back is 1: no rest mark). */
   rest?: { days: number; tier: 'long' | 'short'; tip: string };
-  /** The fatigue tooltip (legs, dates, travel, the stretch, the record). */
+  /** The fatigue tooltip (legs, travel, the stretch, the record) and the opponent's days (CK-178), for its line and each of its marks. */
   tip?: string;
+  days?: string;
+  games?: string;
 }
 
 const currentCache = new WeakMap<CalendarData, Map<number, SeasonLine | undefined>>();
@@ -63,7 +65,17 @@ export function opponentSituation(data: CalendarData, game: ScheduleGame, teamId
     now: !!line && line !== own,
     b2b: pair && night ? { pair, night } : undefined,
     tif: f?.tif,
-    rest: off && off.days >= REST_MARK_DAYS ? { days: off.days, tier: restTier(off.days), tip: restLines({ teamId: opp.teamId, after: off }, opp.teamId).join('\n') } : undefined,
+    rest: off && off.days >= REST_MARK_DAYS ? { days: off.days, tier: restTier(off.days), tip: restWords({ teamId: opp.teamId, after: off }).join('\n') } : undefined,
     tip: f?.tip,
+    days: f?.days,
+    games: f?.games,
   };
+}
+
+/** The opponent's yellow dot: "CHI on 2nd night of a back-to-back" over CHI's days (CK-178); undefined on any other night. */
+export function opponentB2BTip(data: CalendarData, game: ScheduleGame, teamId: number): MarkTip | undefined {
+  const tip = opponentSecondNight(data, game, teamId);
+  if (!tip) return undefined;
+  const f = leagueFatigue(data).get(game.gameId)?.get(perspective(game, teamId)!.opponent.teamId);
+  return { tip, days: f?.days, games: f?.games };
 }

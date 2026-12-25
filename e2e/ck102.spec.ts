@@ -7,7 +7,7 @@ import { expect, test } from './fixtures';
 const desktop = (p: string) => p === 'desktop' || p === 'desktop-xl';
 test.beforeEach(({}, info) => test.skip(!desktop(info.project.name), 'the League map: desktop widths'));
 
-test('WAS @ BOS: one "already here" label, 394 mi → 634 km, time zones named', async ({ page }, info) => {
+test('WAS @ BOS: one "already here" label, 394 mi → 634 km, time zones named @size', async ({ page }, info) => {
   await page.clock.setFixedTime(new Date('2026-12-16T15:00:00Z'));
   await page.goto('/calendar/?view=league&layout=list&date=2026-12-16');
   const map = page.getByTestId('league-map');
@@ -23,7 +23,7 @@ test('WAS @ BOS: one "already here" label, 394 mi → 634 km, time zones named',
   await expect(map.locator('.ck-map-label', { hasText: 'already here' })).toHaveCount(1);
   const here = map.locator('.ck-map-label', { hasText: 'already here' });
   // one line on a wide map, two on a narrow one: the words are the same
-  expect((await here.innerText()).replace(/\s+/g, ' ')).toContain('WAS and BOS already here since Mon 14/12');
+  expect((await here.innerText()).replace(/\s+/g, ' ')).toContain('WAS and BOS already here since Mon, Dec 14');
   await page.waitForTimeout(400); // the zoom's transition
   // inside the map, whole
   const [lb, mb] = [(await here.boundingBox())!, (await map.locator('.ck-map-box').boundingBox())!];
@@ -62,7 +62,7 @@ test('WAS @ BOS: one "already here" label, 394 mi → 634 km, time zones named',
 test('zoomed days: "miles since last game" follows Distances too', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-16T15:00:00Z'));
   await page.goto('/calendar/?view=team&layout=calendar&team=BOS&zoom=2026-12-13..2026-12-14');
-  const trip = page.locator('[data-testid="zoom-cell"][data-date="2026-12-14"]').getByTestId('zoom-miles');
+  const trip = page.locator('[data-testid="stretch-card"][data-date="2026-12-14"]').getByTestId('zoom-miles');
   const mi = Number(await trip.getAttribute('data-miles'));
   expect(mi).toBeGreaterThan(100); // Brooklyn → Boston
   await expect(trip).toContainText(`${mi} mi`);

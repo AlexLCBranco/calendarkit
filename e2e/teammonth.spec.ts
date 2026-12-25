@@ -5,7 +5,7 @@
 
 import { expect, test, type Page } from './fixtures';
 import { pickScope } from './nav';
-import { monthTitle as title, showMonth } from './teamMonths';
+import { atRow, monthTitle as title, showMonth } from './teamMonths';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
 
@@ -37,12 +37,8 @@ const snapshot = (page: Page) =>
 
 const monthsOf = (dates: string[]) => [...new Set(dates.map((d) => d.slice(0, 7)))].sort();
 const rowDates = (page: Page) => page.locator('[data-testid="team-list"] .ck-team-rows > [data-row-date]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.rowDate!));
-/** The row whose top is at the list's top (within 1 px). */
-const topRow = (page: Page) =>
-  page.getByTestId('team-list').evaluate((l) => {
-    const top = l.getBoundingClientRect().top;
-    return [...l.querySelectorAll<HTMLElement>('.ck-team-rows > [data-row-date]')].find((r) => Math.abs(r.getBoundingClientRect().top - top) < 1.5)?.dataset.rowDate ?? null;
-  });
+/** A row per game and one per stretch of days off, under its first day (CK-148). */
+const firstDays = (rest: string[]) => rest.filter((d) => !rest.includes(new Date(Date.parse(`${d}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)));
 const monthTitle = (page: Page, compact: boolean) => (compact ? page.getByTestId('team-month') : page.getByTestId('top-bar').getByTestId('team-month'));
 
 test('every team × every month: the rows are exactly that month’s games (+ rest days), the title says the month', async ({ page }, info) => {
@@ -58,7 +54,8 @@ test('every team × every month: the rows are exactly that month’s games (+ re
     for (const m of monthsOf(games.map((g) => g.date))) {
       await showMonth(page, m);
       // phones have no rest rows
-      const want = [...games.map((g) => g.date), ...(compact ? [] : rest)].filter((d) => d.startsWith(m)).sort();
+      const inMonth = (ds: string[]) => ds.filter((d) => d.startsWith(m));
+      const want = [...inMonth(games.map((g) => g.date)), ...(compact ? [] : firstDays(inMonth(rest)))].sort();
       expect(await rowDates(page), `${tri} ${m}`).toEqual(want);
       await expect(monthTitle(page, compact)).toHaveText(title(m));
       checked++;
@@ -68,13 +65,13 @@ test('every team × every month: the rows are exactly that month’s games (+ re
   expect(checked).toBeGreaterThan(30 * 6);
 });
 
-test('opens on the month of the next game, that game at the top; the top bar stays one row at 1920', async ({ page }, info) => {
+test('opens on the month of the next game, that game at the top; the top bar stays one row at 1920 @size', async ({ page }, info) => {
   const compact = info.project.name === 'phone';
   await open(page, 'LAL');
   const snap = await snapshot(page);
   const next = snap.LAL!.games.find((g) => g.date >= '2026-11-15')!; // NOW is 15:00 UTC: no LAL game is over yet that day
   await expect(monthTitle(page, compact)).toHaveText(title(next.date.slice(0, 7)));
-  await expect.poll(() => topRow(page)).toBe(next.date);
+  await expect.poll(() => atRow(page, next.date)).toBe(true);
   expect((await rowDates(page)).every((d) => d.startsWith(next.date.slice(0, 7)))).toBe(true);
   if (info.project.name === 'desktop-xl') expect((await page.getByTestId('top-bar').boundingBox())!.height).toBe(92); // the pinned header: one fixed height (NAV_PATTERN.md)
   // the title is plain text, inside the window, not cut off (on a phone; a desktop's header shows no month since CK-64,
@@ -105,17 +102,19 @@ test.describe('desktop and tablet: picker, Today (no day strip)', () => {
     for (let i = 0; i < 4; i++) await popup.getByRole('button', { name: 'Next month' }).click();
     await expect(popup.getByTestId('period-title')).toHaveText('March 2027');
     await popup.locator('[data-date="2027-03-10"]').click();
-    const row = [...snap.LAL!.games.map((g) => g.date), ...snap.LAL!.rest].sort().find((d) => d >= '2027-03-10')!;
+    const off = firstDays(snap.LAL!.rest.filter((d) => d.startsWith('2027-03')));
+    // the row that holds the day: a game's, or its stretch of days off
+    const row = [...snap.LAL!.games.map((g) => g.date), ...off].sort().findLast((d) => d <= '2027-03-10')!;
     await expect(page.getByTestId('team-month')).toHaveText('March 2027');
-    await expect.poll(() => topRow(page)).toBe(row);
+    await expect.poll(() => atRow(page, row)).toBe(true);
     // Today: November, the next game at the top
     await page.getByTestId('today').click();
     await expect(page.getByTestId('team-month')).toHaveText('November 2026');
-    await expect.poll(() => topRow(page)).toBe(snap.LAL!.games.find((g) => g.date >= '2026-11-15')!.date);
+    await expect.poll(() => atRow(page, snap.LAL!.games.find((g) => g.date >= '2026-11-15')!.date)).toBe(true);
     await expect(page.getByTestId('today')).toBeDisabled();
   });
 
-  test('scrolling stays inside the month: the bottom shows the month’s last row, never the next month’s', async ({ page }) => {
+  test('scrolling stays inside the month: the bottom shows the month’s last row, never the next month’s @size', async ({ page }) => {
     await open(page, 'BOS');
     const list = page.getByTestId('team-list');
     await list.hover();
@@ -133,7 +132,7 @@ test.describe('desktop and tablet: picker, Today (no day strip)', () => {
     expect(await page.getByTestId('team-list').evaluate((l) => l.scrollTop)).toBe(0);
   });
 
-  test('month change: click → next frame (printed), guarded', async ({ page }, info) => {
+  test('month change: click → next frame (printed), guarded @size', async ({ page }, info) => {
     await open(page, 'LAL');
     // across the Nov → Dec edge and back, with the bar's ‹ › (previous / next month, CK-96): November's last row at the top
     await page.getByTestId('team-list').evaluate((l) => (l.scrollTop = l.scrollHeight));

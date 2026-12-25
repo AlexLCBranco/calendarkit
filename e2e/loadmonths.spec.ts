@@ -20,7 +20,7 @@ const firstRow = (page: Page) =>
 const yOf = (page: Page, date: string) => page.locator(`.ck-daylist > [data-row-date="${date}"]`).evaluate((e) => e.getBoundingClientRect().top);
 const months = (page: Page) => page.locator('[data-testid="team-list"] [data-row-date]').evaluateAll((rs) => [...new Set(rs.map((r) => r.getAttribute('data-row-date')!.slice(0, 7)))]);
 
-test('load earlier / more: the row on screen stays where it was; one month per click; the map still follows', async ({ page }) => {
+test('load earlier / more: the row on screen stays where it was; one month per click; the map still follows @size', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto(`${APP}?view=team&layout=list&team=BOS`);
   await expect(page.getByTestId('team-list')).toBeVisible();
@@ -40,9 +40,8 @@ test('load earlier / more: the row on screen stays where it was; one month per c
   await page.getByTestId('team-list').evaluate((l) => (l.scrollTop = l.scrollHeight));
   await page.waitForTimeout(200);
   const low = await firstRow(page);
-  // scrolled to the bottom: the last row reaches the top, "Load more games" under it (the spacer counts the button)
-  const lastDate = await page.locator('[data-testid="team-list"] .ck-daylist > [data-row-date]').last().getAttribute('data-row-date');
-  expect(low.date).toBe(lastDate);
+  // scrolled to the bottom: the list ends with its content (CK-148), the last row and "Load more games" on screen
+  await expect(page.locator('[data-testid="team-list"] .ck-daylist > [data-row-date]').last()).toBeInViewport({ ratio: 1 });
   await expect(page.getByTestId('load-more')).toBeInViewport();
   await page.getByTestId('load-more').click();
   expect(await months(page)).toEqual(['2026-10', '2026-11', '2026-12']);

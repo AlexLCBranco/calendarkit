@@ -15,8 +15,10 @@ const clear = /rgba\(0, 0, 0, 0\)|transparent/;
 
 test.use({ viewport: { width: 1900, height: 870 } });
 
-/** Both badges are there and drawn right; none is cut off, wider than its box, or over the next mark. */
-async function check(page: Page, badge: string) {
+/** Both badges are there and drawn right; none is cut off, wider than its box, or over the next mark. Read again while
+ *  the list is still being redrawn: a badge replaced in the middle of the reading has no colour (red on GitHub, 2026-12-22). */
+const check = (page: Page, badge: string) => expect(() => read(page, badge)).toPass({ timeout: 10_000 });
+async function read(page: Page, badge: string) {
   const all = page.locator(badge);
   await expect(all.first()).toBeVisible();
   const seen = await all.evaluateAll((els) =>
@@ -50,7 +52,6 @@ for (const [name, [url, badge]] of Object.entries(PAGES))
     await page.waitForLoadState('networkidle');
     if (process.env.SHOTS) await page.screenshot({ path: `test-output/ck131-${name}.png` });
     await check(page, badge);
-    if (name === 'slate') expect(await page.locator('.ck-slate-side .ck-spot-chip').evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent))).toEqual([]);
     // a smaller laptop window
     await page.setViewportSize({ width: 1366, height: 768 });
     await check(page, badge);
@@ -59,7 +60,7 @@ for (const [name, [url, badge]] of Object.entries(PAGES))
 
 test('the Key explains the new badges', async ({ page }) => {
   await open(page, `?view=league&layout=list&date=${DAY}`);
-  await page.getByTestId('bar-info').click();
-  await expect(page.getByTestId('fatigue-legend').locator('.ck-fx-b2b')).toHaveText(['B2B 1/2', 'B2B 2/2']);
+  await page.getByTestId('key-button').click();
+  await expect(page.getByTestId('key-button-pop').locator('.ck-fx-b2b')).toHaveText(['B2B 1/2', 'B2B 2/2']);
   if (process.env.SHOTS) await page.screenshot({ path: 'test-output/ck131-key.png' });
 });

@@ -86,8 +86,75 @@
   border-radius: 10px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
-.ck-popup .ck-count-cell {
-  min-height: 40px;
+/* a day (CK-138): about square; the date is the big number, the games small under it, the orange dot in the corner */
+.ck-popup .ck-pick-cell {
+  position: relative;
+  min-height: 42px;
+  padding: 0;
+  gap: 1px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+/* the boxes before the 1st and after the last day kept the calendar pages' 92 px and made every row that tall */
+.ck-popup .ck-cell-empty {
+  min-height: 0;
+  padding: 0;
+}
+.ck-pick-num {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.ck-pick-cell .ck-count {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 12px;
+  color: var(--ck-muted);
+  white-space: nowrap;
+}
+.ck-pick-none:not(.ck-cell-selected) > :not(.ck-pick-dot) {
+  opacity: 0.45;
+}
+.ck-pick-cell:hover:not(:disabled) {
+  border-color: var(--ck-accent);
+}
+.ck-pick-cell.ck-cell-today .ck-pick-num {
+  color: var(--ck-accent);
+}
+.ck-pick-cell.ck-cell-selected {
+  background: var(--ck-accent);
+  border-color: var(--ck-accent);
+}
+.ck-pick-cell.ck-cell-selected > :is(.ck-pick-num, .ck-count) {
+  color: #0b1220;
+}
+.ck-pick-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ck-bigday, #e0a458);
+}
+.ck-pick-cell > .ck-pick-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+.ck-pick-cell.ck-cell-selected > .ck-pick-dot {
+  box-shadow: 0 0 0 1.5px #0b1220;
+}
+.ck-pick-key {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ck-muted);
+  white-space: nowrap;
+}
+.ck-pick-key > .ck-pick-dot {
+  margin-right: 4px;
+  vertical-align: 1px;
 }
 
 /* "Today": back to today's games, right after the next arrow; same height as the arrows */
@@ -128,15 +195,6 @@
 .ck-date-pick:hover,
 .ck-date-pick[aria-expanded='true'] {
   border-color: var(--ck-accent);
-}
-/* the Team List picker's day labels ("@ DET") are wider than a count */
-.ck-popup .ck-count {
-  white-space: nowrap;
-}
-.ck-count.ck-count-label {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--ck-muted);
 }
 
 /* The calendar views' side arrows (ScheduleDestination SideArrows): a large chevron on the page background, no box,
@@ -241,7 +299,7 @@
 .ck-toolbar .ck-date-box > .ck-nav-title {
   width: 6.6em;
 }
-/* a zoomed stretch's range ("Dec 21, 2026 – Jan 3, 2027"): the box grows to the whole text, never clips it */
+/* a range ("Dec 21, 2026 – Jan 3, 2027": a zoomed stretch, the two-schedules page): the box grows to the whole text, never clips it */
 .ck-toolbar .ck-date-box > .ck-nav-title.ck-nav-range {
   width: auto;
   overflow: visible;

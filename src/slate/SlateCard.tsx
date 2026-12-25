@@ -14,7 +14,7 @@ import { dateFormat, finalScore, hasNationalTv, leagueSeasonLines, markers, nati
 import { TEAM_BY_ID } from '../data/teams';
 import { PRIVATE_SITE } from '../gate';
 import { Fatigue } from './Fatigue';
-import { slateCardWidth, slateColumns, slateCopyZoom, slateImageSize, slateInfoColumns, slateInfoWidth, SLATE_CARD_PAD, SLATE_COPY_MARGIN, cupExtra, SLATE_CUP_TRACK, type CupTrackKind, SLATE_ROW_GAP, SLATE_ROW_TRACKS, SLATE_STRIP, SLATE_STRIP_GAP } from './layout';
+import { slateCardWidth, slateColumns, slateCopyZoom, slateImageSize, slateInfoColumns, slateInfoWidth, SLATE_CARD_PAD, SLATE_COPY_MARGIN, cupExtra, SLATE_CUP_TRACK, type CupTrackKind, SLATE_ROW_GAP, SLATE_ROW_TRACKS, SLATE_STRIP, SLATE_STRIP_GAP, slateCardsColumns, SLATE_CARDS_GAP, SLATE_CARDS_PAD, SLATE_CARDS_RAIL, SLATE_CARDS_ROW_GAP, SLATE_CARDS_TRACKS } from './layout';
 import { cupStandingsOf } from '../data/cup';
 import { useCupFates, useCupStakes } from './cupFates';
 import { cupStakesNow, type StakeChip } from '../data/cupStakes';
@@ -35,6 +35,7 @@ import { TeamLink, teamListTip } from './teamLink';
 import { CupLabel } from './cupLink';
 import { BigDayLabel, BigDayMark } from './bigDay';
 import { StreakChip } from './streakPopup';
+import { teamAroundProps } from './teamAround';
 import { slateHeaderLabel } from './header';
 import { isCold } from '../data/cold';
 import { ColdMark, GameMenuButton } from './gameLinks';
@@ -64,7 +65,7 @@ export interface SlateDayProps {
   gameLink?: GameLink;
   /** Moneyline odds (liveOddsStore()); none: no request, the odds column stays empty. */
   odds?: SlateOdds;
-  /** Each card's game button (player props, injuries); the host renders useGameLinksPopup. None: no button. */
+  /** Each card's game button (its links); the host renders useGameLinksPopup. None: no button. */
   gameMenu?: boolean;
   /** The cold-weather store (liveColdStore()); none: no request, no flags. */
   cold?: SlateCold;
@@ -73,6 +74,9 @@ export interface SlateDayProps {
   /** CK-91, only without `notes`: each card's marks column at its right end (the game button on top, the eyes under it),
    *  read from and saved to this store. Off by default: the site's own Slate page turns it on, never a host's widget. */
   marksColumn?: SlateNotes;
+  /** CK-139: each game a separate rounded card with a time rail, everything a step bigger (styles/slate-cards.css). Off by
+   *  default: the site's own Slate page turns it on; a host's widget and the copied images keep the tight grid. */
+  cards?: boolean;
 }
 
 /**
@@ -111,12 +115,12 @@ function useNight(data: CalendarData, date: string, tvOnly: boolean, odds?: Slat
   return { nightCold, day, games, fates, chips, cup: cupKind(games, fates, chips) };
 }
 
-export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn }: SlateDayProps) {
+export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn, cards = false }: SlateDayProps) {
   const night = useNight(data, date, tvOnly, odds, cold);
   const { nightCold, day, fates, chips, cup } = night;
   const games = only ? night.games.filter((g) => only(g.gameId)) : night.games;
   const markCol = notes ? undefined : marksColumn;
-  const cols = notes ? slateColumns(width, cup) : slateInfoColumns(width, cup, !!markCol);
+  const cols = cards ? slateCardsColumns(width, cup, !!notes) : notes ? slateColumns(width, cup) : slateInfoColumns(width, cup, !!markCol);
   useEffect(() => (notes ?? markCol)?.listen?.(), [notes, markCol]);
   return (
     <>
@@ -127,7 +131,7 @@ export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = f
           <BigDayLabel data={data} date={date} className=" ck-bigday-slate" plain />
         </p>
       )}
-      <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={slateVars(cols, cup, !!markCol)}>
+      <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}${cards ? ' ck-slate-cards' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={cards ? cardsVars(cols, cup) : slateVars(cols, cup, !!markCol)}>
         {night.games.length > 0 && <SlateHeader date={date} data={data} controls />}
         {games.map((g) => (
           <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(day, g)} live={gameLive(g, day)} cupNight={cup} fates={fates} chips={chips} gameMenu={gameMenu} cold={nightCold?.get(g.gameId)} markCol={markCol} />
@@ -171,6 +175,19 @@ const VARS = [layoutVars(0), layoutVars(1), layoutVars(2), layoutVars(3)] as con
 const varsOf = (cup: CupTrackKind) => VARS[cup === true ? 1 : cup === false ? 0 : cup];
 const slateVars = (cols: number, cup: CupTrackKind = false, markCol = false) => ({ ...varsOf(cup), ...(markCol ? { '--ck-slate-card-w': `${slateCardWidth(cup, true)}px` } : {}), '--ck-slate-cols': cols }) as CSSProperties;
 
+/** CK-139's sizes, the same variables. The name track gives way first in a narrow window (SLATE_CARDS_SQUEEZE). */
+const C = SLATE_CARDS_TRACKS;
+const cardsVars = (cols: number, cup: CupTrackKind) =>
+  ({
+    '--ck-slate-pad': `${SLATE_CARDS_PAD}px`,
+    '--ck-slate-strip': `${SLATE_CARDS_RAIL}px`,
+    '--ck-slate-strip-gap': `${SLATE_STRIP_GAP}px`,
+    '--ck-slate-row-gap': `${SLATE_CARDS_ROW_GAP}px`,
+    '--ck-slate-cards-gap': `${SLATE_CARDS_GAP}px`,
+    '--ck-slate-tracks': `${C.at}px ${C.logo}px minmax(0, ${C.name}px) ${C.rec}px ${C.streak}px ${cup ? `${SLATE_CUP_TRACK + cupExtra(cup)}px ` : ''}${C.fx}px ${C.odds}px`,
+    '--ck-slate-cols': cols,
+  }) as CSSProperties;
+
 /**
  * The copied image (and a selection's): the cards in `cols` columns, touching (one shared 1 px line between them, CK-7),
  * SLATE_COPY_MARGIN around them, on nothing — only the cards are opaque. `cardWidth`: the on-screen card width, so cards wrap their text as on screen.
@@ -195,7 +212,7 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
   );
 }
 
-/** The header line across the top of the grid ("SLATE · Wed 18-11 · NBA"), on screen, in copies and in host widgets; its
+/** The header line across the top of the grid ("SLATE · Wed, Nov 18 · NBA"), on screen, in copies and in host widgets; its
     controls (Underdog) only where it is shown live. */
 function SlateHeader({ date, data, controls }: { date: string; data: CalendarData; /** The header's controls (shown live); none in images */ controls?: boolean }) {
   return (
@@ -240,6 +257,40 @@ export function SlateGame({ data, game, timeZone, notes, width, gameLink, odds, 
   );
 }
 
+/** A game's chips under its time: the ↗ (none in a picture), the season series, TV, the Cup / play-off tags. The Spots
+    page's cards have the same ones (CK-141). */
+export function RailChips({ data, game, url, cold }: { data: CalendarData; game: ScheduleGame; url?: string; cold?: number }) {
+  const tv = nationalTv(game);
+  return (
+    <span className="ck-slate-chips">
+      {/* The game page is this icon, not the team names; a control, so never in a copy */}
+      {url && (
+        <GameLinkIcon url={url} />
+      )}
+      {/* the public site's game button is a share icon: the cold mark sits here, by the time (CK-122) */}
+      {!PRIVATE_SITE && <ColdMark cold={cold} />}
+      <SeriesChip s={leagueSeries(data).get(game.gameId)} gameId={game.gameId} rematch={leagueRematches(data).get(game.gameId)} />
+      {tv.length > 0 && (
+        <span className="ck-slate-tv-pill" data-tip={tv.join(' · ')} aria-label={`National TV: ${tv.join(', ')}`} title={tv.join(' · ')} data-testid="tv-badge">
+          TV
+        </span>
+      )}
+      {markers(game).map((m) =>
+        m.kind === 'cup' || m.kind === 'cup-final' ? (
+          <CupLabel key={m.kind + m.short} game={game} className={`ck-tag ck-${m.kind}`} long={m.long}>
+            {slateMarkerText(m)}
+          </CupLabel>
+        ) : (
+          <span key={m.kind + m.short} className={`ck-tag ck-${m.kind}`} title={m.long} data-tip={m.long}>
+            {m.short}
+          </span>
+        ),
+      )}
+      {game.ifNecessary === 'true' && <span className="ck-tag">if nec.</span>}
+    </span>
+  );
+}
+
 /** One game as a card. */
 export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLink, notes, odds, live, copy = false, editNotes = false, cupNight = false, fates, chips, gameMenu = false, cold, markCol }: { /** CK-91: the marks column (SlateDayProps.marksColumn); the game button moves into it */ markCol?: SlateNotes; /** Feels-like °C at tip-off (CK-16), when known */ cold?: number; data: CalendarData; game: ScheduleGame; timeZone?: string; gameLink?: GameLink; notes?: SlateNotes; odds?: GameOdds; /** The game being played (CK-21): score so far, period, clock */ live?: GameLive; copy?: boolean; /** The game button (SlateDayProps.gameMenu; SlateCopy passes it only where a host shows the copy live) */ gameMenu?: boolean; /** In the copy layout, notes open for typing on a click (SlateCopy editNotes) */ editNotes?: boolean; /** The night's Cup track (cupKind; true = 1) */ cupNight?: CupTrackKind; /** IN / OUT */ fates?: Decided; /** Tonight's stakes chips */ chips?: Map<number, StakeChip[]> }) {
   const fx = leagueFatigue(data).get(game.gameId);
@@ -248,7 +299,6 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
   const ot = result && overtime(game);
   const tip = tipoff(game, timeZone);
   const tv = nationalTv(game);
-  const marks = markers(game);
   const away = teamLabel(game.awayTeam);
   const home = teamLabel(game.homeTeam);
   const url = gameLink?.(game);
@@ -274,32 +324,7 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
               <TipTime tip={tip} />
             </span>
           )}
-          <span className="ck-slate-chips">
-            {/* The game page is this icon, not the team names; a control, so never in a copy */}
-            {url && (
-              <GameLinkIcon url={url} />
-            )}
-            {/* the public site's game button is a share icon: the cold mark sits here, by the time (CK-122) */}
-            {!PRIVATE_SITE && <ColdMark cold={cold} />}
-            <SeriesChip s={leagueSeries(data).get(game.gameId)} gameId={game.gameId} rematch={leagueRematches(data).get(game.gameId)} />
-            {tv.length > 0 && (
-              <span className="ck-slate-tv-pill" data-tip={tv.join(' · ')} aria-label={`National TV: ${tv.join(', ')}`} title={tv.join(' · ')} data-testid="tv-badge">
-                TV
-              </span>
-            )}
-            {marks.map((m) =>
-              m.kind === 'cup' || m.kind === 'cup-final' ? (
-                <CupLabel key={m.kind + m.short} game={game} className={`ck-tag ck-${m.kind}`} long={m.long}>
-                  {slateMarkerText(m)}
-                </CupLabel>
-              ) : (
-                <span key={m.kind + m.short} className={`ck-tag ck-${m.kind}`} title={m.long} data-tip={m.long}>
-                  {m.short}
-                </span>
-              ),
-            )}
-            {game.ifNecessary === 'true' && <span className="ck-tag">if nec.</span>}
-          </span>
+          <RailChips data={data} game={game} url={url} cold={cold} />
           {/* a holiday or a big NBA date: a star in the strip's corner (it takes no room from the chips) */}
           <BigDayMark data={data} date={game.dateEt} />
         </div>
@@ -345,6 +370,8 @@ function TeamRow({ menu, cold, cup, team, gameId, f, line, score, url, odds, pro
   const rec = line?.record;
   const streak = line?.streak;
   const tip = line && seasonTip(line) ? `${teamLabel(team)}: ${seasonTip(line)}` : undefined;
+  // the team's games around this one, on hover (CK-170)
+  const around = teamAroundProps(team.teamId, gameId);
   const loss = score && !score.win && !score.live ? ' ck-loss' : '';
   const out = cup?.game.isCupGroupGame && cup.fates?.fate.get(team.teamId) === 'out' ? ' ck-cup-out-row' : '';
   return (
@@ -352,10 +379,10 @@ function TeamRow({ menu, cold, cup, team, gameId, f, line, score, url, odds, pro
       <span className="ck-slate-at" aria-hidden={!home && !menu && !isCold(cold)} {...(home ? { ...atProps, ...neutralProps(neutral) } : {})}>
         {home ? atMark({ isNeutral: neutral }) : menu ? <GameMenuButton gameId={gameId} label={menu} cold={cold} /> : <ColdMark cold={cold} />}
       </span>
-      <TeamLogo team={team} />
+      <TeamLogo team={team} attrs={around} />
       {/* The name and, right after it, the final score (the game's page) */}
       <span className="ck-slate-namecell">
-        <TeamLink teamId={team.teamId} className="ck-slate-name" data-tricode={teamLabel(team)}>
+        <TeamLink teamId={team.teamId} className="ck-slate-name" data-tricode={teamLabel(team)} {...around}>
           {t?.name ?? teamLabel(team)}
         </TeamLink>
         <ScoreLink url={score ? url : undefined} className={`ck-slate-score${score?.win ? ' ck-score-win' : ''}${score?.live ? ' ck-score-live' : ''}`}>

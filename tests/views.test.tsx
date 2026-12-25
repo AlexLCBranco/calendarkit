@@ -71,12 +71,12 @@ describe('views: TBD and +1', () => {
     }
   });
 
-  it('team grid: late tip shows (+1) but sits in the cell of its NBA date', () => {
+  it('team grid: late tip sits in the cell of its NBA date', () => {
     const late = game({ date: '2026-11-02', utc: '2026-11-03T03:30:00Z', home: TEAM.DEN, away: TEAM.BOS });
     const d = dataOf([late]);
     const el = render(<TeamMonthGrid data={d} teamId={TEAM.BOS} month="2026-11" onMonthChange={() => {}} size={WIDE} now={NOW} timeZone="America/Sao_Paulo" />);
     const cell = el.container.querySelector('[data-date="2026-11-02"]')!;
-    expect(cell.querySelector('[data-testid="tipoff"]')!.textContent).toBe('00:30 (+1)');
+    expect(cell.querySelector('[data-testid="tipoff"]')!.textContent).toBe('00:30');
     expect(cell.textContent).toMatch(/@\s*DEN/);
     expect(el.container.querySelector('[data-date="2026-11-03"] [data-game-id]')).toBeNull();
   });

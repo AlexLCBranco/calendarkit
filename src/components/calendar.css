@@ -13,6 +13,7 @@
 @import './styles/layout.css';
 @import './styles/grid.css';
 @import './styles/week-view.css';
+@import './styles/league-grid.css';
 @import './styles/game-card.css';
 @import './styles/tooltip.css';
 @import './styles/fatigue-mark.css';
@@ -20,10 +21,11 @@
 @import './styles/team.css';
 @import './styles/runs.css';
 @import './styles/team-month.css';
-@import './styles/zoom.css';
+@import './styles/stretch.css';
 @import './styles/season.css';
 @import './styles/copy.css';
 @import './styles/share.css';
+@import './styles/right-click.css';
 @import './styles/selection.css';
 @import './styles/history.css';
 @import '../slate/styles/slate.css';
@@ -34,6 +36,7 @@
 @import '../slate/styles/big-day.css';
 @import '../slate/styles/cup-square.css';
 @import '../slate/styles/live.css';
+@import '../slate/styles/slate-cards.css';
 @import './styles/matchup.css';
 @import './styles/spots.css';
 @import './styles/note-marks.css';

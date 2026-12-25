@@ -1,4 +1,4 @@
-// The matchup page (CK-62): opened by a press on the "@" (or "vs") of any game, it shows that game's two teams'
+// The matchup page (CK-62): opened by a press on the "@" of any game, it shows that game's two teams'
 // schedules over the same 14 days. Its own state: the game and the first day on show (the arrows move it 7 days). The
 // shell keeps the game in the address and the page in history (reload, shared link, back / forward).
 
@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { addDays, teamLabel } from '../data/model';
 import { MATCHUP_DAYS, MATCHUP_STEP, matchupDays, matchupFrom } from '../data/matchup';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
+import { usePageKey } from './PageKey';
 import { DestinationFrame, type DestinationApi, type DestinationProps } from './destination';
 import { PageRow } from './Header';
 import { MatchupLanes, MatchupLists } from './MatchupView';
@@ -35,8 +36,9 @@ export const matchupName = (away: string, home: string) => `${away} @ ${home}`;
 
 export function MatchupDestination(p: DestinationProps & { initial?: { game: string; from?: string }; api: RefObject<MatchupApi | undefined> }) {
   const { active, data, size, now, today, timeZone, root, slots, gameLink, rendered, state, update } = p;
-  // CK-63: List (the two lists side by side) or Calendar (the two lanes); in the address, kept for the next "@"
-  const view = state.layout === 'list' ? 'list' : 'calendar';
+  // List (the two lists side by side, what the page opens on: CK-155) or Calendar (the two lanes); in the address, kept
+  // for the next "@"
+  const view = state.layout === 'calendar' ? 'calendar' : 'list';
   const byId = useMemo(() => new Map(data.games.map((g) => [g.gameId, g])), [data]);
   const [page, setPage] = useState<MatchupPage | undefined>(() => {
     const g = p.initial && byId.get(p.initial.game);
@@ -45,6 +47,7 @@ export function MatchupDestination(p: DestinationProps & { initial?: { game: str
   const game = page && byId.get(page.game);
   const days = useMemo(() => (page ? matchupDays(page.from) : []), [page]);
   useEffect(() => rendered());
+  usePageKey(p.pageKey, active, !game ? undefined : view === 'list' ? 'matchup-list' : 'matchup-calendar');
 
   const name = game ? matchupName(teamLabel(game.awayTeam), teamLabel(game.homeTeam)) : 'Matchup';
   p.api.current = {
@@ -87,7 +90,7 @@ export function MatchupDestination(p: DestinationProps & { initial?: { game: str
       date={
         page && (
           <div className="ck-period-wrap ck-date-block" data-testid="date-block">
-            <PeriodNav title={fmtRange(page.from, addDays(page.from, MATCHUP_DAYS - 1))} unit="week" onPrev={() => step(-MATCHUP_STEP)} onNext={() => step(MATCHUP_STEP)} prevDisabled={false} nextDisabled={false} />
+            <PeriodNav title={fmtRange(page.from, addDays(page.from, MATCHUP_DAYS - 1))} titleClass=" ck-nav-range" unit="week" onPrev={() => step(-MATCHUP_STEP)} onNext={() => step(MATCHUP_STEP)} prevDisabled={false} nextDisabled={false} />
           </div>
         )
       }

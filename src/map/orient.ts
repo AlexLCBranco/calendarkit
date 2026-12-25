@@ -6,9 +6,9 @@ import { homeArena } from '../data/geo';
 import type { CalendarData } from '../data/model';
 import { TEAMS } from '../data/teams';
 import type { Zone } from '../data/zones';
-import { MAP_H, MAP_W } from './basemap';
+import { MAP_W } from './basemap';
 import { inMap, project } from './project';
-import { toPx, type View } from './view';
+import { natural, toPx, type View } from './view';
 
 /** The faint city labels' font (map.css .ck-map-city). */
 export const CITY_FONT = '600 10px sans-serif';
@@ -68,10 +68,10 @@ function latAt(y: number): number {
   return (lo + hi) / 2;
 }
 
-/** The zones' names along the top of a box `w` px wide under view `v`: px x of each label's middle, those in view. */
-export function zoneLabels(v: View, w: number): { zone: Zone; x: number }[] {
+/** The zones' names along the top of a box `w` px wide under view `v` (its centre `mid` px down): px x of each label's middle, those in view. */
+export function zoneLabels(v: View, w: number, mid = natural(w) / 2): { zone: Zone; x: number }[] {
   const s = (w / MAP_W) * v.k;
-  const top = v.cy - (MAP_H * w) / MAP_W / 2 / s; // the frame's top edge, map units
+  const top = v.cy - mid / s; // the frame's top edge, map units
   const lat = latAt(Math.max(0, top) + 20 / s);
   const out: { zone: Zone; x: number }[] = [];
   for (const [zone, west, east] of ZONE_LONS) {

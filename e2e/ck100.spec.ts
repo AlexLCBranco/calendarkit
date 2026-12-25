@@ -21,7 +21,7 @@ test('Slate | Spots: 26 teams on Dec 16, each game’s two teams together, the a
   expect(await teams(page)).toHaveLength(26);
   await expect(page).toHaveURL(/layout=spots/);
   await expect(page).toHaveTitle(/^Spots · Dec 16/);
-  // a game per <tbody>, away team first: CLE @ ORL
+  // a card per game, away team first: CLE @ ORL
   const cle = page.locator('tbody', { has: page.locator('[data-team="CLE"]') });
   expect(await cle.getByTestId('spot-row').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-team')))).toEqual(['CLE', 'ORL']);
   // the day arrows move Spots, not back to the cards (out of the tabs first: there the arrows move between tabs)
@@ -56,7 +56,7 @@ test('next 7 days: a line per day from the Slate’s day on', async ({ page }) =
   await page.getByTestId('spots-week').click();
   const days = page.getByTestId('spots-week-day');
   await expect(days).toHaveCount(7);
-  await expect(days.first()).toContainText('Wed 16:');
+  await expect(days.first()).toContainText('Wed, Dec 16:');
   await expect(days.first()).toContainText('SAS 2nd night');
   await page.getByTestId('spot-chip-rest').click();
   await expect(days.first()).not.toContainText('SAS 2nd night');

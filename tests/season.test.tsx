@@ -119,7 +119,7 @@ describe('team list row', () => {
       [String(g.awayTeam.score), g.awayTeam.score > g.homeTeam.score],
       [String(g.homeTeam.score), g.homeTeam.score > g.awayTeam.score],
     ]);
-    expect(r.getAttribute('aria-label')).toMatch(/, lost 113–121, Game 1, record 0-1 after it, on a 1-game losing streak$/);
+    expect(r.getAttribute('aria-label')).toMatch(/, BOS lost 113–121, Game 1, record 0-1 after it, on a 1-game losing streak$/);
     for (const x of bos.filter((x) => x.status !== 'final')) expect(row(el, x.gameId).querySelector('.ck-score'), x.dateEt).toBeNull();
   });
 

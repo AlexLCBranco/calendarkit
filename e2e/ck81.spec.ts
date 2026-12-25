@@ -23,7 +23,7 @@ const overflow = (page: Page) =>
     page: document.scrollingElement!.scrollHeight - document.scrollingElement!.clientHeight,
   }));
 
-test('GSW December 2026: no "vs", away @ home, Nov 29 reads LAC 103 @ 105 GSW', async ({ page }) => {
+test('GSW December 2026: no "vs", away @ home, Nov 29 reads LAC 103 @ 105 GSW @size', async ({ page }) => {
   await open(page);
   const ms = await matchups(page);
   expect(ms.length).toBeGreaterThan(10);
@@ -49,7 +49,7 @@ test('GSW December 2026: no "vs", away @ home, Nov 29 reads LAC 103 @ 105 GSW', 
 });
 
 for (const span of ['1w', '2w'])
-  test(`GSW ${span}: no "vs", the open team strongest, nothing overflows`, async ({ page }) => {
+  test(`GSW ${span}: no "vs", the open team strongest, nothing overflows @size`, async ({ page }) => {
     await open(page, `&span=${span}`);
     await expect(page.locator('.ck-team-month')).toHaveAttribute('data-span', span);
     const ms = await matchups(page);

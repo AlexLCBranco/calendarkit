@@ -54,7 +54,7 @@ const cellSizes = (page: Page, sel: string) =>
     return { n: cells.length, wSpread: Math.max(...w) - Math.min(...w), hSpread: Math.max(...h) - Math.min(...h), h: Math.min(...h), w: Math.min(...w) };
   }, sel);
 
-test('the team box: logos, mouse and keyboard, team change; no title row, no chips', async ({ page }, info) => {
+test('the team box: logos, mouse and keyboard, team change; no title row, no chips @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const p = info.project.name;
   await open(page, '?view=team&layout=list&team=BOS');
@@ -91,30 +91,35 @@ test('the team box: logos, mouse and keyboard, team change; no title row, no chi
   expect(errors).toEqual([]);
 });
 
-test('team views: list = selected team first, vs/@ from its side; calendar = away @ home (CK-81); two loaded logos per game', async ({ page }, info) => {
+test('team views: list and calendar = away @ home (CK-81, CK-135); two loaded logos per game @size', async ({ page }, info) => {
   const p = info.project.name;
   const games = (await (async () => {
     await open(page, '?view=team&layout=list&team=ORL');
     return feed(page);
   })()).filter((g) => g.homeTeam.teamId === ORL || g.awayTeam.teamId === ORL);
-  const want = (g: RawGame) => (g.homeTeam.teamId === ORL ? `ORL vs ${g.awayTeam.teamTricode}` : `ORL @ ${g.homeTeam.teamTricode}`);
+  const want = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
   await imagesLoaded(page);
   // Month by month
-  const rows = (await eachTeamMonth(page, 'ORL', async () => (await imagesLoaded(page), page.getByTestId('team-list').evaluate((el) =>
+  const months = await eachTeamMonth(page, 'ORL', async () => (await imagesLoaded(page), page.getByTestId('team-list').evaluate((el) =>
     [...el.querySelectorAll<HTMLElement>('article')].map((a) => ({
       id: a.dataset.gameId!,
       // without the final scores (checked in lists.spec.ts)
       matchup: [...a.querySelector('.ck-matchup')!.querySelectorAll('.ck-self, .ck-vsat, .ck-opp')].map((e) => e.textContent).join(' '),
       logos: [...a.querySelectorAll('.ck-matchup img')].filter((i) => (i as HTMLImageElement).naturalWidth > 0).length,
-      selfX: a.querySelector('.ck-self')!.getBoundingClientRect().left,
+      selfX: a.querySelector('.ck-teams .ck-team')!.getBoundingClientRect().left,
+      atX: a.querySelector('.ck-vsat')!.getBoundingClientRect().left,
+      closed: a.classList.contains('ck-card-closed'),
       final: !!a.querySelector('.ck-score'),
     })),
-  )))).flat();
+  )));
+  const rows = months.flat();
   expect(rows.map((r) => r.id)).toEqual(games.map((g) => g.gameId));
   expect(rows.map((r) => r.matchup)).toEqual(games.map(want));
   expect(rows.every((r) => r.logos === 2)).toBe(true);
-  // ORL in the same place on every row (phone: played rows leave out the time, so within played / upcoming rows)
-  for (const part of p === 'phone' ? [rows.filter((r) => r.final), rows.filter((r) => !r.final)] : [rows]) expect(new Set(part.map((r) => Math.round(r.selfX))).size).toBe(1);
+  // the away team in the same place on every row, on the rows closed up around the "@" (CK-176) in one of their own, with the
+  // "@" in line down a month (phone: played rows leave out the time, so within played / upcoming rows)
+  for (const part of p === 'phone' ? [rows.filter((r) => r.final), rows.filter((r) => !r.final)] : [rows.filter((r) => !r.closed), rows.filter((r) => r.closed)]) expect(new Set(part.map((r) => Math.round(r.selfX))).size).toBe(1);
+  if (p !== 'phone') for (const m of months) expect(new Set(m.map((r) => Math.round(r.atX))).size).toBe(1);
 
   await page.getByRole('tab', { name: 'Calendar' }).click();
   await imagesLoaded(page);
@@ -131,7 +136,7 @@ test('team views: list = selected team first, vs/@ from its side; calendar = awa
   expect(cells.map((c) => c.date)).toEqual(nov.map(dateOf));
   if (p === 'phone') {
     // no room for both tricodes in a ~40 px cell: the opponent-only cell stays (the header names the team)
-    expect(cells.map((c) => c.matchup)).toEqual(nov.map((g) => want(g).slice(4)));
+    expect(cells.map((c) => c.matchup)).toEqual(nov.map((g) => (g.homeTeam.teamId === ORL ? g.awayTeam.teamTricode : `@ ${g.homeTeam.teamTricode}`)));
     expect(cells.every((c) => c.logos === 0)).toBe(true);
   } else {
     expect(cells.map((c) => c.matchup)).toEqual(nov.map((g) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`));
@@ -139,7 +144,7 @@ test('team views: list = selected team first, vs/@ from its side; calendar = awa
   }
 });
 
-test('uniform cells; Team Calendar fills the window without page scroll (5- and 6-week months)', async ({ page }, info) => {
+test('uniform cells; Team Calendar fills the window without page scroll (5- and 6-week months) @size', async ({ page }, info) => {
   const p = info.project.name;
   for (const [month, weeks, nexts] of [['November 2026', 5, 0], ['January 2027', 6, 2]] as const) {
     await open(page, '?view=team&layout=calendar&team=ORL');
@@ -169,7 +174,7 @@ test('uniform cells; Team Calendar fills the window without page scroll (5- and 
   }
 });
 
-test('team calendar: content scaled to the cell, nothing clipped in any cell — every team, every month', async ({ page }, info) => {
+test('team calendar: content scaled to the cell, nothing clipped in any cell — every team, every month @size', async ({ page }, info) => {
   const p = info.project.name;
   test.skip(p !== 'desktop-xl' && p !== 'desktop', 'desktop widths (phone cells keep their size)');
   test.setTimeout(300_000);
@@ -224,7 +229,7 @@ test('team calendar: content scaled to the cell, nothing clipped in any cell —
   for (const [weeks, s] of seen) console.log(`[${p}] team calendar ${weeks}-week months: fullest cell ${s.cell}, content ${s.used.toFixed(1)} of ${s.room.toFixed(1)} px`);
 });
 
-test('league week view: 7 equal columns, counts match the data, prev/next, month popup, day header → list', async ({ page }, info) => {
+test('league week view: 7 equal columns, counts match the data, prev/next, month popup, day header → list @size', async ({ page }, info) => {
   test.skip(!weekView(info.project.name), 'count grid below the width cutoff');
   const errors = collectErrors(page);
   const p = info.project.name;
@@ -268,7 +273,7 @@ test('league week view: 7 equal columns, counts match the data, prev/next, month
   expect(errors).toEqual([]);
 });
 
-test('league week view fits without page scroll (1920×1080 and 1280×900): every week of the season', async ({ page }, info) => {
+test('league week view fits without page scroll (1920×1080 and 1280×900): every week of the season @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths');
   const P = info.project.name;
   test.setTimeout(240_000);
@@ -285,8 +290,8 @@ test('league week view fits without page scroll (1920×1080 and 1280×900): ever
     let maxScroll = 0;
     const size = await page.evaluate(() => ({ scale: Number(document.querySelector<HTMLElement>('.ck-week-view')!.dataset.scale), line: document.querySelector('.ck-month-game')!.getBoundingClientRect().width, logo: document.querySelector('.ck-month-game .ck-logo-backing')?.getBoundingClientRect().width ?? 0 /* 0: every game of the week is final */, font: getComputedStyle(document.querySelector('.ck-mtri')!).fontSize }));
     console.log(`[${P}] scale ${size.scale}, line ${size.line} px, logo ${size.logo} px, tricode ${size.font}`);
-    // 1280: the aligned 155 px two-row line at 1×; 1920: one line per game (CK-60), width-bound at 0.96× of ONE_LINE (CK-117)
-    expect(size.scale).toBeGreaterThanOrEqual(P === 'desktop-xl' ? 0.96 : 1);
+    // one line per game (CK-153): letters of 16 px or more at 1920, 10.5 px at 1280
+    expect(parseFloat(size.font)).toBeGreaterThanOrEqual(P === 'desktop-xl' ? 16 : 10.5);
     for (let guard = 0; guard < 40; guard++) {
       const r = await page.evaluate(() => {
         const cells = [...document.querySelectorAll<HTMLElement>('.ck-week-view [role="gridcell"]')];
@@ -302,10 +307,10 @@ test('league week view fits without page scroll (1920×1080 and 1280×900): ever
               // a tricode wider than its column would run into the next logo
               [...c.querySelectorAll('.ck-mtri-text')].filter((t) => t.getBoundingClientRect().width > t.parentElement!.getBoundingClientRect().width + 0.5).length,
             h: b.height,
-            // aligned columns: logos, tricodes (away left edge, home right edge), scores and "@" at one x
+            // aligned columns: logos, tricodes (away right edge, home left edge: both against the "@"), scores and "@" at one x
             // down the day (one column of games per day)
-            crooked: (['.ck-mline > :nth-child(1)', '.ck-mline > :nth-child(2) .ck-mtri-text', '.ck-at', '.ck-mline > :nth-child(6) .ck-mtri-text', '.ck-mline > :nth-child(7)', '.ck-mline > :nth-child(3)', '.ck-mline > :nth-child(5)'] as const).filter((sel, k) => {
-              const xs = [...c.querySelectorAll(sel)].map((e) => (k === 3 ? e.getBoundingClientRect().right : e.getBoundingClientRect().left).toFixed(1));
+            crooked: (['.ck-mline > :nth-child(1)', '.ck-mline > :nth-child(2) .ck-mtri-text', '.ck-at', '.ck-mline > :nth-child(4) .ck-mtri-text', '.ck-mline > :nth-child(5)', '.ck-mline > :nth-child(6)', '.ck-mline > :nth-child(8)'] as const).filter((sel, k) => {
+              const xs = [...c.querySelectorAll(sel)].map((e) => (k === 1 ? e.getBoundingClientRect().right : e.getBoundingClientRect().left).toFixed(1));
               return new Set(xs).size > 1;
             }),
           };
@@ -350,19 +355,19 @@ test('CK-58: the league calendar has no 1 week / 2 weeks switch; a team\'s calen
   const span = page.getByRole('tablist', { name: 'Span' });
   for (const name of ['1 week', '2 weeks', 'Month']) await expect(span.getByRole('tab', { name, exact: true })).toBeVisible();
   await span.getByRole('tab', { name: '2 weeks', exact: true }).click();
-  await expect(page.locator('.ck-team-grid')).toHaveAttribute('data-weeks', '2');
+  await expect(page.getByTestId('week-view')).toHaveAttribute('data-span', '2w');
   await expect(page).toHaveURL(/span=2w/);
   expect(errors).toEqual([]);
 });
 
-test('week view width cutoff: full-size lines at the cutoff, count grid one pixel below', async ({ page }, info) => {
+test('week view width cutoff: full-size lines at the cutoff, count grid one pixel below @size', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one width sweep is enough');
   await page.setViewportSize({ width: 1300, height: 900 });
   await open(page, '?view=league&layout=calendar&date=2026-11-02');
   // window width − widget width = page padding + scrollbar gutter (innerWidth − clientWidth reads 0 here even
   // though scrollbar-gutter: stable reserves the gutter, so it is measured from the widget)
   const sb = 1300 - 32 - (await page.locator('.ck-root').evaluate((e) => e.getBoundingClientRect().width));
-  const cutoff = 1179 + 32 + sb; // widget width 1179 (WEEK_MIN_WIDTH, 155 px line) + page padding + scrollbar gutter
+  const cutoff = 1179 + 32 + sb; // widget width 1179 (WEEK_MIN_WIDTH) + page padding + scrollbar gutter
   await page.setViewportSize({ width: cutoff, height: 900 });
   await open(page, '?view=league&layout=calendar&date=2026-11-02');
   await expect(page.getByRole('region', { name: 'League week' })).toBeVisible();
@@ -382,15 +387,14 @@ test('week view width cutoff: full-size lines at the cutoff, count grid one pixe
   });
   console.log(`[desktop] week view cutoff: window ${cutoff} px (scrollbar ${sb} px) → content ${r.content} px, line ${r.line} px, clipped ${r.clipped}`);
   expect(r.content).toBe(1179);
-  expect(r.line).toBe(155);
-  expect(r.font).toBe('11px');
+  expect(parseFloat(r.font)).toBeGreaterThanOrEqual(10);
   expect(r.clipped).toBe(0);
   await page.setViewportSize({ width: cutoff - 1, height: 900 });
   await expect(page.getByRole('region', { name: 'Month navigator' })).toBeVisible();
   expect(await sideways(page)).toBeLessThanOrEqual(0);
 });
 
-test('back-to-back pairs: labels on both cells and no line between them, plane, tooltips, list bracket', async ({ page }, info) => {
+test('back-to-back pairs: labels on both cells and no line between them, plane, tooltips, list bracket @size', async ({ page }, info) => {
   const errors = collectErrors(page);
   const p = info.project.name;
   await open(page, '?view=team&layout=calendar&team=ORL');
@@ -439,29 +443,31 @@ test('back-to-back pairs: labels on both cells and no line between them, plane, 
     expect(r.lb.bg).toBe(r.la.border);
     expect(r.la.plane && r.lb.plane, name).toBe(x.travels);
     expect(r.la.inside && r.lb.inside, name).toBe(true);
-    expect(r.la.tip).toBe(r.lb.tip);
+    expect([r.la.tip!.slice(0, 9), r.lb.tip!.slice(0, 9)], name).toEqual(['ORL — 1/2', 'ORL — 2/2']);
     // no line between the two cells (side by side or across a week break): the labels say it
     expect(r.bars, name).toEqual([]);
   }
 
   // tooltip on hover and on keyboard focus, exact text, inside the viewport
   const travel = nov.find((x) => x.travels)!;
-  const side = (g: RawGame) => (g.homeTeam.teamId === ORL ? `vs ${g.awayTeam.teamTricode} (home)` : `@ ${g.homeTeam.teamTricode} (away)`);
-  const tip = `Back-to-back: ${side(travel.a)} → ${side(travel.b)} · travels ${travel.a.arenaCity} → ${travel.b.arenaCity}`;
+  const words = (x: typeof travel) => new RegExp(`^ORL — [12]/2 · ${x.code} \\((1st|2nd) night of a back-to-back\\)${x.travels ? `\\s*Travels ${x.a.arenaCity} → ${x.b.arenaCity}` : '(?!.*Travels)'}`, 's');
+  const nights = (x: typeof travel) => tooltip.locator('.ck-tip-day[data-b2b]').evaluateAll((els, want) => want.every((d) => els.some((e) => e.getAttribute('data-date') === d)), [dateOf(x.a), dateOf(x.b)]);
   const label = page.locator(`[data-date="${dateOf(travel.b)}"] .ck-b2b-label`);
-  await label.hover();
   const tooltip = page.getByTestId('tooltip');
-  await expect(tooltip).toHaveText(tip);
+  await label.hover();
+  await expect(tooltip).toHaveText(words(travel));
+  expect(await nights(travel)).toBe(true);
   const tb = (await tooltip.boundingBox())!;
   expect(tb.x).toBeGreaterThanOrEqual(0);
   expect(tb.x + tb.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.mouse.move(0, 0);
   await expect(tooltip).toBeHidden();
   await label.focus();
-  await expect(tooltip).toHaveText(tip);
+  await expect(tooltip).toHaveText(words(travel));
   const same = nov.find((x) => !x.travels)!;
   await page.locator(`[data-date="${dateOf(same.a)}"] .ck-b2b-label`).focus();
-  await expect(tooltip).toHaveText(`Back-to-back: ${side(same.a)} → ${side(same.b)}`);
+  await expect(tooltip).toHaveText(words(same));
+  expect(await nights(same)).toBe(true);
 
   // opponent on its 2/2: the mark on the opponent's own line (CK-29; it was a yellow dot on its tricode), tooltip
   const dot = page.locator('.ck-team-grid [data-testid="opp-b2b"][data-night="2"]').first();
@@ -470,7 +476,7 @@ test('back-to-back pairs: labels on both cells and no line between them, plane, 
   await dot.scrollIntoViewIfNeeded(); // the tooltip closes on scroll: scroll first, then hover
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await dot.hover();
-  await expect(tooltip).toHaveText(/^[A-Z]{3}: Back-to-back: (vs|@) [A-Z]{3} \((home|away)\) → (vs|@) [A-Z]{3} \((home|away)\)/);
+  await expect(tooltip).toHaveText(/^[A-Z]{3} — 2\/2 · [HA]{2} \(2nd night of a back-to-back\)/);
 
   // team list: bracket on the left edge of both rows, joined across the gap; same labels and plane
   await page.getByRole('tab', { name: 'List' }).click();
@@ -506,7 +512,7 @@ test('back-to-back pairs: labels on both cells and no line between them, plane, 
   expect(errors).toEqual([]);
 });
 
-test('lists capped at ~960 px (Team List 1110 px) and centered — the desktop League List left-aligned at 925 × zoom (round 8, CK-49); calendars full width', async ({ page }, info) => {
+test('lists capped at ~960 px (Team List 1110 px) and centered — the desktop League List left-aligned at 925 × zoom (round 8, CK-49); calendars full width @size', async ({ page }, info) => {
   const p = info.project.name;
   for (const [search, sel] of [['?view=league&layout=list', '.ck-league-list'], ['?view=team&layout=list&team=ORL', '.ck-team-list']] as const) {
     await open(page, search);

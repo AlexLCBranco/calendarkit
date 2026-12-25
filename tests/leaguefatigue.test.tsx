@@ -18,9 +18,9 @@ const NOW = Date.parse('2026-10-23T15:00:00Z');
 const XL = { width: 1840, height: 1000 };
 /** Views with the Fatigue component: League List (desktop) and the 1-week view. The leg dot, the merged chip; no
  * tricode keys (the tricodes there have no yellow marks). */
-const LEGEND_FX = 'B2B back-to-back, 1st night (again tomorrow) · B2B 2nd night (played yesterday) ·  home  away, earlier night first, tonight solid · 3in4 · 2nd 3 games in 4 days, tonight the 2nd · 4d since last game · 4d until next · 2d 2 days';
+const KEY_FX = /back-to-back, 1st night \(again tomorrow\).*back-to-back, 2nd night \(played yesterday\).*4in6 · 2nd4 games in 6 days, tonight the 2nd.*4 days since the last game.*4 days until the next game/;
 /** The league week calendar (CK-117): only the marks its lines have. */
-const LEGEND_WEEK = 'B2B back-to-back, 1st night (again tomorrow) · B2B 2nd night (played yesterday) · 3in4 3 games in 4 days';
+const LEGEND_WEEK = 'BOS 2nd night of a back-to-back (played yesterday) · BOS 1st night (again tomorrow) · BOS 3 games in 4 days';
 /** GameId → the 3+ day gaps before / after it, worked out here from the dates. */
 function breaks(teamId: number) {
   const games = teamGames(data, teamId);
@@ -87,8 +87,9 @@ describe('leagueFatigue (model)', () => {
         if (got.nights.length) {
           b2b++;
           const p = got.pairs[0]!;
-          // both games with dates and opponents, home/away
-          expect(got.tip).toMatch(/\n[A-Z][a-z]{2} \d{1,2} (vs|@) [A-Z]{3} \((home|away)\) → [A-Z][a-z]{2} \d{1,2} (vs|@) [A-Z]{3} \((home|away)\)/);
+          // both games are squares, never a sentence (CK-178)
+          expect(got.tip).not.toMatch(/[A-Z]{3} [@N] [A-Z]{3}/);
+          for (const x of [p.first, p.second]) expect(got.days).toMatch(new RegExp(`${x.dateEt}:[gt]b`));
           expect(got.tip.includes(`Travels ${p.fromCity} → ${p.toCity}`)).toBe(got.travels);
         }
         // The merged stretch, one line ("4in6 · 2nd: 4 games in 6 days (Oct 28 – Nov 2), tonight the 2nd"), and its days
@@ -97,14 +98,13 @@ describe('leagueFatigue (model)', () => {
         if (chip) {
           expect(got.tip).toContain(`${chip}: ${chip.split('in')[0]} games in `);
           expect(got.tip).not.toContain('3 games in 4 days — ');
-          expect(got.days!.split(' ').filter((d) => d.endsWith(':t'))).toHaveLength(1);
+          expect(got.days!.split(' ').filter((d) => /:tb?$/.test(d))).toHaveLength(1);
         }
-        // The breaks, and their tooltip lines
+        // The breaks, in words only where there is nothing else to say
         const br = breaks(t.id).get(id);
         expect({ after: got.rest?.after?.days, before: got.rest?.before?.days }, `${t.tricode} ${id} break`).toEqual({ after: br?.after, before: br?.before });
-        if (br?.after) expect(got.tip).toContain(`${br.after} days off, last played `);
-        if (br?.before) expect(got.tip).toContain(`${br.before} days off next, plays again `);
-        if (!got.nights.length && !got.tif && br) expect(got.tip.startsWith(`${t.tricode} — ${br.after ?? br.before} days off`)).toBe(true);
+        if (!got.nights.length && !got.tif && br) expect(got.tip.startsWith(`${t.tricode} — ${br.after ? `${br.after} days since the last` : `${br.before} days until the next`} game`)).toBe(true);
+        else expect(got.tip).not.toMatch(/days (since|until|off)/);
         if (!got.nights.length && !got.tif && !br) {
           rested++;
           expect(got.tip.split('\n')[0]).toBe(`${t.tricode} — rested`);
@@ -213,51 +213,43 @@ describe('Fatigue component (round 5)', () => {
     expect(icons(home1)).toEqual(['home!', 'away']);
   });
 
-  it('week view (CK-117): the B2B badge and "3in4" only; rest, home / away and longer stretches stay in the tricode’s tooltip', () => {
+  it('week view (CK-153): the 2nd night filled, the 1st outlined, a plain 3-in-4 underlined; the rest stays in the tricode’s tooltip', () => {
     const f = leagueFatigue(data);
-    const has = (id: string, t: number) => {
-      const x = f.get(id)!.get(t)!;
-      return x.nights.length > 0 || stretches(t).get(id)?.split(' · ')[0] === '3in4';
-    };
     const one = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ layout: 'calendar', date: '2026-11-01' }} />).container;
-    let rows = 0;
-    let longer = 0;
+    const seen = { n1: 0, n2: 0, tif: 0, longer: 0 };
     for (const l of one.querySelectorAll<HTMLElement>('.ck-month-game')) {
       const g = data.games.find((x) => x.gameId === l.dataset.gameId)!;
-      const want = has(g.gameId, g.awayTeam.teamId) || has(g.gameId, g.homeTeam.teamId);
-      const fx = [...l.querySelectorAll('.ck-mfx .ck-fx')];
-      expect(fx.length, g.gameId).toBe(want ? 2 : 0);
-      if (!want) continue;
-      rows++;
-      expect(fx.map((x) => [x.classList.contains('ck-fx-compact'), x.classList.contains('ck-fx-mirror'), x.classList.contains('ck-fx-empty')])).toEqual([
-        [true, false, !has(g.gameId, g.awayTeam.teamId)],
-        [true, true, !has(g.gameId, g.homeTeam.teamId)],
-      ]);
-      for (const [x, t, i] of [[fx[0]!, g.awayTeam, 0], [fx[1]!, g.homeTeam, 1]] as const) {
+      for (const [t, i] of [[g.awayTeam, 0], [g.homeTeam, 1]] as const) {
+        const mark = l.querySelectorAll('.ck-mtri-text')[i]!;
+        const nights = f.get(g.gameId)!.get(t.teamId)!.nights;
         const stretch = stretches(t.teamId).get(g.gameId)?.split(' · ')[0] ?? '';
-        expect(x.querySelector('.ck-fx-chip')?.textContent ?? '').toBe(stretch === '3in4' ? '3in4' : '');
-        expect(!!x.querySelector('.ck-fx-b2b')).toBe(f.get(g.gameId)!.get(t.teamId)!.nights.length > 0);
-        const tip = l.querySelectorAll('.ck-mtri-text')[i]!.getAttribute('data-tip')!;
+        const want = { n2: nights.includes(2), n1: nights.includes(1) && !nights.includes(2), tif: stretch === '3in4' };
+        for (const k of ['n1', 'n2', 'tif'] as const) {
+          expect(mark.classList.contains(`ck-fm-${k}`), `${g.gameId} ${t.teamTricode} ${k}`).toBe(want[k]);
+          if (want[k]) seen[k]++;
+        }
+        const tip = mark.getAttribute('data-tip')!;
         if (stretch) expect(tip).toContain(stretch);
-        if (stretch && stretch !== '3in4') longer++;
-        for (const d of Object.values(breaks(t.teamId).get(g.gameId) ?? {})) expect(tip).toContain(`${d} days off`);
+        if (stretch && stretch !== '3in4') seen.longer++;
+        const days = mark.getAttribute('data-tip-days')!;
+        for (const d of Object.values(breaks(t.teamId).get(g.gameId) ?? {})) expect(days.match(/:r|:x\d+/g)!.reduce((n, x) => n + (Number(x.slice(2)) || 1), 0)).toBeGreaterThanOrEqual(d - 1);
       }
     }
-    expect(rows).toBeGreaterThan(15);
-    expect(longer).toBeGreaterThan(0);
-    expect(one.querySelector('.ck-week-view')!.querySelector('.ck-fx-rest, .ck-fx-icon, .ck-fm-plane, .ck-fm-tif, .ck-fm-n1, .ck-fm-n2')).toBeNull();
+    for (const n of Object.values(seen)) expect(n).toBeGreaterThan(0);
+    expect(one.querySelector('.ck-week-view')!.querySelector('.ck-fx, .ck-fx-rest, .ck-fx-icon, .ck-fm-plane')).toBeNull();
     expect(one.querySelector('[data-testid="fatigue-legend"]')?.textContent).toBe(LEGEND_WEEK);
   });
 });
 
 describe('League List', () => {
-  it('every rendered row: marks on both tricodes, tooltip per team; no "B2B" badge; legend under the list', () => {
+  it('every rendered row: marks on both tricodes, tooltip per team; no "B2B" badge; the header\'s Key explains them', () => {
     const el = render(<CalendarView data={data} size={XL} now={NOW} timeZone="UTC" initial={{ date: '2026-11-02' }} />).container;
     const ids = [...el.querySelectorAll<HTMLElement>('[data-testid="league-list"] .ck-card')].map((c) => c.dataset.gameId!);
     expect(ids.length).toBe(data.byDate.get('2026-11-02')!.length); // That day only
     expect(check(el, '.ck-matchup .ck-fm', ids, true)).toBe(2 * ids.length);
     expect(el.querySelector('.ck-b2b')).toBeNull();
-    expect(el.querySelector('[data-testid="fatigue-legend"]')?.textContent).toBe(LEGEND_FX);
+    fireEvent.click(screen.getByTestId('key-button'));
+    expect(screen.getByTestId('key-button-pop').textContent).toMatch(KEY_FX);
   });
 
   it('team views keep their own marks (labels, opponent dot), no league marks', () => {
@@ -292,7 +284,7 @@ describe('pop-up (round 6): the merged stretch and its day strip', () => {
     expect(t23.tip).toMatch(/\nRecord going in: \d+-\d+$/);
   });
 
-  it('no strip for a team not in a 3-in-4 stretch', () => {
+  it('a back-to-back outside a 3-in-4 stretch has its row of days too (CK-178)', () => {
     // a team on a back-to-back but in no 3-in-4 set
     const f = leagueFatigue(data);
     const no = (id: string, t: number) => !!f.get(id)!.get(t)!.nights.length && !f.get(id)!.get(t)!.tif;
@@ -301,7 +293,8 @@ describe('pop-up (round 6): the merged stretch and its day strip', () => {
     const plain = el.querySelectorAll<HTMLElement>(`[data-game-id="${g.gameId}"] .ck-matchup > .ck-fx`)[no(g.gameId, g.awayTeam.teamId) ? 0 : 1]!;
     expect(plain.querySelector('.ck-fx-chip')).toBeNull();
     fireEvent.mouseOver(plain);
-    expect(screen.getByTestId('tooltip')).toBeTruthy();
-    expect(screen.queryByTestId('tip-days')).toBeNull();
+    const days = [...screen.getByTestId('tip-days').querySelectorAll('.ck-tip-day')];
+    expect(days.filter((d) => d.hasAttribute('data-b2b'))).toHaveLength(2);
+    expect(days.filter((d) => d.getAttribute('data-kind') === 'tonight')).toHaveLength(1);
   });
 });

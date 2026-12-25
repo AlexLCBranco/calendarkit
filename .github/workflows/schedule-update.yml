@@ -1,10 +1,10 @@
 # Daily schedule snapshot: download cdn.nba.com's schedule feed, run the tests, and commit
-# public/data/schedule.json to main if it changed (Vercel then redeploys production).
+# public/data/schedule.json to main if it changed (then its "Deploy" step starts the production deployment).
 # The browser can't fetch the feed itself (CORS), so this file is the app's data source.
 # Any failing step fails the run and nothing is committed; GitHub emails the repo owner. After a commit, the job
 # waits until the live site serves the new snapshot (up to ~30 min; v1.40.0, was 10) and fails if it doesn't (Vercel didn't deploy).
 # Pushes made with GITHUB_TOKEN don't start other workflows (GitHub docs), so CI doesn't run on these commits; the
-# "npm test" step below is their test run. Vercel deploys them from Git like any push to main.
+# "npm test" step below is their test run. Nor does the deploy workflow, so the job asks Vercel for the deployment itself (BL-74).
 name: Daily schedule update
 
 on:
@@ -65,6 +65,14 @@ jobs:
             git push
             echo "committed=true" >> "$GITHUB_OUTPUT"
           fi
+      # backlogkit BL-74: Vercel's own deployments are off for main. Data needs the private site only (scripts/deploy.mjs).
+      - name: Deploy the committed snapshot
+        if: steps.commit.outputs.committed == 'true'
+        run: node scripts/deploy.mjs
+        env:
+          BEFORE: ${{ github.sha }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          VERCEL_DEPLOY_HOOK_HOOPS: ${{ secrets.VERCEL_DEPLOY_HOOK_HOOPS }}
       # No new snapshot today: nothing to check.
       - name: Verify the live site serves the committed snapshot
         if: steps.commit.outputs.committed == 'true'

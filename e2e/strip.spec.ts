@@ -3,6 +3,7 @@
 // changes no row (MutationObserver on the rows); the date picker and Today still move the list.
 
 import { expect, test, type Page } from './fixtures';
+import { atRow } from './teamMonths';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
 const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -31,7 +32,7 @@ async function open(page: Page, search: string) {
   await page.waitForFunction(() => [...document.images].every((i) => i.complete) && !!document.querySelector('[data-game-id]'));
 }
 
-test('League List: compact strip, fixed week on a click, ‹ › weeks', async ({ page }, info) => {
+test('League List: compact strip, fixed week on a click, ‹ › weeks @size', async ({ page }, info) => {
   await open(page, '?view=league&layout=list&date=2026-11-17');
   const strip = page.getByTestId('week-strip');
   const h = (await strip.boundingBox())!.height;
@@ -48,8 +49,10 @@ test('League List: compact strip, fixed week on a click, ‹ › weeks', async (
   expect(await dates()).not.toEqual(week);
 });
 
-test('Team List: no day strip; the title follows the wheel, rows untouched; picker and Today still move it', async ({ page }, info) => {
+test('Team List: no day strip; the title follows the wheel, rows untouched; picker and Today still move it @size', async ({ page }, info) => {
   test.skip(!['desktop', 'desktop-xl'].includes(info.project.name), 'desktop widths');
+  // a short window, so the month is well longer than the page (CK-148: the list ends with its rows)
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 640 });
   await open(page, '?view=team&layout=list&team=LAL');
   const list = page.getByTestId('team-list');
   const title = page.getByTestId('team-day-title');
@@ -63,7 +66,7 @@ test('Team List: no day strip; the title follows the wheel, rows untouched; pick
     });
   // the date box's month of the row at the top (CK-96)
   const long = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  await expect(title).toHaveText(long(await topRow()));
+  await expect(title).toHaveText(long((await list.locator('[data-next]').getAttribute('data-row-date'))!));
   // watch the rows: a scroll must not replace or change any of them
   await list.evaluate((el) => {
     const w = window as unknown as { __rowMutations: number };
@@ -91,16 +94,16 @@ test('Team List: no day strip; the title follows the wheel, rows untouched; pick
     expect(await page.locator('.ck-active-day').count()).toBe(0);
   }
   expect(await page.evaluate(() => (window as unknown as { __rowMutations: number }).__rowMutations)).toBe(0);
-  // the date picker: a game day's row at the top (one of the month's first games, so its row can reach the top)
+  // the date picker: the day's row at the top, or as far up as the list goes
   const date = await list.evaluate((el) => [...el.querySelectorAll<HTMLElement>('.ck-team-rows > [data-row-date]')][2]!.dataset.rowDate!);
   await page.getByTestId('date-pick').click();
   await page.getByTestId('date-picker').locator(`[data-date="${date}"]`).click();
   await settle(page);
   await still(page, 'team-list');
-  expect(await topRow()).toBe(date);
+  expect(await atRow(page, date)).toBe(true);
   await expect(title).toHaveText(long(date));
   // Today still goes back to the next game
   await page.getByTestId('today').click();
   await settle(page);
-  expect(await list.evaluate((el) => el.querySelector<HTMLElement>('[data-next]')!.getBoundingClientRect().top - el.getBoundingClientRect().top)).toBeLessThan(2);
+  expect(await atRow(page, (await list.locator('[data-next]').getAttribute('data-row-date'))!)).toBe(true);
 });

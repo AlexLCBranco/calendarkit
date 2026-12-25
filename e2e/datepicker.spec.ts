@@ -19,7 +19,7 @@ for (const [name, search, titleId] of [
   ['League List', '?view=league&layout=list&date=2026-11-17', 'day-title'],
   ['Team List', '?view=team&layout=list&team=LAL', 'team-day-title'],
 ] as const) {
-  test(`${name}: icon, popup in the window, keyboard (arrows, Enter, Escape), pick jumps`, async ({ page }, info) => {
+  test(`${name}: icon, popup in the window, keyboard (arrows, Enter, Escape), pick jumps @size`, async ({ page }, info) => {
     await open(page, search);
     if (info.project.name === 'desktop-xl') expect((await page.getByTestId('top-bar').boundingBox())!.height).toBe(92); // the pinned header: one fixed height (NAV_PATTERN.md)
     const icon = page.getByRole('button', { name: 'Pick a date' });

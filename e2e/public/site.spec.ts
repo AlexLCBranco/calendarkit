@@ -35,5 +35,5 @@ test('the public build has no Slate widget, no slate.html and no private code in
   // every built file, the parts loaded later included
   const files = readdirSync('dist-public/assets').filter((f) => /\.(js|css)$/.test(f));
   expect(files.length).toBeGreaterThan(1);
-  for (const f of files) expect(readFileSync(`dist-public/assets/${f}`, 'utf8'), f).not.toMatch(/CalendarKit|ck-private-mark|ROTATIONKIT|private-mark/);
+  for (const f of files) expect(readFileSync(`dist-public/assets/${f}`, 'utf8'), f).not.toMatch(/CalendarKit|ck-private-mark|ROTATIONKIT|Hoop Rotations|nba\.com\/game|private-mark/);
 });

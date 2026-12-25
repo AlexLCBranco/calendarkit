@@ -6,7 +6,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
 
-test('v<version> in the bottom-right corner = version.json = package.json', async ({ page, request }, info) => {
+test('v<version> in the bottom-right corner = version.json = package.json @size', async ({ page, request }, info) => {
   const res = await request.get('/calendar/version.json');
   expect(res.ok()).toBe(true);
   const v = (await res.json()) as { version: string; commit: string; builtAt: string };

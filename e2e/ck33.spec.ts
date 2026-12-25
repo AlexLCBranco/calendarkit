@@ -27,7 +27,7 @@ const header = (page: Page) =>
     const box = (el: Element) => el.getBoundingClientRect();
     const head = box(document.querySelector('[data-testid="top-bar"]')!);
     const row = document.querySelector<HTMLElement>('[data-testid="head-controls"]')!;
-    const seen = [...row.querySelectorAll<HTMLElement>('button, a, h2, [data-testid="team-month"], [data-testid="team-pos"]')].filter((e) => e.offsetParent !== null && !e.closest('[data-testid="season-strip"]'));
+    const seen = [...row.querySelectorAll<HTMLElement>('button, a, h2, [data-testid="team-month"], [data-testid="team-pos"]')].filter((e) => e.offsetParent !== null);
     const tops = new Set(seen.map((e) => Math.round(box(e).top + box(e).height / 2)));
     return {
       height: head.height,
@@ -155,7 +155,7 @@ const PAGES: [string, string][] = [
   ['Standings, a past season', '?view=standings&season=2016'],
 ];
 for (const [name, search] of PAGES) {
-  test(`${name}: the controls are in the header's second row, on one line`, async ({ page }) => {
+  test(`${name}: the controls are in the header's second row, on one line @size`, async ({ page }) => {
     await open(page, search);
     await page.waitForTimeout(400);
     const h = await header(page);

@@ -1,6 +1,6 @@
 // Game page link in a real browser, desktop widths: a real <a> in every view to the game's hoopsjunkie page; click,
-// middle-click, ctrl-click and Enter open it in a new tab. Team Calendar cells and week lines: the matchup
-// itself is the link, looking like text until hovered (pointer + underline), never link-styled in an image. League List
+// middle-click, ctrl-click and Enter open it in a new tab. Team Calendar cells (which have the "↗" too: ck149.spec.ts)
+// and week lines: the matchup itself is the link, looking like text until hovered (pointer + underline), never link-styled in an image. League List
 // and Team List rows, also in the Cup schedule: the Slate's separate "↗" icon among the tags (muted,
 // brightens on hover, never in a copy); the teams are team links only. A drag that starts on a team or matchup link
 // selects games and opens nothing; one on the "↗" starts no box.
@@ -59,7 +59,7 @@ const wantUrl = (page: Page, id: string) =>
 type Look = { line: string; cursor: string; color: string; parent: string };
 
 /**
- * A List row's game link is the Slate's icon — "↗", its tooltip, first among the tags, never in a copy, the
+ * A List row's game link is the Slate's icon — "↗", its tooltip, first among the tags (Team List: right after the series chip, CK-148), never in a copy, the
  * Slate's look (muted, no underline; brighter on hover, pointer); no anchor around the matchup, whose teams are team
  * links (to the Team view) only.
  */
@@ -68,7 +68,7 @@ async function iconChecks(page: Page, host: Locator, link: Locator, look: () => 
   expect(await link.getAttribute('title')).toBe('Open on hoopsjunkie');
   expect(await link.getAttribute('aria-label')).toBe('Open on hoopsjunkie');
   expect(await link.getAttribute('data-capture-exclude')).toBe('true');
-  expect(await link.evaluate((a) => a.parentElement!.classList.contains('ck-tags') && a === a.parentElement!.firstElementChild)).toBe(true);
+  expect(await link.evaluate((a) => a.parentElement!.matches('.ck-row-links') ? !!a.previousElementSibling?.matches('[data-testid="series-chip"]') : a.parentElement!.matches('.ck-tags') && a === a.parentElement!.firstElementChild)).toBe(true);
   // no link-styled matchup (a played game's scores are its own links, .ck-score-link)
   expect(await host.locator('.ck-mlink:not(.ck-score-link)').count()).toBe(0);
   expect(await host.locator('.ck-matchup').evaluate((m) => !!m.closest('a') || !!m.querySelector('a:not([data-team-link]):not(.ck-score-link)'))).toBe(false);
@@ -100,11 +100,13 @@ for (const [name, search, hostSel] of [
   ['week view', '?view=league&layout=calendar&date=2026-11-16', '.ck-month-game'],
 ] as const) {
   const icon = name.endsWith('List');
-  test(`${name}: ${icon ? 'a "↗" icon' : 'the matchup'} is the link — new tab on click, middle-click, ctrl-click and Enter; its hover look`, async ({ page, context, browser }) => {
+  test(`${name}: ${icon ? 'a "↗" icon' : 'the matchup'} is the link — new tab on click, middle-click, ctrl-click and Enter; its hover look @size`, async ({ page, context, browser }) => {
     await open(page, context, search);
     const host = page.locator(hostSel).first();
     await host.scrollIntoViewIfNeeded();
-    const link = host.locator('a[data-testid="game-link"]');
+    const link = host.locator(icon ? 'a[data-testid="game-link"]' : 'a.ck-mlink[data-testid="game-link"]');
+    // a league week line's middle is the "@", which has a click of its own (CK-153): its score there
+    const spot = name === 'week view' ? link.locator('.ck-mscore').first() : link;
     await expect(link).toHaveCount(1);
     expect(await page.locator('[data-testid="open-link"], .ck-open-link').count()).toBe(0);
     const id = await host.evaluate((h) => (h.matches('[data-game-id]') ? h : h.querySelector('[data-game-id]'))!.getAttribute('data-game-id')!);
@@ -119,7 +121,7 @@ for (const [name, search, hostSel] of [
     // looks like text until hovered: the row's own colour, no underline; then pointer + underline
     expect(idle.line).toBe('none');
     expect(idle.color).toBe(idle.parent);
-    await link.hover();
+    await spot.hover();
     const hover = await look();
     expect(hover.line).toBe('underline');
     expect(hover.cursor).toBe('pointer');
@@ -131,7 +133,7 @@ for (const [name, search, hostSel] of [
       root.classList.remove('ck-capturing');
       return line;
     })).toBe('none');
-    expect(await host.locator('.ck-slate-link').count()).toBe(0);
+    expect(await host.locator('.ck-slate-link').count()).toBe(name === 'Team Calendar' ? 1 : 0);
     }
     // click and keyboard (Enter): each opens the page in a new tab; the app stays
     for (const how of ['click', 'enter'] as const) {
@@ -160,7 +162,7 @@ for (const [name, search, hostSel] of [
         w.link = a;
         window.addEventListener(how === 'middle' ? 'auxclick' : 'click', (e) => (w.ev = e as MouseEvent), { once: true, capture: true });
       }, how);
-      const opened = await tabOpenedBy(browser, () => (how === 'middle' ? link.click({ button: 'middle' }) : link.click({ modifiers: ['ControlOrMeta'] })));
+      const opened = await tabOpenedBy(browser, () => (how === 'middle' ? spot.click({ button: 'middle' }) : spot.click({ modifiers: ['ControlOrMeta'] })));
       expect(opened, how).toBe(want);
       const seen = await page.evaluate(() => {
         const { ev, link } = window as unknown as { ev?: MouseEvent; link?: Element };
@@ -208,7 +210,7 @@ async function drag(page: Page, context: BrowserContext, from: Locator, to: { x:
   return opened;
 }
 
-test('a drag that starts on a team link of a List row selects games and opens nothing (a click is not a drag)', async ({ page, context }) => {
+test('a drag that starts on a team link of a List row selects games and opens nothing (a click is not a drag) @size', async ({ page, context }) => {
   await open(page, context, '?view=team&layout=list&team=LAL');
   // the list opens at the next game (earlier rows are above, under the top bar); start a few rows lower, clear of the
   // band near the list's top edge where a drag auto-scrolls: from the 4th row's opponent (a team link; The
@@ -222,7 +224,7 @@ test('a drag that starts on a team link of a List row selects games and opens no
   await expect(page.getByTestId('team-list')).toBeVisible(); // no team switch either
 });
 
-test('a drag that starts on a week line (the matchup game link) selects games and opens nothing', async ({ page, context }) => {
+test('a drag that starts on a week line (the matchup game link) selects games and opens nothing @size', async ({ page, context }) => {
   await open(page, context, '?view=league&layout=calendar&date=2026-11-16');
   const lines = page.locator('.ck-month-game:has(a[data-testid="game-link"])');
   const from = lines.nth(1).locator('a[data-testid="game-link"] .ck-at').first();
@@ -233,7 +235,7 @@ test('a drag that starts on a week line (the matchup game link) selects games an
   expect(page.url()).not.toContain('hoopsjunkie');
 });
 
-test('a press on a List row\'s "↗" starts no box (a control, like the Slate\'s)', async ({ page, context }) => {
+test('a press on a List row\'s "↗" starts no box (a control, like the Slate\'s) @size', async ({ page, context }) => {
   await open(page, context, '?view=team&layout=list&team=LAL');
   const rows = page.locator('[data-testid="team-list"] .ck-card[data-next], [data-testid="team-list"] .ck-card[data-next] ~ .ck-card');
   const c = (await rows.nth(5).boundingBox())!;
@@ -256,7 +258,7 @@ test('Cup schedule: League and Team rows get the "↗" icon too, no game link ar
           // A final score is its own game link (.ck-score-link, same page); never one around the teams
           const score = r.querySelector<HTMLAnchorElement>('a.ck-score-link');
           const final = r.classList.contains('ck-cg-final');
-          return (decided && links.length !== 1) || !!r.querySelector('.ck-mlink:not(.ck-score-link)') || (final && (!score || score.href !== (links[0] as HTMLAnchorElement | undefined)?.href)) || [...links].some((a) => a.textContent !== '↗' || !a.closest('.ck-tags, .ck-cg-link'));
+          return (decided && links.length !== 1) || !!r.querySelector('.ck-mlink:not(.ck-score-link)') || (final && (!score || score.href !== (links[0] as HTMLAnchorElement | undefined)?.href)) || [...links].some((a) => a.textContent !== '↗' || !a.closest('.ck-tags, .ck-row-links, .ck-cg-link'));
         })
         .map((r) => r.getAttribute('data-game-id')),
     );

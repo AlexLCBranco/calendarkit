@@ -27,7 +27,7 @@ async function load(page: Page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-test('live copy: faint eyes on a card with no marks; set and clear each mark; a reload keeps them; no card grows; the note never opens', async ({ page }) => {
+test('live copy: faint eyes on a card with no marks; set and clear each mark; a reload keeps them; no card grows; the note never opens @size', async ({ page }) => {
   await load(page);
   const n = await page.locator('.ck-slate-card').count();
   expect(n).toBeGreaterThan(1);
@@ -139,7 +139,7 @@ function expectNextToAndInside({ s, m }: Awaited<ReturnType<typeof openMenu>>) {
   expect(m.bottom).toBeLessThanOrEqual(m.vh);
 }
 
-test('inside a box drawn at scale(0.5) with --slate-pop-scale 0.5: the menu is half size, next to the spot, inside the window', async ({ page }) => {
+test('inside a box drawn at scale(0.5) with --slate-pop-scale 0.5: the menu is half size, next to the spot, inside the window @size', async ({ page }) => {
   await load(page);
   const plain = await openMenu(page, 0);
   expectNextToAndInside(plain);

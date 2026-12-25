@@ -1,5 +1,5 @@
 // CK-49 against the built app: every League List row is one line and the same height, a national TV game or not; a TV
-// game shows a short "TV" pill whose hover names the networks; "↗" and the season-series chip stay at the line's right end.
+// game shows a short "TV" pill whose hover names the networks; "↗" and the season-series chip are in the row's rail.
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
 
@@ -8,21 +8,17 @@ test.beforeEach(async ({ page }, info) => {
   await page.clock.setFixedTime(new Date('2026-11-15T15:00:00Z'));
 });
 
-/** Every row of the day on show: its height, its TV pill's text, and where ↗ and the series chip sit against the row. */
+/** Every row of the day on show: its height, its TV pill's text, and whether ↗ and the series chip are in its rail. */
 const rows = (page: Page) =>
   page.locator('[data-testid="league-list"] .ck-card').evaluateAll((cards) =>
     cards.map((c) => {
       const r = c.getBoundingClientRect();
-      const right = (sel: string) => {
-        const el = c.querySelector(sel);
-        return el ? r.right - el.getBoundingClientRect().right : undefined;
-      };
       const tv = c.querySelector<HTMLElement>('[data-testid="tv-badge"]');
-      return { id: (c as HTMLElement).dataset.gameId!, h: Math.round(r.height), tv: tv?.textContent?.trim(), tip: tv?.dataset.tip, link: right('[data-testid="game-link"]'), series: right('[data-testid="series-chip"]') };
+      return { id: (c as HTMLElement).dataset.gameId!, h: Math.round(r.height), tv: tv?.textContent?.trim(), tip: tv?.dataset.tip, railed: ['game-link', 'series-chip'].every((t) => !!c.querySelector(`.ck-rail [data-testid="${t}"]`)) };
     }),
   );
 
-test('a week of nights: every row one line, the same height; TV games show a short pill; ↗ and the series chip at the right end', async ({ page }) => {
+test('a week of nights: every row one line, the same height; TV games show a short pill; ↗ and the series chip in the rail @size', async ({ page }) => {
   let tvRows = 0;
   for (let d = 9; d <= 15; d++) {
     const date = `2026-11-${String(d).padStart(2, '0')}`;
@@ -30,17 +26,14 @@ test('a week of nights: every row one line, the same height; TV games show a sho
     await expect(page.locator('[data-testid="league-list"] .ck-card').first()).toBeVisible();
     const all = await rows(page);
     const heights = new Set(all.map((r) => r.h));
-    expect([...heights], `${date} ${JSON.stringify(all.map((r) => [r.id.slice(-3), r.h, r.link, r.tv]))}`).toHaveLength(1);
+    expect([...heights], `${date} ${JSON.stringify(all.map((r) => [r.id.slice(-3), r.h, r.tv]))}`).toHaveLength(1);
     expect(Math.max(...heights), date).toBeLessThan(60); // one line
     for (const r of all.filter((x) => x.tip)) {
       tvRows++;
       expect(r.tv, `${date} ${r.id}`).toBe('TV');
     }
-    // ↗ ends every row at one x; the series chip just before it, also at one x
-    const links = new Set(all.map((r) => Math.round(r.link ?? -1)));
-    expect(links.size, `${date} ${JSON.stringify(all.map((r) => [r.id.slice(-3), r.h, r.link, r.tv]))}`).toBe(1);
-    const series = new Set(all.filter((r) => r.series !== undefined).map((r) => Math.round(r.series!)));
-    expect(series.size, date).toBeLessThanOrEqual(1);
+    // ↗ and the series chip are in the rail at the row's left end (CK-143)
+    for (const r of all) expect(r.railed, `${date} ${r.id}`).toBe(true);
   }
   expect(tvRows).toBeGreaterThan(0);
 });
@@ -59,7 +52,7 @@ test('hovering the TV pill names the networks in full', async ({ page }) => {
   expect(await pill.evaluate((p) => [getComputedStyle(p).color, getComputedStyle(p).borderTopColor])).toEqual(['rgb(63, 182, 139)', 'rgb(63, 182, 139)']);
 });
 
-test("a row's hover copy button covers neither ↗ nor the map (v1.104.1 put it over the map's edge at 1920)", async ({ page }) => {
+test("a row's hover copy button covers neither ↗ nor the map (v1.104.1 put it over the map's edge at 1920) @size", async ({ page }) => {
   await page.goto(`${APP}?view=league&layout=list&date=2026-11-02`);
   await expect(page.locator('[data-testid="league-map"] .ck-map-svg')).toBeVisible();
   const card = page.locator('[data-testid="league-list"] .ck-card').first();

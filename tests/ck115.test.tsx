@@ -150,10 +150,4 @@ describe('on the map', () => {
     expect(screen.getByTestId('map-weather-credit').textContent).toBe('Weather data by Open-Meteo.com');
     expect(get).toHaveBeenCalledTimes(1);
   });
-  it('a bare map (the Slate panel\'s) asks nothing', () => {
-    const get = vi.fn(() => Promise.resolve([]));
-    render(<TravelMap data={data} width={W} focus={G} pinned={false} testId="m2" label="map" legend={null} idle={null} bare weather={undefined} />);
-    expect(get).not.toHaveBeenCalled();
-    expect(screen.getByTestId('m2').querySelector('.ck-wx')).toBeNull();
-  });
 });

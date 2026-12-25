@@ -4,7 +4,144 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25
+- Cup groups: the squares fit beside "Oklahoma City Thunder" again on a 1600-pixel window (v1.218.2)
+  With the "vs" in the squares that row was full to the edge; the group cards have a little less empty edge at that size. On both sites.
+- CK-179 — "vs" is back where only the opponent is written (v1.218.1)
+  On one team's row, square or chip a home game reads "vs NOP" and an away game "@ NYK": the Grid and its key, the day squares in pop-ups, the Playoff race's next games, Spots, the Cup squares, the two-schedules calendar and the date picker. Where both teams are written it stays "A @ B". On both sites.
+- CK-178 — Hovering a B2B mark: day squares, not sentences (v1.218.0)
+  Hovering a back-to-back mark shows the days as squares: the opponents, the days off as empty squares, the scores of the played games, the two nights marked in yellow and tonight ringed; only the travel, the stretch and the record stay in words. On both sites.
+- CK-177 — Today's Slate: a link to NBA Nightly (v1.217.0)
+  On the Slate, only while it shows today, "NBA Nightly ↗" stands beside the date and opens that site in a new tab. On the private site only.
+- CK-176 — Games not played yet: the two teams sit right beside the "@" (v1.216.2)
+  In One team · List, a game with no score has no empty gap between the team names and the "@"; logos and rest chips move in with their team, and the "@" stays in line with the played games. The two-schedules lists follow. On both sites.
+- CK-173 — Team list: a month break that cannot be read as a day off (v1.216.1)
+  In One team · List, where more than one month is loaded, the month's name is a small tag on a thin line in the gap between two days, no longer a row, so games on back-to-back days still look back to back. On both sites.
+- CK-172 — Game map: the travel said in one plain line per team (v1.216.0)
+  First thing under the map one sentence per team says how far it came, how far it flies after the game, about how long that takes and when it plays again; two teams' trips over the same stretch are one line in both colours. On both sites.
+- CK-171 — Team list: every "Rest" line looks the same (v1.215.1)
+  In One team · List a rest line inside a road trip or a homestand no longer has a tinted band; only the line at the left edge runs through it. The lists of the two-schedules page follow. On the private site only.
+- CK-170 — Hover a team's name: its seven games around this one (v1.215.0)
+  On a Slate card, a team's name or logo shows its seven games in one row on hover: three before, this one framed, three after, each with its date, opponent, score or start time and tired-legs chips; a click on a game opens its page. On the private site only.
+- CK-169 — Team calendar on the public site: the two teams stacked (v1.214.0)
+  In a team's month, 1 week, 2 weeks and stretch the away team is on one line and the home team under it, the "@" alone in front, so names and scores line up; chips that do not fit wait behind a small "+1". On the public site only, once it is published.
+- CK-168 — A road trip's pop-up shows its route on a small map (v1.213.0)
+  Under the day squares of a Road trip tag's pop-up the trip is drawn on a small map, with the miles (or km) of each leg and a yellow ring on the game you opened it from. On the private site only.
+- CK-167 — Right-click works everywhere (v1.212.0)
+  A right-click on a game, a team, a day, a Homestand / Road trip tag, a note or the empty page opens that thing's own short menu; Shift + right-click gives the browser's. On the private site only.
+- CK-166 — Team calendar: a day's number opens that day's list of every team (v1.211.0)
+  In a team's month, 1 week, 2 weeks and stretch, a click on a day's number (the "23"; days off too) opens All teams › List on that day; the ← arrow returns. On both sites.
+- CK-165 — A game's menu: Hoop Rotations and NBA.com (v1.210.0)
+  The little menu on a Slate game has two links to that very game: Hoop Rotations (once the game is over) and NBA.com; player props and the injury links are gone. StatsHub is left out: its game pages use a number the schedule does not have. On the private site only.
+- CK-164 — Cup History: the full-page bracket takes this season's design (v1.209.0)
+  A past Cup's full-page bracket looks like this season's Bracket: team colours, lit lines between the games, the trophy; under each team its record before the game, its days of rest and its miles are kept. On the private site only.
+- CK-163 — Cup History: the Summary as cards (v1.208.0)
+  The Summary opens with one card per Cup (the champion and the Final's score; a click opens that year); under them West and East are side by side at the left, in bigger letters, with a chip per year: W, F, SF or QF. On the private site only.
+- Standings › Games: the scores fit their squares with room to spare (v1.207.1)
+  A score like "111-106" is a touch smaller, so it stays inside its square also where letters are drawn a little wider. On both sites.
+
+### Internal
+- Right-click menu: its code no longer pulls the page's own code into the Slate the gauntlet shows; if it fails to load after a new version, the page reloads itself once (v1.212.1)
+- Cup bracket: its lines are skipped where the browser cannot watch sizes; a helper renamed, so the feed-field check stays exact (v1.209.1)
+
+## 2026-12-24
+- CK-162 — Cup Groups: bigger names, smaller box, a key line (v1.207.0)
+  The opponents' names in the game squares are as big as the teams' names, the "Who advances" box is as tall as its text, and one line under the groups says what the star and "WC" mean. On both sites.
+- CK-161 — Cup Schedule, one team: the team list's row, at the left (v1.206.1)
+  A team's Cup games are a list at the left of the page, under the page's title, in the same compact rows as the team's regular list. On both sites.
+- CK-160 — Cup Schedule: the score right of the teams, the Final on screen, a fuller key (v1.206.0)
+  By group and By date both show the score or time right after the two teams, with the group tag and the ↗ close behind; By date fits down to the Final with no scrolling at 1900 x 870; the key on the page explains the blue "H" and the bold team. On both sites.
+- CK-159 — Cup: one title style and a tidy Bracket (v1.205.2)
+  Every Cup page has the same plain "NBA Cup · …" title at the left (Schedule had none, the Simulator a yellow badge, the Bracket big yellow capitals); on the Bracket the games start right under their round's heading with the prize line right under them, and the losing teams can be read. On both sites.
+- Standings › Games: a home game’s square reads "vs DEN", an away game’s "@ DEN" (v1.205.1)
+  The squares of the last five and next three games say "vs" for a home game, where only the opponent is written. On both sites.
+- CK-158 — Standings: one Season menu instead of 26 chips (v1.205.0)
+  The row of season chips is one button, "Season: 2026-27 ▾"; its menu lists every season back to 2001-02, all in view, on every Standings page. On the private site only
+- CK-157 — Standings: short sets packed beside the team, a readable key, the first click back goes back a day (v1.204.1)
+  Splits, Extended, Form & scoring, Schedule & B2B and Ratings have their columns close together right after the team; the key under the tables is two lines at the tables' text size; on a day with no finished game the first ◀ shows the day before the last day shown
+- CK-156 — Standings: the "Games" set with last 5 and next 3 squares (v1.204.0)
+  Standings opens on a new first set, "Games": W, L, Pct, GB, L10, Strk and Diff, then a small square for each of a team's last five games (green won, red lost, with the score) and next three (grey, with the date); one click opens that team's schedule, a double click the game's page
+- CK-155 — Two-schedules page: List first, summary line, essentials-only Calendar (v1.203.0)
+  The page of a game's two teams opens on its List, with one line on top comparing their night ("POR: 2 days rest, road game 4 of 6 · BOS: 3 days rest, home game 5 of 7"); its Calendar cells show only the time or score and the opponent, the rest in the hover; the dates in the menu are no longer cut. On both sites.
+- Team List: a two-digit streak ("W10") keeps the record beside it in line (v1.202.2)
+  The win-loss records of a month stay in one straight column when a streak reaches ten games. On both sites.
+- Hover pop-ups with day squares stay open while you move to a game (v1.202.1)
+  The pop-up of a run or a stretch no longer closes on the way to its squares, at a calm hand's speed or with a short stop, and it stays while the pointer is over its text; moving away still closes it at once. On both sites.
+- CK-154 — All teams: a third layout, Grid (teams by days) (v1.202.0)
+  All teams has a third layout, "Grid": one row per team, one column per day of the week, all 30 teams on one screen; a cell is the opponent (lighter at home, "@ BOS" away), a back-to-back is outlined then filled yellow, and the last column counts the week's games. On both sites.
+- CK-153 — All teams Calendar: the week you can read (v1.201.0)
+  The league week shows each game on one line, the two teams together around the "@" in letters about one and a half times bigger, then the score or "TV"; a team on its 2nd night of a back-to-back is filled yellow, on its 1st outlined, in 3 games in 4 days underlined, with the key under the grid. On both sites.
+- CK-152 — Picking a stretch: hint line, run tags, "Pick days" (v1.200.0)
+  In a team's month a line says "Drag over days to zoom in", a click on a "Homestand" or "Road trip" tag opens that whole run, "Pick days" opens the days between two clicks (14 at most), and the bar of a dragged box names its days ("Zoom on Dec 10 – 19 (10 days)"). On both sites.
+- CK-151 — Stretch views: summary line, route on the map, own entry in the switch (v1.199.0)
+  A team's week, two weeks or cut stretch says in its title how many days, games, home and away, back-to-backs, miles and days off it has, draws the trips on a map under the cards, and a cut stretch is its own entry in the switch ("Dec 20 – 30 ✕"), whose ✕ goes back. On both sites.
+
+## 2026-12-23
+- CK-150 — 1 week, 2 weeks and a zoomed stretch: game cards and rest strips (v1.198.0)
+  A team's 1 week, 2 weeks and any stretch you drag show a card per game, as tall as its content, with narrow strips for the days off between ("2 days off", the holiday, where the team goes next); 2 weeks is one row per week. On both sites.
+- CK-149 — Team calendar: every game cell has its "↗" (v1.197.0)
+  Every game in a team's calendar (month, 1 week, 2 weeks, zoomed days) has the small "↗" to the game's page at the end of its first line, in the month right after the series chip. On both sites.
+- CK-148 — One team, List: the row closes up (v1.196.0)
+  A team's list rows are one compact block: date and time at the left, the run as a small chip ("Home 4/7"), each team's chips beside its own name, then series, link, TV, record and streak; days off in a row are one line ("Mon 21 – Tue 22 · 2 days off"), and the list ends with its last row, with no scroll bar when it fits. On both sites.
+- CK-175 — The full check is one command with a time limit that fits it (v1.195.2)
+  Nothing changes on screen: `npm run full-check` runs every part of the final check once, in order, each with its own time limit, and says how many minutes it took.
+- CK-174 — Browser tests run once; the second screen size only where size matters (v1.195.1)
+  Nothing changes on screen: at 1280 px the final check runs only the 236 browser tests that a window's size can change, not all 680.
+- CK-147 — Team list map: calmer text, labels off the lines (v1.195.0)
+  Under a team's map (and the league's) the travel text is in the normal colour, only the team's name keeps its colour and only the miles and days of rest are bold; the map's labels stand beside the lines and dots instead of on them. On both sites.
+- CK-146 — All teams List: the map fills the height, its key sits under it (v1.195.0)
+  The map is as tall as the list with its key right under it: the two dots, the list's purple underline, and the travel lines only while a game is hovered or pinned; a clock change reads "clock +1h", none says nothing; the map comes up with the list. On both sites.
+- CK-145 — A team's place in the standings is a link to Standings (v1.194.0)
+  A click on "12th E" on a list row, or on "1st in the East" beside a team's name, opens this season's Standings with that team's row highlighted in blue. On both sites.
+- CK-144 — All teams List: the selected day is a filled cell (v1.193.1)
+  In the week strip above the league list the selected day is a blue filled cell the size of its neighbours, as in the date picker, instead of a big outlined pill. On both sites.
+- CK-143 — All teams List: the new row (v1.193.0)
+  Each row starts with the Slate's time rail (time, link, series chip, TV and Cup tags), records line up at the hyphen and are brighter than the place, "OT" stands beside the score, and nothing is left at the right end; the note mark keeps its own spot there, never under the Share button. On both sites.
+- CK-142 — Notes page: filters at the left, and a line when there are no notes (v1.192.0)
+  The Notes page starts at the left edge: the filters in a left column that stays while you scroll, the notes in one wide column of Slate-style cards with the date in the rail; an empty page says what notes are and where to write them. On both sites.
+- CK-141 — Spots page: full width, a game's two rows in one card (v1.191.0)
+  The Spots page fills the screen with bigger text: a game's two teams are one rounded card with the Slate's time rail; sorted by another column, or with a count picked, each team is its own row with its opponent. On both sites.
+- CK-140 — Slate page: three columns, tonight's spots as one line (v1.190.0)
+  The Spots panel at the right of the Slate and its small map are gone: the cards fill the screen in three columns (two with notes), and the night's spots are one line above them; a click on one opens the Spots page showing those teams. On both sites.
+- CK-139 — Slate page: each game its own card with a time rail (v1.189.0)
+  On the Slate each game is a separate rounded card: the time and the series chip on a rail at the left, bigger names, records and chips, and the note box beside the rail. The gauntlet's Slate and copied pictures keep the tight grid. On both sites.
+
+### Internal
+- Full checks that wait stand in line, first come first served; a session the build runner started goes first (`scripts/full-check.mjs`, backlogkit BL-77)
+- Only one full check runs on the PC at a time: a second one waits its turn (`scripts/full-check.mjs`, backlogkit BL-76)
+- The Slate's picture comparison now checks the gauntlet's Slate and the copied pictures, no longer the page itself (v1.189.0)
+
+## 2026-12-22
+- Team List: every row lines up again (v1.188.1)
+  The new, longer dates were up to 0.6 px wider than their column, so a few rows sat a hair to the right; the column is now wide enough for any date. On both sites.
+- CK-138 — The date picker reads as a calendar (v1.188.0)
+  In every date picker the big number is the date, with "8 gms" (or the opponent) small under it; a Cup round or holiday is an orange dot with its name on hover, the picked day is filled, and the picker is about 40% shorter. On both sites.
+- CK-137 — One date format: "Sun, Dec 20" (v1.187.0)
+  Every date reads "Sun, Dec 20" ("Dec 10 – 22" for a stretch): the team list, the map and its travel text, the Cup schedule, the Slate's header line, zoomed stretches, Spots and hover texts. On both sites.
+- CK-136 — No "(+1)" after late tip-offs (v1.186.0)
+  A tip-off past midnight reads "00:00" on every page; hovering any tip-off time gives its full local date ("Tue Nov 3, 00:30"). On both sites.
+- CK-135 — Always "away @ home": no "vs" anywhere (v1.185.0)
+  Every game reads the away team first ("DET @ BOS", "N" on a neutral court), with your team's letters marked; a small square or chip shows the opponent alone at home ("NOP") and "@ BKN" away. On both sites.
+
+### Internal
+- The public site's back-to-back badge test no longer fails when the list redraws while it is being read (v1.188.1)
+- The Slate's picture comparison now compares with v1.187.0 (v1.188.0)
+  The Slate changed on purpose (no "vs", no "(+1)", the new date); the earlier build it compares with is now made as the private site, with its logos.
+- The live weather check is skipped when the weather service gives no answer (v1.184.1)
+  GitHub's computers sometimes get no answer from Open-Meteo, which turned the whole run red; a wrong answer still fails it.
+- The CK-94 browser test no longer breaks as the season goes on (v1.184.1)
+  It pretends it is 16 December but read the real, daily updated scores; it now sets every game from that day on as still to be played.
+- Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74, v1.184.1)
+  Checked live: the push with this change made one deployment per site that needed it (calendarkit, and Hoops Calendar's preview); this line was then saved in a push of its own, to check that it makes none.
+
 ## 2026-12-21
+- CK-134 — Export / Import notes move into Options (v1.184.0)
+  The two buttons are in the Options menu on every page, with what happened written under them; the Slate's notes line no longer has them. On both sites.
+- CK-133 — Go anywhere: examples before typing, teams say Calendar or List (v1.183.0)
+  The search box opens with one line, "Try: celtics, standings, cup bracket, notes", instead of the four tabs; a team gives "Boston Celtics · Calendar" and "Boston Celtics · List". On both sites.
+- On a small window the week's date no longer covers the "MLK Day in 12 days" note (v1.182.1)
+- CK-132 — Top bar: "Options" and "Key" with words; time zone and data time on a bottom line (v1.182.0)
+  The two small buttons now say Options and Key; Key explains the chips and marks of the page you are on, the star included, and the time zone, "Data updated" (orange when old) and the version share one thin line at the bottom of every page, on both sites.
 - CK-125 — Hoops Calendar gets its own address (v1.181.0)
   The public version is at hoops-calendar.vercel.app, given to no one and kept out of search engines; its scores update by themselves every day, and its code changes only when you publish it ("Publish Hoops Calendar" on GitHub, or tell Claude Code).
 

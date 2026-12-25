@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }, info) => {
   await page.clock.setFixedTime(NOW);
 });
 
-test('lists the games newest first by month; team, space and search each narrow it; teams are team links', async ({ page }) => {
+test('lists the games newest first by month; team, space and search each narrow it; teams are team links @size', async ({ page }) => {
   await openNotes(page);
   await expect(page).toHaveTitle('Notes — CalendarKit');
   // the Slate section's third page
@@ -45,7 +45,8 @@ test('lists the games newest first by month; team, space and search each narrow 
   await expect(groups.nth(0).getByTestId('notes-game')).toHaveCount(2);
   // the game's line and its filled spaces, whole
   const nov6 = page.locator(`[data-testid="notes-game"][data-game-id="${NOV6}"]`);
-  await expect(nov6.getByTestId('notes-line')).toHaveText(/Fri, Nov 6, 2026\s*BOS\s*119 @ 80\s*CHA/);
+  await expect(nov6.getByTestId('notes-night')).toHaveText('Fri, Nov 6');
+  await expect(nov6.getByTestId('notes-line')).toHaveText(/BOS\s*119 @ 80\s*CHA/);
   await expect(nov6.locator('[data-score]')).toHaveText(['119', '80']);
   expect(await nov6.getByTestId('notes-slot').evaluateAll((s) => s.map((e) => e.getAttribute('data-slot')))).toEqual(['pre', 'post']);
   await expect(nov6.getByTestId('notes-text')).toHaveText(['Watch the zebra press', 'Won by 39']);
@@ -86,7 +87,7 @@ test('lists the games newest first by month; team, space and search each narrow 
   await expect(page).toHaveURL(/view=team.*team=CHA/);
 });
 
-test('a text edited here is saved (click away) and is the Slate’s; the game line opens its night with the card in view', async ({ page }) => {
+test('a text edited here is saved (click away) and is the Slate’s; the game line opens its night with the card in view @size', async ({ page }) => {
   await openNotes(page);
   const nov6 = page.locator(`[data-testid="notes-game"][data-game-id="${NOV6}"]`);
   await nov6.locator('[data-testid="notes-slot"][data-slot="pre"] [data-testid="notes-text"]').click();

@@ -83,7 +83,7 @@ async function selectInCard(page: Page, i: number) {
   return g;
 }
 
-test('inside a box drawn at scale(0.5) with --slate-pop-scale 0.5: the bar is half size, just above the words, inside the window', async ({ page }) => {
+test('inside a box drawn at scale(0.5) with --slate-pop-scale 0.5: the bar is half size, just above the words, inside the window @size', async ({ page }) => {
   await loadCopy(page);
   const plain = await selectInCard(page, 0);
   expectAboveAndInside(plain, 'unscaled');
@@ -106,7 +106,7 @@ test('inside a box drawn at scale(0.5) with --slate-pop-scale 0.5: the bar is ha
   expectAboveAndInside(full, 'full size in a scaled box');
 });
 
-test('the Slate page: the bar is where it always was', async ({ page }) => {
+test('the Slate page: the bar is where it always was @size', async ({ page }) => {
   await page.goto('/calendar/?view=league&layout=slate&date=2026-11-15');
   await expect(page.getByTestId('slate')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

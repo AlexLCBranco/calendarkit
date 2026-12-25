@@ -3,11 +3,19 @@
 // game scored), the summary's counts come from the per-season data, venues come from the stored arenas, and the view
 // shows the summary first, then the picked season (its URL value), with the shared square and the prize line.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import CupHistory, { historyVenue, SEASONS, stageOf, summary } from '../src/components/CupHistory';
-import { RULE_NOTES } from '../src/data/cupPast';
+import { pastBracket, pastQualified, pastWinner, RULE_NOTES } from '../src/data/cupPast';
 import { data } from './feed';
 
+beforeAll(() => {
+  // jsdom has no ResizeObserver (the bracket's lines are measured with one)
+  (globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
 afterEach(cleanup);
 
 describe('the stored editions', () => {
@@ -62,10 +70,39 @@ describe('summary', () => {
   });
 });
 
+describe('a past bracket in this season’s order (CK-164)', () => {
+  it('quarterfinal 1 is the 1 seed’s, the higher seed on top; each winner is in the next game, in its place', () => {
+    for (const s of SEASONS) {
+      const b = pastBracket(s);
+      const seed = (id: number) => pastQualified(s, id)!.seed!;
+      expect(new Set(Object.values(b).map((m) => m.ko.gameId)).size, s.season).toBe(7);
+      for (const c of ['West', 'East'] as const) {
+        const [q1, q2] = [b[`QF-${c}-1`], b[`QF-${c}-2`]];
+        expect([q1.a, q1.b, q2.a, q2.b].map((t) => seed(t.teamId)), `${s.season} ${c}`).toEqual([1, 4, 2, 3]);
+        const sf = b[`SF-${c}`];
+        expect([sf.a.teamId, sf.b.teamId]).toEqual([pastWinner(q1.ko).teamId, pastWinner(q2.ko).teamId]);
+      }
+      expect([b.F.a.teamId, b.F.b.teamId]).toEqual([pastWinner(b['SF-West'].ko).teamId, pastWinner(b['SF-East'].ko).teamId]);
+    }
+  });
+});
+
 describe('the view', () => {
   it('no season: the summary (sorted by appearances, sortable), with the season tabs', () => {
     let year: number | undefined = 0;
     render(<CupHistory data={data} onSeason={(y) => (year = y)} />);
+    // CK-163: a card per Cup, newest first; a click opens its season
+    const cards = screen.getAllByTestId('hist-cup');
+    expect(cards.map((c) => [c.dataset.year, c.dataset.team])).toEqual([['2025', 'NYK'], ['2024', 'MIL'], ['2023', 'LAL']]);
+    expect(cards[0]!.textContent).toContain('Final: SAS 113 N NYK 124');
+    fireEvent.click(cards[1]!);
+    expect(year).toBe(2024);
+    // a chip per year and team, the knockout ones as the data has them
+    for (const r of summary()) {
+      const chips = [...document.querySelectorAll<HTMLElement>(`.ck-hist-table tr[data-team="${r.tricode}"] [data-testid="hist-chip"]`)];
+      const want = { Champion: 'W', Final: 'F', SF: 'SF', QF: 'QF', Group: '–' };
+      expect(chips.map((c) => [Number(c.dataset.year), c.textContent]), r.tricode).toEqual([...r.stages].reverse().map((x) => [x.year, want[x.stage]]));
+    }
     const apps = () => [...document.querySelectorAll('.ck-hist-table[data-conference="East"] [data-testid="hist-apps"]')].map((e) => Number(e.textContent!.split(' ')[0]));
     expect(apps()).toEqual([...apps()].sort((a, b) => b - a));
     fireEvent.click(within(document.querySelector('.ck-hist-table[data-conference="East"]')!).getByRole('button', { name: 'DIFF' }));
@@ -106,24 +143,26 @@ describe('the view', () => {
   it('a season, Bracket: 7 games, 8 teams, each with date, venue, how it got there, seed, record going in, rest', () => {
     render(<CupHistory data={data} season={2025} view="bracket" onSeason={() => {}} />);
     expect(screen.getByTestId('hist-season').dataset.view).toBe('bracket');
-    const shown = document.querySelectorAll('.ck-hb-game');
+    const shown = screen.getAllByTestId('lb-match');
     expect(shown).toHaveLength(7);
-    expect(new Set([...document.querySelectorAll('[data-testid="hb-team"]')].map((e) => e.getAttribute('data-team'))).size).toBe(8);
+    expect(new Set([...document.querySelectorAll('[data-testid="lb-team"]')].map((e) => e.getAttribute('data-team'))).size).toBe(8);
     for (const g of shown) {
-      expect(g.querySelector('[data-testid="hb-date"]')!.textContent).toMatch(/^(QF|SF|Final) · \w{3}, Dec \d+$/);
-      expect(g.querySelector('[data-testid="hb-venue"]')!.textContent).toMatch(/\w/);
-      expect(g.querySelector<HTMLAnchorElement>('[data-testid="hb-game-link"]')!.href).toMatch(/^https:\/\//);
-      for (const t of g.querySelectorAll('[data-testid="hb-team"]'))
-        for (const id of ['hb-seed', 'hb-record', 'hb-qualified', 'ko-prep']) expect(t.querySelector(`[data-testid="${id}"]`), `${t.getAttribute('data-team')} ${id}`).not.toBeNull();
+      expect(g.querySelector('[data-testid="lb-when"]')!.textContent).toMatch(/^(Quarterfinal|Semifinal|Championship) · \w{3}, Dec \d+$/);
+      expect(g.querySelector('[data-testid="lb-venue"]')!.textContent).toMatch(/\w/);
+      expect(g.querySelector<HTMLAnchorElement>('a.ck-lb-ghead')!.href).toMatch(/^https:\/\//);
+      for (const t of g.querySelectorAll('[data-testid="lb-team"]'))
+        for (const id of ['lb-seed', 'hb-record', 'lb-group', 'ko-prep']) expect(t.querySelector(`[data-testid="${id}"]`)?.textContent, `${t.getAttribute('data-team')} ${id}`).toMatch(/\d/);
     }
     // the hosted quarterfinals carry HOST on the home team; the Las Vegas games the neutral badge
-    expect(document.querySelectorAll('.ck-hb-game [data-testid="venue-host"]')).toHaveLength(4);
-    expect(document.querySelectorAll('.ck-hb-game [data-testid="venue-neutral"]')).toHaveLength(3);
-    expect(screen.getByTestId('hist-champion').dataset.team).toBe('NYK');
+    expect(document.querySelectorAll('.ck-lb-game [data-testid="venue-host"]')).toHaveLength(4);
+    expect(shown.filter((g) => g.querySelector('[data-testid="lb-venue"]')!.textContent!.startsWith('Neutral · '))).toHaveLength(3);
+    expect(screen.getByTestId('lb-champion').dataset.team).toBe('NYK');
+    // two wild cards in the quarterfinals
+    expect(document.querySelectorAll('[data-key^="QF"] .ck-cup-wc')).toHaveLength(2);
     // OKC before the West semifinal: 24-1, 2 days off after its quarterfinal at home, then to Las Vegas
-    const okc = [...document.querySelectorAll('[data-testid="hb-sf"] [data-testid="hb-team"]')].find((e) => e.getAttribute('data-team') === 'OKC')!;
+    const okc = [...document.querySelectorAll('[data-key="SF-West"] [data-testid="lb-team"]')].find((e) => e.getAttribute('data-team') === 'OKC')!;
     expect(okc.querySelector('[data-testid="hb-record"]')!.textContent).toBe('24-1');
     expect(okc.querySelector('[data-testid="ko-prep"]')!.textContent).toMatch(/^2d rest · ✈ \d{3} mi, CT→PT$/);
-    expect(okc.querySelector('[data-testid="hb-seed"]')!.textContent).toBe('1');
+    expect(okc.querySelector('[data-testid="lb-seed"]')!.textContent).toBe('1');
   });
 });

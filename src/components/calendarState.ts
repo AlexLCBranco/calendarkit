@@ -10,9 +10,9 @@ import { fmtMonth } from './widget';
 
 /** League, Team, or (desktop) Cup: the NBA Cup group standings, or (desktop) Standings. */
 export type CalendarMode = 'team' | 'league' | 'cup' | 'standings' | 'matchup';
-/** List, Calendar, or (League, desktop) Slate: a day of games as cards, its Spots page (CK-100: rest and travel per
+/** List, Calendar, or (League, desktop) Grid (CK-154: teams by days, the Calendar's seven days) or Slate: a day of games as cards, its Spots page (CK-100: rest and travel per
  * team), or the Notes page (CK-107: every game with a note). */
-export type CalendarLayout = 'list' | 'calendar' | 'slate' | 'spots' | 'notes';
+export type CalendarLayout = 'list' | 'calendar' | 'grid' | 'slate' | 'spots' | 'notes';
 /** The Slate section's pages: the cards, Spots (both one league day) and Notes. */
 export const isSlateLayout = (l: CalendarLayout) => l === 'slate' || l === 'spots' || l === 'notes';
 /** Team → Calendar: a month grid (default) or 1 or 2 week rows. */
@@ -51,6 +51,8 @@ export interface ViewSnapshot {
   st?: StandingsSet;
   /** Standings: the past season on show (its end year); none: this season. */
   sy?: number;
+  /** Standings: the team highlighted (CK-145: its place was clicked). */
+  hl?: number;
   /** Team List: the row at the top. */
   top?: string;
   /** The view's scroller (by its data-testid) and how far it was scrolled. */
@@ -98,7 +100,8 @@ export type TeamLayout = 'list' | 'calendar';
 /** Where a team link goes: the team, in a Team mode, on the date being looked at; `state` for the rest of the URL. */
 export interface TeamTarget {
   teamId: number;
-  layout: TeamLayout;
+  /** 'standings': a place's link — the Standings with the team highlighted. */
+  layout: TeamLayout | 'standings';
   date: string;
   state: CalendarState;
 }

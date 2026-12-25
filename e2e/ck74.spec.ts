@@ -35,7 +35,7 @@ test('today with a TV game (LAL @ SAS, Nov 27): the outline and the filled day n
     expectToday(t);
     await expect(page.locator('.ck-team-grid .ck-cell-today'), span).toHaveClass(/ck-cell-tv/);
     // no other cell has the outline or a filled day number
-    const others = await page.locator('.ck-team-grid .ck-day-cell:not(.ck-cell-today)').evaluateAll((cs) => cs.filter((c) => getComputedStyle(c).outlineStyle !== 'none' || getComputedStyle(c.querySelector('.ck-daynum')!).backgroundColor !== 'rgba(0, 0, 0, 0)').length);
+    const others = await page.locator('.ck-team-grid .ck-day-cell:not(.ck-cell-today)').evaluateAll((cs) => cs.filter((c) => getComputedStyle(c).outlineStyle !== 'none' || getComputedStyle(c.querySelector('.ck-daynum, .ck-sstrip-days')!).backgroundColor !== 'rgba(0, 0, 0, 0)').length);
     expect(others, span).toBe(0);
   }
 });

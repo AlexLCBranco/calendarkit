@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The one Cup group-game square (src/slate/CupSquare.tsx) — "vs" / "@" before the opponent in its own
+// The one Cup group-game square (src/slate/CupSquare.tsx) — "@" before an away opponent in its own
 // smaller element, W / L (and the margin where asked) for a played game, the opponent alone for one to come, tonight's
 // marked, the final score as the tooltip, and the game page as a new-tab link (none: a plain square).
 import { cleanup, render } from '@testing-library/react';
@@ -33,13 +33,13 @@ describe('CupSquare', () => {
     expect(sq().classList).toContain('ck-cup-slot-l');
   });
 
-  it('a home game to come: "vs HOU" alone, muted; tonight outlined; no URL → not a link', () => {
+  it('a home game to come: "vs HOU" (CK-179), muted; tonight outlined; no URL → not a link', () => {
     render(<CupSquare g={next} tonight />);
     expect(sq().tagName).toBe('SPAN');
     expect(sq().querySelector('.ck-cup-slot-opp')!.textContent).toBe('vsHOU');
     expect(sq().querySelector('.ck-cup-slot-res')).toBeNull();
     expect(sq().classList).toContain('ck-cup-slot-next');
     expect(sq().classList).toContain('ck-cup-slot-tonight');
-    expect(sq().getAttribute('aria-label')).toBe('vs HOU, tonight');
+    expect(sq().getAttribute('aria-label')).toBe('At home to HOU, tonight');
   });
 });

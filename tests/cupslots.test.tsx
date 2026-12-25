@@ -122,14 +122,14 @@ describe('Cup standings rows: the slots on screen', () => {
   const rowOf = (tri: string) => document.querySelector<HTMLElement>(`.ck-cup-pill[data-team="${tri}"]`)!;
   const slotsOf = (tri: string) =>
     [...rowOf(tri).querySelectorAll<HTMLElement>('.ck-cup-slot')].map((e) => ({
-      opp: e.querySelector('.ck-cup-slot-opp')!.textContent!.replace(e.querySelector('.ck-cup-slot-at')!.textContent!, ''),
-      at: e.querySelector('.ck-cup-slot-at')!.textContent,
+      opp: e.querySelector('.ck-cup-slot-opp')!.textContent!.replace(/^(@|vs)/, ''),
+      at: e.querySelector('.ck-cup-slot-at')?.textContent ?? null,
       res: e.querySelector('.ck-cup-slot-res')?.textContent ?? null,
       kind: e.classList.contains('ck-cup-slot-next') ? 'next' : e.classList.contains('ck-cup-slot-w') ? 'w' : e.classList.contains('ck-cup-slot-l') ? 'l' : '?',
       tip: e.dataset.tip ?? null,
     }));
 
-  it('4 played: "@" / "vs" (round 21, item 5) and the opponent over W / L, the full final score in the tooltip; no differential', () => {
+  it('4 played: "@" away, "vs" at home (CK-179) over W / L, the full final score in the tooltip; no differential', () => {
     render(<CupView data={dataOf(GAMES)} />);
     expect(slotsOf('DEN')).toEqual([
       { at: '@', opp: 'HOU', res: 'W', kind: 'w', tip: 'DEN 118 @ HOU 111 · Final' },
@@ -159,7 +159,7 @@ describe('Cup standings rows: the slots on screen', () => {
       { at: 'vs', opp: 'UTA', res: null, kind: 'next', tip: null },
       { at: '@', opp: 'HOU', res: null, kind: 'next', tip: null },
     ]);
-    expect(rowOf('DAL').querySelector('.ck-cup-slot-next')!.getAttribute('aria-label')).toBe('vs UTA, not played yet');
+    expect(rowOf('DAL').querySelector('.ck-cup-slot-next')!.getAttribute('aria-label')).toBe('At home to UTA, not played yet');
   });
 
   it('0 played: four upcoming slots', () => {

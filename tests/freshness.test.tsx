@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
-// Data freshness: "Data updated <date, time>" under the time-zone note (viewer's zone, from the feed's meta.time),
-// orange with a tooltip once older than 36 h; the loader keeps meta.time; the app's "Try again" after a failed load.
+// Data freshness: "Data updated <date, time>" beside the time zone on the bottom line (viewer's zone, from the feed's
+// meta.time), orange with a tooltip and an orange strip once older than 36 h; the loader keeps meta.time; the app's "Try again" after a failed load.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import raw from './fixtures/feed-2026-10-23.json';
-import { CalendarView } from '../src/components/CalendarView';
+import { PageFacts } from '../src/PageFacts';
 import { loadCalendarData } from '../src/data/load';
-import { data } from './feed';
 
 afterEach(() => {
   cleanup();
@@ -15,21 +14,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const DESKTOP = { width: 1840, height: 1000 };
 const UPDATED = '2026-10-23T11:29:41.2941Z';
 const T = Date.parse(UPDATED);
 const H = 3_600_000;
 const stamp = () => screen.getByTestId('data-updated');
 const view = (now: number, timeZone: string, updatedAt: string | null = UPDATED) =>
-  render(<CalendarView data={data} size={DESKTOP} now={now} timeZone={timeZone} note={`Times in your time zone (${timeZone})`} updatedAt={updatedAt ?? undefined} />);
+  render(<PageFacts now={now} timeZone={timeZone} updatedAt={updatedAt ?? undefined} />);
 
 describe('"Data updated" stamp', () => {
-  it('shows the feed time in the viewer\'s zone, small and muted, next to (under) the time-zone note', () => {
+  it('shows the feed time in the viewer\'s zone, muted, after the time zone', () => {
     view(T + H, 'America/Sao_Paulo');
     expect(stamp().textContent).toBe('Data updated Oct 23, 08:29');
-    expect(stamp().classList).not.toContain('ck-stamp-stale');
-    expect(stamp().getAttribute('data-tip')).toBeNull();
-    expect(stamp().parentElement).toBe(screen.getByTestId('tz-note').parentElement);
+    expect(stamp().classList).not.toContain('app-stale');
+    expect(stamp().title).toBe('');
+    expect(stamp().parentElement!.textContent).toBe('Times in your time zone (America/Sao_Paulo) · Data updated Oct 23, 08:29');
     cleanup();
     view(T + H, 'America/New_York');
     expect(stamp().textContent).toBe('Data updated Oct 23, 07:29');
@@ -40,30 +38,26 @@ describe('"Data updated" stamp', () => {
 
   it('turns orange with a tooltip once the data is older than 36 hours', () => {
     const { rerender } = view(T + 36 * H - 60_000, 'UTC');
-    expect(stamp().classList).not.toContain('ck-stamp-stale');
-    rerender(<CalendarView data={data} size={DESKTOP} now={T + 36 * H + 60_000} timeZone="UTC" note="tz" updatedAt={UPDATED} />);
-    expect(stamp().classList).toContain('ck-stamp-stale');
-    expect(stamp().getAttribute('data-tip')).toMatch(/more than 36 hours old.*daily update may have failed/);
-    fireEvent.mouseOver(stamp());
-    expect(screen.getByTestId('tooltip').textContent).toMatch(/daily update may have failed/);
+    expect(stamp().classList).not.toContain('app-stale');
+    rerender(<PageFacts now={T + 36 * H + 60_000} timeZone="UTC" updatedAt={UPDATED} />);
+    expect(stamp().classList).toContain('app-stale');
+    expect(stamp().title).toMatch(/more than 36 hours old.*daily update may have failed/);
   });
 
-  it('no stamp without a feed time, and none on phones (desktop only)', () => {
+  it('no stamp without a feed time: the time zone alone', () => {
     view(T + H, 'UTC', null);
     expect(screen.queryByTestId('data-updated')).toBeNull();
-    cleanup();
-    render(<CalendarView data={data} size={{ width: 360, height: 700 }} now={T + H} timeZone="UTC" note="tz" updatedAt={UPDATED} />);
-    expect(screen.queryByTestId('data-updated')).toBeNull();
+    expect(screen.getByTestId('tz-note')).toBeTruthy();
   });
 
   it('a feed time that turns unreadable (or readable) between renders: the stamp goes (or comes), the rest stays', () => {
-    const props = { data, size: DESKTOP, now: T + H, timeZone: 'UTC', note: 'tz' };
-    const r = render(<CalendarView {...props} updatedAt={UPDATED} />);
+    const props = { now: T + H, timeZone: 'UTC' };
+    const r = render(<PageFacts {...props} updatedAt={UPDATED} />);
     expect(stamp()).toBeTruthy();
-    r.rerender(<CalendarView {...props} updatedAt="not a date" />);
+    r.rerender(<PageFacts {...props} updatedAt="not a date" />);
     expect(screen.queryByTestId('data-updated')).toBeNull();
     expect(screen.getByTestId('tz-note')).toBeTruthy();
-    r.rerender(<CalendarView {...props} updatedAt={UPDATED} />);
+    r.rerender(<PageFacts {...props} updatedAt={UPDATED} />);
     expect(stamp().textContent).toBe('Data updated Oct 23, 11:29');
   });
 });
@@ -92,25 +86,22 @@ describe('app: Try again after a failed load', () => {
   });
 });
 
-describe('stale-data banner', () => {
+describe('stale-data strip', () => {
   const banner = () => screen.queryByTestId('stale-banner');
   it('none while the data is under 36 hours old', () => {
     view(T + 36 * H - 60_000, 'UTC');
     expect(banner()).toBeNull();
   });
-  it('past 36 hours: a banner with the age and the update time, left out of copies', () => {
+  it('past 36 hours: a strip with the age and the update time, all of it in its tooltip where it is cut short', () => {
     view(T + 37 * H, 'UTC');
     expect(banner()!.textContent).toMatch(/Data is 37 hours old \(updated Oct 23, 11:29\): the daily update may have failed/);
-    expect(banner()!.getAttribute('data-capture-exclude')).toBe('true');
+    expect(banner()!.title).toBe(banner()!.textContent);
     cleanup();
     view(T + 3 * 24 * H + H, 'UTC');
     expect(banner()!.textContent).toMatch(/Data is 3 days old/);
   });
-  it('none without a feed time, and none on phones', () => {
+  it('none without a feed time', () => {
     view(T + 5 * 24 * H, 'UTC', null);
-    expect(banner()).toBeNull();
-    cleanup();
-    render(<CalendarView data={data} size={{ width: 360, height: 700 }} now={T + 5 * 24 * H} timeZone="UTC" note="tz" updatedAt={UPDATED} />);
     expect(banner()).toBeNull();
   });
 });

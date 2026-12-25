@@ -1,0 +1,35 @@
+/* CK-168: the small map in a Road trip's pop-up. Grey: where the team comes from; the yellow ring: the game the pop-up was
+   opened from, as its day square has it */
+.ck-map.ck-run-map {
+  white-space: normal;
+}
+.ck-run-map .ck-map-pin {
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+.ck-run-map .ck-tv-line {
+  stroke-width: calc(2.5px * var(--u) / var(--k));
+}
+.ck-run-map .ck-map-label.ck-tv-dist {
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 15px;
+}
+.ck-run-start .ck-map-pin {
+  background: #cfd6e2;
+}
+.ck-run-start .ck-ml-strong {
+  color: var(--ck-muted);
+}
+.ck-run-here .ck-map-pin {
+  box-shadow: 0 0 0 2px var(--ck-bg), 0 0 0 4px var(--ck-b2b);
+}
+.ck-run-map .ck-ml-strong {
+  display: block;
+}
+.ck-run-map .ck-ml-strong[data-opened] {
+  color: var(--ck-b2b);
+}

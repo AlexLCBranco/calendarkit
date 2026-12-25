@@ -56,21 +56,18 @@ function expectLinedUp(rows: Row[], where: string) {
   expect(rows[0]!.gap, `${where}: the eyes under the ⇄, not over it`).toBeGreaterThanOrEqual(0);
 }
 
-test('Slate page, notes shown: the eyes centred under ⇄ on every card in every watch state, a highlighted card too', async ({ page }) => {
+test('Slate page, notes shown: the eyes centred under ⇄ on every card in every watch state, a highlighted card too @size', async ({ page }) => {
   await seed(page, `/calendar/?view=league&layout=slate&date=${DATE}`);
   await setNotes(page, true);
   const before = await measure(page);
   expectLinedUp(before, 'Slate page');
-  // a highlighted card (a Spots click / a team's view outlines it): nothing moves
-  await page.locator('.ck-slate-card').evaluateAll((cs) => {
-    cs[1]!.classList.add('ck-slate-focus');
-    cs[2]!.classList.add('ck-slate-spot');
-  });
+  // a highlighted card (a team's view outlines it): nothing moves
+  await page.locator('.ck-slate-card').evaluateAll((cs) => cs[1]!.classList.add('ck-slate-focus'));
   expect(await measure(page)).toEqual(before);
 });
 
 for (const scale of [1, 0.6, 1.6]) {
-  test(`the whiteboard widget's live copy at scale ${scale}: the eyes centred under ⇄ on every card in every watch state`, async ({ page }) => {
+  test(`the whiteboard widget's live copy at scale ${scale}: the eyes centred under ⇄ on every card in every watch state @size`, async ({ page }) => {
     await seed(page, `${APP}slate.html?date=${DATE}&copy=1`);
     if (scale !== 1)
       await page.evaluate((s) => {
