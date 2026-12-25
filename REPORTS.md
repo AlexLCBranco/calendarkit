@@ -2,6 +2,19 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch AB: CK-178, CK-179
+Built, both sites: CK-178 (v1.218.0), CK-179 (v1.218.1, with a fix in v1.218.2).
+CK-178: hovering a back-to-back mark shows the days as squares: opponents, scores, days off as empty squares, the two nights in yellow, tonight ringed. Only the travel, the stretch and the record stay in words.
+CK-179: "vs" is back at home where only the opponent is written: the day squares in pop-ups, the Grid and its key, the Playoff race's next games, Spots' opponent column, the Cup squares (Groups, Slate, Simulator, History), the two-schedules Calendar, the date picker of One team › List, and a team's cells on a phone. Where both teams are written it stays "A @ B".
+Choices made without asking (CK-178): only days off are left out to reach nine squares, so a busy stretch can show up to 14; "… 5 days off" counts the days left out; the squares are a little bigger and show the score in every such pop-up (road trips and 3-in-4 too); the 3-in-4 line stays in words; marks for a long break have squares too; the two-schedules Calendar shows the opponent's days only on its own back-to-back nights; the Grid's line about the opponent no longer says whom it played.
+Choices made without asking (CK-179): the Cup squares were not named in the spec, but they show only the opponent, so they got "vs" too, small.
+Checks: the full check (37 min, after waiting 47 min for the gauntlet's) did not pass. Two unit tests still wanted the names without "vs"; I changed them and they pass. Three browser tests (quick hover on the map at both sizes, a right-click menu, typing a note in two tabs) and one speed test ("Next day", 1.251 against a limit of 1.25) failed on time or waiting. Old and new version in turns: quick hover went over its limit in 0 of 12 rounds on the new version and 1 of 12 on the old; the menu and the note passed 10 of 10 on both; "Next day" was 0.71 to 1.00 on the new and 0.79 to 1.18 on the old. So this batch is not slower. No limit was changed.
+A fault that went live for about half an hour in v1.218.1: at 1600 wide, the "vs" filled Oklahoma City's row in the Cup groups, and on GitHub one square stuck out of its place. GitHub's check found it; this PC's did not, as its letters are a little narrower. Fixed in v1.218.2 (the group cards have a little less empty edge at that size), and the test is now stricter. I ran the Cup tests again, not the whole check; on GitHub everything passed, the speed check too.
+Also failed on the way: my first comparison run did not start (wrong commit ids), and one build for a picture was too slow on the busy PC; both done again.
+For the gauntlet: the squares and "vs" come with the next kit; nothing to change. Hidden scores stay hidden.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches AC, AD.
+To judge by eye: the bigger squares in the pop-ups, and the small "vs" in the Cup squares.
+
 ## 2026-12-25 — Batch AA: CK-176, CK-177
 Built: CK-176 (v1.216.2, both sites), CK-177 (v1.217.0, private site only).
 CK-176: in One team › List a game with no score has its two teams right beside the "@"; logos and rest chips moved in with them. Every "@" is still in one line down the list, and played games look as before. In the two-schedules list the names were already close; now the chips are too.
