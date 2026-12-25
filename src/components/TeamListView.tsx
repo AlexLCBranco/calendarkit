@@ -3,7 +3,8 @@
 import { BigDayLabel, BigDayMark } from '../slate/bigDay';
 import { leagueRematches, leagueSeries } from '../data/series';
 import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
-import { addDays, addMonths, finalScore, hasNationalTv, isOver, monthOf, opponentSecondNight, overtime, teamGames, teamRestDays, teamSeason, type CalendarData } from '../data/model';
+import { opponentB2BTip } from '../data/opponent';
+import { addDays, addMonths, finalScore, hasNationalTv, isOver, monthOf, overtime, teamGames, teamRestDays, teamSeason, type CalendarData } from '../data/model';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue } from '../data/fatigue';
 import { TEAM_BY_ID } from '../data/teams';
@@ -334,7 +335,7 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
                         .map((n) => n.night)
                     : undefined
                 }
-                opponentB2B={opponentSecondNight(data, g, teamId)}
+                opponentB2B={opponentB2BTip(data, g, teamId)}
                 series={!series ? undefined : leagueSeries(data).get(g.gameId)}
                 rematch={!series ? undefined : leagueRematches(data).get(g.gameId)}
                 teamFatigue={cols ? fatigue.get(g.gameId) : undefined}

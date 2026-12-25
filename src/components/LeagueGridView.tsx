@@ -4,7 +4,7 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { countdown } from '../data/holidays';
-import { leagueFatigue, type TeamFatigue } from '../data/fatigue';
+import { leagueFatigue, markTipProps, type TeamFatigue } from '../data/fatigue';
 import { finalScore, hasNationalTv, markers, matchupText, nationalTv, opponentSecondNight, oppLabel, overtime, perspective, teamLabel, tipoff, type CalendarData } from '../data/model';
 import { liveDetail, type GameLive } from '../data/odds';
 import { TEAMS } from '../data/teams';
@@ -29,7 +29,7 @@ export const gridRowHeight = (room: number) => Math.max(ROW_MIN, (room - HEAD_H 
 /** The text size for a row's height. */
 export const gridFont = (rowH: number) => Math.min(17, Math.max(11, rowH * 0.68));
 
-/** A cell's hover: when and who (the score once played), TV, what kind of game, then the row team's rest. */
+/** A cell's hover: when and who (the score once played), TV, what kind of game, the opponent's 2nd night, then (over its days) the row team's rest. */
 export function gridTip(data: CalendarData, g: ScheduleGame, teamId: number, f?: TeamFatigue, live?: GameLive, timeZone?: string): string {
   const { awayTeam: a, homeTeam: h } = g;
   const day = fmtDate(g.dateEt, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -42,7 +42,7 @@ export function gridTip(data: CalendarData, g: ScheduleGame, teamId: number, f?:
       ? `LIVE ${liveDetail(live)} · ${teamLabel(a)} ${live.away} ${at} ${teamLabel(h)} ${live.home}`
       : `${day}, ${tip.label} · ${matchupText(g)}`;
   const tv = nationalTv(g);
-  return [first, tv.length ? `TV: ${tv.join(', ')}` : '', ...markers(g).map((m) => m.long), f?.tip, opponentSecondNight(data, g, teamId)].filter(Boolean).join('\n');
+  return [first, tv.length ? `TV: ${tv.join(', ')}` : '', ...markers(g).map((m) => m.long), opponentSecondNight(data, g, teamId), f?.tip].filter(Boolean).join('\n');
 }
 
 /** One team's game: the opponent alone at home (a lighter cell), "@ XXX" away. The whole cell is the game's page. */
@@ -55,9 +55,7 @@ const GridGame = memo(function GridGame({ data, game: snapshotGame, teamId, game
   const common = {
     className: `ck-gcell ${home ? 'ck-gcell-home' : 'ck-gcell-away'}${night ? ` ck-gcell-n${night}` : ''}`,
     'data-grid-game': game.gameId,
-    'data-tip': tip,
-    'data-tip-days': f?.days,
-    'data-tip-games': f?.tif?.merged.ids.join(' '),
+    ...markTipProps(f, tip),
     'aria-label': tip,
   };
   const url = gameLink?.(game);

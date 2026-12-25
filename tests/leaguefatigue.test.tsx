@@ -87,8 +87,9 @@ describe('leagueFatigue (model)', () => {
         if (got.nights.length) {
           b2b++;
           const p = got.pairs[0]!;
-          // both games with dates and opponents, home/away
-          expect(got.tip).toMatch(/\n[A-Z][a-z]{2} \d{1,2} [A-Z]{3} [@N] [A-Z]{3} \((home|away)\) → [A-Z][a-z]{2} \d{1,2} [A-Z]{3} [@N] [A-Z]{3} \((home|away)\)/);
+          // both games are squares, never a sentence (CK-178)
+          expect(got.tip).not.toMatch(/[A-Z]{3} [@N] [A-Z]{3}/);
+          for (const x of [p.first, p.second]) expect(got.days).toMatch(new RegExp(`${x.dateEt}:[gt]b`));
           expect(got.tip.includes(`Travels ${p.fromCity} → ${p.toCity}`)).toBe(got.travels);
         }
         // The merged stretch, one line ("4in6 · 2nd: 4 games in 6 days (Oct 28 – Nov 2), tonight the 2nd"), and its days
@@ -97,14 +98,13 @@ describe('leagueFatigue (model)', () => {
         if (chip) {
           expect(got.tip).toContain(`${chip}: ${chip.split('in')[0]} games in `);
           expect(got.tip).not.toContain('3 games in 4 days — ');
-          expect(got.days!.split(' ').filter((d) => d.endsWith(':t'))).toHaveLength(1);
+          expect(got.days!.split(' ').filter((d) => /:tb?$/.test(d))).toHaveLength(1);
         }
-        // The breaks, and their tooltip lines
+        // The breaks, in words only where there is nothing else to say
         const br = breaks(t.id).get(id);
         expect({ after: got.rest?.after?.days, before: got.rest?.before?.days }, `${t.tricode} ${id} break`).toEqual({ after: br?.after, before: br?.before });
-        if (br?.after) expect(got.tip).toContain(`${br.after} days off, last played `);
-        if (br?.before) expect(got.tip).toContain(`${br.before} days off next, plays again `);
-        if (!got.nights.length && !got.tif && br) expect(got.tip.startsWith(`${t.tricode} — ${br.after ?? br.before} days off`)).toBe(true);
+        if (!got.nights.length && !got.tif && br) expect(got.tip.startsWith(`${t.tricode} — ${br.after ? `${br.after} days since the last` : `${br.before} days until the next`} game`)).toBe(true);
+        else expect(got.tip).not.toMatch(/days (since|until|off)/);
         if (!got.nights.length && !got.tif && !br) {
           rested++;
           expect(got.tip.split('\n')[0]).toBe(`${t.tricode} — rested`);
@@ -231,7 +231,8 @@ describe('Fatigue component (round 5)', () => {
         const tip = mark.getAttribute('data-tip')!;
         if (stretch) expect(tip).toContain(stretch);
         if (stretch && stretch !== '3in4') seen.longer++;
-        for (const d of Object.values(breaks(t.teamId).get(g.gameId) ?? {})) expect(tip).toContain(`${d} days off`);
+        const days = mark.getAttribute('data-tip-days')!;
+        for (const d of Object.values(breaks(t.teamId).get(g.gameId) ?? {})) expect(days.match(/:r|:x\d+/g)!.reduce((n, x) => n + (Number(x.slice(2)) || 1), 0)).toBeGreaterThanOrEqual(d - 1);
       }
     }
     for (const n of Object.values(seen)) expect(n).toBeGreaterThan(0);
@@ -283,7 +284,7 @@ describe('pop-up (round 6): the merged stretch and its day strip', () => {
     expect(t23.tip).toMatch(/\nRecord going in: \d+-\d+$/);
   });
 
-  it('no strip for a team not in a 3-in-4 stretch', () => {
+  it('a back-to-back outside a 3-in-4 stretch has its row of days too (CK-178)', () => {
     // a team on a back-to-back but in no 3-in-4 set
     const f = leagueFatigue(data);
     const no = (id: string, t: number) => !!f.get(id)!.get(t)!.nights.length && !f.get(id)!.get(t)!.tif;
@@ -292,7 +293,8 @@ describe('pop-up (round 6): the merged stretch and its day strip', () => {
     const plain = el.querySelectorAll<HTMLElement>(`[data-game-id="${g.gameId}"] .ck-matchup > .ck-fx`)[no(g.gameId, g.awayTeam.teamId) ? 0 : 1]!;
     expect(plain.querySelector('.ck-fx-chip')).toBeNull();
     fireEvent.mouseOver(plain);
-    expect(screen.getByTestId('tooltip')).toBeTruthy();
-    expect(screen.queryByTestId('tip-days')).toBeNull();
+    const days = [...screen.getByTestId('tip-days').querySelectorAll('.ck-tip-day')];
+    expect(days.filter((d) => d.hasAttribute('data-b2b'))).toHaveLength(2);
+    expect(days.filter((d) => d.getAttribute('data-kind') === 'tonight')).toHaveLength(1);
   });
 });

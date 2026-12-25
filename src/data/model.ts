@@ -335,8 +335,6 @@ export interface B2BPair {
   toCity: string;
   /** The team changes metro area between the nights (arena cities via metroOf); false if either city is missing. */
   travels: boolean;
-  /** "Back-to-back: BKN @ BOS (home) → BOS @ LAL (away) · travels Boston → Los Angeles" */
-  tip: string;
 }
 
 /** Every back-to-back of a team, in date order (from all its games, regardless of any filter). */
@@ -352,23 +350,19 @@ export function teamB2BPairs(data: CalendarData, teamId: number): B2BPair[] {
     const fromCity = String(first.arenaCity ?? '').trim();
     const toCity = String(second.arenaCity ?? '').trim();
     const travels = !!fromCity && !!toCity && metroOf(fromCity) !== metroOf(toCity);
-    const where = (home: boolean) => (home ? 'home' : 'away');
-    const tip = `Back-to-back: ${matchupText(first)} (${where(h1)}) → ${matchupText(second)} (${where(h2)})${travels ? ` · travels ${fromCity} → ${toCity}` : ''}`;
-    out.push({ teamId, first, second, code: `${h1 ? 'H' : 'A'}${h2 ? 'H' : 'A'}` as B2BCode, fromCity, toCity, travels, tip });
+    out.push({ teamId, first, second, code: `${h1 ? 'H' : 'A'}${h2 ? 'H' : 'A'}` as B2BCode, fromCity, toCity, travels });
   }
   return out;
 }
 
 /**
- * The opponent's side when it plays the 2nd night of a back-to-back in this game: tooltip
- * "CHI on 2nd night of a back-to-back · played CHI @ MIA yesterday". Undefined otherwise (incl. its 1st night).
+ * The opponent's side when it plays the 2nd night of a back-to-back in this game: "CHI on 2nd night of a back-to-back"
+ * (whom it played yesterday is in its squares, CK-178). Undefined otherwise (incl. its 1st night).
  */
 export function opponentSecondNight(data: CalendarData, g: ScheduleGame, teamId: number): string | undefined {
   const opp = perspective(g, teamId)?.opponent;
   if (!opp?.teamId || !isBackToBack(data, opp.teamId, g.dateEt)) return undefined;
-  const yesterday = addDays(g.dateEt, -1);
-  const prev = data.byDate.get(yesterday)?.find((x) => x.homeTeam.teamId === opp.teamId || x.awayTeam.teamId === opp.teamId);
-  return `${teamLabel(opp)} on 2nd night of a back-to-back${prev ? ` · played ${matchupText(prev)} yesterday` : ''}`;
+  return `${teamLabel(opp)} on 2nd night of a back-to-back`;
 }
 
 /** Number of shown games per date (for the month navigator), optionally TV games only. */

@@ -3,10 +3,10 @@
 import { seriesLine } from '../slate/series';
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { daysBetween, hasNationalTv, isOver, leagueSeasonLines, monthGridDays, monthOf, nationalTv, opponentSecondNight, seasonMonths, teamGames, type B2BPair, type CalendarData } from '../data/model';
+import { daysBetween, hasNationalTv, isOver, leagueSeasonLines, monthGridDays, monthOf, nationalTv, seasonMonths, teamGames, type B2BPair, type CalendarData } from '../data/model';
 import { teamThreeInFour, type ThreeInFour } from '../data/scheduleTags';
 import { leagueRematches, leagueSeries, type SeriesGame } from '../data/series';
-import { opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
+import { opponentB2BTip, opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
 import { useFatigueInfo } from './fatigueInfo';
 import { TEAM_BY_ID } from '../data/teams';
 import { CopyButton } from './CopyButton';
@@ -56,7 +56,7 @@ export function probeCard(data: CalendarData, month?: { teamId: number; fatigue:
   const widest = data.games.flatMap((x) => [x.homeTeam, x.awayTeam]).find((t) => t.teamTricode === WIDEST_TRICODE) ?? g.homeTeam;
   // final with 3-digit scores (tabular digits: any 3 are as wide) in triple overtime, so a cell with a score fits too
   const game: ScheduleGame = { ...g, gameId: 'ck-probe', gameType: 'cup-final', status: 'final', statusText: 'Final/3OT', homeTeam: { ...widest, score: 188 }, awayTeam: { ...widest, score: 186 } };
-  const pair = { teamId: widest.teamId, first: game, second: game, code: 'AA', fromCity: '', toCity: '', travels: true, tip: '' } as B2BPair;
+  const pair = { teamId: widest.teamId, first: game, second: game, code: 'AA', fromCity: '', toCity: '', travels: true } as B2BPair;
   // and in the widest 3-in-4 chip of the season: "7in11 · 2nd" (cells show the merged chip)
   const tif: ThreeInFour = { position: 3, sets: [], merged: { ids: Array(7).fill(''), dates: Array(7).fill('2026-11-01'), days: 11, position: 2 } };
   // and the widest streak ("W10")
@@ -140,7 +140,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
     teamId,
     b2b: b2b.byGame.get(g.gameId),
     tif: compact ? undefined : tif.get(g.gameId),
-    opponentB2B: opponentSecondNight(data, g, teamId),
+    opponentB2B: opponentB2BTip(data, g, teamId),
     // the opponent's own line (desktop cells): its record, streak and how tired or rested it is
     opp: compact ? undefined : opponentSituation(data, g, teamId),
     oppShort: true,

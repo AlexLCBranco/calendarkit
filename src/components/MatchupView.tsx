@@ -6,11 +6,11 @@
 
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { finalScore, finalStatusText, markers, matchupText, nationalTv, opponentSecondNight, perspective, teamGames, teamLabel, teamSeason, tipoff, type CalendarData, type SeasonLine } from '../data/model';
-import { leagueFatigue } from '../data/fatigue';
+import { finalScore, finalStatusText, markers, matchupText, nationalTv, perspective, teamGames, teamLabel, teamSeason, tipoff, type CalendarData, type SeasonLine } from '../data/model';
+import { leagueFatigue, markTipProps } from '../data/fatigue';
 import { seriesLine } from '../slate/series';
 import { rowRunMarks } from './TeamListView';
-import { currentLine, opponentSituation, teamStreak } from '../data/opponent';
+import { currentLine, opponentB2BTip, opponentSituation, teamStreak } from '../data/opponent';
 import { teamRuns } from '../data/runs';
 import { matchupTeams, meetings, situationFacts } from '../data/matchup';
 import { TEAM_BY_ID } from '../data/teams';
@@ -76,7 +76,10 @@ function MatchupSummary({ data, game }: { data: CalendarData; game: ScheduleGame
 
 const streakText = (s: SeasonLine['streak']) => (s ? `${s.kind}${s.n}` : '');
 
-/** A Calendar cell's hover (CK-155): all the cell leaves out, the lane's team first, then its opponent. */
+/**
+ * A Calendar cell's hover (CK-155): all the cell leaves out, the lane's team first, then its opponent. The opponent's
+ * back-to-back mark names no game: its days follow as squares (CK-178), said whose they are (the lane has its own).
+ */
 export function laneTip(data: CalendarData, g: ScheduleGame, teamId: number, timeZone?: string): string {
   const side = perspective(g, teamId)!;
   const opp = opponentSituation(data, g, teamId);
@@ -91,7 +94,14 @@ export function laneTip(data: CalendarData, g: ScheduleGame, teamId: number, tim
     ...(opp ? [line(opp.tricode, [rec, streakText(opp.streak), ...situationFacts(data, g, opp.teamId)])] : []),
     ...markers(g).map((m) => m.long),
     ...(tv.length ? [`TV: ${tv.join(', ')}`] : []),
+    ...(opp && laneDays(data, g, teamId) ? [`${opp.tricode}’s days:`] : []),
   ].join('\n');
+}
+
+/** The opponent's days under that hover, on a night of its back-to-back. */
+function laneDays(data: CalendarData, g: ScheduleGame, teamId: number) {
+  const f = leagueFatigue(data).get(g.gameId)?.get(perspective(g, teamId)!.opponent.teamId);
+  return f?.nights.length && f.days ? f : undefined;
 }
 
 /** One game in a lane, from the lane team's side: the time or the score, then the opponent, its tiredness on its letters. */
@@ -171,7 +181,7 @@ function Lane({ data, teamId, days, focus, meet, now, today, timeZone, gameLink,
             data-testid="lane-cell"
             data-focus={isFocus || undefined}
             data-meet={isMeet || undefined}
-            data-tip={g && laneTip(data, g, teamId, timeZone)}
+            {...(g && markTipProps(laneDays(data, g, teamId), laneTip(data, g, teamId, timeZone)))}
           >
             {g && <LaneCard data={data} g={g} teamId={teamId} now={now} timeZone={timeZone} gameLink={gameLink} />}
           </div>
@@ -278,7 +288,7 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
                   .get(r.gameId)
                   ?.filter((n) => inDays.has((n.night === 1 ? n.pair.second : n.pair.first).dateEt))
                   .map((n) => n.night)}
-                opponentB2B={opponentSecondNight(data, r, teamId)}
+                opponentB2B={opponentB2BTip(data, r, teamId)}
                 teamFatigue={fatigue.get(r.gameId)}
                 fatigueColumns
                 scoreSlots

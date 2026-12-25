@@ -5,8 +5,8 @@
 
 import { Suspense, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { StretchMap } from '../map/parts';
-import { addDays, hasNationalTv, isOver, opponentSecondNight, type CalendarData } from '../data/model';
-import { opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
+import { addDays, hasNationalTv, isOver, type CalendarData } from '../data/model';
+import { opponentB2BTip, opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
 import { teamThreeInFour, type ThreeInFour } from '../data/scheduleTags';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { runChip, runTip, runTipDays, runTipGames, teamRuns, type Run } from '../data/runs';
@@ -286,7 +286,7 @@ export function StretchCard({ data, teamId, game, nights, tif, run, now, timeZon
         teamId,
         b2b: nights,
         tif,
-        opponentB2B: opponentSecondNight(data, g, teamId),
+        opponentB2B: opponentB2BTip(data, g, teamId),
         opp: opponentSituation(data, g, teamId),
         month: { fatigue: true, streak: teamStreak(data, g, teamId) },
         rematch: leagueRematches(data).get(g.gameId),

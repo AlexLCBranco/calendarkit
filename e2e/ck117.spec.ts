@@ -23,7 +23,7 @@ test('CK-117: Dec 18–24, only the back-to-back and 3-in-4 marks on the lines; 
   for (const mark of ['n1', 'n2', 'tif']) expect(await week.locator(`.ck-month-game .ck-fm-${mark}`).count(), mark).toBeGreaterThan(3);
   await expect(page.getByTestId('fatigue-legend')).toHaveText(/^BOS 2nd night of a back-to-back \(played yesterday\) · BOS 1st night \(again tomorrow\) · BOS 3 games in 4 days$/);
 
-  // the hover on a team: rest days with the game before, away @ home, the back-to-back's nights, the longer stretch
+  // the hover on a team: the rest days, the back-to-back's night, the longer stretch; the games as squares (CK-178)
   const tip = page.getByTestId('tooltip');
   const hover = async (has: RegExp) => {
     const i = await week.locator('.ck-mtri-text').evaluateAll((els, src) => els.findIndex((e) => new RegExp(src).test(e.getAttribute('data-tip') ?? '')), has.source);
@@ -31,8 +31,10 @@ test('CK-117: Dec 18–24, only the back-to-back and 3-in-4 marks on the lines; 
     await week.locator('.ck-mtri-text').nth(i).hover();
     await expect(tip).toContainText(has);
   };
-  await hover(/\d days off, last played \w{3}, \w{3} \d+, [A-Z]{3} [@N] [A-Z]{3}/);
-  await hover(/\((home|away)\) → /);
+  await hover(/\d days since the last game/);
+  await expect(tip.locator('.ck-tip-rest').first()).toBeVisible();
+  await hover(/[12]\/2 · [HA]{2} \(/);
+  await expect(tip.locator('.ck-tip-day[data-b2b]').first()).toBeVisible();
   await hover(/[4-9]in\d+ · /);
   await page.mouse.move(2, 2);
   await page.screenshot({ path: `test-output/ck117/week-${info.project.name}.png` });

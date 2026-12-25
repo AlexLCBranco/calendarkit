@@ -163,10 +163,10 @@ describe('Team List fatigue columns (desktop, round 5: the Fatigue component)', 
     render(<CalendarView data={data} size={DESKTOP} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId: TEAM.BOS }} />);
     const own = document.querySelector('[data-testid="fatigue-team"] [data-night="2"]')!;
     fireEvent.mouseOver(own);
-    expect(screen.getByTestId('tooltip').textContent).toBe(own.getAttribute('data-tip'));
-    expect(own.getAttribute('data-tip')).toMatch(/^BOS — 2\/2 · [HA]{2} \(2nd night of a back-to-back\)\n/);
-    fireEvent.mouseLeave(own.closest('.ck-root')!);
-    expect(screen.queryByTestId('tooltip')).toBeNull();
+    expect(screen.getByTestId('tooltip').firstChild!.textContent).toBe(own.getAttribute('data-tip'));
+    expect(screen.getAllByTestId('tip-day').filter((d) => d.hasAttribute('data-b2b')).length).toBeGreaterThanOrEqual(2);
+    expect(own.getAttribute('data-tip')).toMatch(/^BOS — 2\/2 · [HA]{2} \(2nd night of a back-to-back\)(\n|$)/);
+    fireEvent.keyDown(own, { key: 'Escape' });
     const opp = document.querySelector('[data-testid="fatigue-opp"] [data-tif]')!;
     expect(opp.getAttribute('tabindex')).toBe('0');
     fireEvent.focus(opp);

@@ -17,7 +17,7 @@ import { CupLabel } from '../slate/cupLink';
 import { CopyButton } from './CopyButton';
 import { FatigueMark } from './FatigueMark';
 import { Fatigue } from './Fatigue';
-import type { TeamFatigue } from '../data/fatigue';
+import { markTipProps, type MarkTip, type TeamFatigue } from '../data/fatigue';
 import './calendar.css';
 import { StreakChip } from '../slate/streakPopup';
 import type { RunKind } from '../data/runs';
@@ -49,6 +49,8 @@ export function RunLabel({ kind, text, tip, days, games, onOpen }: { kind: RunKi
 export interface B2BNight {
   pair: B2BPair;
   night: 1 | 2;
+  /** The label's pop-up: the team's fatigue in that game. */
+  tip?: MarkTip;
 }
 
 export interface GameCardProps {
@@ -92,8 +94,8 @@ export interface GameCardProps {
   b2b?: B2BNight[];
   /** Team view: B2B labels without the home/away code ("1/2"), for cells too narrow for "1/2 · HA". */
   shortB2B?: boolean;
-  /** Team view: tooltip when the opponent is on the 2nd night of a back-to-back (yellow dot on its tricode). */
-  opponentB2B?: string;
+  /** Team view: the pop-up when the opponent is on the 2nd night of a back-to-back (yellow dot on its tricode). */
+  opponentB2B?: MarkTip;
   /** Team view (calendar cells): the selected team's 3-in-4 stretch for this game, as the merged chip "4in6 · 2nd". */
   tif?: ThreeInFour;
   /** National TV as one "TV" pill with the network names in its tooltip (calendar cells), instead of the names. */
@@ -247,7 +249,7 @@ export const PlaneIcon = () => (
 );
 
 /**
- * "1/2 · HA" (outlined on night 1, solid on night 2), with the plane on a city change; tooltip with both games.
+ * "1/2 · HA" (outlined on night 1, solid on night 2), with the plane on a city change; tooltip: the night, the travel, the days around it.
  * `short`: "1/2" only (phone calendar cells, where the full label doesn't fit; the tooltip and detail card have it).
  */
 export function B2BLabel({ night, short = false }: { night: B2BNight; short?: boolean }) {
@@ -256,8 +258,8 @@ export function B2BLabel({ night, short = false }: { night: B2BNight; short?: bo
     <span
       className={`ck-b2b-label ck-b2b-n${night.night}`}
       data-b2b-night={night.night}
-      data-tip={pair.tip}
-      aria-label={pair.tip}
+      {...markTipProps(night.tip)}
+      aria-label={night.tip?.tip}
       role="img"
       tabIndex={0}
     >
@@ -299,7 +301,7 @@ export function TifChip({ tif }: { tif: ThreeInFour }) {
  */
 export const TV_NAMES_MAX = 2;
 
-export const B2BDot =({ tip }: { tip: string }) => <span className="ck-b2b-mark" data-tip={tip} aria-label={tip} role="img" tabIndex={0} />;
+export const B2BDot = ({ tip }: { tip: MarkTip }) => <span className="ck-b2b-mark" {...markTipProps(tip)} aria-label={tip.tip} role="img" tabIndex={0} />;
 
 /**
  * The opponent's line in a Team Calendar cell: "CHA 5-8 L2 [2/2 · HA] [4in6 · 2nd] [3d]". It starts with the opponent's
@@ -310,7 +312,7 @@ export function OpponentLine({ o, gameId, final, short }: { o: OpponentSituation
   const when = o.now ? 'now' : final ? 'after the game' : 'going in';
   const said = [rec && `record ${rec} ${when}`, o.streak && `${o.streak.kind}${o.streak.n}`, o.b2b && `back-to-back night ${o.b2b.night} (${o.b2b.pair.code})`, o.tif && mergedChip(o.tif.merged), o.rest && `${o.rest.days} days off`].filter(Boolean).join(', ');
   return (
-    <span className={`ck-oppline${short ? ' ck-oppline-short' : ''}`} data-testid="opp-line" data-team={o.tricode} data-tip={o.tip} aria-label={`Opponent ${o.tricode}${said ? `: ${said}` : ''}`}>
+    <span className={`ck-oppline${short ? ' ck-oppline-short' : ''}`} data-testid="opp-line" data-team={o.tricode} {...markTipProps(o)} aria-label={`Opponent ${o.tricode}${said ? `: ${said}` : ''}`}>
       <span className="ck-oppline-team">{o.tricode}</span>
       {rec && (
         <span className="ck-oppline-rec" data-testid="opp-rec" title={`${o.tricode} record ${when}`}>
@@ -320,7 +322,7 @@ export function OpponentLine({ o, gameId, final, short }: { o: OpponentSituation
       {!short && o.streak && <StreakChip base="ck-streak ck-cstreak" teamId={o.teamId} gameId={gameId} streak={o.streak} testId="opp-streak" />}
       {/* the opponent's marks have their own classes and test ids: ".ck-b2b-label" and "tif" stay the calendar's team's */}
       {o.b2b && (
-        <span className={`ck-opp-b2b${o.b2b.night === 2 ? ' ck-opp-b2b-n2' : ''}`} data-testid="opp-b2b" data-night={o.b2b.night} data-code={o.b2b.pair.code} data-tip={`${o.tricode}: ${o.b2b.pair.tip}`}>
+        <span className={`ck-opp-b2b${o.b2b.night === 2 ? ' ck-opp-b2b-n2' : ''}`} data-testid="opp-b2b" data-night={o.b2b.night} data-code={o.b2b.pair.code} {...markTipProps(o)}>
           {legText(o.b2b.night)}{short ? '' : ` · ${o.b2b.pair.code}`}
           {o.b2b.pair.travels && <PlaneIcon />}
         </span>
@@ -331,7 +333,7 @@ export function OpponentLine({ o, gameId, final, short }: { o: OpponentSituation
         </span>
       )}
       {o.rest && (
-        <span className={`ck-opp-rest${o.rest.tier === 'short' ? ' ck-opp-rest-short' : ''}`} data-testid="opp-rest" data-days={o.rest.days} data-tip={`${o.tricode}: ${o.rest.tip}`}>
+        <span className={`ck-opp-rest${o.rest.tier === 'short' ? ' ck-opp-rest-short' : ''}`} data-testid="opp-rest" data-days={o.rest.days} {...markTipProps(o, `${o.tricode}: ${o.rest.tip}`)}>
           {o.rest.days}d
         </span>
       )}
@@ -343,9 +345,9 @@ export function OpponentLine({ o, gameId, final, short }: { o: OpponentSituation
 const Part = ({ on, className, children }: { on: boolean; className: string; children: ReactNode }) => (on ? <span className={className}>{children}</span> : <>{children}</>);
 
 /** A team's own line in a month cell: its logo first (what tells the two lines apart), then its streak and chips. */
-function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame['homeTeam']; testId: string; tip?: string; label?: string; children: ReactNode }) {
+function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame['homeTeam']; testId: string; tip?: Partial<MarkTip>; label?: string; children: ReactNode }) {
   return (
-    <span className="ck-mc-line" data-testid={testId} data-team={teamLabel(team)} data-tip={tip} aria-label={label}>
+    <span className="ck-mc-line" data-testid={testId} data-team={teamLabel(team)} {...markTipProps(tip)} aria-label={label}>
       <TeamLogo team={team} />
       {children}
     </span>
@@ -560,7 +562,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
     const said = o && [o.record && `record ${o.record.wins}-${o.record.losses} ${when}`, o.streak && `${o.streak.kind}${o.streak.n}`, o.b2b && `back-to-back night ${o.b2b.night} (${o.b2b.pair.code})`, o.tif && mergedChip(o.tif.merged), o.rest && `${o.rest.days} days off`].filter(Boolean).join(', ');
     // the opponent's marks have their own classes and test ids: ".ck-b2b-label" and "tif" stay the calendar's team's
     const oppB2B = o?.b2b && (
-      <span className={`ck-opp-b2b${o.b2b.night === 2 ? ' ck-opp-b2b-n2' : ''}`} data-testid="opp-b2b" data-night={o.b2b.night} data-code={o.b2b.pair.code} data-tip={`${o.tricode}: ${o.b2b.pair.tip}`}>
+      <span className={`ck-opp-b2b${o.b2b.night === 2 ? ' ck-opp-b2b-n2' : ''}`} data-testid="opp-b2b" data-night={o.b2b.night} data-code={o.b2b.pair.code} {...markTipProps(o)}>
         {legText(o.b2b.night)}
         {o.b2b.pair.travels && <PlaneIcon />}
       </span>
@@ -571,7 +573,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
       </span>
     );
     const oppRest = o?.rest && (
-      <span className={`ck-opp-rest${o.rest.tier === 'short' ? ' ck-opp-rest-short' : ''}`} data-testid="opp-rest" data-days={o.rest.days} data-tip={`${o.tricode}: ${o.rest.tip}`}>
+      <span className={`ck-opp-rest${o.rest.tier === 'short' ? ' ck-opp-rest-short' : ''}`} data-testid="opp-rest" data-days={o.rest.days} {...markTipProps(o, `${o.tricode}: ${o.rest.tip}`)}>
         {o.rest.days}d
       </span>
     );
@@ -585,7 +587,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
       </MonthLine>
     );
     const oppRow = (oppLine || (!!st && !!o)) && o && (
-      <MonthLine team={side.opponent} testId="opp-line" tip={o.tip} label={`Opponent ${o.tricode}${said ? `: ${said}` : ''}`}>
+      <MonthLine team={side.opponent} testId="opp-line" tip={o} label={`Opponent ${o.tricode}${said ? `: ${said}` : ''}`}>
         <Part on={!!st} className="ck-sc-who">
         {st && (
           <span className="ck-sc-rec" data-testid="opp-rec" data-record={o.record ? `${o.record.wins}-${o.record.losses}` : undefined}>
@@ -616,14 +618,14 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
             ? month.fatigue
               ? [
                   month.streak && { text: `${month.streak.kind}${month.streak.n}`, node: <StreakChip base="ck-streak ck-cstreak" teamId={t.teamId} gameId={game.gameId} streak={month.streak} testId="cell-streak" /> },
-                  ...b2b.map((n) => ({ text: `${legText(n.night)} · ${n.pair.code}`, tip: n.pair.tip, node: <B2BLabel night={n} /> })),
+                  ...b2b.map((n) => ({ text: `${legText(n.night)} · ${n.pair.code}`, tip: `${n.night === 1 ? '1st' : '2nd'} night of a back-to-back`, node: <B2BLabel night={n} /> })),
                   tif && { text: mergedChip(tif.merged), tip: mergedTip(tif.merged), node: tifChip },
                 ]
               : []
             : o
               ? [
                   o.streak && { text: `${o.streak.kind}${o.streak.n}`, node: <StreakChip base="ck-streak ck-cstreak" teamId={o.teamId} gameId={game.gameId} streak={o.streak} testId="opp-streak" /> },
-                  o.b2b && { text: legText(o.b2b.night), tip: o.b2b.pair.tip, node: oppB2B },
+                  o.b2b && { text: legText(o.b2b.night), tip: `${o.b2b.night === 1 ? '1st' : '2nd'} night of a back-to-back`, node: oppB2B },
                   o.tif && { text: mergedLabel(o.tif.merged), tip: mergedTip(o.tif.merged), node: oppTif },
                   o.rest && { text: `${o.rest.days}d`, tip: o.rest.tip, node: oppRest },
                   // the stretch cards print the opponent's record: last, so it is the first thing left out
@@ -653,7 +655,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
             chips: chips.filter((c) => !!c),
             team: teamLabel(t),
             testId: own ? 'team-line' : 'opp-line',
-            tip: own ? undefined : o?.tip,
+            tip: own ? undefined : o,
           };
         })}
       />

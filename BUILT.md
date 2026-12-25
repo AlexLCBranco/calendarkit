@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-178 — Hovering a B2B mark: day squares, not sentences (v1.218.0)
+  Hovering a back-to-back mark shows the days as squares: the opponents, the days off as empty squares, the scores of the played games, the two nights marked in yellow and tonight ringed; only the travel, the stretch and the record stay in words. On both sites.
 - CK-177 — Today's Slate: a link to NBA Nightly (v1.217.0)
   On the Slate, only while it shows today, "NBA Nightly ↗" stands beside the date and opens that site in a new tab. On the private site only.
 - CK-176 — Games not played yet: the two teams sit right beside the "@" (v1.216.2)

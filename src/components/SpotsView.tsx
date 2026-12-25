@@ -10,7 +10,8 @@ import { useEffect, useMemo, useState, useRef } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { addDays, dateFormat, tipoff, type CalendarData } from '../data/model';
 import { mergedChip, mergedDays, mergedTip, ordinal } from '../data/scheduleTags';
-import { restLines } from '../data/rest';
+import { markTipProps } from '../data/fatigue';
+import { restWords } from '../data/rest';
 import { runName, runTip, runTipDays, runTipGames } from '../data/runs';
 import { distanceText, useDistanceUnit } from './distance';
 import { daysText, edgeText, SPOT_EDGE_DAYS, spotFlags, SPOT_MILES, SPOT_REST_DAYS, SPOT_ROAD_GAME, SPOT_STRETCH_GAMES, spotCounts, spotLine, spotRows, type SpotFlag, type SpotRow } from '../data/spots';
@@ -178,7 +179,7 @@ function SpotLine({ data, r, first, byGame, timeZone, url }: { data: CalendarDat
   const f = r.fatigue;
   const m = f?.tif?.merged;
   const after = f?.rest?.after;
-  const restTip = r.rest === undefined ? 'First game of the season' : after ? restLines({ teamId: r.teamId, after }).join('\n') : r.rest === 1 ? 'Played yesterday' : undefined;
+  const restTip = r.rest === undefined ? 'First game of the season' : after ? restWords({ teamId: r.teamId, after }).join('\n') : r.rest === 1 ? 'Played yesterday' : undefined;
   return (
     <tr className="ck-spots-row" data-testid="spot-row" data-team={r.tricode} data-flags={[...r.flags].join(' ')}>
       {first && (
@@ -221,14 +222,14 @@ function SpotLine({ data, r, first, byGame, timeZone, url }: { data: CalendarDat
       )}
       <td className="ck-spots-rest">
         {r.rest !== undefined && (
-          <span className={`ck-spot-val${r.rest >= SPOT_REST_DAYS ? ' ck-spot-rest-long' : r.rest === 2 ? ' ck-spot-rest-short' : ''}`} data-tip={restTip}>
+          <span className={`ck-spot-val${r.rest >= SPOT_REST_DAYS ? ' ck-spot-rest-long' : r.rest === 2 ? ' ck-spot-rest-short' : ''}`} {...markTipProps(f, restTip)}>
             {daysText(r.rest)}
           </span>
         )}
       </td>
       <td className="ck-spots-b2b">
         {r.b2b && (
-          <span className={`ck-spot-val ck-spot-b2b${r.b2b.night === 2 ? ' ck-spot-b2b-2' : ''}`} data-tip={f?.tip} data-tip-days={f?.days} data-tip-games={m?.ids.join(' ')} data-testid="spot-b2b">
+          <span className={`ck-spot-val ck-spot-b2b${r.b2b.night === 2 ? ' ck-spot-b2b-2' : ''}`} {...markTipProps(f)} data-testid="spot-b2b">
             {ordinal(r.b2b.night)} · {r.b2b.code}
           </span>
         )}

@@ -443,29 +443,31 @@ test('back-to-back pairs: labels on both cells and no line between them, plane, 
     expect(r.lb.bg).toBe(r.la.border);
     expect(r.la.plane && r.lb.plane, name).toBe(x.travels);
     expect(r.la.inside && r.lb.inside, name).toBe(true);
-    expect(r.la.tip).toBe(r.lb.tip);
+    expect([r.la.tip!.slice(0, 9), r.lb.tip!.slice(0, 9)], name).toEqual(['ORL — 1/2', 'ORL — 2/2']);
     // no line between the two cells (side by side or across a week break): the labels say it
     expect(r.bars, name).toEqual([]);
   }
 
   // tooltip on hover and on keyboard focus, exact text, inside the viewport
   const travel = nov.find((x) => x.travels)!;
-  const side = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode} (${g.homeTeam.teamId === ORL ? 'home' : 'away'})`;
-  const tip = `Back-to-back: ${side(travel.a)} → ${side(travel.b)} · travels ${travel.a.arenaCity} → ${travel.b.arenaCity}`;
+  const words = (x: typeof travel) => new RegExp(`^ORL — [12]/2 · ${x.code} \\((1st|2nd) night of a back-to-back\\)${x.travels ? `\\s*Travels ${x.a.arenaCity} → ${x.b.arenaCity}` : '(?!.*Travels)'}`, 's');
+  const nights = (x: typeof travel) => tooltip.locator('.ck-tip-day[data-b2b]').evaluateAll((els, want) => want.every((d) => els.some((e) => e.getAttribute('data-date') === d)), [dateOf(x.a), dateOf(x.b)]);
   const label = page.locator(`[data-date="${dateOf(travel.b)}"] .ck-b2b-label`);
-  await label.hover();
   const tooltip = page.getByTestId('tooltip');
-  await expect(tooltip).toHaveText(tip);
+  await label.hover();
+  await expect(tooltip).toHaveText(words(travel));
+  expect(await nights(travel)).toBe(true);
   const tb = (await tooltip.boundingBox())!;
   expect(tb.x).toBeGreaterThanOrEqual(0);
   expect(tb.x + tb.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.mouse.move(0, 0);
   await expect(tooltip).toBeHidden();
   await label.focus();
-  await expect(tooltip).toHaveText(tip);
+  await expect(tooltip).toHaveText(words(travel));
   const same = nov.find((x) => !x.travels)!;
   await page.locator(`[data-date="${dateOf(same.a)}"] .ck-b2b-label`).focus();
-  await expect(tooltip).toHaveText(`Back-to-back: ${side(same.a)} → ${side(same.b)}`);
+  await expect(tooltip).toHaveText(words(same));
+  expect(await nights(same)).toBe(true);
 
   // opponent on its 2/2: the mark on the opponent's own line (CK-29; it was a yellow dot on its tricode), tooltip
   const dot = page.locator('.ck-team-grid [data-testid="opp-b2b"][data-night="2"]').first();
@@ -474,7 +476,7 @@ test('back-to-back pairs: labels on both cells and no line between them, plane, 
   await dot.scrollIntoViewIfNeeded(); // the tooltip closes on scroll: scroll first, then hover
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await dot.hover();
-  await expect(tooltip).toHaveText(/^[A-Z]{3}: Back-to-back: [A-Z]{3} [@N] [A-Z]{3} \((home|away)\) → [A-Z]{3} [@N] [A-Z]{3} \((home|away)\)/);
+  await expect(tooltip).toHaveText(/^[A-Z]{3} — 2\/2 · [HA]{2} \(2nd night of a back-to-back\)/);
 
   // team list: bracket on the left edge of both rows, joined across the gap; same labels and plane
   await page.getByRole('tab', { name: 'List' }).click();

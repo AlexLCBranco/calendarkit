@@ -1,5 +1,5 @@
 // The lazy leagueFatigue gives exactly what the eager one did (tests/fatigue-eager.ts, frozen copy) —
-// every game, both teams, every field incl. tooltip text and day strip — whether games are read one by one (the views)
+// every game, both teams, every field incl. tooltip text — whether games are read one by one (the views)
 // or the map is iterated; and a single read works out only that game's two teams.
 
 import { describe, expect, it } from 'vitest';
@@ -11,15 +11,16 @@ import feed from './fixtures/feed-2026-10-23.json';
 import { data } from './feed';
 
 // the tooltip has changed on purpose since — the record line's label on final games and the break lines (
-// "BOS — 4 days off, …" opening a tip that was "BOS — rested") — so those are put back to the frozen copy's form here
+// "BOS — 4 days since …" opening a tip that was "BOS — rested") — so those are put back to the frozen copy's form here; the
+// back-to-back's sentence went (its games are squares, CK-178), and the squares are every team's (tests/ck178.test.tsx)
 const oldTip = (tip: string) =>
   tip
     .replace('Record after the game:', 'Record going in:')
     .split('\n')
-    .filter((l) => !/^\d+ days off/.test(l))
-    .map((l) => l.replace(/^([A-Z]{3}) — \d+ days off.*$/, '$1 — rested'))
+    .filter((l) => !/^\d+ days (since|until)/.test(l) && !/ → [A-Z][a-z]{2} \d+ /.test(l))
+    .map((l) => l.replace(/^([A-Z]{3}) — \d+ days (since|until).*$/, '$1 — rested'))
     .join('\n');
-const plain = (f: TeamFatigue | undefined) => f && { nights: f.nights, pairs: f.pairs.map((p) => [p.first.gameId, p.second.gameId, p.code, p.travels]), travels: f.travels, tif: f.tif, tip: oldTip(f.tip), days: f.days };
+const plain = (f: TeamFatigue | undefined) => f && { nights: f.nights, pairs: f.pairs.map((p) => [p.first.gameId, p.second.gameId, p.code, p.travels]), travels: f.travels, tif: f.tif, tip: oldTip(f.tip) };
 const fresh = () => buildCalendarData(parseSchedule(feed)); // a new data set = a new cache entry
 
 describe('lazy leagueFatigue', () => {

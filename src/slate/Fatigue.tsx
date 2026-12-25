@@ -2,21 +2,20 @@
 // nights of the back-to-back as a house (home) or a plane (away) — always in time order, tonight solid, the other night
 // faded — and a 3-in-4 chip. One component for the League List and the Team List (the league week marks the tricodes: FatigueMark). A team with none
 // of it gets an empty slot of the same width, so rows stay aligned. The tooltip (shared floating one, [data-tip]) adds
-// details: which leg, the other night's opponent, the 3-in-4 stretch and its days (data-tip-days, a strip).
+// details: which leg, the 3-in-4 stretch, the days around tonight as squares (data-tip-days, a strip).
 // A dot in the badge says which leg tonight is — beside the first B on the 1st night (they play again
 // tomorrow), beside the second B on the 2nd night (they played yesterday); it never flips with the column. The chip is
 // the merged 3-in-4 stretch: "4in6 · 2nd".
 // Few elements on purpose (every list row has two): a grid of at most 5 children, the icons drawn by CSS (fatigue.css).
 // A break (2+ days between game dates, rest.ts) — a teal badge with the days ("4d"): filled
 // when this game comes off the break, outlined when the break follows it; 2 days in a much quieter teal, so 3+ (abnormal
-// rest) still stands out; its own tooltip gives the exact count and the game on the other side ("4 days off, last
-// played Mon, Nov 4 @ PHI"). It takes no width: it sits in the B2B badge's
+// rest) still stands out; its own tooltip gives the exact count ("4 days since the last game") over the same squares. It takes no width: it sits in the B2B badge's
 // track when tonight isn't a back-to-back night, else in the 3-in-4 chip's; with both taken, a teal corner tick.
 
 import { PRIVATE_SITE } from '../gate';
-import type { TeamFatigue } from '../data/fatigue';
+import { markTipProps, type TeamFatigue } from '../data/fatigue';
 import { mergedChip, mergedLabel, ordinal } from '../data/scheduleTags';
-import { restLines, restTier, shownGap, type RestFlag } from '../data/rest';
+import { restTier, restWords, shownGap } from '../data/rest';
 
 /** House (home) or plane (away) for one night; solid on tonight's game, faded on the other. Drawn in CSS. */
 export const NightIcon = ({ home, tonight }: { home: boolean; tonight: boolean }) => (
@@ -79,7 +78,7 @@ export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip 
       data-night={night}
       data-tif={f.tif?.position}
       data-stretch={m && `${mergedLabel(m)}/${m.position}`}
-      {...(tips ? { 'data-tip': f.tip, 'data-tip-days': f.days, 'data-tip-games': m?.ids.join(' ') } : { title: f.tip })}
+      {...(tips ? markTipProps(f) : { title: f.tip })}
       aria-label={label(team, f)}
       role="img"
       tabIndex={focusable ? 0 : undefined}
@@ -92,7 +91,7 @@ export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip 
         </>
       )}
       {m && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, m.position)}`}>{shortChip ? mergedLabel(m) : mergedChip(m)}</span>}
-      {f.rest && <RestChip rest={f.rest} slot={!pair ? 'b' : !m ? 'c' : 'tick'} tips={tips} />}
+      {f.rest && <RestChip f={f} slot={!pair ? 'b' : !m ? 'c' : 'tick'} tips={tips} />}
     </span>
   );
 }
@@ -103,12 +102,13 @@ export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip 
  * the one after it is 3+ days, which then shows — and has both lines in its tooltip. 2 days: the quiet tier
  * (`data-tier="short"`). Its own data-tip (the floating tooltip takes the nearest one).
  */
-export function RestChip({ rest, slot, tips = true }: { rest: RestFlag; slot: 'b' | 'c' | 'tick'; tips?: boolean }) {
+export function RestChip({ f, slot, tips = true }: { f: TeamFatigue; slot: 'b' | 'c' | 'tick'; tips?: boolean }) {
+  const rest = f.rest!;
   const { side, gap } = shownGap(rest);
   const days = gap.days;
   const tier = restTier(days);
   return (
-    <span className={`ck-fx-rest ck-fx-rest-${side} ck-fx-rest-${slot}${tier === 'short' ? ' ck-fx-rest-short' : ''}`} data-break={side} data-tier={tier} data-break-both={rest.after && rest.before ? '' : undefined} data-days={days} data-tip={tips ? restLines(rest).join('\n') : undefined}>
+    <span className={`ck-fx-rest ck-fx-rest-${side} ck-fx-rest-${slot}${tier === 'short' ? ' ck-fx-rest-short' : ''}`} data-break={side} data-tier={tier} data-break-both={rest.after && rest.before ? '' : undefined} data-days={days} {...(tips && markTipProps(f, restWords(rest).join('\n')))}>
       {days}d
     </span>
   );

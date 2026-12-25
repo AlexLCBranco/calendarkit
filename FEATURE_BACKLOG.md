@@ -36,22 +36,6 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
-### CK-178 — Hovering a B2B mark: day squares, not sentences
-**In short:** The pop-up on a B2B mark draws the games as day squares, like the 3-in-4 one, so the previous and next game are seen, not read.
-**Batch:** AB
-**Sites:** both
-**Why (owner, 2026-12-24, on the pop-up "WAS — 1/2 · HA (1st night of a back-to-back) · Dec 26 POR @ WAS (home) → Dec 27 WAS @ CLE (away) · Travels Washington → Cleveland · 3 days off, last played Wed, Dec 23, CLE @ WAS · Record going in: 11-20"):** "hovering b2b labels should always give me pop ups with game squares i dont wanna have to read the next or previous matchup on these cases".
-**Read in the code (Claude chat):** the pop-up's lines are built in `src/data/fatigue.ts` (`tip`): for a back-to-back, a sentence with the two games; for a break, `restLines` ("3 days off, last played …"). `src/slate/tooltip.tsx` already draws one square per day for a 3-in-4 and for a road trip or homestand (`mergedDays`, `runTipDays`). A back-to-back and a break get words only.
-**What:**
-1. A pop-up that names another game of the team draws a row of day squares instead of the sentence: from the game before tonight's to the game after it when the pop-up speaks of them (the other night of the back-to-back, the "last played" game, the "plays again" game), every day between as its own square, a day off an empty square. So "3 days off" is three empty squares, not a number to read.
-2. A square is what the 3-in-4 squares are: the opponent with "vs" or "@" (CK-179) over the day ("Dec 26"), tonight's outlined, a played game with its score in the win or loss colour. The two nights of the back-to-back carry the app's B2B yellow.
-3. A back-to-back inside a 3-in-4 or a run: ONE row over all the days, never two rows of the same days.
-4. What stays in words: the first line ("WAS — 1/2 · HA (1st night of a back-to-back)"), "Travels Washington → Cleveland", and the record. The sentences with dates and matchups go.
-5. Never more than nine squares: a longer gap shows the nearest days and "… 6 days off" in the middle.
-6. Everywhere the mark is hovered: Slate cards, the lists, calendar cells, the Grid, the two-schedules page, and the opponent's mark. The pop-up is the Slate kit's, so the whiteboard gets it when the gauntlet takes the new kit; the cards themselves do not change (`e2e/slate-same.spec.ts` stays green).
-**Tests:** unit: the squares for a B2B first night after three days off (Dec 23 game, 24 and 25 empty, 26 and 27 the pair); a B2B inside a 3-in-4 gives one row; a 12-day gap is cut to nine. e2e: hover a B2B mark on the Slate and on the Grid: the squares show, the "Dec 26 POR @ WAS (home) →" sentence does not.
-**Estimate:** build ~45 min · suite ~5 min
-
 ### CK-179 — "vs" is back where only the opponent is written
 **In short:** On one team's row, square or chip a home game reads "vs NOP" again and an away game "@ NYK"; "A @ B" stays wherever both teams are written.
 **Batch:** AB

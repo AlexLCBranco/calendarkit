@@ -5,8 +5,8 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
-import { cupTag, hasNationalTv, leagueSeasonLines, opponentSecondNight, type CalendarData } from '../data/model';
-import { opponentSituation, teamStreak } from '../data/opponent';
+import { cupTag, hasNationalTv, leagueSeasonLines, type CalendarData } from '../data/model';
+import { opponentB2BTip, opponentSituation, teamStreak } from '../data/opponent';
 import { useFatigueInfo } from './fatigueInfo';
 import { cupNightHeading, cupNights, cupTeamTag } from '../data/cupSchedule';
 import { teamThreeInFour } from '../data/scheduleTags';
@@ -91,7 +91,7 @@ function TeamDays({ data, teamId, now, timeZone, games, cellWidth, teamScale = 1
           <span className="ck-sel-dayhead">{dayHead(date, gs.length)}</span>
           {gs.map((g) =>
             !stretchRail ? (
-              <GameCard key={g.gameId} game={g} teamId={teamId} b2b={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} tvPill opponentB2B={opponentSecondNight(data, g, teamId)} lines={leagueSeasonLines(data).get(g.gameId)} opp={opponentSituation(data, g, teamId)} oppShort month={{ fatigue, streak: teamStreak(data, g, teamId) }} series={leagueSeries(data).get(g.gameId)} rematch={leagueRematches(data).get(g.gameId)} now={now} timeZone={timeZone} bothTeams logos scores size="compact" />
+              <GameCard key={g.gameId} game={g} teamId={teamId} b2b={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} tvPill opponentB2B={opponentB2BTip(data, g, teamId)} lines={leagueSeasonLines(data).get(g.gameId)} opp={opponentSituation(data, g, teamId)} oppShort month={{ fatigue, streak: teamStreak(data, g, teamId) }} series={leagueSeries(data).get(g.gameId)} rematch={leagueRematches(data).get(g.gameId)} now={now} timeZone={timeZone} bothTeams logos scores size="compact" />
             ) : (
               <div key={g.gameId} className="ck-zoom-in">
                 <StretchCard data={data} teamId={teamId} game={g} nights={b2b.byGame.get(g.gameId)} tif={tif.get(g.gameId)} now={now} timeZone={timeZone} />

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { dateFormat, teamB2BPairs, type CalendarData } from '../data/model';
 import type { Team } from '../data/teams';
+import { leagueFatigue } from '../data/fatigue';
 import type { B2BNight } from './GameCard';
 
 export interface WidgetSize {
@@ -93,7 +94,7 @@ export function useTeamB2B(data: CalendarData, teamId: number) {
   return useMemo(() => {
     const pairs = teamB2BPairs(data, teamId);
     const byGame = new Map<string, B2BNight[]>();
-    const add = (g: ScheduleGame, n: B2BNight) => byGame.set(g.gameId, [...(byGame.get(g.gameId) ?? []), n]);
+    const add = (g: ScheduleGame, n: B2BNight) => byGame.set(g.gameId, [...(byGame.get(g.gameId) ?? []), { ...n, tip: leagueFatigue(data).get(g.gameId)?.get(teamId) }]);
     for (const pair of pairs) {
       add(pair.first, { pair, night: 1 });
       add(pair.second, { pair, night: 2 });

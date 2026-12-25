@@ -3,6 +3,7 @@
 // left out, last one first; a small "+1" at its end shows them on hover.
 
 import { Fragment, useLayoutEffect, useRef } from 'react';
+import { markTipProps } from '../data/fatigue';
 import type * as Gate from '../gate';
 import './public.css';
 
@@ -55,7 +56,7 @@ function Chips({ line }: { line: Line }) {
   }, [key]);
   if (!chips.length) return <span className="ck-two-chips" />;
   return (
-    <span ref={el} className="ck-two-chips" data-testid={line.testId} data-team={line.team} data-tip={line.tip}>
+    <span ref={el} className="ck-two-chips" data-testid={line.testId} data-team={line.team} {...markTipProps(line.tip)}>
       {chips.map((c) => (
         <span key={c.text} className="ck-two-chip">
           {c.node}

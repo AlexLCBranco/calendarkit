@@ -59,19 +59,19 @@ describe('arena city → metro', () => {
       at('2026-11-09', TEAM.NYK, TEAM.MIA, 'New York'), at('2026-11-10', BKN, TEAM.NYK, 'Brooklyn'), // NYK: NY → Brooklyn
     ]);
     expect(labels(d, TEAM.LAL)).toEqual([
-      { text: '1/2 · HA', plane: false, tip: 'Back-to-back: BOS @ LAL (home) → LAL @ LAC (away)' },
-      { text: '2/2 · HA', plane: false, tip: 'Back-to-back: BOS @ LAL (home) → LAL @ LAC (away)' },
+      { text: '1/2 · HA', plane: false, tip: 'LAL — 1/2 · HA (1st night of a back-to-back)\nRecord going in: 0-0' },
+      { text: '2/2 · HA', plane: false, tip: 'LAL — 2/2 · HA (2nd night of a back-to-back)' },
     ]);
     cleanup();
     expect(labels(d, TEAM.NYK).map((l) => l.plane)).toEqual([false, false]);
-    expect(labels(d, TEAM.NYK)[0]!.tip).not.toMatch(/travels/);
+    expect(labels(d, TEAM.NYK)[0]!.tip).not.toMatch(/travels/i);
   });
 
   it('a real cross-metro back-to-back still shows the plane, with the real cities in the tooltip', () => {
     const d = dataOf([at('2026-11-02', BKN, TEAM.BOS, 'Brooklyn'), at('2026-11-03', LAC, BKN, 'Inglewood')]);
     expect(labels(d, BKN).map((l) => [l.plane, l.tip])).toEqual([
-      [true, 'Back-to-back: BOS @ BKN (home) → BKN @ LAC (away) · travels Brooklyn → Inglewood'],
-      [true, 'Back-to-back: BOS @ BKN (home) → BKN @ LAC (away) · travels Brooklyn → Inglewood'],
+      [true, 'BKN — 1/2 · HA (1st night of a back-to-back)\nTravels Brooklyn → Inglewood\nRecord going in: 0-0'],
+      [true, 'BKN — 2/2 · HA (2nd night of a back-to-back)\nTravels Brooklyn → Inglewood'],
     ]);
   });
 
@@ -88,7 +88,6 @@ describe('arena city → metro', () => {
         if (pair === 'Inglewood/Los Angeles' || pair === 'Brooklyn/New York') {
           crosstown++;
           expect(p.travels, `${t.tricode} ${p.first.dateEt}`).toBe(false);
-          expect(p.tip).not.toMatch(/travels/);
         }
       }
     }

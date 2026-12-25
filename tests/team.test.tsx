@@ -9,6 +9,7 @@ import { CalendarView, TeamHeader, TeamMonthGrid, TeamListView } from '../src/co
 import { pickScope, scopeTeam } from './nav';
 import { addDays, isBackToBack, monthOf, teamGames, type CalendarData } from '../src/data/model';
 import type { ScheduleGame } from '../src/shared/nba-schedule/parse';
+import { leagueFatigue } from '../src/data/fatigue';
 import { TEAM_BY_ID, TEAMS } from '../src/data/teams';
 import { data } from './feed';
 import { dataOf, game, TEAM } from './synthetic';
@@ -223,30 +224,30 @@ describe('back-to-back pairs (team views)', () => {
     });
   }
 
-  it('tooltip (hover + focus): "Back-to-back: X @ LAL (home) → LAL @ Y (away) · travels A → B"; no travel part in the same city', () => {
+  it('tooltip (hover + focus): the night, the travel (none in the same city), the record; the games are squares (CK-178)', () => {
     const pairs = expectedPairs(data, TEAM.LAL);
     const travel = pairs.find((p) => p.travels)!;
     const same = pairs.find((p) => !p.travels)!;
     const el = team(TEAM.LAL, 'list');
-    const side = (g: ScheduleGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode} (${g.homeTeam.teamId === TEAM.LAL ? 'home' : 'away'})`;
-    const tipOf = (p: (typeof pairs)[number]) => `Back-to-back: ${side(p.a)} → ${side(p.b)}${p.travels ? ` · travels ${p.a.arenaCity} → ${p.b.arenaCity}` : ''}`;
+    const tipOf = (g: ScheduleGame) => leagueFatigue(data).get(g.gameId)!.get(TEAM.LAL)!.tip;
     for (const p of [travel, same]) {
       for (const g of [p.a, p.b]) {
         showTeamMonth(monthOf(g.dateEt));
         const l = el.container.querySelector<HTMLElement>(`[data-game-id="${g.gameId}"] .ck-b2b-label`)!;
-        expect(l.getAttribute('data-tip')).toBe(tipOf(p));
-        expect(l.getAttribute('aria-label')).toBe(tipOf(p));
+        expect(l.getAttribute('data-tip')).toBe(tipOf(g));
+        expect(l.getAttribute('aria-label')).toBe(tipOf(g));
+        expect(tipOf(g).startsWith(`LAL — ${g === p.a ? 1 : 2}/2 · ${p.code} (${g === p.a ? '1st' : '2nd'} night of a back-to-back)${p.travels ? `\nTravels ${p.a.arenaCity} → ${p.b.arenaCity}` : ''}`)).toBe(true);
+        expect(tipOf(g).includes('Travels')).toBe(p.travels);
         expect(l.tabIndex).toBe(0);
         fireEvent.mouseOver(l);
-        expect(screen.getByRole('tooltip').textContent).toBe(tipOf(p));
+        expect(screen.getByRole('tooltip').firstChild!.textContent).toBe(tipOf(g));
+        expect(screen.getAllByTestId('tip-day').filter((d) => d.hasAttribute('data-b2b')).map((d) => d.dataset.date)).toEqual(expect.arrayContaining([p.a.dateEt, p.b.dateEt]));
         fireEvent.blur(l);
         fireEvent.focus(l);
-        expect(screen.getByRole('tooltip').textContent).toBe(tipOf(p));
+        expect(screen.getByRole('tooltip').firstChild!.textContent).toBe(tipOf(g));
         fireEvent.blur(l);
       }
     }
-    expect(tipOf(travel)).toMatch(/ · travels \w/);
-    expect(tipOf(same)).not.toMatch(/travels/);
   });
 
   it('calendar: same labels on both cells, and no line between the cells (the labels say it)', () => {
@@ -293,8 +294,8 @@ describe('back-to-back pairs (team views)', () => {
     expect([...el.container.querySelectorAll('.ck-b2b-label')].map((l) => `${l.textContent}${l.querySelector('[data-testid="plane"]') ? ' ✈' : ''}`)).toEqual([
       '1/2 · HH', '2/2 · HH', '1/2 · HA ✈', '2/2 · HA ✈', '1/2 · AH ✈', '2/2 · AH ✈', '1/2 · AA ✈', '2/2 · AA ✈', '1/2 · AA', '2/2 · AA',
     ]);
-    expect(el.container.querySelector('[data-game-id] .ck-b2b-n1')!.getAttribute('data-tip')).toBe('Back-to-back: NYK @ BOS (home) → MIA @ BOS (home)');
-    expect([...el.container.querySelectorAll('.ck-b2b-label')][2]!.getAttribute('data-tip')).toBe('Back-to-back: NYK @ BOS (home) → BOS @ LAL (away) · travels Boston → Los Angeles');
+    expect(el.container.querySelector('[data-game-id] .ck-b2b-n1')!.getAttribute('data-tip')).toBe('BOS — 1/2 · HH (1st night of a back-to-back)\nRecord going in: 0-0');
+    expect([...el.container.querySelectorAll('.ck-b2b-label')][2]!.getAttribute('data-tip')).toBe('BOS — 1/2 · HA (1st night of a back-to-back)\nTravels Boston → Los Angeles');
   });
 
   it('phone calendar cells: short "1/2" / "2/2" (+ plane); the full label is in the tooltip and the tapped card', () => {
@@ -302,7 +303,7 @@ describe('back-to-back pairs (team views)', () => {
     const p = expectedPairs(data, TEAM.LAL).find((x) => monthOf(x.a.dateEt) === '2026-10')!;
     const l = el.container.querySelector(`[data-date="${p.a.dateEt}"] .ck-b2b-label`)!;
     expect(l.textContent).toBe('1/2');
-    expect(l.getAttribute('data-tip')).toMatch(/^Back-to-back: /);
+    expect(l.getAttribute('data-tip')).toMatch(/^LAL — 1\/2 · /);
     fireEvent.click(el.container.querySelector(`[data-date="${p.a.dateEt}"]`)!);
     expect(el.container.querySelector('.ck-detail .ck-b2b-label')!.textContent).toBe(`1/2 · ${p.code}`);
   });
@@ -320,9 +321,9 @@ describe("opponent's 2nd night (team views)", () => {
         expect(!!dot, g.dateEt).toBe(isBackToBack(data, opp.teamId, g.dateEt));
         if (dot) {
           n++;
-          const prev = data.byDate.get(addDays(g.dateEt, -1))!.find((x) => x.homeTeam.teamId === opp.teamId || x.awayTeam.teamId === opp.teamId)!;
-          const where = `${prev.awayTeam.teamTricode} @ ${prev.homeTeam.teamTricode}`;
-          expect(dot.getAttribute('data-tip')).toBe(`${opp.teamTricode} on 2nd night of a back-to-back · played ${where} yesterday`);
+          expect(dot.getAttribute('data-tip')).toBe(`${opp.teamTricode} on 2nd night of a back-to-back`);
+          expect(dot.getAttribute('data-tip-days')).toContain(`${addDays(g.dateEt, -1)}:gb ${g.dateEt}:tb`);
+          expect(dot.getAttribute('data-tip-games')).toMatch(new RegExp(`^team:${opp.teamId} `));
         }
         expect(el.container.querySelector(`[data-game-id="${g.gameId}"] .ck-self .ck-b2b-mark`)).toBeNull(); // own B2B: labels, not a dot
       }
@@ -343,7 +344,7 @@ describe("opponent's 2nd night (team views)", () => {
     const el = render(<TeamListView data={d} teamId={TEAM.BOS} tvOnly={false} size={WIDE} now={NOW} timeZone="UTC" />);
     const both = el.container.querySelector('[data-game-id="0022609911"]')!;
     expect(both.querySelector('.ck-b2b-n2')!.textContent).toBe('2/2 · HA');
-    expect(both.querySelector('.ck-opp .ck-b2b-mark')!.getAttribute('data-tip')).toBe('CHI on 2nd night of a back-to-back · played CHI @ MIA yesterday');
+    expect(both.querySelector('.ck-opp .ck-b2b-mark')!.getAttribute('data-tip')).toBe('CHI on 2nd night of a back-to-back');
     expect(el.container.querySelector('[data-game-id="0022609912"] .ck-b2b-mark')).toBeNull();
     cleanup();
     const cal = render(<TeamMonthGrid data={d} teamId={TEAM.BOS} month="2026-11" onMonthChange={() => {}} size={PHONE} now={NOW} timeZone="UTC" />);

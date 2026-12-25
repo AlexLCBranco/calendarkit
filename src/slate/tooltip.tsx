@@ -15,7 +15,7 @@ import { NoteMark } from './NoteMark';
 export const clampX = (x: number, w: number) => Math.max(8, Math.min(x, document.documentElement.clientWidth - w - 8));
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const KIND = { g: 'game', r: 'rest', t: 'tonight' } as const;
+const KIND = { g: 'game', r: 'rest', t: 'tonight', x: 'cut' } as const;
 
 /** A game day of a strip from the team's side: "LAL" at home (CK-135) / "@ DEN" away, the opponent's logo, its hoopsjunkie page. */
 export interface StripGame {
@@ -70,23 +70,31 @@ export const STRIP_TOWARDS_MS = 300;
 
 /**
  * A day strip under the text, from `data-tip-days` ("YYYY-MM-DD:g|r|t" joined by spaces — a game, a rest day,
- * tonight; scheduleTags mergedDays, runs runTipDays): one square per day — a game day with the matchup ("LAL" /
- * "@ DEN", the opponent's logo) and a link to its page, a rest day empty with a dashed edge, tonight highlighted —
+ * tonight; scheduleTags mergedDays, runs runTipDays; dayRow adds the nights of a back-to-back, "gb" / "tb", their days
+ * on the app's yellow, and "x5", five days off left out: "… 5 days off"): one square per day — a game day with the matchup ("LAL" /
+ * "@ DEN", the opponent's logo, the score once played) and a link to its page, a rest day empty with a dashed edge, tonight highlighted —
  * the day of the month under each, the month under the first and the 1st. A game on US national TV gets a green "TV"
  * tag in its square's corner (CK-104); hovering the square or the tag shows who shows it, a click on the tag pins it.
  */
 function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<string, StripGame>; onPin?: () => void }) {
-  const cells = days.split(' ').map((d) => ({ date: d.slice(0, 10), kind: KIND[d.slice(11) as keyof typeof KIND] ?? 'rest' }));
+  const cells = days.split(' ').map((d) => ({ date: d.slice(0, 10), kind: KIND[d[11] as keyof typeof KIND] ?? 'rest', b2b: d[12] === 'b', n: Number(d.slice(12)) || 0 }));
   // CK-104: the square whose national-TV line shows (hover / focus), and the one a click on its tag pinned
   const [tvHover, setTvHover] = useState<string>();
   const [tvPinned, setTvPinned] = useState<string>();
   const tvShown = tvPinned ?? tvHover;
   return (
     <div className="ck-tip-days" data-testid="tip-days">
-      {cells.map(({ date, kind }, i) => {
+      {cells.map(({ date, kind, b2b, n }, i) => {
+        if (kind === 'cut')
+          return (
+            <span key={date} className="ck-tip-cut" data-testid="tip-cut" data-date={date} data-days={n}>
+              … {n} days off
+            </span>
+          );
         const day = Number(date.slice(8, 10));
         const g = kind !== 'rest' ? games?.get(date) : undefined;
         const result = stripResult(g);
+        const score = g?.game && finalScore(g.game, (g.home ? g.game.homeTeam : g.game.awayTeam).teamId);
         const tv = g?.game ? nationalTv(g.game) : [];
         const tvText = tv.length ? `National TV: ${tv.join(' · ')}` : undefined;
         const tvProps = tvText ? { 'data-tv': '', onMouseEnter: () => setTvHover(date), onMouseLeave: () => setTvHover((d) => (d === date ? undefined : d)) } : {};
@@ -101,10 +109,15 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
               {oppMark(g.game, g.home)} <span {...triBadge(g.opponentId)}>{g.opponent}</span>
             </span>
             {g.game && <StripLive game={g.game} home={g.home} />}
+            {score && (
+              <span className="ck-tip-score" data-score="" data-testid="tip-score">
+                {score.score}-{score.oppScore}
+              </span>
+            )}
           </>
         ) : null;
         return (
-          <span key={date} className={`ck-tip-day ck-tip-${kind}`} data-date={date} data-menu-game={g?.game?.gameId} data-kind={kind} data-testid="tip-day" {...tvProps}>
+          <span key={date} className={`ck-tip-day ck-tip-${kind}`} data-date={date} data-menu-game={g?.game?.gameId} data-kind={kind} data-b2b={b2b || undefined} data-testid="tip-day" {...tvProps}>
             {g?.url ? (
               <a className="ck-tip-sq" href={g.url} target="_blank" rel="noopener noreferrer" data-result={result} title={GAME_LINK_TIP} aria-label={`${g.home ? 'home to' : 'at'} ${g.opponent}. ${GAME_LINK_TIP}`} data-testid="tip-game">
                 {body}
@@ -140,7 +153,7 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
             )}
             {/* the game's note mark (CK-106) in the corner the TV tag leaves free; "+" on hover without a note */}
             {g?.game && <NoteMark game={g.game} add className=" ck-note-sq" />}
-            <span className="ck-tip-num">{i === 0 || day === 1 ? `${MONTHS[Number(date.slice(5, 7)) - 1]} ${day}` : day}</span>
+            <span className="ck-tip-num">{i === 0 || day === 1 || cells[i - 1]!.kind === 'cut' ? `${MONTHS[Number(date.slice(5, 7)) - 1]} ${day}` : day}</span>
           </span>
         );
       })}

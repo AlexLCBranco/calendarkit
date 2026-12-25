@@ -1,6 +1,7 @@
 // The private site's own name and mark (CK-120). The public build's stand-ins are in src/gate.public.tsx.
 
 import type { CSSProperties, ReactNode } from 'react';
+import type { MarkTip } from '../data/fatigue';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 
 /** True in the private build only. */
@@ -45,7 +46,7 @@ export interface StackedLine {
   chips: { text: string; tip?: string; node: ReactNode }[];
   team: string;
   testId: string;
-  tip?: string;
+  tip?: Partial<MarkTip>;
 }
 /** The team calendar's cell with the two teams stacked is public only (CK-169): none here, the cell keeps its own lines. */
 export const StackedTeams: ((p: { lines: readonly StackedLine[]; /** the game's link around the teams and scores */ link: (children: ReactNode, className: string) => ReactNode }) => ReactNode) | undefined = undefined;

@@ -49,8 +49,8 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 50px;
-  height: 42px;
+  width: 56px;
+  height: 48px;
   border-radius: 5px;
   border: 1px solid #7c4dcc;
   box-sizing: border-box;
@@ -102,6 +102,43 @@ a.ck-tip-sq[data-result='loss']:hover {
 .ck-tip-tonight .ck-tip-num {
   color: var(--ck-text);
   font-weight: 700;
+}
+/* a played game's score from the team's side, under the opponent, in the win's or the loss's colour */
+.ck-tip-score {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+[data-result='win'] > .ck-tip-score {
+  color: #7fe3b4;
+}
+[data-result='loss'] > .ck-tip-score {
+  color: #ffaaa5;
+}
+/* the nights of tonight's back-to-back (CK-178): their days on the app's B2B yellow, one band over the gap between them;
+   the squares keep their result's colours and tonight's ring */
+.ck-tip-day[data-b2b] .ck-tip-num {
+  align-self: stretch;
+  padding: 1px 0;
+  border-radius: 3px;
+  background: var(--ck-b2b);
+  color: #111;
+  font-weight: 700;
+  text-align: center;
+}
+.ck-tip-day[data-b2b] + .ck-tip-day[data-b2b] .ck-tip-num {
+  margin-left: -8px;
+  padding-left: 8px;
+}
+/* days off left out of the middle of a long break */
+.ck-tip-cut {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 4px;
+  font-size: 11px;
+  color: var(--ck-muted);
 }
 /* What the page draws under the squares (tooltip.tsx TipUnder); a low window makes it lower, or leaves it out */
 .ck-tip-under {

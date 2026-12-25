@@ -36,7 +36,7 @@ test('Team List: 2-day badges (quiet) beside the 3+ ones (strong); the tooltip g
   for (const b of short) {
     expect(b.days).toBe(2);
     expect(b.text).toBe('2d');
-    expect(b.tip).toMatch(/^2 days off/m);
+    expect(b.tip).toMatch(/^2 days (since|until)/m);
   }
   for (const b of long) expect(b.days).toBeGreaterThanOrEqual(3);
   // fainter: its outline and its text are see-through, the 3+ badge's are solid
@@ -49,7 +49,7 @@ test('Team List: 2-day badges (quiet) beside the 3+ ones (strong); the tooltip g
   }
   // the hover pop-up says it in words
   await page.locator('.ck-fx-rest[data-tier="short"]').first().hover();
-  await expect(page.getByTestId('tooltip')).toContainText(/2 days off/);
+  await expect(page.getByTestId('tooltip')).toContainText(/2 days (since|until)/);
 });
 
 test('League List and Slate show the 2-day badge too', async ({ page }) => {

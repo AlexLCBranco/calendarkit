@@ -3,7 +3,7 @@
 // nights, a purple underline in a 3-in-4 set — and a tooltip with the details for that team (leagueFatigue).
 
 import { Fragment, type ReactNode } from 'react';
-import { plainTif, type TeamFatigue } from '../data/fatigue';
+import { markTipProps, plainTif, type TeamFatigue } from '../data/fatigue';
 import { PlaneIcon } from './GameCard';
 import { B2BBadge, NightIcon } from './Fatigue';
 import { STRETCH_TEXT } from '../map/LegendKeys';
@@ -29,7 +29,7 @@ export function FatigueMark({ f, className = '', component = false, essentials =
     <span
       className={`ck-fm${n2 ? ' ck-fm-n2' : ''}${n1 ? ' ck-fm-n1' : ''}${tif ? ` ck-fm-tif ck-fm-tif-${tif.position}` : ''}${className ? ` ${className}` : ''}`}
       data-tif={f.tif?.position}
-      {...(!quiet && { 'data-tip': f.tip, 'data-tip-days': f.days, 'data-tip-games': f.tif?.merged.ids.join(' '), 'aria-label': f.tip, role: 'img', tabIndex: 0 })}
+      {...(!quiet && { ...markTipProps(f), 'aria-label': f.tip, role: 'img', tabIndex: 0 })}
     >
       {children}
       {plane && f.travels && (
