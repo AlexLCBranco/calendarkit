@@ -98,12 +98,14 @@ for (const [w, h] of [[1900, 870], [1860, 870], [1536, 730]] as const)
       const cell = document.querySelector('tr[data-team="OKC"] .ck-st-teamcell')!;
       if (!cell.querySelector('.ck-st-clinch')) cell.append(m);
     });
-    const r = await page.evaluate(() => {
+    // the scores' squares: 1.5 px to spare, or letters drawn a little wider (Linux: whole pixels) don't fit
+    const spare = w >= 1860 ? 1.5 : 0;
+    const r = await page.evaluate((spare) => {
       const [a, b] = [...document.querySelectorAll('[data-testid="standings-table"]')].map((t) => t.getBoundingClientRect());
       const st = document.querySelector('[data-testid="standings"]')!;
-      const out = [...document.querySelectorAll('.ck-sq')].filter((s) => [...s.children].some((c) => c.getBoundingClientRect().width > s.getBoundingClientRect().width)).length;
+      const out = [...document.querySelectorAll('.ck-sq')].filter((s) => [...s.children].some((c) => c.getBoundingClientRect().width > s.getBoundingClientRect().width - spare)).length;
       return { beside: a!.right <= b!.left && a!.top === b!.top, inside: b!.right <= innerWidth && b!.bottom <= innerHeight, scroll: st.scrollWidth - st.clientWidth, out };
-    });
+    }, spare);
     expect(r).toEqual({ beside: true, inside: true, scroll: 0, out: 0 });
     // the score where there is room, the margin where there is not
     const s = page.locator('[data-testid="st-square"]').first();

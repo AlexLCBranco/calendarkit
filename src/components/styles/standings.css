@@ -363,8 +363,9 @@ a.ck-sq:focus-visible {
   font-weight: 500;
   opacity: 0.8;
 }
+/* "111-106" with room to spare: at 10.5 px Linux rounds each figure up to 7 px and the score was wider than its square */
 .ck-sq-res {
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: -0.2px;
 }
 .ck-sq-by {

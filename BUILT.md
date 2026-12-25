@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25
+- Standings › Games: the scores fit their squares with room to spare (v1.207.1)
+  A score like "111-106" is a touch smaller, so it stays inside its square also where letters are drawn a little wider. On both sites.
+
 ## 2026-12-24
 - CK-162 — Cup Groups: bigger names, smaller box, a key line (v1.207.0)
   The opponents' names in the game squares are as big as the teams' names, the "Who advances" box is as tall as its text, and one line under the groups says what the star and "WC" mean. On both sites.
