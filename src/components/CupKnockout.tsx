@@ -128,13 +128,15 @@ export interface KoCardProps {
   projected?: boolean;
   /** The game's page. */
   url?: string;
+  /** The game itself, once its teams are known (its right-click menu, CK-167). */
+  gameId?: string;
   when: ReactNode;
   status: ReactNode;
   venue: string;
 }
 
 /** One knockout game: when and how it stands, its two teams, where. */
-export function KoCard({ id, state, teams, waiting, winner, host, next, projected, url, when, status, venue }: KoCardProps) {
+export function KoCard({ id, state, teams, waiting, winner, host, next, projected, url, gameId, when, status, venue }: KoCardProps) {
   const row = (s: KoTeam | undefined, i: 0 | 1) => {
     if (!s)
       return (
@@ -183,7 +185,7 @@ export function KoCard({ id, state, teams, waiting, winner, host, next, projecte
     </>
   );
   return (
-    <div className={`ck-lb-game ck-lb-${state}${next ? ' ck-lb-isnext' : ''}${projected ? ' ck-lb-proj' : ''}`} data-testid="lb-match" data-key={id} data-state={state} data-winner={winner !== undefined ? tri(winner) : undefined} data-host={host !== undefined ? tri(host) : undefined} style={winner !== undefined ? ({ '--ck-win': colorOf(winner) } as CSSProperties) : undefined}>
+    <div className={`ck-lb-game ck-lb-${state}${next ? ' ck-lb-isnext' : ''}${projected ? ' ck-lb-proj' : ''}`} data-testid="lb-match" data-menu-game={gameId} data-key={id} data-state={state} data-winner={winner !== undefined ? tri(winner) : undefined} data-host={host !== undefined ? tri(host) : undefined} style={winner !== undefined ? ({ '--ck-win': colorOf(winner) } as CSSProperties) : undefined}>
       {url ? (
         <a className="ck-lb-ghead" href={url} target="_blank" rel="noopener noreferrer" title="Open the game's page">
           {head}

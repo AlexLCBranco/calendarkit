@@ -88,6 +88,9 @@ export interface ScheduleApi extends DestinationApi {
   restore(snap: ViewSnapshot): void;
   /** A team link: the Team view's month, week and List row for `date` (the shell sets the mode and team). */
   showTeam(teamId: number, layout: TeamLayout, date: string, s: CalendarState): void;
+  /** The Team page's stretch on show, and a way to open one (a run: CK-167). */
+  stretch?: ZoomSpan;
+  openStretch(span: ZoomSpan): void;
   /** The header's Slate section (CK-48): the league's Slate on the date being looked at (from a team: its game lit). */
   openSlate(): void;
 }
@@ -462,7 +465,15 @@ export function ScheduleDestination(p: ScheduleProps) {
   useEffect(() => teamTop.subscribe(() => onTop(teamTop.get())), [teamTop, onTop]);
   useEffect(() => p.rendered());
 
+  // CK-83: zoom from the List remembers its top row; Back (zoomBack) puts that row at the top again
+  const zoomTo = (span: ZoomSpan) => {
+    if (teamListShown) zoomListTop.current = teamTop.get();
+    setPickDays(undefined);
+    setZoom(span);
+  };
   p.api.current = {
+    stretch: zoomOn,
+    openStretch: zoomTo,
     openSlate: () => (team ? setLayout('slate') : update({ layout: 'slate', date: lookingAt() })),
     dateKey: () => [leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, zoomOn?.from ?? ''],
     pageKey: () => (zoomOn ? spanLength(zoomOn) : 0),
@@ -699,12 +710,6 @@ export function ScheduleDestination(p: ScheduleProps) {
               ? grid ? 'league-grid' : 'league-week'
               : undefined;
 
-  // CK-83: zoom from the List remembers its top row; Back (zoomBack) puts that row at the top again
-  const zoomTo = (span: ZoomSpan) => {
-    if (list) zoomListTop.current = teamTop.get();
-    setPickDays(undefined);
-    setZoom(span);
-  };
   const pickOn = pickDays && {
     first: pickDays.first,
     onDay: (date: string) => {

@@ -34,21 +34,6 @@ The Cup's looks: last, because the Cup is over until next season.
 
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
-### CK-167 — Right-click works everywhere
-**In short:** A right-click on anything on the site (a game, a team, a day, a note, the page) opens that thing's own short menu.
-**Batch:** V
-**Sites:** private only
-Owner, 2026-12-22: "right click has to work everywhere on calendarkit lets make a list on what should be in it". The list below is Claude chat's proposal; owner, 2026-12-22: "ok to ur suggestions". Today the site has no right-click of its own (the browser's menu opens).
-- One menu piece for the whole site; it opens at the pointer, closes on a click away, Escape, a scroll or a page change; never two at once. Shift + right-click gives the browser's own menu.
-- A game (Slate card, list row, calendar cell, standings or Cup square): Open in Hoops Junkie · Hoop Rotations · NBA.com (CK-165's links) · Both teams' schedules (the two-schedules page) · Copy as image · Copy the game as text · Watch marks (eyes: live / later / seen, stay away) · Add or edit the note.
-- A team (name, logo, tricode, a standings row): Open its Calendar · Open its List · Standings on this team · Open in a new tab.
-- A day (day number, a date in a list, a holiday label): All games that day (List) · Slate of that day · Copy the day as image.
-- A run tag (Homestand / Road trip): Open the run as a stretch (CK-152) · Show it on the map.
-- A note: Edit · Copy text · Delete.
-- Empty page: Back · Forward · Today · Copy this view as image.
-- An entry only shows where it does something (no Hoop Rotations before tip-off; private-only entries never on the public site).
-- Tests: e2e per kind of thing: the menu opens at the pointer with its entries, each entry does what a left-click path already does, the browser's menu does not open; closes on click away, Escape, scroll and page change.
-
 ### CK-168 — A road trip's pop-up shows its route on a small map
 **In short:** The pop-up of a Road trip tag gets a small map with the trip drawn on it and the miles of each leg.
 **Batch:** W

@@ -7,7 +7,10 @@
 // host gets user intents through callbacks (onOpenGame, onStateChange, onNavigate).
 
 import { SITE_NAME } from '../pageTitle';
-import { PRIVATE_SITE, PrivateMark } from '../gate';
+import { PRIVATE_SITE, PrivateMark, RightClick } from '../gate';
+import type { RightClickHost } from './rightClickHost';
+import { copyElement } from './copyAsImage';
+import { createValueStore } from './valueStore';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { nbaToday, type CalendarData } from '../data/model';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';
@@ -32,7 +35,7 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { BAR_SHORT_BELOW, seasonDay, type CalendarHandle, type CalendarState, type CupState, type Destination, type PageHistory, type TeamLayout, type TeamTarget, type ViewSnapshot } from './calendarState';
 import { ClockProvider, useClock } from './clock';
 import { GameShare, GameShareLines, pictureLines, ShareMenu, StripSwitch, type ShareLine } from './ShareMenu';
-import { copyLink, ShareContext, type ShareLinks } from './share';
+import { copyLink, pictureOut, ShareContext, type ShareLinks } from './share';
 import { GameShareContext, type GameShareRender } from './share';
 import type { SpotFlag } from '../data/spots';
 import { CupDestination, type CupApi } from './CupDestination';
@@ -435,6 +438,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // the shared state and size as last rendered (the destinations' parts come from their own last render)
   const shown = useRef({ state, slateFits });
   shown.current = { state, slateFits };
+  // CK-167: counts the page changes (the right-click menu closes on one)
+  const [pageMoves] = useState(() => createValueStore(0));
   const history = {
     /** What makes a new page vs. a day step (the date-only fields); a view's parts that aren't on show don't count. */
     keys: () => {
@@ -456,6 +461,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       const k = history.keys();
       const was = last.current;
       if (was.page === k.page && was.date === k.date) return;
+      pageMoves.set(pageMoves.get() + 1);
       const snap = history.snap();
       const how = !was.snap ? 'replace' : was.page !== k.page || jump.current ? 'push' : 'replace';
       const prev = was.snap && { ...was.snap, scroll: scrollAt.current };
@@ -618,6 +624,37 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     // the Notes page: no picture (the notes never leave the browser, CK-107)
     ...(destination === 'schedule' && notesPage ? [] : pictureLines((el, out) => apiOf().copy(el, out), () => apiOf().label(), () => shareLinks.page(), { copy: 'copy-view', save: 'save-view', share: 'share-system' })),
   ];
+  // CK-167: what a right-click's menu needs, read when it opens: the actions the left clicks have
+  const rightClick = useRef<() => RightClickHost>(undefined);
+  rightClick.current = () => ({
+    data,
+    now: clock.get(),
+    timeZone,
+    gameLink,
+    mode: destination === 'schedule' && state.mode !== 'team' ? 'league' : state.mode,
+    layout: state.layout,
+    teamId: state.mode === 'team' ? state.teamId : standings ? standingsApi.current!.team : undefined,
+    matchup: matchupApi.current?.page?.game,
+    stretch: scheduleApi.current?.stretch,
+    date: lookingAt(),
+    wide: slateFits,
+    teamHref: teamHref && ((teamId) => teamLinks.href(teamId)),
+    openTeam: (teamId, view) => openTeamRef.current(teamId, view === 'list' ? 'list' : undefined, view === 'list'),
+    openPlace,
+    openMatchup,
+    openList: (date) => openDayListRef.current(date),
+    openSlate: (date) => openBigDayRef.current(date),
+    openStretch: (teamId, span, map) => {
+      if (state.mode !== 'team' || state.teamId !== teamId) openTeamRef.current(teamId);
+      scheduleApi.current!.openStretch(span);
+      if (map) showRouteMap(root);
+    },
+    goHome: () => goHomeRef.current(),
+    history: pageHistory,
+    copyView: destination === 'schedule' && notesPage ? undefined : (button) => apiOf().copy(button, pictureOut(true)),
+    copyNode: (node) => copyElement(node, undefined, undefined, pictureOut(true)),
+  });
+  const [rightClickHost] = useState(() => () => rightClick.current!());
   const shared: DestinationProps = { active: false, data, size, now, today, timeZone, compact, barShort, headRow, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, pageKey, selection, jump: markJump, rendered };
 
   // The page's own controls (What, How, dates), filled by the active destination: in the header's second row, or (a
@@ -720,6 +757,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         {cupPop.node}
         {/* CK-106: the page's one note pop-up (the note marks' hover, pinned to edit) */}
         <NotePopHost allNotes={slateFits ? openAllNotes : undefined} />
+        <RightClick host={rightClickHost} moves={pageMoves} />
         <div ref={marquee} className="ck-marquee" aria-hidden="true" data-testid="marquee" />
         <SelectionStyle store={selection} scope=".ck-select-area" />
       </div>
@@ -733,6 +771,17 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     </GameShareContext.Provider>
     </ShareContext.Provider>
   );
+}
+
+/** "Show it on the map" (CK-167): the stretch's route map, brought into view and outlined for a moment, once it is drawn. */
+function showRouteMap(root: RefObject<HTMLElement | null>, until = Date.now() + 4000) {
+  setTimeout(() => {
+    const map = root.current?.querySelector<HTMLElement>('[data-testid="stretch-map"]');
+    if (!map) return void (Date.now() < until && showRouteMap(root, until));
+    map.scrollIntoView({ block: 'nearest' });
+    map.dataset.shown = '';
+    setTimeout(() => delete map.dataset.shown, 1500);
+  }, 50);
 }
 
 /** "Note marks" (CK-106): the N on every game with a note, outside the Slate. On by default; "off" is remembered. */

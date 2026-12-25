@@ -18,6 +18,8 @@ export const PAGE_FOOT: typeof Gate.PAGE_FOOT = foot.PAGE_FOOT;
 export const AddToCalendar: typeof Gate.AddToCalendar = addCal.AddToCalendar;
 /** This season only (CK-121, CK-158). */
 export const SeasonMenu: typeof Gate.SeasonMenu = () => null;
+/** The browser's own menu on a right-click (CK-167). */
+export const RightClick: typeof Gate.RightClick = () => null;
 export const openGameHandler: typeof Gate.openGameHandler = () => undefined;
 /** The Slate's game menu has only its Share lines (CK-165). */
 export const gameLinks: typeof Gate.gameLinks = () => [];

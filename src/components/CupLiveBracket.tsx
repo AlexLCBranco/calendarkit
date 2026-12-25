@@ -168,6 +168,7 @@ function Match({ m, live, now, next, waiting, gameLink, timeZone }: { m: LiveMat
       next={next}
       projected={m.projected}
       url={g && set && gameLink ? gameLink(g) : undefined}
+      gameId={g && set ? g.gameId : undefined}
       when={
         <>
           {KO_ROUND[m.round]}

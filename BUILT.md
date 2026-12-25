@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-167 — Right-click works everywhere (v1.212.0)
+  A right-click on a game, a team, a day, a Homestand / Road trip tag, a note or the empty page opens that thing's own short menu; Shift + right-click gives the browser's. On the private site only.
 - CK-166 — Team calendar: a day's number opens that day's list of every team (v1.211.0)
   In a team's month, 1 week, 2 weeks and stretch, a click on a day's number (the "23"; days off too) opens All teams › List on that day; the ← arrow returns. On both sites.
 - CK-165 — A game's menu: Hoop Rotations and NBA.com (v1.210.0)

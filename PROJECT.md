@@ -387,6 +387,11 @@ measurement; open it only when a question needs the backstory.
 - Slate copies follow the largest-cards rule; with notes the info is zoomed (CSS `zoom`, ≤ ×1.35) inside the card width.
 - The rotationkit "Rotations ↗" action on list rows and cards is off: `ROTATIONS_ON_CARDS` in
   `src/private/rotationkit.ts` (the only step; tests follow it). The address is set there too (CK-165).
+- **Right-click** (CK-167, private only): `src/private/RightClick.tsx` listens on the document; the menu itself (`RightClickMenu.tsx`) loads
+  on the first right-button press. `rightClickThing.ts` finds what is under the pointer from the page's own marks (`data-game-id`, `data-date`,
+  `data-team-link`, `.ck-run-label`, `data-note-mark`…), the innermost wins, else the page: something new on a page gets its menu by carrying one of
+  these; a square without a game id of its own carries `data-menu-game`. What the lines do comes from CalendarView (`rightClickHost.ts`). The
+  browser's menu stays for Shift, touch and a text field being typed in.
 
 **Engineering**
 - Widget API: components take `data` + `size` (+ optional `now` / `timeZone`), raise events, never touch the URL.

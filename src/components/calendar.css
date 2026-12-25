@@ -25,6 +25,7 @@
 @import './styles/season.css';
 @import './styles/copy.css';
 @import './styles/share.css';
+@import './styles/right-click.css';
 @import './styles/selection.css';
 @import './styles/history.css';
 @import '../slate/styles/slate.css';

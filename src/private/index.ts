@@ -7,3 +7,4 @@ export { gameLinks } from './gameMenuLinks';
 export { appGameLink, GAME_LINK_TIP, MATCHUP_TIP, SCORE_TIP } from './gameLink';
 export { LogoImg, triBadge } from './logo';
 export { SeasonMenu } from './SeasonMenu';
+export { RightClick } from './RightClick';

@@ -98,7 +98,7 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
           </>
         ) : null;
         return (
-          <span key={date} className={`ck-tip-day ck-tip-${kind}`} data-date={date} data-kind={kind} data-testid="tip-day" {...tvProps}>
+          <span key={date} className={`ck-tip-day ck-tip-${kind}`} data-date={date} data-menu-game={g?.game?.gameId} data-kind={kind} data-testid="tip-day" {...tvProps}>
             {g?.url ? (
               <a className="ck-tip-sq" href={g.url} target="_blank" rel="noopener noreferrer" data-result={result} title={GAME_LINK_TIP} aria-label={`${g.home ? 'home to' : 'at'} ${g.opponent}. ${GAME_LINK_TIP}`} data-testid="tip-game">
                 {body}
