@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch AA: CK-176, CK-177
+Built: CK-176 (v1.216.2, both sites), CK-177 (v1.217.0, private site only).
+CK-176: in One team › List a game with no score has its two teams right beside the "@"; logos and rest chips moved in with them. Every "@" is still in one line down the list, and played games look as before. In the two-schedules list the names were already close; now the chips are too.
+CK-177: on the Slate, only while it shows today, a small "NBA Nightly ↗" box stands after "Today" and opens the site in a new tab. Other days, Spots, Notes and the copied image do not have it. The public site has neither the link nor the address (its build now checks for it).
+Choices made without asking: All teams › List keeps its empty score places on a day that has scores, as the spec was about one team's lists; a game being played opens up for its score; the link looks like the "Injuries ↗" box.
+Checks: the full check (32 min, after waiting 6 min for footykit's) did not pass: two tests, each at both window sizes, still wanted the team names at one place on every row, which CK-176 ends on purpose. I changed them (played and unplayed rows are now checked apart, the "@" on all rows together) and ran both test files again: passed. I did not repeat the whole check, as only those two test files changed. The speed check passed. On GitHub everything passed.
+For the gauntlet: nothing to change.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches AB, AC, AD.
+To judge by eye: played and unplayed rows no longer start at the same place; and whether All teams › List should close up too.
+
 ## 2026-12-25 — Batch Z: CK-172, CK-173
 Built: CK-172 (v1.216.0), CK-173 (v1.216.1). Both are for the two sites.
 CK-172: first thing under the game map (All teams › List and One team › List) one sentence per team: "DET · came 1,493 mi (long) from Boston (2 days ago) · after the game flies 755 mi (medium) to Atlanta, about 2 h, plays there tomorrow 21:00 (B2B), clock +1 h". The detailed lines are under it. Two teams' trips over the same stretch are one line in both colours, each with its own miles.
