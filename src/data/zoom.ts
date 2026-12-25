@@ -99,13 +99,14 @@ export function stretchItems(data: CalendarData, teamId: number, dates: readonly
   return out;
 }
 
-/** A strip's days: weekdays ("Mon–Tue") and dates ("Dec 21–22", "Dec 31 – Jan 1"). */
-export function stripDays(dates: readonly string[]): { week: string; date: string } {
+/** A strip's days: weekdays ("Mon–Tue") and the first and last date ("Dec 21" "–" "22", "Dec 31" " – " "Jan 1"; one day: no last). */
+export function stripDays(dates: readonly string[]): { week: string; first: string; dash?: string; last?: string } {
   const [a, b] = [dates[0]!, dates.at(-1)!];
   const wd = (d: string) => fmt(d, { weekday: 'short' });
   const md = (d: string) => fmt(d, { month: 'short', day: 'numeric' });
-  if (a === b) return { week: wd(a), date: md(a) };
-  return { week: `${wd(a)}–${wd(b)}`, date: a.slice(0, 7) === b.slice(0, 7) ? `${md(a)}–${Number(b.slice(8))}` : `${md(a)} – ${md(b)}` };
+  if (a === b) return { week: wd(a), first: md(a) };
+  const month = a.slice(0, 7) === b.slice(0, 7);
+  return { week: `${wd(a)}–${wd(b)}`, first: md(a), dash: month ? '–' : ' – ', last: month ? String(Number(b.slice(8))) : md(b) };
 }
 
 /** The team's games inside the stretch (`tvOnly`: national TV games only, as the calendar shows them). */

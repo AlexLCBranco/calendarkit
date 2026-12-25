@@ -94,6 +94,9 @@ export function seasonLinkUrl(year: number, series: string, pathname = window.lo
  */
 export const dayLinkUrl = (date: string, pathname = window.location.pathname) => `${pathname}?${new URLSearchParams({ view: 'league', layout: 'slate', on: date })}`;
 
+/** A team calendar's day number (CK-166): the league List on that day. */
+export const dayListUrl = (date: string, pathname = window.location.pathname) => `${pathname}?${new URLSearchParams({ view: 'league', layout: 'list', on: date })}`;
+
 /** A Cup label's URL: the Cup page on a game's group (Groups) or on the bracket (Simulator). */
 export const cupLinkUrl = (focus: CupFocus, pathname = window.location.pathname) => cupPageUrl(focus, pathname);
 
@@ -370,6 +373,7 @@ export function App() {
             teamHref={teamLinkUrl}
             cupHref={cupLinkUrl}
             dayHref={dayLinkUrl}
+            dayListHref={dayListUrl}
             seasonHref={seasonLinkUrl}
             shareHref={shareUrlOf}
             onNavigate={onNavigate}

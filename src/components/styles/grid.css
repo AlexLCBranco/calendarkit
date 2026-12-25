@@ -38,6 +38,17 @@
   font-size: 11px;
   color: var(--ck-muted);
 }
+/* CK-166: a day's number is the link to that day's list; it looks as before until the pointer is on it */
+a.ck-day-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-user-drag: none;
+}
+a.ck-day-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .ck-count-cell {
   min-height: 56px;
   cursor: pointer;

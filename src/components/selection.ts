@@ -80,8 +80,8 @@ export const MAX_SCROLL_STEP = 28;
 
 /** A press on any of these keeps doing its own job instead of starting a marquee. */
 /** The matchup links (GameCard MatchLink): a press on one is a click or the start of a marquee. */
-// a game link (the matchup) or a team link (team names and logos, which a marquee could start on before)
-const GAME_LINK = '.ck-mlink, a.ck-tlink';
+// a game link (the matchup), a team link (team names and logos) or a calendar day's number (CK-166): a marquee could start on them before
+const GAME_LINK = '.ck-mlink, a.ck-tlink, a.ck-day-link';
 /** A drag may start on these too (their click opens something, so the click that ends a drag is dropped): CK-152's run tags. */
 const DRAG_THROUGH = `${GAME_LINK}, [data-tip-act]`;
 const INTERACTIVE = 'button, a, input, label, select, textarea, [role="tab"], [role="option"], [role="listbox"], [data-capture-exclude="true"], [data-no-marquee], .ck-toolbar, .ck-header';

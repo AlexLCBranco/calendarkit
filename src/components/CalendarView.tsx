@@ -21,6 +21,7 @@ import { stripGamesOf } from '../slate/stripGames';
 import { TeamLinkContext, teamLinkTarget, type TeamLinks } from '../slate/teamLink';
 import { CupLinkContext, cupLinkTarget, useCupPopup, type CupLinks } from '../slate/cupLink';
 import { BigDayLinkContext, bigDayLinkTarget, type BigDayLinks } from '../slate/bigDay';
+import { DayListContext, dayLinkTarget } from './dayLink';
 import { MatchupLinkContext, matchupTarget } from '../slate/matchupLink';
 import { MatchupDestination, type MatchupApi } from './MatchupDestination';
 import { cupFocusOf, cupFocusParam, type CupFocus } from '../data/cupPopup';
@@ -91,6 +92,8 @@ export interface CalendarViewProps {
   cupHref?: (focus: CupFocus) => string;
   /** A big-day label's URL (the league Slate of its date); none: the labels stay plain. */
   dayHref?: (date: string) => string;
+  /** The URL of a team calendar's day number (the league List on that day, CK-166); none: the numbers stay plain. */
+  dayListHref?: (date: string) => string;
   /** The URL of a past season's page in Standings, on one of its playoff series ("View series": Ctrl / middle-click → new tab). */
   seasonHref?: (year: number, series: string) => string;
   /**
@@ -138,7 +141,7 @@ const DATE_GAP = 8;
 export const TEAM_LINK_LAYOUT: TeamLayout = 'calendar';
 /** The condensed standings popup, in the Standings destination's chunk, loaded on first use. */
 
-export function CalendarView({ data, odds, cold, size: outerSize, initial, now: fixedNow, timeZone, onOpenGame, gameLink, onStateChange, title, note, teamHref, cupHref, dayHref, seasonHref, shareHref, onNavigate, handle, pageHistory }: CalendarViewProps) {
+export function CalendarView({ data, odds, cold, size: outerSize, initial, now: fixedNow, timeZone, onOpenGame, gameLink, onStateChange, title, note, teamHref, cupHref, dayHref, dayListHref, seasonHref, shareHref, onNavigate, handle, pageHistory }: CalendarViewProps) {
   // The clock (moves when "today" turns over, at 06:00 local, and on waking, no minute tick); today's date and the stale stamp read it.
   // `now` (the default day, the next game, games over) is the time the widget opened.
   const clock = useClock(fixedNow, timeZone, nbaToday);
@@ -339,6 +342,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   dayHrefRef.current = dayHref;
   const [dayLinks] = useState<BigDayLinks>(() => ({ href: (date) => dayHrefRef.current?.(date) ?? '' }));
   const openBigDayRef = useRef<(date: string) => void>(() => {});
+  // A team calendar's day number (CK-166): every team's games of that day, as a new page
+  const openDayListRef = useRef<(date: string) => void>(() => {});
   // One handler pair for every team link of the widget (popups included: they render inside it), capture phase so it
   // runs before the game link around a team (MatchLink) or a calendar cell's own click.
   const teamPress = useCallback(
@@ -357,6 +362,15 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         if (dayHit.el instanceof HTMLAnchorElement && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // the browser's new tab / window
         e.preventDefault();
         openBigDayRef.current(dayHit.date);
+        return;
+      }
+      const listDay = dayLinkTarget(e.target);
+      if (listDay) {
+        // never the cell's own click behind the number
+        e.stopPropagation();
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // the browser's new tab / window
+        e.preventDefault();
+        openDayListRef.current(listDay);
         return;
       }
       const matchupHit = matchupTarget(e.target);
@@ -397,6 +411,10 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   openBigDayRef.current = (date) => {
     jump.current = true;
     update({ mode: 'league', layout: 'slate', date });
+  };
+  openDayListRef.current = (date) => {
+    jump.current = true;
+    update({ mode: 'league', layout: 'list', date });
   };
   /** CK-107: every note, the Slate section's Notes page (the note pop-up's "All my notes", Go anywhere). */
   const openAllNotesRef = useRef<() => void>(() => {});
@@ -622,6 +640,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     <CupLinkContext.Provider value={cupHref && slateFits ? cupLinks : undefined}>
     {/* the Slate needs a desktop window: narrower, the big-day labels stay plain */}
     <BigDayLinkContext.Provider value={dayHref && slateFits ? dayLinks : undefined}>
+    <DayListContext.Provider value={dayListHref}>
     {/* the matchup page is a desktop page: narrower, the "@" stays plain */}
     <MatchupLinkContext.Provider value={slateFits}>
     {/* live scores (CK-21) from the odds store: every view reads them through useLive */}
@@ -707,6 +726,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     </ClockProvider>
     </LiveScores.Provider>
     </MatchupLinkContext.Provider>
+    </DayListContext.Provider>
     </BigDayLinkContext.Provider>
     </CupLinkContext.Provider>
     </TeamLinkContext.Provider>

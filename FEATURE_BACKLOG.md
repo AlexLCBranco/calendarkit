@@ -34,16 +34,6 @@ The Cup's looks: last, because the Cup is over until next season.
 
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
-### CK-166 — Team calendar: a click on the day's number opens the whole league's list for that day
-**In short:** In a team's calendar, clicking the day number of a cell (the "23") opens All teams › List on that day.
-**Batch:** U
-**Sites:** both
-Owner, 2026-12-22: "if i click the day of the cell in this case the 23 i would be directed to that days list mode for the full league".
-- The day number in every cell of a team's Month, 1 week, 2 weeks and stretch views is a link: All teams, List, that date. Rest days too.
-- Only the number is the link: the rest of the cell keeps its clicks (teams, score, "↗", the run tag). Hover: underline and "All games on Wed, Dec 23".
-- Back (the ← arrow) returns to the team's calendar where it was.
-- Tests: e2e: on a team's month, click "23": the page is All teams › List on Dec 23; ← returns to the team's month.
-
 ### CK-167 — Right-click works everywhere
 **In short:** A right-click on anything on the site (a game, a team, a day, a note, the page) opens that thing's own short menu.
 **Batch:** V

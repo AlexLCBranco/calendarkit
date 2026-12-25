@@ -12,6 +12,7 @@ import { TEAM_BY_ID } from '../data/teams';
 import { CopyButton } from './CopyButton';
 import { PRIVATE_SITE } from '../gate';
 import { BigDayLabel } from '../slate/bigDay';
+import { DayLink } from './dayLink';
 import { GameCard, RunLabel, type GameLink } from './GameCard';
 import { runLabel, runTip, runTipDays, runTipGames, teamRuns, type Run } from '../data/runs';
 import { MonthHint, PickStyle, type DayPick } from './pickDays';
@@ -255,7 +256,9 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
           return (
             <div key={date} className={cls} role="gridcell" tabIndex={pick ? 0 : undefined} data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} data-goto-month={outside(date) && months.has(monthOf(date)) ? monthOf(date) : undefined} style={place(i)} onClick={onClick}>
               {/* a month's dimmed boxes say their month ("Nov 30") */}
-              <span className="ck-daynum">{dayLabel(date)}</span>
+              <span className="ck-daynum">
+                <DayLink date={date}>{dayLabel(date)}</DayLink>
+              </span>
               {g && <GameCard {...cardProps(g)} watch bothTeams={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
               <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
               {g && PRIVATE_SITE && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}

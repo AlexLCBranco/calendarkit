@@ -210,7 +210,8 @@ measurement; open it only when a question needs the backstory.
   (date picker, ‹ › game, Today, load more). Rows (CK-148, `.ck-card-trow` in `styles/team.css`): the rail with date over time, then one
   grid of fixed columns, filled or not: game number, run chip ("Home 4/7"), tags, matchup, tags, series + ↗, Cup / TV, record, streak.
   The list ends with its rows, so a row near a month's end can't reach the top; the title still goes by the row asked for. **Team Calendar**: month grid or 1–2 week spans; no lines between cells; every
-  game cell ends its first line with the "↗" (CK-149), and its matchup is the game link too.
+  game cell ends its first line with the "↗" (CK-149), and its matchup is the game link too. In every span a day's number (a strip: its
+  first and last date) is the link to All teams › List on that day (CK-166, `dayLink.tsx`; one click handler in CalendarView; none in images).
   **1 week, 2 weeks and a stretch cut with the marquee** (≤ 14 days) are one view (CK-150, `TeamStretchView.tsx`, `styles/stretch.css`,
   `stretchItems` in `src/data/zoom.ts`): a card per game as tall as its content, a narrow strip per run of days off, a row per week.
   Title: the range and its counts (CK-151, `stretchSummary` / `summaryText`: the whole schedule whatever the TV filter shows; miles = the cards'

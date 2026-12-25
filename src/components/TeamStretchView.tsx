@@ -14,6 +14,7 @@ import { leagueRematches, leagueSeries, seriesStatus, type SeriesGame } from '..
 import { TEAM_BY_ID } from '../data/teams';
 import { milesSincePrev, restPlace, restTravel, stretchItems, stripDays, zoomDayHead, stretchSummary, summaryText, zoomDays, zoomRows, zoomTitle, type StretchItem, type ZoomSpan } from '../data/zoom';
 import { BigDayLabel } from '../slate/bigDay';
+import { DayLink } from './dayLink';
 import { CopyButton } from './CopyButton';
 import { PRIVATE_SITE } from '../gate';
 import { distanceText, useDistanceUnit } from './distance';
@@ -213,7 +214,15 @@ function RestStrip({ data, teamId, item, today }: { data: CalendarData; teamId: 
     <div className={`ck-day-cell ck-sstrip${isToday ? ' ck-cell-today' : ''}`} role="gridcell" data-date={dates[0]} data-dates={dates.join(' ')} data-kind={kind} data-testid="rest-strip">
       <div className="ck-zoom-in">
         <span className="ck-sstrip-days">{days.week}</span>
-        <span className="ck-sstrip-date">{days.date}</span>
+        <span className="ck-sstrip-date">
+          <DayLink date={dates[0]!}>{days.first}</DayLink>
+          {days.last && (
+            <>
+              {days.dash}
+              <DayLink date={dates.at(-1)!}>{days.last}</DayLink>
+            </>
+          )}
+        </span>
         {isToday && n > 1 && <span className="ck-sstrip-today">Today: {fmtDate(today, { weekday: 'short' })}</span>}
         <span className="ck-sstrip-off" data-testid="zoom-rest" data-day={place?.day} data-of={place?.of}>
           {kind === 'hidden' ? 'Not on national TV' : kind === 'none' ? 'No game' : `${n} day${n === 1 ? '' : 's'} off`}
@@ -299,7 +308,7 @@ export function StretchCard({ data, teamId, game, nights, tif, run, now, timeZon
         stretch: {
           day: (
             <span className="ck-daynum ck-srail-day" data-testid="zoom-day">
-              {probe ? 'Wed, Dec 30' : zoomDayHead(g.dateEt)}
+              {probe ? 'Wed, Dec 30' : <DayLink date={g.dateEt}>{zoomDayHead(g.dateEt)}</DayLink>}
             </span>
           ),
           bigDay: probe ? undefined : <BigDayLabel data={data} date={g.dateEt} />,

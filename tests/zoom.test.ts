@@ -108,9 +108,9 @@ describe('stretch rows (CK-150)', () => {
     expect(stretchItems(data, 1610612738, days('2026-08-01', '2026-08-03'))).toEqual([{ kind: 'none', dates: days('2026-08-01', '2026-08-03') }]);
   });
   it('a strip names its days', () => {
-    expect(stripDays(['2026-12-21'])).toEqual({ week: 'Mon', date: 'Dec 21' });
-    expect(stripDays(['2026-12-21', '2026-12-22'])).toEqual({ week: 'Mon–Tue', date: 'Dec 21–22' });
-    expect(stripDays(['2026-12-31', '2027-01-01'])).toEqual({ week: 'Thu–Fri', date: 'Dec 31 – Jan 1' });
+    expect(stripDays(['2026-12-21'])).toEqual({ week: 'Mon', first: 'Dec 21' });
+    expect(stripDays(['2026-12-21', '2026-12-22'])).toEqual({ week: 'Mon–Tue', first: 'Dec 21', dash: '–', last: '22' });
+    expect(stripDays(['2026-12-31', '2027-01-01'])).toEqual({ week: 'Thu–Fri', first: 'Dec 31', dash: ' – ', last: 'Jan 1' });
   });
 });
 

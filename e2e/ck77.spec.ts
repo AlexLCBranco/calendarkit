@@ -71,10 +71,12 @@ test('the page and the month boxes keep their size (against the last build) @siz
 
 test("a click on a dimmed box's empty part moves the month", async ({ page }) => {
   await month(page, '2026-12-01');
-  await cell(page, '2027-01-02').locator('.ck-daynum').click({ position: { x: 4, y: 4 } });
+  // its edge: the number is a link of its own (CK-166), and a run's tag may stand beside it
+  const beside = (d: string) => cell(page, d).click({ position: { x: 2, y: 2 } });
+  await beside('2027-01-02');
   await expect(cell(page, '2027-01-02')).not.toHaveClass(/ck-cell-outside/);
   await expect(cell(page, '2027-01-31')).toBeVisible();
-  await cell(page, '2026-12-31').locator('.ck-daynum').click({ position: { x: 4, y: 4 } }); // back: Dec 31 is a dimmed box of January
+  await beside('2026-12-31'); // back: Dec 31 is a dimmed box of January
   await expect(cell(page, '2026-12-15')).toBeVisible();
   await expect(cell(page, '2026-12-31')).not.toHaveClass(/ck-cell-outside/);
 });
