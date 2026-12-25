@@ -34,6 +34,11 @@
 .ck-team-rows .ck-card[data-run],
 .ck-team-rows .ck-rest-row[data-run] {
   position: relative;
+}
+/* CK-171: the band is on the games only; a rest line looks the same inside a run and outside, the stripe alone runs through
+   it (the public site keeps its tint: private until proven public) */
+.ck-team-rows .ck-card[data-run],
+.ck-team-rows .ck-rest-tint[data-run] {
   background-image: linear-gradient(var(--ck-run-tint), var(--ck-run-tint));
 }
 .ck-team-rows .ck-card[data-run]::after,

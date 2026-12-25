@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-171 — Team list: every "Rest" line looks the same (v1.215.1)
+  In One team · List a rest line inside a road trip or a homestand no longer has a tinted band; only the line at the left edge runs through it. The lists of the two-schedules page follow. On the private site only.
 - CK-170 — Hover a team's name: its seven games around this one (v1.215.0)
   On a Slate card, a team's name or logo shows its seven games in one row on hover: three before, this one framed, three after, each with its date, opponent, score or start time and tired-legs chips; a click on a game opens its page. On the private site only.
 - CK-169 — Team calendar on the public site: the two teams stacked (v1.214.0)

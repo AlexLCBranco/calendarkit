@@ -17,7 +17,7 @@ import { TEAM_BY_ID } from '../data/teams';
 import { LiveLabel, liveFrom, useLive } from '../slate/live';
 import { MatchupAt, oppMark } from '../slate/matchupLink';
 import { TeamLink } from '../slate/teamLink';
-import { triBadge } from '../gate';
+import { PRIVATE_SITE, triBadge } from '../gate';
 import { GameLinkIcon, ScoreLink, TeamLogo, TipTime } from '../slate/parts';
 import { FatigueMark, WeekLegend } from './FatigueMark';
 import { GameCard, type GameLink } from './GameCard';
@@ -262,7 +262,7 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
           const run = runs.get(typeof r === 'string' ? r : r.gameId);
           if (typeof r === 'string')
             return (
-              <div key={d} className={`ck-rest-row${mark}`} data-rest={d} data-row-date={d} data-run={run?.kind} data-run-pos={run?.pos} data-testid="list-row" aria-label={`${d}, rest day`}>
+              <div key={d} className={`ck-rest-row${PRIVATE_SITE ? '' : ' ck-rest-tint'}${mark}`} data-rest={d} data-row-date={d} data-run={run?.kind} data-run-pos={run?.pos} data-testid="list-row" aria-label={`${d}, rest day`}>
                 <span className="ck-rest">Rest</span>
               </div>
             );

@@ -11,6 +11,7 @@ import { GameCard, type GameLink, type RunMark } from './GameCard';
 import { runChip, runLabel, runOn, runTip, runTipDays, runTipGames, teamRuns, type Run } from '../data/runs';
 import type { ValueStore } from './valueStore';
 import { fmtDate, fmtMonth as fmtMonthLong, isCompact, TEAM_LIST_MAX_WIDTH, useTeamB2B, type WidgetSize } from './widget';
+import { PRIVATE_SITE } from '../gate';
 
 export interface TeamListViewProps {
   data: CalendarData;
@@ -419,7 +420,7 @@ function RestRow({ data, from, off, run }: { data: CalendarData; from: string; o
   const text = off.days > 1 ? `${shortDay(from)} – ${shortDay(off.to)}` : shortDay(from);
   const count = `${off.days} day${off.days === 1 ? '' : 's'} off`;
   return (
-    <div className="ck-rest-row" data-rest={from} data-rest-to={off.to} data-row-date={from} data-run={run?.kind} data-run-pos={run?.pos} aria-label={`${text}, ${count}`}>
+    <div className={PRIVATE_SITE ? 'ck-rest-row' : 'ck-rest-row ck-rest-tint'} data-rest={from} data-rest-to={off.to} data-row-date={from} data-run={run?.kind} data-run-pos={run?.pos} aria-label={`${text}, ${count}`}>
       <span className="ck-date">{text}</span>
       <span className="ck-rest"> · {count}</span>
       {Array.from({ length: off.days }, (_, i) => addDays(from, i)).map((d) => (

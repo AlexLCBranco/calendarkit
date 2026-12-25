@@ -229,7 +229,7 @@ measurement; open it only when a question needs the backstory.
   keeps the current layout). Nothing with a pointer cursor is dead
   (`e2e/click-audit.spec.ts`).
 - **Road trips / homestands** (Team List and Team Calendar): `RUN_MIN_GAMES` (3) or more away / home games in a row
-  over the whole season; a neutral site or a break of `RUN_BREAK_DAYS` (6) ends one. Team List: a band down the rows
+  over the whole season; a neutral site or a break of `RUN_BREAK_DAYS` (6) ends one. Team List: a band on the games' rows and a stripe down all of them (CK-171, private only: rest lines have no band, `ck-rest-tint` keeps it on the public site)
   (rose: road, periwinkle: home); both views: an always-on label on **every game** of the run with its place ("Road trip · 3/5"); its
   tooltip: game k of N, dates, cities (in a Team List row the short chip "Road 3/5"). In the
   copies; not in selection images.

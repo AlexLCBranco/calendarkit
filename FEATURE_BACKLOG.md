@@ -34,14 +34,6 @@ The Cup's looks: last, because the Cup is over until next season.
 
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
-### CK-171 — Team list: every "Rest" line looks the same
-**In short:** All rest lines in a team's list have one look, inside a road trip or a homestand too.
-**Batch:** Y
-**Why (owner, 2026-12-22, on the Clippers' list around the 6-game road trip):** "every rest line should look the same".
-**What:** In One team · List, a "Rest" line inside a road trip or homestand has a tinted band that the others do not. Every rest line gets the plain look (same background, height and text). The trip or homestand is told only by the line at the left edge and the "Road trip · 3/6" tag on the game rows.
-**Tests:** e2e: a rest line inside a road trip and one outside have the same background colour and height; the left line still runs through the trip.
-**Estimate:** build ~10–15 min · suite ~5 min
-
 ### CK-172 — Game map: the travel said in one plain line per team
 **In short:** Above the map's small print, one sentence per team answers "how far do they travel around this game", with a rough flight time.
 **Batch:** Z
