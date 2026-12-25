@@ -314,7 +314,7 @@
 /* one grid per list; each row a subgrid of it, so the columns line up and every row is one line */
 .ck-cg-list {
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  grid-template-columns: auto auto auto 1fr;
   column-gap: 5px;
 }
 .ck-cg {
@@ -345,8 +345,12 @@
 .ck-cg-date {
   font-size: 12px;
 }
-.ck-cg-res {
-  text-align: right;
+/* CK-160: the score close to the teams, on their right in both layouts; a little more air where the panels have it (at
+   1600 px "117–125 OT", tonight's dot and the ↗ take all of East C's) */
+@media (min-width: 1700px) {
+  .ck-cg-res {
+    padding-left: 5px;
+  }
 }
 .ck-cg-res .ck-score-win,
 .ck-cg-final .ck-win {
@@ -376,7 +380,7 @@
 .ck-cg-link {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 1px;
   /* no min-width: one here replaces the grid item's "fit the content" minimum, so a squeezed panel (East C's "117–125 OT")
      shrank the column below the dot + ↗ and the dot slid over the time */
@@ -435,9 +439,6 @@
 }
 .ck-cg-night .ck-cg-list {
   grid-template-columns: auto auto auto 1fr;
-}
-.ck-cg-night .ck-cg-res {
-  text-align: left;
 }
 .ck-cg-night .ck-cg.ck-cg-newgroup {
   margin-top: 4px;
@@ -521,6 +522,28 @@
 }
 .ck-cup-bydate .ck-cg-card {
   margin-bottom: 6px;
+}
+/* CK-160: at the owner's size (1900 × 870) every night down to the Final fits: lower rows, headings and gaps, the letters
+   the same; a group starts at a clearer line instead of a gap */
+@media (max-height: 939px) {
+  .ck-cup-bydate .ck-cg {
+    height: 22px;
+  }
+  .ck-cup-bydate .ck-cg-head {
+    margin-bottom: 1px;
+    line-height: 18px;
+  }
+  .ck-cup-bydate .ck-cg-card {
+    margin-bottom: 5px;
+    padding: 2px 5px 3px;
+  }
+  .ck-cup-bydate .ck-cg-night + .ck-cg-night {
+    margin-top: 2px;
+  }
+  .ck-cup-bydate .ck-cg.ck-cg-newgroup {
+    margin-top: 0;
+    border-top-color: color-mix(in srgb, var(--ck-muted) 60%, transparent);
+  }
 }
 .ck-cup-team {
   flex: none;

@@ -254,8 +254,8 @@ test.describe('Cup schedule', () => {
     expect(new Set(all).size).toBe(all.length);
     expect(all).toHaveLength(67);
     expect(all).not.toContain(EXTRA_ID);
-    // the pill sits right after the teams (no dead space between)
-    const gaps = await page.locator('.ck-cg:has(.ck-cg-pill)').evaluateAll((els) => els.map((e) => e.querySelector('.ck-cg-pill')!.getBoundingClientRect().left - e.querySelector('.ck-cg-match')!.getBoundingClientRect().right));
+    // the pill sits right after the score, itself right after the teams (CK-160; no dead space between)
+    const gaps = await page.locator('.ck-cg:has(.ck-cg-pill)').evaluateAll((els) => els.map((e) => e.querySelector('.ck-cg-pill')!.getBoundingClientRect().left - e.querySelector('.ck-cg-res')!.getBoundingClientRect().right));
     expect(Math.max(...gaps)).toBeLessThan(20);
     // the strip picks a night: outlined, aria-current; ← / → step it
     await page.locator('.ck-cup-strip .ck-strip-day[data-date="2026-12-04"]').click();

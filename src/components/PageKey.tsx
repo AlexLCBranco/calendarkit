@@ -194,7 +194,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
     case 'cup-simulator':
       return [...CUP_GROUPS, DIFF, [<b>H2H</b>, 'a tie settled by the games between the tied teams'], [<b>PD</b>, 'a tie settled by the points difference'], HOST];
     case 'cup-schedule':
-      return [...lettersRows, [<HostTag compact />, 'plays at home'], [<span className="ck-cg-stakes" />, 'a big game tonight: it can decide something in the Cup (point at the row)'], NEUTRAL, NOTE];
+      return [...lettersRows, [<HostTag compact />, 'plays at home'], [<b>BOS</b>, 'won the game'], [<span className="ck-cg-stakes" />, 'a big game tonight: it can decide something in the Cup (point at the row)'], NEUTRAL, NOTE];
     case 'cup-team':
       return [...listRows, CUP, TV, STAR, NEUTRAL];
     default:

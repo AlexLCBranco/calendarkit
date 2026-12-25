@@ -32,17 +32,6 @@ Standings tab.
 
 The Cup's looks: last, because the Cup is over until next season.
 
-### CK-160 — Cup Schedule, By group and By date: same score side, Final on screen
-**In short:** In the Cup's schedule the score sits on the same side of the teams in both views and close to them, the Final fits on screen, and the key explains the "H" badge and the bold team.
-**Batch:** R
-**Sites:** both
-Owner: "yes to all 5", no mock shown: show him the result.
-- The score is left of the teams in By date and right of them in By group: one side in both, the builder's to propose, close to the matchup (By group has a void between each matchup and its score today).
-- By date: the Final stays on screen without scrolling at the owner's size (today the columns have uneven heights and the page scrolls for one row); the group tag and "↗" close to the matchup.
-- By group: the key explains the blue "H" badge and the bold team. The knockout column's empty space (three small boxes) was not given a fix.
-- The date strip on top of By date repeats the box headings: noted, no fix decided.
-- Tests: e2e: the score is on the same side in both views; the key has the "H" entry.
-
 ### CK-161 — Cup Schedule, one team: the team list's row, at the left
 **In short:** A team's Cup games use the same compact row as its regular list, in a list at the left of the page.
 **Batch:** S

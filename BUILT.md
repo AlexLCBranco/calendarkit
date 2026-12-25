@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-24
+- CK-160 — Cup Schedule: the score right of the teams, the Final on screen, a fuller key (v1.206.0)
+  By group and By date both show the score or time right after the two teams, with the group tag and the ↗ close behind; By date fits down to the Final with no scrolling at 1900 x 870; the key on the page explains the blue "H" and the bold team. On both sites.
 - CK-159 — Cup: one title style and a tidy Bracket (v1.205.2)
   Every Cup page has the same plain "NBA Cup · …" title at the left (Schedule had none, the Simulator a yellow badge, the Bracket big yellow capitals); on the Bracket the games start right under their round's heading with the prize line right under them, and the losing teams can be read. On both sites.
 - Standings › Games: a home game’s square reads "vs DEN", an away game’s "@ DEN" (v1.205.1)
