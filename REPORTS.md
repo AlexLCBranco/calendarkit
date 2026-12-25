@@ -2,6 +2,19 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch AC: CK-180, CK-181
+Built, both sites: CK-180 (v1.219.0), CK-181 (v1.220.0).
+CK-180: in All teams › Grid every second team's row has a slightly lighter band, from the logo to the Games number. The copied picture has it too.
+CK-181: press anywhere on the Grid and drag left or right; the days follow the mouse and stop on a whole day, any day of the season. One drag is one step of ←. The arrows still move a week.
+Claude chat's choice, not your words: on the Grid a box around games needs Shift held, because a plain drag moves the days. The Grid had no such box before; it has one now, and the Share menu there says "To share some games: Shift + drag over them". Other pages keep their box as it was.
+Choices made without asking: empty cells lost their own faint box, so the band runs through them; the row under the mouse is a little lighter than before; a picked game is outlined in both teams' rows and keeps its colour; dragging works with the mouse, not by touch; the Grid's address now has the first day shown, where it had today when today was in view.
+Checks: the full check (32 min, after waiting 5 min for bettracker's) did not pass: two hover tests (104 and 118 ms, limit 100) and three speed tests went over their time limits. Old and new version in turns: the hover tests went over in 11 of 50 on the old and 8 of 50 on the new; pages load equally fast. Two clicks first looked slower on the new one (5 rounds); with 12 rounds each there was no difference. So this batch is not slower. No limit was changed. On GitHub everything passed, the speed check too.
+Also failed on the way: the public site's test server did not start once, as bettracker's check was using the whole processor; it passed on the second run. The 12-hour wait for Batch AB ran out once and was started again.
+Seen, not touched: GitHub warns that one of its own steps (upload-artifact@v4) uses an old Node version; nothing breaks today.
+For the gauntlet: nothing to change.
+Hoops Calendar was published today at 18:41 with v1.218.2, not by this session; it does not have this batch until it is published again. Blocked: none. Ideas added: none. Still waiting: Batch AD.
+To judge by eye: how strong the lighter rows are, and how the drag feels.
+
 ## 2026-12-25 — Batch AB: CK-178, CK-179
 Built, both sites: CK-178 (v1.218.0), CK-179 (v1.218.1, with a fix in v1.218.2).
 CK-178: hovering a back-to-back mark shows the days as squares: opponents, scores, days off as empty squares, the two nights in yellow, tonight ringed. Only the travel, the stretch and the record stay in words.
