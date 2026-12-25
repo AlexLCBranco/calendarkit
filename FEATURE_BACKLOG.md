@@ -32,16 +32,6 @@ Standings tab.
 
 The Cup's looks: last, because the Cup is over until next season.
 
-### CK-162 — Cup Groups: bigger names, smaller box, a key line
-**In short:** On the Cup's Groups page the opponent names in the game squares are readable, the "Who advances" box is as tall as its text, and one line explains the star and "WC".
-**Batch:** S
-**Sites:** both
-The strongest screen of the tab; nothing to rebuild. Owner: all three. Not reopened live when decided.
-- The opponent names in the game squares at the table's text size.
-- The "Who advances" box as tall as its text (half empty today).
-- One line under the groups explaining the star and "WC": take the meaning from the code (the star is on the first of each group).
-- Tests: e2e: the key line is on the page.
-
 ### CK-163 — Cup History: the Summary as cards
 **In short:** Cup › History's summary becomes one card per Cup on top and the West and East tables side by side with a chip per year.
 **Batch:** T

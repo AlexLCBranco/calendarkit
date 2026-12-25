@@ -117,6 +117,32 @@
   line-height: 13px;
   font-weight: 600;
 }
+/* CK-162: on Groups the opponents' names are as big as the teams' where the longest name leaves the room (a past season's
+   cards, the same parts, keep the small ones) */
+@media (min-width: 1600px) {
+  .ck-cup-groups .ck-cup-slots {
+    line-height: 14px;
+  }
+  .ck-cup-groups .ck-cup-slot {
+    height: 32px;
+  }
+  .ck-cup-groups .ck-cup-slot-opp {
+    font-size: 14px;
+    line-height: 16px;
+  }
+  /* the small "@" must not push the W / L under it down */
+  .ck-cup-groups .ck-cup-slot-at {
+    line-height: 0;
+  }
+}
+@media (min-width: 1800px) {
+  .ck-cup-groups .ck-cup-slots {
+    grid-auto-columns: minmax(40px, max-content);
+  }
+  .ck-cup-groups .ck-cup-slot {
+    padding: 0 3px;
+  }
+}
 /* the squares themselves: src/slate/styles/cup-square.css (one square everywhere) */
 .ck-cup-markcell {
   display: flex;
@@ -177,6 +203,37 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 14px;
+}
+/* CK-162: what the star and "WC" mean, one line under the groups; the page's height stays as it was: the line stands in
+   the gap to the panels, and the panels' rows are a little lower */
+.ck-cup-marks {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 0 4px;
+  color: var(--ck-muted);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ck-cup-marks .ck-cup-wc {
+  padding: 1px 4px;
+}
+.ck-cup-groups {
+  gap: 5px;
+}
+.ck-cup-groups > .ck-cup-capture {
+  padding-bottom: 0;
+}
+.ck-cup-groups .ck-cup-race-row {
+  padding-block: 1px;
+}
+.ck-cup-groups .ck-cup-panel {
+  padding-block: 5px;
+}
+/* each panel as tall as what is in it */
+.ck-cup-groups > .ck-cup-panels {
+  align-items: start;
 }
 .ck-cup-panel {
   --ck-logo: 20px;

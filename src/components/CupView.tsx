@@ -93,7 +93,7 @@ function CupStandingsView({ data, gameLink, tonight, focus }: { data: CalendarDa
     if (focus) grid.current?.querySelector('[data-focus]')?.scrollIntoView?.({ block: 'nearest' });
   }, [focus]);
   return (
-    <section className="ck-cupview" aria-label="NBA Cup standings" data-testid="cup">
+    <section className="ck-cupview ck-cup-groups" aria-label="NBA Cup standings" data-testid="cup">
       <div className="ck-cup-capture" data-testid="cup-grid" data-through={s.through ?? undefined}>
         <header className="ck-cup-head">
           <h2 className="ck-cup-title">NBA Cup · Group play</h2>
@@ -113,6 +113,7 @@ function CupStandingsView({ data, gameLink, tonight, focus }: { data: CalendarDa
           ))}
         </div>
       </div>
+      <MarksKey done={groupsDone} />
       <div className="ck-cup-panels">
         <Rules otPending={s.otWithoutRegulation} />
         <WildCards races={s.wildCards} />
@@ -145,6 +146,24 @@ function LiveSquare({ s, url }: { s: CupSlot; url?: string }) {
   const lines = useNoteMarks() ? noteTipLines(note) : [];
   const base = now.live?.tip ?? now.final;
   return <CupSquare g={now} url={url} tip={lines.length ? [base, ...lines].filter(Boolean).join('\n') : undefined} />;
+}
+
+/** CK-162: the two marks in front of the teams, in words; the same meaning as Marker's tooltips. */
+function MarksKey({ done }: { done: boolean }) {
+  return (
+    <p className="ck-cup-marks" data-testid="cup-marks-key">
+      <span>
+        <span className="ck-cup-star" aria-hidden="true">
+          ★
+        </span>{' '}
+        {done ? 'won its group' : 'leads its group'}
+      </span>
+      <span>
+        <span className="ck-cup-wc">WC</span> {done ? 'the wild card' : 'holds the wild card'}: the best 2nd-place team in its conference
+      </span>
+      <span>{done ? 'They went' : 'They go'} to the quarterfinals</span>
+    </p>
+  );
 }
 
 function Rules({ otPending }: { otPending: number }) {
