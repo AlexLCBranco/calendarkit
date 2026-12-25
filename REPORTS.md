@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch T: CK-163, CK-164
+Built: CK-163 (v1.208.0), CK-164 (v1.209.0). First, the red Standings test on GitHub (v1.207.1); after them, a fix found by the full check (v1.209.1).
+Standings › Games' squares: the cause was not "vs DEN" but scores with three digits on both sides ("111-106"), a little wider than their square with Linux letters. The scores are a touch smaller, and the test now also asks for some room to spare.
+CK-163: Cup › History's Summary opens with one card per Cup (champion, the Final's score, date); a click opens that year. Under them West and East are side by side at the left, in bigger letters, with a chip per year: W, F, SF or QF.
+CK-164: a past Cup's full-page bracket looks like this season's: team colours, lit lines, the trophy. Under each team its record before the game, its rest days and its miles are kept.
+Choices made without asking: Cups and year columns newest first; "W" on the champion's chip, not a trophy; the Final is written "SAS 113 N NYK 124" (N = neutral court); "KO" is now "Knockouts"; the Summary keeps to the left, so the right side of a wide window is empty; in a past bracket the higher seed is on top, not the away team; "WC" instead of the words "Group winner / Wild card"; smaller logos and scores in windows under 1750 px; the Bracket's Key has new rows for the WC mark and the records.
+Checks: no full check passed as one run. In the first (32 min, waited 34 for gauntlet's check) two unit tests failed because of this batch, fixed in v1.209.1, and two browser tests (Team Calendar scores, overtime marks) because a page did not open within 5 seconds. Those two passed 3 rounds of 3 on the old and the new version; why the page stalled is not known. In the second (29 min, waited 35) only the speed check failed: the team calendar loaded in 455 ms, limit 444. Run again alone it failed on another page: the league list, 399 ms, limit 396. In 16 more rounds each, the old and the new version both went over a limit once; the league list took 361 ms on both, the other two pages about 5 ms more on the new one. Pushed on that comparison; no limit was changed.
+On GitHub everything passed, the Standings squares and the speed check too: the first green run since Batch Q.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches U to Z and AA to AD.
+To judge by eye: the Summary and a past bracket at your window size.
+
 ## 2026-12-24 — Batch S: CK-161, CK-162
 Built: CK-161 (v1.206.1), CK-162 (v1.207.0).
 CK-161: in the Cup's Schedule, one team's games are a list at the left of the page, under the title, in the same rows as the team's regular list. The row itself, "away @ home", the "Sun, Dec 20" dates and the star in the Key were already there from earlier items; this moved the list and lined up its title, headings and rows.
