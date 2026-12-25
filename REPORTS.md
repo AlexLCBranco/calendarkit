@@ -2,6 +2,18 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Batch Q: CK-156, CK-157, CK-158
+Built: CK-156 (v1.204.0), CK-157 (v1.204.1), CK-158 (v1.205.0), and the corrected "vs" rule (v1.205.1).
+CK-156: Standings opens on a new first set, "Games": W, L, Pct, GB, L10, Strk and Diff, then small squares for each team's last five games (green won, red lost, with the score) and next three (grey, with the date). One click opens that team's schedule, a double click the game's page.
+CK-157: the short sets (Splits, Extended, Form & scoring, Schedule & B2B, Ratings) have their columns close together beside the team; the key is two lines at the tables' text size; on a day with no finished game the first ◀ really goes back a day.
+CK-158: the 26 season chips are one button, "Season: 2026-27 ▾", with every season back to 2001-02 in two columns. Private site only.
+The "vs" rule changed while this batch was being checked: a home game's square now reads "vs DEN", an away game's "@ DEN". Playoff race's "Next 3" chips still show the opponent alone at home ("NOP"): CK-135 had taken the "vs" out, not this batch, and CK-179 lists them.
+Choices made without asking: in a window under 1860 px the squares show the points won or lost by instead of the score, and teams lose their city, or the two tables would not fit side by side; the squares count the same games as the table (no Cup Championship); Main stays as wide as it was; a link to Standings with no set opens Games, and Main's address is now set=main; on Hoops Calendar a double click searches the game on Google.
+Checks: no full check passed as one run. The first found a real mistake (a style file loaded from the private code stopped the browser tests), fixed. In the second both builds were stopped at their time limit, because other projects were using the PC. In the third (37 min) three speed tests failed: a tooltip closing, hovering map rows, the "All teams" click. Repeated in turns with v1.203.0 all three passed on both, with the same times, and they passed in the next check; no limit was changed. In the fourth (31 min, on v1.205.1) everything passed but two unit tests that still forbade "vs" in the squares. That test was corrected and only the lists, lint, types and unit tests were run again (all passed; waited 10 min for bettracker's check), because no app code had changed.
+Opening Standings takes about twice as long as before (66 ms against 33 ms), for its 240 squares; still under the 100 ms limit.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches R to Z and AA to AD.
+To judge by eye: the Games squares at your window size.
+
 ## 2026-12-24 — Batch P: CK-155
 Built: CK-155 (v1.203.0), the two-schedules page. It opens on its List, with one line on top comparing the two teams' night: "POR: 2 days rest, road game 4 of 6 · BOS: 3 days rest, home game 5 of 7", plus back-to-back and stretch when there is one. A Calendar cell shows the time or score, "↗" and the opponent; everything else is in its hover. The dates in the menu are no longer cut.
 Also changed: in the List, the road trip / homestand chips covered the times at 1900 x 870 (already so before). They now have their own place, every row is one line, and small windows draw the rows smaller.
