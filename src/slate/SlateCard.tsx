@@ -64,7 +64,7 @@ export interface SlateDayProps {
   gameLink?: GameLink;
   /** Moneyline odds (liveOddsStore()); none: no request, the odds column stays empty. */
   odds?: SlateOdds;
-  /** Each card's game button (player props, injuries); the host renders useGameLinksPopup. None: no button. */
+  /** Each card's game button (its links); the host renders useGameLinksPopup. None: no button. */
   gameMenu?: boolean;
   /** The cold-weather store (liveColdStore()); none: no request, no flags. */
   cold?: SlateCold;

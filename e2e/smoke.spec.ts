@@ -3,7 +3,7 @@
 
 import { expect, test, type Page } from './fixtures';
 import { nightToCome } from './snapshot';
-import { isRotationkitConfigured } from '../src/private/rotationkit';
+import { ROTATIONS_ON_CARDS } from '../src/private/rotationkit';
 import { pickScope, setOption, teamBox } from './nav';
 
 function collectErrors(page: Page) {
@@ -171,14 +171,14 @@ test('league week view: every game listed with local logos, no broken images, no
   expect(errors).toEqual([]);
 });
 
-test('Rotations action on a finished day only when ROTATIONKIT_BASE_URL is set', async ({ page }) => {
+test('Rotations action on a finished day only when ROTATIONS_ON_CARDS is on', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/calendar/?view=league&date=2026-10-21'); // opening night week: long over
   const day = page.locator('[data-day="2026-10-21"]');
   await expect(day.locator('[data-game-id]').first()).toBeVisible();
   const games = await day.locator('[data-game-id]').count();
-  await expect(day.getByTestId('open-game')).toHaveCount(isRotationkitConfigured() ? games : 0);
-  if (!isRotationkitConfigured()) await expect(page.getByTestId('open-game')).toHaveCount(0);
+  await expect(day.getByTestId('open-game')).toHaveCount(ROTATIONS_ON_CARDS ? games : 0);
+  if (!ROTATIONS_ON_CARDS) await expect(page.getByTestId('open-game')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

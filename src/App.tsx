@@ -335,7 +335,7 @@ export function App() {
     };
   }, []);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  // "Rotations ↗": private only (CK-120), and no handler while rotationkit has no URL (GameCard offers it only with one)
+  // "Rotations ↗": private only (CK-120), and no handler while it is switched off (ROTATIONS_ON_CARDS) (GameCard offers it only with one)
   const onOpenGame = openGameHandler();
 
   const load = () => {

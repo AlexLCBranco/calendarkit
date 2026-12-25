@@ -76,7 +76,7 @@ for (const [where, url, extra] of [
     expect(await b.evaluate((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopStyle, getComputedStyle(e).borderTopLeftRadius])).toEqual(['1px', 'solid', '6px']);
     await b.click();
     await expect(page.getByTestId('game-links-popup')).toBeVisible();
-    await expect(page.getByTestId('game-links-popup').locator('.ck-game-links a')).toHaveCount(4);
+    await expect(page.getByTestId('game-links-popup').locator('.ck-game-links a').last()).toHaveText('NBA.com ↗');
   });
 
 test('notes shown: the button in the away row, covering nothing, also on a Cup night and a night with late tip-offs @size', async ({ page }) => {

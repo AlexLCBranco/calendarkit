@@ -50,8 +50,9 @@ export { cupFocusOf, type CupFocus } from '../data/cupPopup';
 // The streak popup and the series popup, for a host that wants them on its cards
 export { useStreakPopup } from './streakPopup';
 export { useSeriesPopup } from './series';
-// A card's game button (SlateDay gameMenu) and its pop-up: player props, the teams' ESPN injury pages, the official report
-export { gameLinks, injuryUrl, useGameLinksPopup } from './gameLinks';
+// A card's game button (SlateDay gameMenu) and its pop-up: that game on Hoop Rotations (once over) and NBA.com (CK-165; private only)
+export { gameLinks } from '../gate';
+export { injuryUrl, useGameLinksPopup } from './gameLinks';
 // Cold-weather flags (Open-Meteo): pass liveColdStore() to SlateDay cold and useGameLinksPopup
 export { createColdStore, liveColdStore, type NightCold, type SlateCold } from './weather';
 export { COLD_ATTRIBUTION, COLD_FEELS_LIKE_C } from '../data/cold';

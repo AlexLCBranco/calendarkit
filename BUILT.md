@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-165 — A game's menu: Hoop Rotations and NBA.com (v1.210.0)
+  The little menu on a Slate game has two links to that very game: Hoop Rotations (once the game is over) and NBA.com; player props and the injury links are gone. StatsHub is left out: its game pages use a number the schedule does not have. On the private site only.
 - CK-164 — Cup History: the full-page bracket takes this season's design (v1.209.0)
   A past Cup's full-page bracket looks like this season's Bracket: team colours, lit lines between the games, the trophy; under each team its record before the game, its days of rest and its miles are kept. On the private site only.
 - CK-163 — Cup History: the Summary as cards (v1.208.0)

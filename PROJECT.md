@@ -368,8 +368,8 @@ measurement; open it only when a question needs the backstory.
   never in the Slate part or a copy.
 - Slate cards (v1.80–1.85): the season-series chip is drawn inverted for a back-to-back meeting (`leagueRematches`);
   the score follows the name (one track); a header line "SLATE · Wed, Nov 18 · NBA" (`slateHeaderLabel`, shared pattern
-  with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (links: FanDuel NBA props, ESPN injuries, the
-  official report), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
+  with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (CK-165, private only: that
+  game on Hoop Rotations once it is over, and on NBA.com; no StatsHub, whose game pages need its own number), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
   like the odds; e2e and unit tests never call it). The gauntlet gets the button and the flag only once it passes
   `gameMenu` / `cold` and renders `useGameLinksPopup`; `SlateCopy` (what the whiteboard draws) takes `gameMenu` too
   (v1.102.0, CK-47), the copied image never passes it.
@@ -384,8 +384,8 @@ measurement; open it only when a question needs the backstory.
   matchup as the link.
 - Compact week-view chip shows the stretch only ("7in11"): two full chips don't fit a 1280 × 900 day cell.
 - Slate copies follow the largest-cards rule; with notes the info is zoomed (CSS `zoom`, ≤ ×1.35) inside the card width.
-- The rotationkit "Rotations ↗" action is hidden until `ROTATIONKIT_BASE_URL` in `src/config.ts` is set (the only
-  step; tests follow the config).
+- The rotationkit "Rotations ↗" action on list rows and cards is off: `ROTATIONS_ON_CARDS` in
+  `src/private/rotationkit.ts` (the only step; tests follow it). The address is set there too (CK-165).
 
 **Engineering**
 - Widget API: components take `data` + `size` (+ optional `now` / `timeZone`), raise events, never touch the URL.
@@ -395,7 +395,7 @@ measurement; open it only when a question needs the backstory.
 - Vitest 5 (rotationkit uses 3: 3 has open audit advisories).
 
 ## Open questions
-- **ROTATIONKIT_BASE_URL**: placeholder until rotationkit has a production URL.
+- **"Rotations ↗" on list rows and cards**: the address is known now; the owner has not said whether to show it there.
 - **rotationkit module gap**: `deriveGame` has no playoff round / series number; asked for upstream.
 - **Repo growth** from daily snapshot commits; revisit if it becomes a problem (Vercel Blob or a data branch).
 - **Team Calendar month view at 1280 × 900** stays at scale 0.8.

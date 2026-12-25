@@ -98,7 +98,7 @@ test('CK-14: no countdown once the night has started', async ({ page }) => {
   await expect(page.getByTestId('first-tip')).toHaveCount(0);
 });
 
-test('CK-15: the game button opens the pop-up with the 4 links; cards keep their size', async ({ page }) => {
+test('CK-15: the game button opens the pop-up with the links to that game (CK-165); cards keep their size', async ({ page }) => {
   await open(page, '2026-11-16');
   const sizes = () => page.locator('.ck-slate-card').evaluateAll((cs) => cs.map((c) => [Math.round(c.getBoundingClientRect().width), Math.round(c.getBoundingClientRect().height)]));
   const withButton = await sizes();
@@ -106,12 +106,16 @@ test('CK-15: the game button opens the pop-up with the 4 links; cards keep their
   await card.getByTestId('game-menu').click();
   const pop = page.getByTestId('game-links-popup');
   await expect(pop).toBeVisible();
-  await expect(pop.locator('a')).toHaveCount(4);
-  await expect(pop.locator('a').nth(0)).toHaveText(/Player props/);
-  await expect(pop.locator('a').nth(0)).toHaveAttribute('href', /^https:\/\/sportsbook\.fanduel\.com\//);
-  await expect(pop.locator('a').nth(1)).toHaveAttribute('href', /^https:\/\/www\.espn\.com\/nba\/team\/injuries\/_\/name\//);
-  await expect(pop.locator('a').nth(3)).toHaveAttribute('href', /^https:\/\/official\.nba\.com\/nba-injury-report/);
+  // the night before the test's clock: over, so rotations too
+  await expect(pop.locator('.ck-game-link')).toHaveText(['Hoop Rotations ↗', 'NBA.com ↗']);
+  const id = (await card.getAttribute('data-game-id'))!;
+  await expect(pop.locator('.ck-game-link').nth(0)).toHaveAttribute('href', `https://rotationkit.vercel.app/?game=${id}`);
+  await expect(pop.locator('.ck-game-link').nth(1)).toHaveAttribute('href', new RegExp(`^https://www\\.nba\\.com/game/[a-z]{3}-vs-[a-z]{3}-${id}$`));
   // the button takes no room of its own (CK-91: it heads the marks column): without it the cards are the same size
   await page.evaluate(() => document.querySelectorAll('[data-testid="game-menu"]').forEach((b) => b.remove()));
   expect(await sizes()).toEqual(withButton);
+  // a game still to come: no rotations yet
+  await open(page, '2026-11-18');
+  await page.getByTestId('game-menu').first().click();
+  await expect(pop.locator('.ck-game-link')).toHaveText(['NBA.com ↗']);
 });

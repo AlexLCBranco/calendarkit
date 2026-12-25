@@ -19,6 +19,8 @@ export const AddToCalendar: typeof Gate.AddToCalendar = addCal.AddToCalendar;
 /** This season only (CK-121, CK-158). */
 export const SeasonMenu: typeof Gate.SeasonMenu = () => null;
 export const openGameHandler: typeof Gate.openGameHandler = () => undefined;
+/** The Slate's game menu has only its Share lines (CK-165). */
+export const gameLinks: typeof Gate.gameLinks = () => [];
 /** Tricode badges on the team's color instead of the logos (CK-121). */
 export const LogoImg: typeof Gate.LogoImg = badge.LogoImg;
 export const triBadge: typeof Gate.triBadge = badge.triBadge;

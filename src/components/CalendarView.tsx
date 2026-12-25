@@ -167,7 +167,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const viewSeriesRef = useRef<(year: number, key: string) => void>(undefined);
   const [viewSeries] = useState(() => ({ href: (year: number, key: string) => seasonHrefRef.current?.(year, key) ?? '', open: (year: number, key: string) => viewSeriesRef.current?.(year, key) }));
   const series = useSeriesPopup(data, { gameLink, viewSeries });
-  // A Slate card's game button: player props and injury links
+  // A Slate card's game button: the links to that game
   const gameLinksPop = useGameLinksPopup(data, { cold, extra: gameShareLines });
   // A Cup label's group table (or the two teams' way through the Cup)
   const cupPop = useCupPopup(data, { linked: !!cupHref });

@@ -1,12 +1,11 @@
-// A Slate card's game button (CK-15) and its pop-up of outside links — links only, no betting in the app:
-// FanDuel's NBA player props, each team's ESPN injury page and the NBA's official injury report.
+// A Slate card's game button (CK-15) and its pop-up: the links to that very game (CK-165: private, src/private/gameMenuLinks.ts)
+// and the host's own lines; and each team's ESPN injury page, for the team pages' and the streak pop-up's "Injuries ↗".
 // ESPN's team abbreviations and page slugs come from ESPN's own team list
 // (site.api.espn.com/apis/site/v2/sports/basketball/nba/teams, read 2026-11-18); every injury page was opened once and
-// showed its team ("Boston Celtics Injury Status - ESPN"). FanDuel's page for one game needs FanDuel's own event ID,
-// which nothing in the schedule gives, so "Player props" is FanDuel's NBA player-props tab.
+// showed its team ("Boston Celtics Injury Status - ESPN").
 
 import type { ReactNode } from 'react';
-import { PRIVATE_SITE } from '../gate';
+import { gameLinks, PRIVATE_SITE } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import type { CalendarData } from '../data/model';
 import { useHoverPopup } from './hoverPopup';
@@ -54,18 +53,6 @@ export function injuryUrl(teamId: number): string | undefined {
   const e = ESPN[TEAM_BY_ID.get(teamId)?.tricode ?? ''];
   return e && `https://www.espn.com/nba/team/injuries/_/name/${e[0]}/${e[1]}`;
 }
-export const PLAYER_PROPS_URL = 'https://sportsbook.fanduel.com/navigation/nba?tab=player-props';
-export const NBA_INJURY_REPORT_URL = 'https://official.nba.com/nba-injury-report/';
-
-/** The pop-up's links for a game, in order: player props, the away team's injuries, the home team's, the official report. */
-export function gameLinks(away: number, home: number): { label: string; url: string }[] {
-  const tri = (id: number) => TEAM_BY_ID.get(id)?.tricode;
-  const team = (id: number) => {
-    const url = injuryUrl(id);
-    return url ? [{ label: `${tri(id)} injuries`, url }] : [];
-  };
-  return [{ label: 'Player props', url: PLAYER_PROPS_URL }, ...team(away), ...team(home), { label: 'Official NBA injury report', url: NBA_INJURY_REPORT_URL }];
-}
 
 /** The button's icon: its own element, so a host can put a count before it with CSS (`.ck-game-menu::before`). */
 const Chevron = () => (
@@ -85,7 +72,7 @@ const ShareIcon = () => (
 export function GameMenuButton({ gameId, label, cold }: { gameId: string; label: string; /** feels-like °C at tip-off: "❄" instead of the arrow when it is cold (CK-16) */ cold?: number }) {
   const c = isCold(cold);
   return (
-    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE ? `Links for ${label}: player props, injuries` : `Share ${label} or add it to your calendar`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!)})${PRIVATE_SITE ? ' · player props · injuries' : ' · share · add to my calendar'}` : PRIVATE_SITE ? 'Player props · injuries' : 'Share · add to my calendar'}>
+    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE ? `Links for ${label}: Hoop Rotations after the game, NBA.com` : `Share ${label} or add it to your calendar`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!)})${PRIVATE_SITE ? ' · Hoop Rotations after the game · NBA.com' : ' · share · add to my calendar'}` : PRIVATE_SITE ? 'Hoop Rotations after the game · NBA.com' : 'Share · add to my calendar'}>
       {c ? '❄' : PRIVATE_SITE ? <Chevron /> : <ShareIcon />}
     </button>
   );
@@ -126,9 +113,9 @@ export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?:
               </a>
             </div>
           )}
-          {/* links that are not the public site's: betting, injuries (CK-121) */}
+          {/* the owner's links to this game (CK-165); the public site has none (CK-121) */}
           {PRIVATE_SITE && <ul className="ck-game-links">
-            {gameLinks(g.awayTeam.teamId, g.homeTeam.teamId).map((l) => (
+            {gameLinks(g, Date.now()).map((l) => (
               <li key={l.label}>
                 <OutLink url={l.url} className="ck-game-link">
                   {l.label} ↗

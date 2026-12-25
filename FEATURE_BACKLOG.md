@@ -34,20 +34,6 @@ The Cup's looks: last, because the Cup is over until next season.
 
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
-### CK-165 — A game's menu: Hoop Rotations, StatsHub, NBA.com
-**In short:** The little menu on a Slate game drops its four links and gets three links to that very game: Hoop Rotations, StatsHub and NBA.com.
-**Batch:** U
-**Sites:** private only
-Owner, 2026-12-22, about the pop-up of `src/slate/gameLinks.tsx` ("Player props", the two teams' injuries, "Official NBA injury report"): "scrap all these items here lets put new ones: hoop rotations link to that game, statshub link to that game (dont know if its possible), nba.com link to that game".
-- Out: all four links of `gameLinks()`. The cold line and the public site's Share lines stay as they are.
-- In, in this order:
-  - "Hoop Rotations ↗": that game's page (rotationkit: `/?game=<gameId>`; its address is in `src/private/rotationkit.ts`). A game that has not tipped off has no rotations: use the rule the card's existing "Rotations" action uses for when to offer it.
-  - "StatsHub ↗": that game's page on StatsHub. NOT checked by Claude chat: which site the owner means exactly and whether a game's address can be built from what the schedule gives. Check first. If it cannot be built, leave this link out, build the other two, and say so in the report (never a link to a general page pretending to be the game).
-  - "NBA.com ↗": that game's page on NBA.com, built the way the season-series pop-up builds it for past seasons (CK-70).
-- The button's hover text and aria-label ("Player props · injuries") follow the new list.
-- The gauntlet's Slate widget shows the same menu: gauntlet GT-103 takes this build.
-- Tests: unit: `gameLinks` gives the three labels in order with the game's id in each address; a game not yet started has no Hoop Rotations link; the public build still shows only the Share lines.
-
 ### CK-166 — Team calendar: a click on the day's number opens the whole league's list for that day
 **In short:** In a team's calendar, clicking the day number of a cell (the "23") opens All teams › List on that day.
 **Batch:** U
