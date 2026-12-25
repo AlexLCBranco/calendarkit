@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- Cup groups: the squares fit beside "Oklahoma City Thunder" again on a 1600-pixel window (v1.218.2)
+  With the "vs" in the squares that row was full to the edge; the group cards have a little less empty edge at that size. On both sites.
 - CK-179 — "vs" is back where only the opponent is written (v1.218.1)
   On one team's row, square or chip a home game reads "vs NOP" and an away game "@ NYK": the Grid and its key, the day squares in pop-ups, the Playoff race's next games, Spots, the Cup squares, the two-schedules calendar and the date picker. Where both teams are written it stays "A @ B". On both sites.
 - CK-178 — Hovering a B2B mark: day squares, not sentences (v1.218.0)

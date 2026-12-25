@@ -47,7 +47,8 @@ for (const size of [{ width: 1900, height: 870 }, { width: 1600, height: 1000 }]
     for (const x of r) {
       expect(x.opps, x.team).toEqual([x.name]);
       expect(x.out, x.team).toBe(0);
-      expect(x.spare, x.team).toBeGreaterThanOrEqual(0);
+      // 4 px is the least gap the row can have: at 4 the squares may already be squeezed (Linux letters need ~4 px more)
+      expect(x.spare, x.team).toBeGreaterThanOrEqual(6);
     }
   });
 

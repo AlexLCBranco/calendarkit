@@ -135,6 +135,13 @@
     line-height: 0;
   }
 }
+/* the card's side padding 10 → 6 px: 8 px more for the squares' "vs" (CK-179) beside "Oklahoma City Thunder", which
+   Linux's wider letters need (CI) */
+@media (min-width: 1600px) and (max-width: 1799.98px) {
+  .ck-cup-groups .ck-cup-card {
+    padding-inline: 6px;
+  }
+}
 @media (min-width: 1800px) {
   .ck-cup-groups .ck-cup-slots {
     grid-auto-columns: minmax(40px, max-content);
