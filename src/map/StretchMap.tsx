@@ -88,13 +88,20 @@ export function routeView(pts: readonly { x: number; y: number }[], w: number, h
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.round(Math.max(k, whole * 0.8) * 1000) / 1000 };
 }
 
-/** Places this close (px) share one label, the first one's. */
-const MERGE_PX = 30;
-const DIST_FONT = '800 14px sans-serif';
+/** How a route's labels read: a place's lines, a leg's distance (its font, height and side room, px). */
+export interface RouteLook {
+  lines: (s: RouteStop) => LabelLine[];
+  distFont: string;
+  distH: number;
+  distPad: number;
+  /** Places this close (px) share one label, the first one's. */
+  merge: number;
+}
+const WIDE: RouteLook = { lines: stopLines, distFont: '800 14px sans-serif', distH: 22, distPad: 16, merge: 30 };
 const ALONG = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74];
-const legText = (l: RouteLeg, unit: DistanceUnit) => (l.miles === undefined ? `? ${unit}` : distanceText(l.miles, unit));
+export const legText = (l: RouteLeg, unit: DistanceUnit) => (l.miles === undefined ? `? ${unit}` : distanceText(l.miles, unit));
 
-export function routeLayout(route: { stops: RouteStop[]; legs: RouteLeg[] }, w: number, h: number, unit: DistanceUnit, cities: readonly CityDot[]) {
+export function routeLayout(route: { stops: RouteStop[]; legs: RouteLeg[] }, w: number, h: number, unit: DistanceUnit, cities: readonly CityDot[], look: RouteLook = WIDE) {
   const view = routeView(route.stops.map((s) => s.loc), w, h);
   const px = (p: { x: number; y: number }) => toPx(view, w, p, h / 2);
   const bounds = { x: 2, y: 2, w: w - 4, h: h - 4 };
@@ -106,15 +113,15 @@ export function routeLayout(route: { stops: RouteStop[]; legs: RouteLeg[] }, w: 
   for (const s of route.stops) {
     if (done.has(s)) continue;
     const q = px(s.loc);
-    const group = route.stops.filter((o) => !done.has(o) && Math.hypot(px(o.loc).x - q.x, px(o.loc).y - q.y) < MERGE_PX);
+    const group = route.stops.filter((o) => !done.has(o) && Math.hypot(px(o.loc).x - q.x, px(o.loc).y - q.y) < look.merge);
     group.forEach((o) => done.add(o));
-    const t = group.flatMap(stopLines);
+    const t = group.flatMap(look.lines);
     text.set(s.key, t);
     const size = labelSize(t);
     asks.push({ key: s.key, force: true, weight: 5000, options: [12, 28, 46].flatMap((r, i) => [...around(q, size.w, size.h, r), ...between(q, size.w, size.h, r)].map((b) => ({ ...b, variant: 0, cost: [0, 40, 200][i] }))) });
   }
   for (const l of route.legs) {
-    const tw = Math.ceil(textWidth(legText(l, unit), DIST_FONT)) + 16;
+    const tw = Math.ceil(textWidth(legText(l, unit), look.distFont)) + look.distPad;
     const [a, b] = [px(l.from), px(l.to)];
     const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     asks.push({
@@ -124,7 +131,7 @@ export function routeLayout(route: { stops: RouteStop[]; legs: RouteLeg[] }, w: 
       options: [0, 20, -20, 40, -40, 62, -62].flatMap((o) =>
         ALONG.map((t) => {
           const q = px(arcPoint(l.from, l.to, 'away', t));
-          return { x: q.x - ((b.y - a.y) / len) * o - tw / 2, y: q.y + ((b.x - a.x) / len) * o - 11, w: tw, h: 22, variant: 0, cost: Math.abs(o) * 2 };
+          return { x: q.x - ((b.y - a.y) / len) * o - tw / 2, y: q.y + ((b.x - a.x) / len) * o - look.distH / 2, w: tw, h: look.distH, variant: 0, cost: Math.abs(o) * 2 };
         }),
       ),
     });
@@ -135,7 +142,7 @@ export function routeLayout(route: { stops: RouteStop[]; legs: RouteLeg[] }, w: 
   const near = route.stops.map((s) => px(s.loc));
   const cityAsks: LabelAsk[] = cities.flatMap((c) => {
     const q = px(c);
-    if (q.x < 0 || q.y < 0 || q.x > w || q.y > h || near.some((n) => Math.hypot(n.x - q.x, n.y - q.y) < MERGE_PX)) return [];
+    if (q.x < 0 || q.y < 0 || q.x > w || q.y > h || near.some((n) => Math.hypot(n.x - q.x, n.y - q.y) < look.merge)) return [];
     return [{ key: c.key, options: around(q, Math.ceil(textWidth(c.label, CITY_FONT)) + 4, 13, 5).map((r) => ({ ...r, variant: 0 })) }];
   });
   const cityLabels: Map<string, LabelSpot> = placeLabels(cityAsks, [...blocked, ...taken], bounds);

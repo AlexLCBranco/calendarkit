@@ -34,17 +34,6 @@ The Cup's looks: last, because the Cup is over until next season.
 
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
-### CK-168 — A road trip's pop-up shows its route on a small map
-**In short:** The pop-up of a Road trip tag gets a small map with the trip drawn on it and the miles of each leg.
-**Batch:** W
-**Sites:** private only
-From I-25. Owner, 2026-12-22: "i think showing the map with the roadtrip somewhere makes sense i just dont know how or where gimme some suggestions"; to chat's pick (a small map inside the run pop-up, on top of the stretch route CK-151 and CK-152 already plan): "ok".
-- The pop-up of a run tag ("Road trip · game 1 of 3 · Wed, Dec 23 – Sun, Dec 27 · Orlando → Atlanta → Miami", `src/data/runs.ts`, `RunLabel`) gets a small map beside or under its cells: the cities of the trip as dots with their tricodes, the legs as lines in order from the city the team leaves, the miles on each leg (or km, by the site's distance switch), the game the pop-up was opened from marked.
-- Reuse the site's map drawing and its distances; nothing new is fetched. The pop-up must open as fast as today.
-- A Homestand's pop-up gets no map (nothing travels).
-- The pop-up never leaves the screen: near an edge it flips, as today.
-- Tests: e2e: hover a Road trip tag: the pop-up holds a map with one dot per city of the trip and one line per leg, each with a distance; a Homestand's pop-up has no map.
-
 ### CK-169 — Public site: calendar cells with the two teams stacked, the "@" in its own column
 **In short:** On Hoops Calendar a game cell shows the away team on one line and the home team under it, with the "@" alone in a first column so the two logos and names line up.
 **Batch:** X

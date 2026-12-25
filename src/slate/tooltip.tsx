@@ -1,7 +1,7 @@
 // One floating tooltip per widget for every [data-tip] element (hover + keyboard focus).
 
 import { neutralProps, oppMark } from './matchupLink';
-import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { GAME_LINK_TIP, LogoImg, triBadge } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
 import { claimPopup, holdPopup, onLink, pinPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
@@ -56,6 +56,12 @@ export function stripResult(g: StripGame | undefined): 'win' | 'loss' | undefine
  * team's side (the team is the one every game shares).
  */
 export type StripGames = (ids: readonly string[]) => ReadonlyMap<string, StripGame> | undefined;
+
+/** Something the page draws under a tip's day strip (CK-168: a Road trip's map), by the tipped element; none: nothing. */
+export type TipUnder = (el: Element) => ReactNode;
+/** Its height (px); in a low window less, and under the least it is left out, so the tip stays on the screen. */
+const UNDER_H = 190;
+const UNDER_MIN_H = 90;
 
 /** How long a tooltip with a day strip stays after the pointer leaves its element without moving towards the tip. */
 export const STRIP_CLOSE_MS = POPUP_GRACE_MS;
@@ -154,9 +160,10 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
  * another click on the element; a click on another tipped element moves the pin; a click on a link pins nothing.
  * CK-152: an element whose click does something of its own (`data-tip-act`) closes its tip instead of pinning it.
  * While pinned, a scroll moves it with its element (it closes when the element is gone).
+ * `under` adds a part under the strip.
  */
-export function useTooltip(games?: StripGames) {
-  const [tip, setTip] = useState<{ text: string; days?: string; ids?: string; x: number; top: number; bottom: number; /** --slate-pop-scale (CK-66) */ s: number }>();
+export function useTooltip(games?: StripGames, under?: TipUnder) {
+  const [tip, setTip] = useState<{ text: string; days?: string; ids?: string; under?: ReactNode; x: number; top: number; bottom: number; /** --slate-pop-scale (CK-66) */ s: number }>();
   const ref = useRef<HTMLDivElement>(null);
   const closer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const shown = useRef<'plain' | 'days'>(undefined);
@@ -218,7 +225,7 @@ export function useTooltip(games?: StripGames) {
     shown.current = days ? 'days' : 'plain';
     holdPopup(hide, days ? held : undefined);
     const s = popScale(el);
-    setTip((t) => (t && t.text === text && t.days === days && t.x === r.left + r.width / 2 && t.top === r.top && t.s === s ? t : { text, days, ids, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, s }));
+    setTip((t) => (t && t.text === text && t.days === days && t.x === r.left + r.width / 2 && t.top === r.top && t.s === s ? t : { text, days, ids, under: days && under?.(el), x: r.left + r.width / 2, top: r.top, bottom: r.bottom, s }));
   };
   const show = (e: SyntheticEvent) => {
     const target = e.target as Element;
@@ -252,12 +259,24 @@ export function useTooltip(games?: StripGames) {
     const el = ref.current;
     if (!el || !tip) return;
     // placed by its drawn size (CK-66: --slate-pop-scale)
-    const { w, h } = drawScaled(el, tip.s);
-    el.style.left = `${clampX(tip.x - w / 2, w)}px`;
-    const above = tip.top - h - 6;
+    const frame = el.querySelector<HTMLElement>('.ck-tip-under');
+    if (frame) [frame.style.height, frame.style.display] = [`${UNDER_H}px`, ''];
+    let { w, h } = drawScaled(el, tip.s);
     // A tip with a strip takes the pointer on its squares, so it never covers the top bar (it opens below its element
     // instead): a tip that opened under a resting pointer must not sit on the controls the next click goes to
     const floor = tip.days ? (document.querySelector('[data-testid="top-bar"]')?.getBoundingClientRect().bottom ?? 0) + 4 : 4;
+    if (frame) {
+      // as tall as the roomier side of the element allows
+      const over = h - Math.max(tip.top - 6 - floor, document.documentElement.clientHeight - 8 - tip.bottom - 6);
+      const fits = UNDER_H - Math.ceil(over / tip.s);
+      if (over > 0) {
+        if (fits < UNDER_MIN_H) frame.style.display = 'none';
+        else frame.style.height = `${fits}px`;
+        ({ w, h } = drawScaled(el, tip.s));
+      }
+    }
+    el.style.left = `${clampX(tip.x - w / 2, w)}px`;
+    const above = tip.top - h - 6;
     el.style.top = `${above >= floor ? above : tip.bottom + 6}px`;
     away.current = distance();
   });
@@ -333,6 +352,11 @@ export function useTooltip(games?: StripGames) {
       <div ref={ref} className={`ck-tooltip${tip.days ? ' ck-tooltip-days' : ''}`} role="tooltip" data-testid="tooltip" data-pinned={isPinned || undefined} data-capture-exclude="true" onMouseEnter={keep} onMouseLeave={leave}>
         {tip.text}
         {tip.days && <DayStrip key={`${tip.days} ${tip.ids}`} days={tip.days} games={strip} onPin={pinShown} />}
+        {tip.under && (
+          <div key={`under ${tip.ids}`} className="ck-tip-under" data-testid="tip-under">
+            {tip.under}
+          </div>
+        )}
       </div>
     ),
   };

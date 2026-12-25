@@ -103,6 +103,11 @@ a.ck-tip-sq[data-result='loss']:hover {
   color: var(--ck-text);
   font-weight: 700;
 }
+/* What the page draws under the squares (tooltip.tsx TipUnder); a low window makes it lower, or leaves it out */
+.ck-tip-under {
+  min-width: min(300px, calc(100vw - 34px));
+  margin: 6px 0 4px;
+}
 /* A game on US national TV (CK-104): a small "TV" tag in its square's top-right corner, the TV badge's green (it can't
    be read as a win's green fill: a dark tag with a green edge and letters). The square keeps its size, its result fill
    and tonight's ring. Hovering the day or the tag shows the broadcasters above the square; a click on the tag pins it. */

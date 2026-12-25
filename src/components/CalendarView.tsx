@@ -30,6 +30,7 @@ import { MatchupLinkContext, matchupTarget } from '../slate/matchupLink';
 import { MatchupDestination, type MatchupApi } from './MatchupDestination';
 import { cupFocusOf, cupFocusParam, type CupFocus } from '../data/cupPopup';
 import { useTooltip } from '../slate/tooltip';
+import { tripMap } from '../map/tripMap';
 import { NotePopHost } from '../slate/NoteMark';
 import { setNoteMarks, useNoteMarks } from '../slate/noteMarks';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
@@ -166,7 +167,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   stateRef.current = state;
   // the day strips' squares: the matchup and its hoopsjunkie page
   const stripGames = useMemo(() => stripGamesOf(data, gameLink), [data, gameLink]);
-  const tooltip = useTooltip(stripGames);
+  const tooltip = useTooltip(stripGames, useMemo(() => tripMap?.(data), [data]));
   // A square of the season-series popup is its game's hoopsjunkie page
   const streakPop = useStreakPopup(data, { gameLink });
   const seasonHrefRef = useRef(seasonHref);

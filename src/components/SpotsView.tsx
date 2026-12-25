@@ -242,7 +242,7 @@ function SpotLine({ data, r, first, byGame, timeZone, url }: { data: CalendarDat
       </td>
       <td className="ck-spots-run">
         {r.run && (
-          <span className={`ck-spot-val ck-spot-${r.run.run.kind}${r.run.run.kind === 'road' && r.run.index + 1 >= SPOT_ROAD_GAME ? ' ck-spot-road-long' : ''}`} data-tip={runTip(r.run.run, r.run.index)} data-tip-days={runTipDays(r.run.run, r.run.index)} data-tip-games={runTipGames(r.run.run)}>
+          <span className={`ck-spot-val ck-spot-${r.run.run.kind}${r.run.run.kind === 'road' && r.run.index + 1 >= SPOT_ROAD_GAME ? ' ck-spot-road-long' : ''}`} data-run={r.run.run.kind} data-tip={runTip(r.run.run, r.run.index)} data-tip-days={runTipDays(r.run.run, r.run.index)} data-tip-games={runTipGames(r.run.run)}>
             {runName(r.run.run.kind)} {r.run.index + 1}/{r.run.run.games.length}
           </span>
         )}

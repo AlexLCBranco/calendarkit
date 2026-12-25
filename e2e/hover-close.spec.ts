@@ -187,7 +187,9 @@ for (const ms of [150, 400, 900])
     for (const which of ['first', 'nearest'] as const) {
       await page.mouse.move(from.x, from.y);
       await expect(tip.getByTestId('tip-days')).toBeVisible();
-      const text = (await tip.textContent())!;
+      // (its own text: a road trip's map is drawn a moment later, CK-168)
+      const words = () => tip.evaluate((t) => t.firstChild!.textContent! + t.querySelector('[data-testid="tip-days"]')!.textContent!);
+      const text = await words();
       const squares = await tip.locator('a[data-testid="tip-game"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 })));
       const to = which === 'first' ? squares[0]! : squares.reduce((p, q) => (Math.abs(q.x - from.x) < Math.abs(p.x - from.x) ? q : p));
       await reset(page);
@@ -199,7 +201,7 @@ for (const ms of [150, 400, 900])
       const box = (await tip.boundingBox())!;
       await travel(to, { x: box.x + box.width - 6, y: box.y + 6 }, ms);
       await page.waitForTimeout(300);
-      expect(await tip.textContent()).toBe(text);
+      expect(await words()).toBe(text);
       expect((await state(page)).max).toBe(1);
       // away: gone
       await page.mouse.move(5, page.viewportSize()!.height - 5);
@@ -219,18 +221,22 @@ test('a day strip waits for a hand that stops between its element and the strip,
   await expect(tip.getByTestId('tip-days')).toBeVisible();
   const el = (await label.boundingBox())!;
   const box = (await tip.boundingBox())!;
-  const gap = (box.y + box.height + el.y) / 2; // between the two: on neither
-  expect(el.y - gap).toBeGreaterThan(1);
+  // the strip opens above the label, or below it where there is no room (a road trip's has a map, CK-168)
+  const above = box.y < el.y;
+  const [upper, lower] = above ? [box, el] : [el, box];
+  const gap = (upper.y + upper.height + lower.y) / 2; // between the two: on neither
+  expect(lower.y - gap).toBeGreaterThan(1);
   await page.mouse.move(from.x, gap);
   await page.waitForTimeout(150);
-  await page.mouse.move(from.x, box.y + box.height - 4);
+  await page.mouse.move(from.x, above ? box.y + box.height - 4 : box.y + 4);
   await page.waitForTimeout(400);
   await expect(tip).toHaveCount(1);
   // back into the gap, then away from the strip
   await page.mouse.move(from.x, gap);
   await reset(page);
   await page.evaluate(() => window.addEventListener('mousemove', () => ((window as unknown as { __pop: Watch }).__pop.left = performance.now()), { once: true, capture: true }));
-  await page.mouse.move(5, page.viewportSize()!.height - 5);
+  // to the side the label is on, away from the strip
+  await page.mouse.move(5, above ? page.viewportSize()!.height - 5 : 5);
   await expect.poll(async () => (await state(page)).gone, { timeout: 2000 }).toBeGreaterThan(0);
   const s = await state(page);
   expect(s.gone - s.left).toBeLessThan(150);

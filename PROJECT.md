@@ -233,6 +233,10 @@ measurement; open it only when a question needs the backstory.
   (rose: road, periwinkle: home); both views: an always-on label on **every game** of the run with its place ("Road trip · 3/5"); its
   tooltip: game k of N, dates, cities (in a Team List row the short chip "Road 3/5"). In the
   copies; not in selection images.
+  **The trip's map** (CK-168, private only): under the day squares of a road trip's pop-up, wherever the tag is (Spots' Run column too).
+  `useTooltip`'s second argument draws it (`TipUnder`; `src/map/tripMap.tsx` reads `data-run` and `data-tip-games`), `src/map/RunMap.tsx`, a file
+  of its own loaded with the first such pop-up, reuses the stretch map's route and label placer (`RouteLook`). The pop-up opens first with
+  the map's 190 px kept free; where neither side of the tag has room the map gets lower, under 90 px it is left out.
 - **Calendar side arrows**: League and Team Calendar, large borderless chevrons sized to the page margin beside the grid, the bar's ‹ › step; never in a
   copy. **Tab title**: "BOS schedule · Nov 2026 — calendarkit", set on every navigation and back / forward.
 - **Maps** (desktop, beside the League List / Team List; never in a copy): one dot per game; nothing focused: "AWAY @

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-168 — A road trip's pop-up shows its route on a small map (v1.213.0)
+  Under the day squares of a Road trip tag's pop-up the trip is drawn on a small map, with the miles (or km) of each leg and a yellow ring on the game you opened it from. On the private site only.
 - CK-167 — Right-click works everywhere (v1.212.0)
   A right-click on a game, a team, a day, a Homestand / Road trip tag, a note or the empty page opens that thing's own short menu; Shift + right-click gives the browser's. On the private site only.
 - CK-166 — Team calendar: a day's number opens that day's list of every team (v1.211.0)
