@@ -100,21 +100,26 @@ test('team views: list and calendar = away @ home (CK-81, CK-135); two loaded lo
   const want = (g: RawGame) => `${g.awayTeam.teamTricode} @ ${g.homeTeam.teamTricode}`;
   await imagesLoaded(page);
   // Month by month
-  const rows = (await eachTeamMonth(page, 'ORL', async () => (await imagesLoaded(page), page.getByTestId('team-list').evaluate((el) =>
+  const months = await eachTeamMonth(page, 'ORL', async () => (await imagesLoaded(page), page.getByTestId('team-list').evaluate((el) =>
     [...el.querySelectorAll<HTMLElement>('article')].map((a) => ({
       id: a.dataset.gameId!,
       // without the final scores (checked in lists.spec.ts)
       matchup: [...a.querySelector('.ck-matchup')!.querySelectorAll('.ck-self, .ck-vsat, .ck-opp')].map((e) => e.textContent).join(' '),
       logos: [...a.querySelectorAll('.ck-matchup img')].filter((i) => (i as HTMLImageElement).naturalWidth > 0).length,
       selfX: a.querySelector('.ck-teams .ck-team')!.getBoundingClientRect().left,
+      atX: a.querySelector('.ck-vsat')!.getBoundingClientRect().left,
+      closed: a.classList.contains('ck-card-closed'),
       final: !!a.querySelector('.ck-score'),
     })),
-  )))).flat();
+  )));
+  const rows = months.flat();
   expect(rows.map((r) => r.id)).toEqual(games.map((g) => g.gameId));
   expect(rows.map((r) => r.matchup)).toEqual(games.map(want));
   expect(rows.every((r) => r.logos === 2)).toBe(true);
-  // the away team in the same place on every row (phone: played rows leave out the time, so within played / upcoming rows)
-  for (const part of p === 'phone' ? [rows.filter((r) => r.final), rows.filter((r) => !r.final)] : [rows]) expect(new Set(part.map((r) => Math.round(r.selfX))).size).toBe(1);
+  // the away team in the same place on every row, on the rows closed up around the "@" (CK-176) in one of their own, with the
+  // "@" in line down a month (phone: played rows leave out the time, so within played / upcoming rows)
+  for (const part of p === 'phone' ? [rows.filter((r) => r.final), rows.filter((r) => !r.final)] : [rows.filter((r) => !r.closed), rows.filter((r) => r.closed)]) expect(new Set(part.map((r) => Math.round(r.selfX))).size).toBe(1);
+  if (p !== 'phone') for (const m of months) expect(new Set(m.map((r) => Math.round(r.atX))).size).toBe(1);
 
   await page.getByRole('tab', { name: 'Calendar' }).click();
   await imagesLoaded(page);
