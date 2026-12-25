@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch V: CK-167
+Built: CK-167 (v1.212.0, fixed in v1.212.1).
+CK-167: a right-click on a game, a team, a day, a Homestand / Road trip tag, a note or the empty page opens that thing's own short menu at the pointer. Shift + right-click gives the browser's menu. Private site only.
+Choices made without asking: the menu starts with the name of the thing; "Later" = will watch recorded, "Seen" = watched the way it was planned; Delete on a note asks for a second click and keeps the eyes; a line that leads to the page you are on is left out; pages without a Today button say "Today's games"; "Show it on the map" opens the run as a stretch with its map outlined; no "Copy as image" inside a pop-up, on the map or on the Notes page; a text field you are typing in, and a long press on a phone, keep the browser's menu.
+Checks: no full check passed as one run. First (31 min): two unit tests failed because of this batch (the menu pulled page code into the Slate the gauntlet shows), fixed in v1.212.1; one hover test took 173 ms (limit 150), and 12 runs each gave at most 92 ms on the old version and 84 ms on the new. Second (29 min): everything passed except the speed check, page load. It failed again when repeated, and the version before failed it too, 4 rounds of 4 with the same times (about 435 to 460 ms, limits 396 to 444), so this batch is not slower; the PC was. Pushed on that ground. No limit was changed.
+On GitHub everything passed, the speed check too.
+For the gauntlet: nothing to change.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches W to Z and AA to AD.
+To judge by eye: whether the menu's lines are the ones you want.
+
 ## 2026-12-25 — Batch U: CK-165, CK-166
 Built: CK-165 (v1.210.0), CK-166 (v1.211.0).
 CK-165: the little menu on a Slate game has two links to that very game: Hoop Rotations (once the game is over) and NBA.com. Player props and the injury links are gone from it. Private site only.
