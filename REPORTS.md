@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch X: CK-169
+Built: CK-169 (v1.214.0), for the public site only. The private site looks the same.
+CK-169: in a team's month, 1 week, 2 weeks and stretch the away team is on one line and the home team under it. The "@" (or "N") is alone in front, names start at one place, scores end at one place, and each team's streak and chips are on its own line. The names are as big as before.
+Your decision: chips that do not fit are left out, last one first, and a small "+1" shows them on hover (Chat's rule, not confirmed by you). Over all teams and months about 5 % of the chips wait behind a "+1", most often your team's "4in6" chip on a played back-to-back. The season's fullest cell: Memphis, Nov 13.
+Choices made without asking: a played game says "Final" where its time was (the time on hover); the public site has no logos, so the colored name badge is logo and name in one; in the week views the opponent's record is now the last thing on its line; phones are unchanged.
+Checks: the full check (31 min) passed except the speed check's page load. Repeated, it passed (366, 358 and 396 ms; limits 396, 403 and 444), and the old and the new version loaded equally fast in turns (about 330 to 350 ms). No limit was changed. On GitHub everything passed, the speed check too.
+For the gauntlet: nothing to change.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches Y, Z and AA to AD.
+To judge by eye: the "+1", and "Final" in place of the time.
+
 ## 2026-12-25 — Batch W: CK-168
 Built: CK-168 (v1.213.0).
 CK-168: the pop-up of a Road trip tag has a small map under its day squares: a dot with its team code per city, the legs in order from the city the team leaves, the miles (or km) on each leg, and a yellow ring on the game you opened it from. A Homestand's pop-up has no map. Private site only.
