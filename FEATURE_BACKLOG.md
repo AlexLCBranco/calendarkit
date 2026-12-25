@@ -34,16 +34,6 @@ The Cup's looks: last, because the Cup is over until next season.
 
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
-### CK-177 — Today's Slate: a link to NBA Nightly
-**In short:** On today's Slate a small "NBA Nightly" link opens that site, which he uses to follow the night's games.
-**Batch:** AA
-**Sites:** private only
-**Why (owner, 2026-12-24):** "nba nightly is more for rounds so probably goes well with slates and bettracker when it shows the todays games". The site: https://nba-nightly.vercel.app/.
-**Read (Claude chat, 2026-12-24):** every link seen on that site opens its front page ("Tonight") with a view switch; no address for another day or for one game was seen, so it cannot go in a game's menu (CK-165) and cannot follow the Slate's date.
-**What:** In the Slate's header, beside the date, only when the Slate shows today's NBA day: a link "NBA Nightly ↗" (new tab). Other days show nothing. Private code (`src/private/`, through the gate), and the address goes on `scripts/public-blocklist.ts`. It is not in the copied image. The gauntlet's Slate widget keeps today's look (no link there) unless the owner asks.
-**Tests:** e2e: today's Slate has the link with that address; another day has none; the public build has neither the link nor the address (the scan).
-**Estimate:** build ~15 min · suite ~5 min
-
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
 ### CK-178 — Hovering a B2B mark: day squares, not sentences

@@ -48,6 +48,22 @@
   flex: none;
   width: 64px;
 }
+/* a link after Today (CK-177); centred, it takes no width, so the box stays in the middle */
+.ck-date-after {
+  display: flex;
+  flex: none;
+}
+.ck-zones[data-centre='on'] .ck-date-after {
+  width: 0;
+}
+.ck-zones .ck-date-link {
+  flex: none;
+  margin-left: 8px;
+}
+.ck-zones[data-centre='off'] .ck-date-block:has(> .ck-date-after) {
+  display: flex;
+  align-items: center;
+}
 
 /* the left: All teams and the team box joined, one outline */
 .ck-scope-join {
@@ -101,6 +117,7 @@
 }
 
 /* Injuries: a box in the row's style; the team's place: quiet text */
+.ck-zones .ck-date-link,
 .ck-zones .ck-team-injuries {
   display: inline-flex;
   align-items: center;
@@ -113,6 +130,8 @@
   color: var(--ck-text);
   font-size: 13px;
 }
+.ck-zones .ck-date-link:hover,
+.ck-zones .ck-date-link:focus-visible,
 .ck-zones .ck-team-injuries:hover,
 .ck-zones .ck-team-injuries:focus-visible {
   border-color: var(--ck-accent);

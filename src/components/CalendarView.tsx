@@ -598,13 +598,14 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     row.style.setProperty('--ck-tabs-mid', `${mid}px`);
     const box = row.querySelector('.ck-date-block .ck-date-box')?.getBoundingClientRect();
     const today = row.querySelector('.ck-date-block .ck-today')?.getBoundingClientRect();
+    const link = row.querySelector('.ck-date-block .ck-date-link')?.getBoundingClientRect(); // after Today (CK-177)
     const what = row.querySelector('.ck-bar-what')?.getBoundingClientRect();
     const end = row.querySelector('.ck-bar-sub')?.getBoundingClientRect();
     const half = (box?.width ?? 0) / 2;
     const note = row.querySelector('.ck-next-bigday')?.getBoundingClientRect(); // the next big day, right after the team's zone
     const left = Math.max(what?.right ?? b.left, note?.right ?? b.left) - b.left;
     const right = end && end.width ? end.left - b.left : b.width;
-    const fits = left + ZONE_GAP <= mid - half && mid + half + (today ? DATE_GAP + today.width : 0) + ZONE_GAP <= right;
+    const fits = left + ZONE_GAP <= mid - half && mid + half + (today ? DATE_GAP + today.width : 0) + (link ? DATE_GAP + link.width : 0) + ZONE_GAP <= right;
     row.dataset.centre = fits ? 'on' : 'off';
   };
   useLayoutEffect(() => placeDate.current!());

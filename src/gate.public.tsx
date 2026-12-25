@@ -21,6 +21,8 @@ export const AddToCalendar: typeof Gate.AddToCalendar = addCal.AddToCalendar;
 export const SeasonMenu: typeof Gate.SeasonMenu = () => null;
 /** The browser's own menu on a right-click (CK-167). */
 export const RightClick: typeof Gate.RightClick = () => null;
+/** No link beside today's date on the Slate (CK-177). */
+export const NightlyLink: typeof Gate.NightlyLink = () => null;
 export const openGameHandler: typeof Gate.openGameHandler = () => undefined;
 /** The Slate's game menu has only its Share lines (CK-165). */
 export const gameLinks: typeof Gate.gameLinks = () => [];

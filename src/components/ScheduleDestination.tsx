@@ -30,7 +30,7 @@ import { Segmented } from './Segmented';
 import { pickDay } from './pickDays';
 import { SelectionBar } from './SelectionBar';
 import type { SelectionKind } from './SelectionCapture';
-import { PRIVATE_SITE } from '../gate';
+import { NightlyLink, PRIVATE_SITE } from '../gate';
 import { SlateCopy, slateGames, SlateView, SLATE_MIN_WIDTH } from './SlateView';
 import { SpotsView } from './SpotsView';
 import { NotesView } from './NotesView';
@@ -551,6 +551,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       ) : (
         nav && <PeriodNav {...nav} />
       )}
+      {slate && !spots && !notesPage && nearestDay(days, state.date) === today && <NightlyLink />}
       {picking && weekView && (
         <WeekPicker
           data={data}

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-177 — Today's Slate: a link to NBA Nightly (v1.217.0)
+  On the Slate, only while it shows today, "NBA Nightly ↗" stands beside the date and opens that site in a new tab. On the private site only.
 - CK-176 — Games not played yet: the two teams sit right beside the "@" (v1.216.2)
   In One team · List, a game with no score has no empty gap between the team names and the "@"; logos and rest chips move in with their team, and the "@" stays in line with the played games. The two-schedules lists follow. On both sites.
 - CK-173 — Team list: a month break that cannot be read as a day off (v1.216.1)
