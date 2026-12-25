@@ -545,16 +545,20 @@
     border-top-color: color-mix(in srgb, var(--ck-muted) 60%, transparent);
   }
 }
+/* CK-161: one team's Cup games at the left of the page, under the title: the Team List's rows, at its row's width */
 .ck-cup-team {
   flex: none;
   width: 100%;
-  max-width: 1110px;
-  margin: 0 auto;
+  max-width: 1100px;
   display: flex;
   flex-direction: column;
 }
 .ck-cup-section > .ck-team-list {
   max-width: none;
+}
+/* no gutter for a back-to-back's bracket: no team has two Cup games on two nights */
+.ck-cup-team .ck-team-rows {
+  padding-left: 0;
 }
 .ck-cup-sec-head {
   margin: 10px 0 4px;
@@ -566,7 +570,7 @@
 }
 .ck-cup-none,
 .ck-cup-pick {
-  text-align: center;
+  text-align: left;
 }
 
 /* ---- The simulator — one screen: the games by night, the six tables (West | East), the wild-card

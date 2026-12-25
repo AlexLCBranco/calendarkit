@@ -8,7 +8,7 @@
 //  Rows are compact (one line): the tricodes carry the League views' fatigue marks (FatigueMark: yellow back-to-back,
 //  purple 3-in-4) with one legend line; the teams are team links, the game page the shared "↗" icon; the rest (each
 //  team's group game number, season series, national TV) is in the row's tooltip.
-// Team: one team's Cup games under "Played" and "Remaining", drawn with the Team List.
+// Team: one team's Cup games under "Played" and "Remaining", drawn with the Team List's rows, at the left (CK-161).
 // Fatigue and records come from the whole schedule (leagueFatigue reads `data`, not the Cup games). Part of the Cup
 // view's chunk; nothing here runs until the Schedule tab is opened.
 

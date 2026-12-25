@@ -32,14 +32,6 @@ Standings tab.
 
 The Cup's looks: last, because the Cup is over until next season.
 
-### CK-161 — Cup Schedule, one team: the team list's row, at the left
-**In short:** A team's Cup games use the same compact row as its regular list, in a list at the left of the page.
-**Batch:** S
-**Sites:** both
-Today: the three-island row in a narrow centred column with most of the page empty. From a mock of two, owner: the list alone at the left; the side panel (group table and knockout path) is an idea (`IDEAS.md` I-22).
-- The row of CK-148, with "away @ home", the "Sun, Dec 20" date format and the star explained in the Key (CK-132).
-- Tests: e2e: a Cup team row has the rail and the matchup as "away @ home".
-
 ### CK-162 — Cup Groups: bigger names, smaller box, a key line
 **In short:** On the Cup's Groups page the opponent names in the game squares are readable, the "Who advances" box is as tall as its text, and one line explains the star and "WC".
 **Batch:** S

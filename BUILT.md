@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-24
+- CK-161 — Cup Schedule, one team: the team list's row, at the left (v1.206.1)
+  A team's Cup games are a list at the left of the page, under the page's title, in the same compact rows as the team's regular list. On both sites.
 - CK-160 — Cup Schedule: the score right of the teams, the Final on screen, a fuller key (v1.206.0)
   By group and By date both show the score or time right after the two teams, with the group tag and the ↗ close behind; By date fits down to the Final with no scrolling at 1900 x 870; the key on the page explains the blue "H" and the bold team. On both sites.
 - CK-159 — Cup: one title style and a tidy Bracket (v1.205.2)
