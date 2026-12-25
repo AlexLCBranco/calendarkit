@@ -16,12 +16,12 @@ const future = game({ id: '0022600200', date: '2026-11-20', utc: '2026-11-21T00:
 const card = (el: ReturnType<typeof render>) => el.container.querySelector('article')!;
 
 describe('GameCard', () => {
-  it('league view: AWAY @ HOME; team view: the opponent alone at home, @ away (CK-135)', () => {
+  it('league view: AWAY @ HOME; team view: vs the opponent at home, @ away (CK-179)', () => {
     render(<GameCard game={future} now={NOW} timeZone="UTC" />);
     expect(screen.getByRole('article').textContent).toMatch(/NYK @ BOS/);
     cleanup();
     render(<GameCard game={future} teamId={TEAM.BOS} now={NOW} timeZone="UTC" />);
-    expect(screen.getByRole('article').textContent).toBe('00:30NYK');
+    expect(screen.getByRole('article').textContent).toBe('00:30vs NYK');
     cleanup();
     render(<GameCard game={future} teamId={TEAM.NYK} now={NOW} timeZone="UTC" />);
     expect(screen.getByRole('article').textContent).toMatch(/@ BOS/);

@@ -23,8 +23,8 @@ describe('CK-81 away @ home in calendar cells', () => {
   it('the open team away: the same line, the open team first', () => {
     expect(line(TEAM.NYK)).toEqual({ text: 'NYK 103 @ 105 BOS', self: 'NYK', opp: 'BOS' });
   });
-  it('the opponent alone where both teams do not fit: "NYK" at home, "@ BOS" away', () => {
-    expect(line(TEAM.BOS, false).text).toBe('NYK 103');
+  it('the opponent alone where both teams do not fit: "vs NYK" at home, "@ BOS" away (CK-179)', () => {
+    expect(line(TEAM.BOS, false).text).toBe('vs NYK 103');
     expect(line(TEAM.NYK, false).text).toBe('@ BOS 105');
   });
 });
