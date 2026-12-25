@@ -34,16 +34,6 @@ The Cup's looks: last, because the Cup is over until next season.
 
 A new batch from the owner (2026-12-22, Claude chat), after the public review's batches.
 
-### CK-176 — Games not played yet: the two teams sit right beside the "@"
-**In short:** In a list of one team's games, a game with no score has no empty gap between the team names and the "@".
-**Batch:** AA
-**Sites:** both
-**Why (owner, 2026-12-24, on a team's list where played games read "DAL 124 @ 118 BKN" and the next ones "SAS        @        BKN"):** "the team abbreaviations should be closer to the scores or the @ when theres no games there shouldnt be dead space between them here it looks ugly". Same rule he gave on 2026-10-30 for days with no score.
-**Read in the code (Claude chat):** `TeamListView.tsx` keeps the score slots on every row as soon as one shown row has a score ("every row keeps the score slots"), which is what leaves the gap. The team's week pop-up (CK-170) and any other list built on the same row follow.
-**What:** A row with no score closes up: abbreviation, "@", abbreviation with the normal small space, centred on the same "@" column as the played rows, so the "@" still lines up down the list. Logos and rest chips move in with their team. Played rows do not change. Known cost, accepted by the ask: the abbreviations of played and unplayed rows no longer start at the same x.
-**Tests:** e2e on a saved schedule with played and unplayed rows: on an unplayed row the gap between an abbreviation and the "@" is the same as between a score and the "@" on a played row; every "@" has the same x.
-**Estimate:** build ~20 min · suite ~5 min
-
 ### CK-177 — Today's Slate: a link to NBA Nightly
 **In short:** On today's Slate a small "NBA Nightly" link opens that site, which he uses to follow the night's games.
 **Batch:** AA

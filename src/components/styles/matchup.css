@@ -292,7 +292,7 @@
    (and the two sides are laid out alike). The matchup reads away @ home; its two halves share the matchup's fixed
    width, so the "@" is at its centre on every row: the away half closes in on it from the left (its score right-
    aligned), the home half starts with it (its score left-aligned). A row without a score has no hole: the codes close
-   in on the "@". */
+   in on the "@", the fatigue chips with them (CK-176, team.css .ck-card-closed). */
 .ck-mlists .ck-mlist-game .ck-matchup > .ck-teams {
   flex: 1 1 auto;
   display: grid;

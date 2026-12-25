@@ -281,6 +281,7 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
                 opponentB2B={opponentSecondNight(data, r, teamId)}
                 teamFatigue={fatigue.get(r.gameId)}
                 fatigueColumns
+                scoreSlots
                 now={now}
                 timeZone={timeZone}
                 gameLink={gameLink}

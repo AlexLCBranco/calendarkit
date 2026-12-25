@@ -233,6 +233,27 @@
 .ck-card-trow > .ck-matchup {
   width: auto;
 }
+/* CK-176: a game with no score in a list that has scores: the tricodes stand against the "@" (.ck-noscore) and the logos and
+   fatigue chips move in with them, by the room a score takes (its 2 em slot and the 5 px gap; "OT" too where the list has one).
+   The "@" and the columns after it stay where the played rows have them. */
+.ck-card-closed {
+  --ck-room-l: calc(2em + 5px);
+  --ck-room-r: var(--ck-room-l);
+}
+.ck-card-closed.ck-closed-ot {
+  --ck-room-r: calc(2em + 31px);
+}
+.ck-card-closed > .ck-fat {
+  position: relative;
+  left: var(--ck-room-l);
+}
+.ck-card-closed > .ck-matchup ~ .ck-fat {
+  left: calc(-1 * var(--ck-room-r));
+}
+.ck-card.ck-card-closed > .ck-matchup {
+  width: auto;
+  margin: 0 var(--ck-room-r) 0 var(--ck-room-l);
+}
 .ck-card-trow > .ck-gnum {
   min-width: 0;
   color: var(--ck-muted);

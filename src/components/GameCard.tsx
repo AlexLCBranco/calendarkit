@@ -73,6 +73,8 @@ export interface GameCardProps {
   /**
    * Fixed slots: keep empty score slots on a game without a score, so its tricodes, "@" and records stand where a
    * played row's do (League List: on a day that has any final score).
+   * One team's lists (with `fatigueColumns`): other rows have scores, so this one, without, closes up around the "@" in
+   * the same place: tricodes, logos and fatigue move in, every other column stays (CK-176).
    */
   scoreSlots?: boolean;
   /**
@@ -375,6 +377,9 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
   // played and unplayed games the columns no longer line up between the two kinds (they still do within each).
   // Elsewhere (phones, calendar cells) the parts take their natural width.
   const slots = size === 'regular' && !!logos && (side ? fatigueColumns : true);
+  // one team's lists never keep an empty slot: a row without a score closes up (CK-176)
+  const closed = slots && !!side && scoreSlots && !shown;
+  const emptySlots = scoreSlots && !side;
   // the spaces keep textContent readable ("BOS 113 @ 121 DET"); inline-flex drops them
   const score = (n: number | undefined, win: boolean) =>
     n !== undefined ? (
@@ -382,7 +387,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
         {n}
       </ScoreLink>
     ) : (
-      slots && (!!shown || scoreSlots) && <span className="ck-score-slot" aria-hidden="true" />
+      slots && (!!shown || emptySlots) && <span className="ck-score-slot" aria-hidden="true" />
     );
   const ot = result && overtime(game);
   const otMark = ot && (
@@ -454,7 +459,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
         </MatchLink>
       </span>
     ) : (
-      <span className={`ck-matchup ck-mirror${side ? '' : ' ck-league'}${slots ? ' ck-slots' : ''}${slots && !shown && !scoreSlots ? ' ck-noscore' : ''}${fx ? ' ck-fx-cols' : ''}`}>
+      <span className={`ck-matchup ck-mirror${side ? '' : ' ck-league'}${slots ? ' ck-slots' : ''}${slots && !shown && !emptySlots ? ' ck-noscore' : ''}${fx ? ' ck-fx-cols' : ''}`}>
         {/* League List with the Fatigue components: [tags] [record] matchup [record] [tags] — the tags in fixed-width
             columns on the outside, the records against the logos, so names, "@" and records line up down the list */}
         {fx && <Fatigue f={fatigue!.get(first.teamId)} team={teamLabel(first)} badge="right" />}
@@ -470,14 +475,14 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
               {fatigue ? <FatigueMark f={fatigue.get(first.teamId)} component={fx}>{teamLabel(first)}</FatigueMark> : teamLabel(first)}
               {swap && oppDot && <B2BDot tip={oppDot} />}
             </TeamLink>
-            {(shown || scoreSlots) && ' '}
+            {(shown || emptySlots) && ' '}
             {score(firstScore, firstWon)}
           </span>{' '}
           <span className="ck-side">
             <MatchupAt gameId={game.gameId} className="ck-vsat" neutral={game.isNeutral}>{atMark(game)}</MatchupAt>{' '}
             {score(secondScore, secondWon)}
-            {rail && (ot ? otMark : otSlot && <span className="ck-ot-slot" aria-hidden="true" />)}
-            {(shown || scoreSlots) && ' '}
+            {rail && (ot ? otMark : otSlot && !closed && <span className="ck-ot-slot" aria-hidden="true" />)}
+            {(shown || emptySlots) && ' '}
             <TeamLink teamId={second.teamId} className={`ck-team${teamCls(swap)}${loss(swap)}`} title={swap ? undefined : oppRec} data-opp-rec={!swap && oppRecord ? `${oppRecord.wins}-${oppRecord.losses}` : undefined} {...badge(second)}>
               {fatigue ? <FatigueMark f={fatigue.get(second.teamId)} component={fx}>{teamLabel(second)}</FatigueMark> : teamLabel(second)}
               {side && !swap && oppDot && <B2BDot tip={oppDot} />}
@@ -771,7 +776,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
 
   return (
     <article
-      className={`ck-card ck-card-${size}${rail ? ' ck-card-rail' : ''}${teamRail ? ' ck-card-trow' : ''}${cols ? ' ck-card-cols' : ''}${logos ? ' ck-card-logos' : ''}${next ? ' ck-card-next' : ''}${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`}
+      className={`ck-card ck-card-${size}${rail ? ' ck-card-rail' : ''}${teamRail ? ' ck-card-trow' : ''}${cols ? ' ck-card-cols' : ''}${closed ? ` ck-card-closed${otSlot ? ' ck-closed-ot' : ''}` : ''}${logos ? ' ck-card-logos' : ''}${next ? ' ck-card-next' : ''}${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`}
       data-game-id={game.gameId}
       data-row-date={rowDate}
       data-next={next || undefined}

@@ -122,9 +122,12 @@ for (const size of SIZES) {
     for (const team of ['LAL', 'ORL']) {
       await open(page, size, `?view=team&layout=list&team=${team}`);
       // CK-148: the opponent's component is after the matchup, so its place is one per month (a month with scores has their slots)
-      const months = await eachTeamMonth(page, team, () => columns(page, '[data-testid="team-list"] .ck-card', ['.ck-logo-backing']));
+      // CK-176: a game without a score in a month with scores is closed up around its "@", so those rows have places of their own
+      const PLAYED = '[data-testid="team-list"] .ck-card:not(.ck-card-closed)';
+      const months = (await eachTeamMonth(page, team, async () => [await columns(page, PLAYED, ['.ck-logo-backing']), await columns(page, '[data-testid="team-list"] .ck-card-closed', ['.ck-logo-backing'])])).flat();
       for (const m of months) for (const [k, v] of Object.entries(m.out)) if (k !== 'height') expect(v, `${team} ${k}: one value in a month`).toHaveLength(1);
-      const { out, bad, rows } = await teamColumns(page, team, '[data-testid="team-list"] .ck-card', ['.ck-logo-backing', '.ck-vsat']);
+      expect(months.flatMap((m) => m.bad), team).toEqual([]);
+      const { out, bad, rows } = await teamColumns(page, team, PLAYED, ['.ck-logo-backing', '.ck-vsat']);
       expect(rows, team).toBeGreaterThan(60);
       expect(bad, team).toEqual([]);
       for (const k of ['fx0.left', 'fx0.width', 'fx1.width', 'fx0.b', 'fx0.n1', 'fx0.c', '.ck-logo-backing#0']) expect(out[k], `${team} ${k}: one value`).toHaveLength(1);

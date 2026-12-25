@@ -35,6 +35,7 @@ for (const width of [1280, 1900])
             return {
               text: c.textContent,
               cols: parts.map((p) => Math.round(box(p).left - r.left)).join(' '),
+              closed: c.classList.contains('ck-card-closed'),
               h: Math.round(r.height),
               gaps: [box(logos[0]!).left - box(parts[3]!).right, box(parts[5]!).left - box(logos[1]!).right],
               bad: spill.length + over.length,
@@ -46,7 +47,11 @@ for (const width of [1280, 1900])
       );
       const all = months.flat();
       expect(all.length).toBeGreaterThan(80);
-      for (const m of months) expect(new Set(m.map((x) => x.cols)).size, m.map((x) => x.cols).join('\n')).toBe(1);
+      // the same columns on every row; a row without a score has its matchup and chips closed up around the "@" (CK-176)
+      for (const m of months) {
+        for (const closed of [true, false]) expect(new Set(m.filter((x) => x.closed === closed).map((x) => x.cols)).size, m.map((x) => x.cols).join('\n')).toBeLessThan(2);
+        expect(new Set(m.map((x) => x.cols.split(' ').filter((_, i) => i < 3 || i > 5).join(' '))).size, m.map((x) => x.cols).join('\n')).toBe(1);
+      }
       expect(new Set(all.map((x) => x.h)).size).toBe(1);
       expect(all.filter((x) => x.bad)).toEqual([]);
       for (const x of all) for (const g of x.gaps) expect(g, x.text!).toBeLessThan(12);

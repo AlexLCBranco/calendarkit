@@ -112,8 +112,8 @@ export const TeamListView = memo(function TeamListView({ data, teamId, tvOnly, s
   const season = useMemo(() => teamSeason(data, teamId), [data, teamId]);
   const fatigue = leagueFatigue(data); // once per data set: both teams' Fatigue columns
   const cols = !compact && size.width >= FATIGUE_COLUMNS_MIN_WIDTH;
-  // Where any shown row has a score, every row keeps the score slots, and an overtime slot where any game had one: the
-  // teams, their chips and what follows stand in the same columns (as in the League List)
+  // Where any shown row has a score, the matchup's column has room for it on every row (and for "OT" where any game had
+  // one), so the "@" and what follows stand in the same columns; a row without a score closes up around its "@" (CK-176)
   const slots = useMemo(() => {
     const done = rows.filter((r) => typeof r !== 'string').filter((g) => !!finalScore(g, teamId));
     return { score: done.length > 0, ot: done.some((g) => !!overtime(g)) };

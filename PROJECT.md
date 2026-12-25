@@ -172,6 +172,7 @@ measurement; open it only when a question needs the backstory.
 - **v1.195.0** (2026-12-23, CK-146, CK-147): **the League map as tall as the list** (`mapSize` in LeagueMap.tsx, `frameOf` in TravelMap.tsx): the frame is taller than the map (the basemap's neighbours are drawn past its box, `AROUND` in scripts/make-basemap.ts); a focused game's panel takes the frame's lower end, the key never moves and the whole country never goes under the panel. The key (`LegendKeys.tsx`): dots and the list's underline always, line keys only with a game focused; the same entries in the header's Key. Labels (`placeLabels` in view.ts): lines and dots are weighted boxes (`lineBlocks`), a day label in a crowded corner stands off with a thin line to its dot. `clockText` (tz.ts): "clock +1h" or nothing, on the maps and Spots. The map's chunk is asked for with the schedule (`src/map/parts.tsx`, `earlyPart`).
 - **v1.216.0** (2026-12-25, CK-172): **the travel in one plain line per team** (`src/map/travelLine.ts`: `travelLine`, `sizeWord`, `flightText`), first thing in the maps' panel (`.ck-tv-say`): "tomorrow" / "2 days ago" on the game's own day, "the next day" / "2 days before" on any other. The panel's height depends on the map's width (`panelH`; `widthFor` sizes the map with it; in a short window the League map stays 280 px wide and the panel's last lines are cut). Two teams' legs over the same stretch are paired (`pairLines`, `data-pair`): one arc in both colours, each half a line beside the middle, a distance label each.
 - **v1.216.1** (2026-12-25, CK-173): the Team List's month break (`.ck-month-divider`, `.ck-month-name`, team.css) has no height: a line in the 6 px gap between two rows, the month's name on it at the far right, so a B2B's bracket and a run's stripe go through a month's end.
+- **v1.216.2** (2026-12-25, CK-176): **a game without a score closes up** in one team's lists (Team List, two-schedules List): `closed` in GameCard (`scoreSlots`, no score, not live) drops the empty slots and gives the row `.ck-card-closed` (team.css), which moves both `.ck-fat` in by the room a score takes; the "@" and the columns after it stay. The League List keeps its slots.
 - **Waiting on Alex**: whether the League List rows look right (then they can leave "in flux").
 
 ## What the app is
@@ -390,8 +391,8 @@ measurement; open it only when a question needs the backstory.
 - Standings cells W-L / W / L, Remaining and B2B legs list their games (`cellGames`), hover; a click pins
   (`useHoverPopup` `pin`).
 - League List score slots per day: a day with any final score keeps empty score slots on its unplayed rows too (every
-  row in the same columns); a day with none stays tight around the "@" ("CHA @ WAS"). The Team List does the same over the
-  rows it shows (CK-148).
+  row in the same columns); a day with none stays tight around the "@" ("CHA @ WAS"). One team's lists do not: a row without
+  a score closes up around its "@", which stays in the played rows' column (CK-176).
 - List rows (League / Team List, Cup schedule) open the game from the "↗" icon; calendar cells and week lines keep the
   matchup as the link.
 - Compact week-view chip shows the stretch only ("7in11"): two full chips don't fit a 1280 × 900 day cell.

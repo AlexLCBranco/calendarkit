@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-176 — Games not played yet: the two teams sit right beside the "@" (v1.216.2)
+  In One team · List, a game with no score has no empty gap between the team names and the "@"; logos and rest chips move in with their team, and the "@" stays in line with the played games. The two-schedules lists follow. On both sites.
 - CK-173 — Team list: a month break that cannot be read as a day off (v1.216.1)
   In One team · List, where more than one month is loaded, the month's name is a small tag on a thin line in the gap between two days, no longer a row, so games on back-to-back days still look back to back. On both sites.
 - CK-172 — Game map: the travel said in one plain line per team (v1.216.0)
