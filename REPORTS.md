@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Batch R: CK-159, CK-160
+Built: CK-159 (v1.205.2), CK-160 (v1.206.0).
+CK-159: every Cup page has the same plain title at the left, "NBA Cup · Group play / Knockout bracket / Schedule / Simulator / History". On the Bracket the games start right under their round's heading, the prize line is right under them, and the losing teams can be read.
+CK-160: in the Cup's Schedule the score (or time) is right of the two teams, close to them, By group and By date; the group tag and the ↗ follow. By date fits down to the Final at 1900 x 870 with no scrolling. The key on the page explains the blue "H" (plays at home) and the bold team (won).
+Choices made without asking: the score on the right; the semifinal's heading moved down with its card, so the bracket keeps its shape, and the bracket's rows are a little taller in a tall window; the Simulator's yellow "SIMULATION" badge is gone, its "picks change nothing real" line stays; History's title never changes, the season is written beside its tabs; By date shares its title's line with the nights, and in windows under 940 px of height its rows are a little lower and a clearer line separates the groups; By group's key moved from the bottom to the title's line.
+Checks: the full check (30 min) did not pass as one run: one unit test failed, waiting one second for the Simulator to open. Run again with the old version in between, all unit tests passed twice on the new one and the Simulator opened as fast as before (about 0.5 s), so it was a slow moment of the PC. Everything else passed. (That comparison waited 9 min for bettracker's check.)
+Red on GitHub since Batch Q, not from this batch: two tests of Standings › Games' squares. On GitHub's computers (Linux letters) the new "vs DEN" is wider than its square; on Windows it fits. Not fixed here.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches S to Z and AA to AD.
+To judge by eye: the Bracket and By date at your window size.
+
 ## 2026-12-24 — Batch Q: CK-156, CK-157, CK-158
 Built: CK-156 (v1.204.0), CK-157 (v1.204.1), CK-158 (v1.205.0), and the corrected "vs" rule (v1.205.1).
 CK-156: Standings opens on a new first set, "Games": W, L, Pct, GB, L10, Strk and Diff, then small squares for each team's last five games (green won, red lost, with the score) and next three (grey, with the date). One click opens that team's schedule, a double click the game's page.
