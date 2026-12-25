@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Batch S: CK-161, CK-162
+Built: CK-161 (v1.206.1), CK-162 (v1.207.0).
+CK-161: in the Cup's Schedule, one team's games are a list at the left of the page, under the title, in the same rows as the team's regular list. The row itself, "away @ home", the "Sun, Dec 20" dates and the star in the Key were already there from earlier items; this moved the list and lined up its title, headings and rows.
+CK-162: on Groups the opponents' names in the game squares are as big as the teams' names, the "Who advances" box is as tall as its text, and one line under the groups says: ★ won its group (or "leads", while group play is on), WC the wild card, the best 2nd-place team in its conference.
+Choices made without asking: the Cup rows still leave out the "Home 2/5" and "G2/4" chips of the regular list, as before; in windows under 1600 px the squares keep the small names, or they would run into the team's name; a past season's Groups page (Cup › History) keeps the small names too, because the item was only about Groups; to make room for the new line at 1900 x 870 the two boxes under it and the wild card rows are a little tighter; a copied picture of the groups does not have the new line.
+Checks: full check 28 min, passed in one run.
+Red on GitHub since Batch Q, not from this batch: the same two tests of Standings › Games' squares ("vs DEN" wider than its square with Linux letters). Everything else passed there. Batch T's session fixes it first.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches T to Z and AA to AD.
+To judge by eye: the Groups squares at your window size.
+
 ## 2026-12-24 — Batch R: CK-159, CK-160
 Built: CK-159 (v1.205.2), CK-160 (v1.206.0).
 CK-159: every Cup page has the same plain title at the left, "NBA Cup · Group play / Knockout bracket / Schedule / Simulator / History". On the Bracket the games start right under their round's heading, the prize line is right under them, and the losing teams can be read.
