@@ -239,6 +239,7 @@ function useBracketLines(grid: React.RefObject<HTMLDivElement | null>, results: 
       setLines((old) => (old.length === out.length && old.every((l, i) => l.d === out[i]!.d && l.team === out[i]!.team && l.live === out[i]!.live) ? old : out));
     };
     draw();
+    if (typeof ResizeObserver === 'undefined') return; // jsdom
     const ro = new ResizeObserver(draw);
     ro.observe(el);
     return () => ro.disconnect();

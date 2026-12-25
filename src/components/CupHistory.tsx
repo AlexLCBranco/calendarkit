@@ -52,7 +52,7 @@ export interface SummaryRow {
   diff: number;
 }
 
-const teamName = (r: { teamId: number; tricode: string }) => TEAM_BY_ID.get(r.teamId)?.name ?? r.tricode;
+const clubName = (r: { teamId: number; tricode: string }) => TEAM_BY_ID.get(r.teamId)?.name ?? r.tricode;
 
 /** The summary: one row per team over every stored edition. */
 export function summary(seasons: readonly Season[] = SEASONS): SummaryRow[] {
@@ -193,7 +193,7 @@ function Summary({ data, onSeason }: { data: CalendarData; onSeason: (year: numb
   const sorted = useMemo(() => {
     const by: Record<SortKey, (a: SummaryRow, b: SummaryRow) => number> = {
       apps: (a, b) => b.apps - a.apps || b.w - b.l - (a.w - a.l) || b.diff - a.diff,
-      team: (a, b) => teamName(a).localeCompare(teamName(b)),
+      team: (a, b) => clubName(a).localeCompare(clubName(b)),
       wl: (a, b) => b.w - b.l - (a.w - a.l) || b.diff - a.diff,
       diff: (a, b) => b.diff - a.diff,
     };
@@ -240,7 +240,7 @@ function Summary({ data, onSeason }: { data: CalendarData; onSeason: (year: numb
                       <span className="ck-hist-team">
                         <Logo teamId={r.teamId} size={22} />
                         <TeamLink teamId={r.teamId} className="ck-sim-tri">
-                          {teamName(r)}
+                          {clubName(r)}
                         </TeamLink>
                       </span>
                     </td>
