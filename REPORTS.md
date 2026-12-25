@@ -2,6 +2,19 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch U: CK-165, CK-166
+Built: CK-165 (v1.210.0), CK-166 (v1.211.0).
+CK-165: the little menu on a Slate game has two links to that very game: Hoop Rotations (once the game is over) and NBA.com. Player props and the injury links are gone from it. Private site only.
+CK-166: in a team's month, 1 week, 2 weeks and stretch, a click on a day's number opens All teams › List on that day, days off too; ← returns. On both sites.
+Left out: StatsHub. Its game pages use a number of its own that the schedule does not have, so a link to the right game cannot be built.
+Choices made without asking: Hoop Rotations shows from three hours after tip-off, the rule the "Rotations" button on the cards has; NBA.com opens the game's own page (the season-series pop-up, named as the model, only had a day page); in the week views a strip of three or more days off has a link on its first and last date only; dimmed days of the next month open the list too, the rest of their box still changes the month; it works on phones too.
+Your decision: the address of Hoop Rotations is now in the app, so the "Rotations ↗" button could also show on every finished game in the lists. I kept it off, because nobody asked for it.
+For the gauntlet (GT-103): the kit's gameLinks now takes the game and the time, not two team numbers; its right-click menu must change with it.
+Checks: full check 29 min, passed in one run. On GitHub everything passed.
+Seen, not fixed: in 2 weeks across New Year the date box at the top cuts "Dec 20, 2026 – Jan 2, 2027" at both ends.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batches V to Z and AA to AD.
+To judge by eye: nothing.
+
 ## 2026-12-25 — Batch T: CK-163, CK-164
 Built: CK-163 (v1.208.0), CK-164 (v1.209.0). First, the red Standings test on GitHub (v1.207.1); after them, a fix found by the full check (v1.209.1).
 Standings › Games' squares: the cause was not "vs DEN" but scores with three digits on both sides ("111-106"), a little wider than their square with Linux letters. The scores are a touch smaller, and the test now also asks for some room to spare.
