@@ -40,6 +40,7 @@ The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on
 **In short:** When the last row of the Slate has an empty place, the day's note sits there, and a second empty place gets a small "Tonight" card.
 **Batch:** AD
 **Sites:** both
+Blocked: With notes hidden (how the Slate opens), may the night's note still show in the free place, so that "Hide all notes" hides only the games' notes and the strip? The spec contradicts itself (measured 2026-12-25 on v1.222.0): the Slate has 3 columns only while notes are hidden, and 2 at most while they are shown, but point 3 hides the note cell with "Hide notes". As written, the holes on Slates of 5 and 8 games would stay empty, and the e2e tests (the note in the ninth place) could not pass. If yes, point 3 is dropped and the rest is built as written; if no, what goes in a single free place?
 From I-28.
 **Why (owner, 2026-12-24, on Slates of 8 and of 5 games in 3 columns, each ending in a hole):** "can we find a way of fillingthat empty space on slates whenever its there? gimme some options". Given four options in chat, he took Claude chat's pick: "8 ok to ur suggestion" (the day's note in the free cell, and a "Tonight" card when two are free).
 **What:**
