@@ -2,6 +2,20 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-26 — Batch AD: CK-182, CK-183, CK-184
+Built, both sites: CK-182 (v1.221.0), CK-183 (v1.222.0). Not built: CK-184, it needs your answer.
+CK-182: with notes shown, a line under the Slate's header takes a note about the night itself. It is saved like a game's note, listed on the Notes page under its day as "The night", and goes with Export / Import.
+CK-183: Options has "Temperature: °C / °F" under Distances, and the site remembers it. The Slate's cold mark follows it.
+CK-184, the question: with notes hidden (how the Slate opens), may the night's note still show in the free place, so that "Hide all notes" hides only the games' notes and the line under the header? The spec contradicts itself: the Slate has 3 columns only while notes are hidden, but the spec hides the note in the free place together with the notes. As written, the holes on Slates of 5 and 8 games would stay empty. If yes, I build the rest as written; if no, say what goes in a single free place.
+Choices made without asking (CK-182): the words can have colours and styles like in games' notes; a day without games has no line; a picture of only some games leaves the night's note out, the whole night's picture has it; on the Notes page the team and PRE / LIVE / POST filters leave it out, the month and the search find it. The Slate opens with notes hidden, so the line appears after "Show notes".
+Choices made without asking (CK-183): the weather on the travel maps follows the choice too (the spec knew only the cold mark). When a game counts as cold is still measured in °C.
+Checks: the full check (40 min, after waiting 18 min for the gauntlet's) did not pass: two unit tests ran out of time, two browser tests did not see the page within 5 s, and three pages loaded over their limits (league list, week view, team calendar). During it another session's test runs rebuilt this repo's built site several times, which probably explains the two browser tests; I found no sure cause for the slow ones. Old and new version in turns: the pages load equally fast (380, 410 and 467 ms on the old, 379, 425 and 457 on the new), and all four tests passed every time on both. Then I ran the failed parts again whole on a fresh build (24 min, after waiting 44 min for the gauntlet's): everything passed. No limit was changed. On GitHub everything passed, the speed check and the live check too.
+Also failed on the way: a longer sentence on the empty Notes page wrapped and broke a layout test; I shortened it.
+Seen, not touched: GitHub still warns that upload-artifact@v4 uses an old Node version; nothing breaks today.
+For the gauntlet: its backup copies only the games' notes (`ck:notes:v1`), so the nights' notes are not in it until it also copies `ck:notes:days:v1`. The kit has the new line (`DayNote`, the `dayNote` prop); the widget itself looks the same. A Slate widget that shares this browser's storage follows the °C / °F choice.
+Hoops Calendar is unchanged until you publish it. Ideas added: none. Still waiting: CK-184 (your answer), Batch AE (CK-185, CK-186), Batch AF (CK-187; CK-188 waits for backlogkit BL-82).
+To judge by eye: the line for the night's note, and its card on the Notes page.
+
 ## 2026-12-25 — Batch AC: CK-180, CK-181
 Built, both sites: CK-180 (v1.219.0), CK-181 (v1.220.0).
 CK-180: in All teams › Grid every second team's row has a slightly lighter band, from the logo to the Games number. The copied picture has it too.
