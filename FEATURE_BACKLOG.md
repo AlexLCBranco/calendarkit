@@ -36,16 +36,6 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
-### CK-183 — Options: temperature in Celsius or Fahrenheit
-**In short:** Options gets "Temperature: °C / °F", and the cold mark's degrees follow it.
-**Batch:** AD
-**Sites:** both
-**Why (owner, 2026-12-24, on the Options box):** "settings should have temperature on either celsius or fharhenheit".
-**Read in the code (Claude chat):** the only temperature on the site is the Slate's cold-weather mark (CK-16): feels-like degrees at tip-off, always written in °C (`fmtTemp` in `src/data/cold.ts`). Options has "Distances: miles / km" (`DistanceSwitch.tsx`) and no word on temperature.
-**What:** In Options, under Distances, the same kind of switch: "Temperature: °C · °F", °C first chosen as today, kept after a reload the way Distances is. Every place `fmtTemp` writes follows it, whole degrees ("−14 °C" is "7 °F"). The mark's rule (how cold it must be) does not move: it stays measured in °C inside. A copied picture is written in the unit chosen.
-**Tests:** unit: `fmtTemp` in both units, a negative and the rounding. e2e: choose °F, a cold mark's hover reads °F; reload, still °F.
-**Estimate:** build ~15 min · suite ~5 min
-
 ### CK-184 — Slate: the free cell in the last row is put to use
 **In short:** When the last row of the Slate has an empty place, the day's note sits there, and a second empty place gets a small "Tonight" card.
 **Batch:** AD

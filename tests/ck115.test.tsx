@@ -48,6 +48,9 @@ describe('marks', () => {
   it('words: "−6° snow" with a real minus', () => {
     expect(wxWords(wx(-6.2, 'snow'))).toBe('−6° snow');
     expect(deg(0.3)).toBe('0°');
+    expect(wxWords(wx(-6.2, 'snow'), 'f')).toBe('21° snow'); // CK-183
+    expect(legChange(wx(24), wx(-6, 'snow'), 'f')).toBe('75° → 21°, snow');
+    expect(legChange(wx(20), wx(20 - BIG_CHANGE_C + 1), 'f')).toBeUndefined(); // the rule is in °C
   });
 });
 

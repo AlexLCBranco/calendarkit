@@ -12,6 +12,7 @@ import { useHoverPopup } from './hoverPopup';
 import { COLD_ATTRIBUTION, COLD_ATTRIBUTION_URL, fmtTemp, isCold } from '../data/cold';
 import { arenaOf } from '../data/geo';
 import type { SlateCold } from './weather';
+import { useTempUnit } from './tempUnit';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 
 /** Tricode → [ESPN abbreviation, ESPN page slug]. */
@@ -71,8 +72,9 @@ const ShareIcon = () => (
 /** The card's game button (public: the share icon), a small down arrow in a box: a control (never in an image); it sits in the away row's empty "@" cell, so no width is added. */
 export function GameMenuButton({ gameId, label, cold }: { gameId: string; label: string; /** feels-like °C at tip-off: "❄" instead of the arrow when it is cold (CK-16) */ cold?: number }) {
   const c = isCold(cold);
+  const unit = useTempUnit();
   return (
-    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE ? `Links for ${label}: Hoop Rotations after the game, NBA.com` : `Share ${label} or add it to your calendar`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!)})${PRIVATE_SITE ? ' · Hoop Rotations after the game · NBA.com' : ' · share · add to my calendar'}` : PRIVATE_SITE ? 'Hoop Rotations after the game · NBA.com' : 'Share · add to my calendar'}>
+    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE ? `Links for ${label}: Hoop Rotations after the game, NBA.com` : `Share ${label} or add it to your calendar`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!, unit)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!, unit)})${PRIVATE_SITE ? ' · Hoop Rotations after the game · NBA.com' : ' · share · add to my calendar'}` : PRIVATE_SITE ? 'Hoop Rotations after the game · NBA.com' : 'Share · add to my calendar'}>
       {c ? '❄' : PRIVATE_SITE ? <Chevron /> : <ShareIcon />}
     </button>
   );
@@ -80,9 +82,10 @@ export function GameMenuButton({ gameId, label, cold }: { gameId: string; label:
 
 /** The cold-weather mark where there is no button (images, a copy shown live without gameMenu): "❄", its temperature in the tooltip; nothing when not cold. */
 export function ColdMark({ cold }: { cold?: number }) {
+  const unit = useTempUnit();
   if (!isCold(cold)) return null;
   return (
-    <span className="ck-cold-mark" data-testid="cold-mark" data-tip={`Very cold at tip-off: feels like ${fmtTemp(cold!)}. ${COLD_ATTRIBUTION}`}>
+    <span className="ck-cold-mark" data-testid="cold-mark" data-tip={`Very cold at tip-off: feels like ${fmtTemp(cold!, unit)}. ${COLD_ATTRIBUTION}`}>
       ❄
     </span>
   );
@@ -97,6 +100,7 @@ export const OutLink = ({ url, children, className }: { url: string; children: R
 
 /** The widget's game-links pop-up (on useHoverPopup): spread `handlers` on the wrapper, render `node` inside it. */
 export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?: SlateCold; /** The host's own lines under the links (calendarkit: the game's Share lines, CK-103) */ extra?: (game: ScheduleGame) => ReactNode } = {}) {
+  const unit = useTempUnit();
   return useHoverPopup(
     'data-game-links',
     (gameId) => {
@@ -107,7 +111,7 @@ export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?:
         <>
           {isCold(t) && (
             <div className="ck-cold-line" data-testid="cold-line">
-              ❄ Feels like {fmtTemp(t!)} at tip-off in {arenaOf(g)?.city ?? g.arenaCity} ·{' '}
+              ❄ Feels like {fmtTemp(t!, unit)} at tip-off in {arenaOf(g)?.city ?? g.arenaCity} ·{' '}
               <a className="ck-cold-credit" href={COLD_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer">
                 {COLD_ATTRIBUTION}
               </a>

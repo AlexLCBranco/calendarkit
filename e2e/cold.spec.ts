@@ -56,6 +56,37 @@ test('a night where every arena is −15 °C feels-like: each card\'s button is 
   await expect(page.getByTestId('cold-line')).toContainText('Weather data by Open-Meteo.com');
 });
 
+test('Options → Temperature: °F: the cold mark and its pop-up read °F, still after a reload; back to °C (CK-183)', async ({ page }) => {
+  await page.route('https://api.open-meteo.com/**', async (route) => {
+    const n = new URL(route.request().url()).searchParams.get('latitude')!.split(',').length;
+    const hours = Array.from({ length: 72 }, (_, i) => new Date(Date.parse('2026-11-16T00:00:00Z') + i * 3_600_000).toISOString().slice(0, 16));
+    const one = { hourly: { time: hours, apparent_temperature: hours.map(() => -14) } };
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(n === 1 ? one : Array(n).fill(one)) });
+  });
+  await page.clock.setFixedTime(new Date('2026-11-16T15:00:00Z'));
+  await page.goto('?view=league&layout=slate&date=2026-11-16');
+  const mark = page.getByTestId('game-menu').first();
+  await expect(mark).toHaveAttribute('title', /feels like −14 °C/);
+  const options = page.getByTestId('options-button');
+  await options.click();
+  const row = page.getByRole('radiogroup', { name: 'Temperature' });
+  await expect(row).toHaveText(/Temperature:\s*°C\s*°F/);
+  // right under Distances
+  const [d, t] = [(await page.getByRole('radiogroup', { name: 'Distances' }).boundingBox())!, (await row.boundingBox())!];
+  expect(t.y).toBeGreaterThanOrEqual(d.y + d.height - 1);
+  expect(t.y - d.y - d.height).toBeLessThan(20);
+  await row.getByRole('radio', { name: 'Fahrenheit' }).check();
+  await expect(mark).toHaveAttribute('title', /feels like 7 °F/);
+  await page.reload();
+  await expect(mark).toHaveAttribute('title', /feels like 7 °F/);
+  await mark.click();
+  await expect(page.getByTestId('cold-line')).toContainText('Feels like 7 °F at tip-off');
+  await page.keyboard.press('Escape');
+  await options.click();
+  await row.getByRole('radio', { name: 'Celsius' }).check();
+  await expect(mark).toHaveAttribute('title', /feels like −14 °C/);
+});
+
 test('a mild night: no mark anywhere', async ({ page }) => {
   await page.route('https://api.open-meteo.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.clock.setFixedTime(new Date('2026-11-16T15:00:00Z'));

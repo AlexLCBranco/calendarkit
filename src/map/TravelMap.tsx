@@ -20,6 +20,8 @@ import { placeName, type GameLocation } from './location';
 import { clockText, gameTravel, tzLabel, type GameTravel, type Leg, type TeamTravel } from './travel';
 import { around, between, boxesAlong, boxOf, fitView, leaderTo, natural, overlap, owns, placeLabels, refitView, stageTransform, textWidth, toPx, WHOLE, type Block, type LabelAsk, type LabelSpot, type Rect, type View } from './view';
 import { distanceText, useDistanceUnit, type DistanceUnit } from '../components/distance';
+import type { TempUnit } from '../data/temperature';
+import { useTempUnit } from '../slate/tempUnit';
 import { CITY_FONT, cityDots, zoneLabels, type CityDot } from './orient';
 import { legChange, marksOf, wxShort, wxTitle, wxWords, type GameWeather } from '../data/weather';
 import { COLD_ATTRIBUTION, COLD_ATTRIBUTION_URL } from '../data/cold';
@@ -86,7 +88,7 @@ export interface LabelLine {
 const lineFont = (l: LabelLine) => (l.strong ? font(700, 14) : font(600, 12));
 const lineH = (l: LabelLine) => (l.strong ? 17 : 15);
 /** Size (px) of a label of these lines (map.css .ck-map-label: 2 px padding each side). */
-export const labelSize = (lines: readonly LabelLine[]) => ({ w: Math.ceil(Math.max(...lines.map((l) => textWidth(l.wx ? `${l.text} ${wxShort(l.wx)}` : l.text, lineFont(l))))) + 4, h: lines.reduce((s, l) => s + lineH(l), 0) + 2 });
+export const labelSize = (lines: readonly LabelLine[], temp?: TempUnit) => ({ w: Math.ceil(Math.max(...lines.map((l) => textWidth(l.wx ? `${l.text} ${wxShort(l.wx, temp)}` : l.text, lineFont(l))))) + 4, h: lines.reduce((s, l) => s + lineH(l), 0) + 2 });
 const distFont = () => font(800, 14);
 const DIST_H = 22;
 
@@ -149,7 +151,7 @@ export interface FocusLayout {
   cityLabels: Map<string, Rect>;
 }
 
-function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = Infinity, wx?: ReadonlyMap<string, GameWeather>): { points: FocusPoint[]; lines: FocusLine[] } {
+function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = Infinity, wx?: ReadonlyMap<string, GameWeather>, temp?: TempUnit): { points: FocusPoint[]; lines: FocusLine[] } {
   const here = tv.loc;
   if (!placed(here)) return { points: [], lines: [] };
   const g = tv.game;
@@ -174,7 +176,7 @@ function focusParts(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w = 
       const at = gamesAt.get(p) ?? new Map<LabelLine, string>();
       gamesAt.set(p, at.set(line, leg.game.gameId));
       const [a, b] = kind === 'prev' ? [leg.game, g] : [g, leg.game];
-      lines.push({ key: `${t.team}:${kind}`, color: c, kind, from: kind === 'prev' ? leg.loc : here, to: kind === 'prev' ? here : leg.loc, miles: leg.miles, change: legChange(wx?.get(a.gameId), wx?.get(b.gameId)) });
+      lines.push({ key: `${t.team}:${kind}`, color: c, kind, from: kind === 'prev' ? leg.loc : here, to: kind === 'prev' ? here : leg.loc, miles: leg.miles, change: legChange(wx?.get(a.gameId), wx?.get(b.gameId), temp) });
     }
   }
   for (const [p, at] of gamesAt) {
@@ -231,6 +233,8 @@ export interface FocusOptions {
   cities?: readonly CityDot[];
   /** CK-115: the weather by game id. */
   wx?: ReadonlyMap<string, GameWeather>;
+  /** How its temperatures are written (CK-183); default °C. */
+  temp?: TempUnit;
   /** The frame's height (px), and where the whole country's middle is in it (frameOf); default: the map's own. */
   h?: number;
   mid?: number;
@@ -269,8 +273,8 @@ const CITY_WEIGHT = 5000;
 
 export function focusLayout(tv: GameTravel, colorOf: (teamId: number) => TeamColor, w: number, opts: boolean | FocusOptions = {}): FocusLayout {
   const o: FocusOptions = typeof opts === 'boolean' ? { zoom: opts } : opts;
-  const { zoom = true, unit = 'mi', cities = [], wx } = o;
-  const { points, lines } = focusParts(tv, colorOf, w, wx); // fresh objects: label is set below
+  const { zoom = true, unit = 'mi', cities = [], wx, temp } = o;
+  const { points, lines } = focusParts(tv, colorOf, w, wx, temp); // fresh objects: label is set below
   const h = o.h ?? natural(w);
   const mid = zoom && points.length ? h / 2 : (o.mid ?? h / 2);
   const bounds = { x: 2, y: 2, w: w - 4, h: h - 4 };
@@ -293,7 +297,7 @@ export function focusLayout(tv: GameTravel, colorOf: (teamId: number) => TeamCol
       const group = points.filter((o) => !done.has(o) && Math.hypot(px(o.loc).x - q.x, px(o.loc).y - q.y) < MERGE_PX);
       group.forEach((o) => done.add(o));
       p.label = group.flatMap((o) => o.lines);
-      const s = labelSize(p.label);
+      const s = labelSize(p.label, temp);
       asks.push({ key: `pt:${p.key}`, weight: CITY_WEIGHT, options: (p.isThis ? [16, 32, 52] : [12, 30, 52]).flatMap((r, i) => [...around(q, s.w, s.h, r), ...between(q, s.w, s.h, r)].map((b) => ({ ...b, variant: 0, cost: OUT_COST[i] }))), force: true });
     }
     // then the distances: on their line, moving along it off a city label (CK-102), else just beside it
@@ -478,9 +482,10 @@ export const Lines = ({ lines }: { lines: readonly LabelLine[] }) => (
 /** CK-115: a game's weather, "−6° ❄" (map) or "−6° snow" (lines), marked strongly for snow, a storm, extreme cold or heat; feels-like in the hover. */
 export function WxText({ wx, short = false }: { wx: GameWeather; short?: boolean }) {
   const m = marksOf(wx);
+  const temp = useTempUnit();
   return (
-    <span className={`ck-wx${m.length ? ` ck-wx-strong ck-wx-${m[0]}` : ''}`} data-wx={wx.sky} data-temp={Math.round(wx.temp)} data-marks={m.join(' ') || undefined} title={wxTitle(wx)}>
-      {short ? wxShort(wx) : wxWords(wx)}
+    <span className={`ck-wx${m.length ? ` ck-wx-strong ck-wx-${m[0]}` : ''}`} data-wx={wx.sky} data-temp={Math.round(wx.temp)} data-marks={m.join(' ') || undefined} title={wxTitle(wx, temp)}>
+      {short ? wxShort(wx, temp) : wxWords(wx, temp)}
     </span>
   );
 }
@@ -536,13 +541,14 @@ export function TravelMap({ data, width, tall, focus, pinned, zoom = true, first
   const tv = useMemo(() => (focus ? gameTravel(data, focus) : undefined), [data, focus]);
   const wx = useMapWeather(weather, data, !!focus && width > 0);
   const unit = useDistanceUnit();
+  const temp = useTempUnit();
   const cities = useMemo(() => cityDots(data), [data]);
   const colorOf = useMemo(() => {
     const a = first ?? focus?.awayTeam.teamId;
     return (id: number): TeamColor => (id === a ? 'a' : 'b');
   }, [first, focus]);
   const frame = useMemo(() => frameOf(width, tall), [width, tall]);
-  const layout = useMemo(() => (tv && width > 0 ? focusLayout(tv, colorOf, width, { zoom, unit, cities, wx, h: frame.h, mid: frame.mid }) : undefined), [tv, colorOf, width, zoom, unit, cities, wx, frame]);
+  const layout = useMemo(() => (tv && width > 0 ? focusLayout(tv, colorOf, width, { zoom, unit, cities, wx, temp, h: frame.h, mid: frame.mid }) : undefined), [tv, colorOf, width, zoom, unit, cities, wx, temp, frame]);
   const day = useMemo(() => (dots && width > 0 ? dayLayout(dots, width, frame) : undefined), [dots, width, frame]);
   const view = layout?.view ?? WHOLE;
   const mid = layout?.mid ?? frame.mid;

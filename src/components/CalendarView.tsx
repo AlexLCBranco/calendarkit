@@ -62,6 +62,7 @@ import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
 import { createKeyStore, KeyButton } from './PageKey';
 import { PageArrows } from './TopBar';
 import { DistanceSwitch } from './DistanceSwitch';
+import { TemperatureSwitch } from './TemperatureSwitch';
 import { fullName, isCompact, type WidgetSize } from './widget';
 import './calendar.css';
 
@@ -742,6 +743,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                 <span className="ck-pop-head">Options</span>
                 <div className="ck-bar-options" />
                 <DistanceSwitch />
+                <TemperatureSwitch />
                 <NoteMarksSwitch />
                 {slateFits && (
                   <label className="ck-check" title="Take the Cup out of the main tabs (it still opens from Go anywhere and Cup links)">

@@ -388,7 +388,8 @@ measurement; open it only when a question needs the backstory.
   the score follows the name (one track); a header line "SLATE · Wed, Nov 18 · NBA" (`slateHeaderLabel`, shared pattern
   with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (CK-165, private only: that
   game on Hoop Rotations once it is over, and on NBA.com; no StatsHub, whose game pages need its own number), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
-  like the odds; e2e and unit tests never call it). The gauntlet gets the button and the flag only once it passes
+  like the odds; e2e and unit tests never call it). Temperatures are kept and compared in °C and written in the unit of
+  Options → Temperature (CK-183, `src/slate/tempUnit.ts`: this mark and the maps' weather). The gauntlet gets the button and the flag only once it passes
   `gameMenu` / `cold` and renders `useGameLinksPopup`; `SlateCopy` (what the whiteboard draws) takes `gameMenu` too
   (v1.102.0, CK-47), the copied image never passes it.
 - Season-series popup: ◀ season ▶ back two seasons from `public/data/past-seasons.json` (scripts/make-past-seasons.ts,

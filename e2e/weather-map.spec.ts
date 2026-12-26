@@ -58,6 +58,15 @@ test('BOS\'s next game: its arena snowing — on the map, at the end of the line
   await expect(page.getByTestId('map-panel').locator('.ck-tv-row .ck-wx', { hasText: '24° clear' }).first()).toBeVisible();
   // a leg into or out of the snow: the change next to its miles
   const change = map.getByTestId('leg-change').first();
+  // Options → Temperature: °F: the map and its lines follow (CK-183)
+  await page.getByTestId('options-button').click();
+  const units = page.getByRole('radiogroup', { name: 'Temperature' });
+  await units.getByRole('radio', { name: 'Fahrenheit' }).check();
+  await expect(city).toHaveText('21° ❄');
+  await expect(city).toHaveAttribute('title', /Feels like 7°/);
+  await expect(change).toHaveText(/75° → 21°, snow|21°, snow → 75°/);
+  await units.getByRole('radio', { name: 'Celsius' }).check();
+  await page.keyboard.press('Escape');
   await expect(change).toBeVisible();
   await expect(change).toHaveText(/24° → −6°, snow|−6°, snow → 24°/);
   await expect(map.getByTestId('map-weather-credit')).toHaveText('Weather data by Open-Meteo.com');

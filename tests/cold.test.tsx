@@ -25,6 +25,13 @@ describe('the rule', () => {
     expect(isCold(undefined)).toBe(false);
     expect(fmtTemp(-14.6)).toBe('−15 °C');
   });
+  it('written in °C or °F, whole degrees with a real minus sign (CK-183); the rule stays in °C', () => {
+    expect([fmtTemp(-14), fmtTemp(-14, 'c'), fmtTemp(-14, 'f')]).toEqual(['−14 °C', '−14 °C', '7 °F']);
+    expect(fmtTemp(-20, 'f')).toBe('−4 °F');
+    // rounded once, from the exact temperature: −17.6 °C is 0.32 °F, −18 °C would be −0.4 °F
+    expect([fmtTemp(-17.6, 'f'), fmtTemp(-17.9, 'f'), fmtTemp(-14.6, 'f')]).toEqual(['0 °F', '0 °F', '6 °F']);
+    expect(isCold(7)).toBe(false);
+  });
   it('all 30 home arenas have coordinates, each with its source', () => {
     for (const t of TEAMS) {
       const a = homeArena(data, t.id);
