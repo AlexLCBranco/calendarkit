@@ -42,6 +42,7 @@ import { ColdMark, GameMenuButton } from './gameLinks';
 import type { NightCold, SlateCold } from './weather';
 import { UnderdogLink } from './UnderdogLink';
 import { MarksSpot, SideMarks } from './MarksSpot';
+import { DayNote, DayNoteCopy } from './DayNote';
 
 /** The day's games (TV games only when filtered), in tip-off order; [] on a day without games. */
 export const slateGames = (data: CalendarData, date: string, tvOnly = false) => {
@@ -77,6 +78,9 @@ export interface SlateDayProps {
   /** CK-139: each game a separate rounded card with a time rail, everything a step bigger (styles/slate-cards.css). Off by
    *  default: the site's own Slate page turns it on; a host's widget and the copied images keep the tight grid. */
   cards?: boolean;
+  /** CK-182: the day's own note, in a strip under the header line, read from and saved to this store. None: no strip (a
+   *  host's widget, for now). */
+  dayNote?: SlateNotes;
 }
 
 /**
@@ -115,7 +119,7 @@ function useNight(data: CalendarData, date: string, tvOnly: boolean, odds?: Slat
   return { nightCold, day, games, fates, chips, cup: cupKind(games, fates, chips) };
 }
 
-export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn, cards = false }: SlateDayProps) {
+export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn, cards = false, dayNote }: SlateDayProps) {
   const night = useNight(data, date, tvOnly, odds, cold);
   const { nightCold, day, fates, chips, cup } = night;
   const games = only ? night.games.filter((g) => only(g.gameId)) : night.games;
@@ -133,6 +137,7 @@ export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = f
       )}
       <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}${cards ? ' ck-slate-cards' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={cards ? cardsVars(cols, cup) : slateVars(cols, cup, !!markCol)}>
         {night.games.length > 0 && <SlateHeader date={date} data={data} controls />}
+        {night.games.length > 0 && dayNote && <DayNote store={dayNote} date={date} />}
         {games.map((g) => (
           <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(day, g)} live={gameLive(g, day)} cupNight={cup} fates={fates} chips={chips} gameMenu={gameMenu} cold={nightCold?.get(g.gameId)} markCol={markCol} />
         ))}
@@ -195,7 +200,7 @@ const cardsVars = (cols: number, cup: CupTrackKind) =>
 /** The Cup track kind of a copied night (as SlateCopy draws it). */
 export const slateCopyCup = (data: CalendarData, games: readonly ScheduleGame[]) => cupKind(games, cupFatesNow(data), games[0] && cupStakesNow(data, games[0].dateEt));
 
-export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, odds, gameLink, editNotes = false, gameMenu = false, cold }: { /** feels-like °C per game (CK-16) */ cold?: NightCold; /** A host showing the copy layout live: each card's game button, as on the Slate page (the host renders useGameLinksPopup); never passed for an image. */ gameMenu?: boolean; data: CalendarData; games: ScheduleGame[]; cols: number; cardWidth: number; timeZone?: string; notes?: SlateNotes; odds?: DayOdds; /** A host showing the copy layout live (the gauntlet's Slate widget): each card's "↗" and score links; none in images. */ gameLink?: GameLink; /** A host showing the copy layout live: a click on a note opens it for typing (NoteLive); never in images. */ editNotes?: boolean }) {
+export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, odds, gameLink, editNotes = false, gameMenu = false, cold, dayNote }: { /** The day's own note under the header line, when it has text (CK-182): the whole night's picture with notes */ dayNote?: SlateNotes; /** feels-like °C per game (CK-16) */ cold?: NightCold; /** A host showing the copy layout live: each card's game button, as on the Slate page (the host renders useGameLinksPopup); never passed for an image. */ gameMenu?: boolean; data: CalendarData; games: ScheduleGame[]; cols: number; cardWidth: number; timeZone?: string; notes?: SlateNotes; odds?: DayOdds; /** A host showing the copy layout live (the gauntlet's Slate widget): each card's "↗" and score links; none in images. */ gameLink?: GameLink; /** A host showing the copy layout live: a click on a note opens it for typing (NoteLive); never in images. */ editNotes?: boolean }) {
   // The finals ESPN already has (gauntlet GT-5): a game over tonight shows its score before the morning snapshot.
   const games = useMemo(() => withFinals(raw, odds), [raw, odds]);
   const cup = slateCopyCup(data, games);
@@ -205,6 +210,7 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
     <div className="ck-slate-copy" style={{ ...varsOf(cup), ...(zoom > 1 ? { '--ck-slate-info': `${slateInfoWidth(cup) * zoom}px`, '--ck-copy-zoom': zoom } : {}), width: slateImageSize(games.length, cols, { width: cardWidth, height: 0 }).width, '--ck-slate-cols': cols, '--ck-slate-card': `${cardWidth}px`, '--ck-slate-margin': `${SLATE_COPY_MARGIN}px` } as CSSProperties} data-zoom={zoom}>
       {/* the header's controls only where the copy layout is shown live (a host's widget), never in an image */}
       {games[0] && <SlateHeader date={games[0].dateEt} data={data} controls={!!(gameLink || editNotes)} />}
+      {games[0] && dayNote && <DayNoteCopy store={dayNote} date={games[0].dateEt} />}
       {games.map((g) => (
         <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(odds, g)} live={gameLive(g, odds)} cupNight={cupKind(games, cupFatesNow(data), games[0] && cupStakesNow(data, games[0].dateEt))} fates={cupFatesNow(data)} chips={games[0] && cupStakesNow(data, games[0].dateEt)} copy editNotes={editNotes} gameMenu={gameMenu} cold={cold?.get(g.gameId)} />
       ))}

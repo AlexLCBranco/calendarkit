@@ -5,9 +5,18 @@
 // is about defaults). Saved as typed (debounced) and on every slot switch; other open tabs follow through the `storage`
 // event (last edit wins); a card subscribes to its own game only, so typing re-renders that card alone.
 
-import { readSegs, type NoteFmt } from './richNote';
+//
+// CK-182: a DAY has a note too ("Note for the night…"), one text. It lives in the same stores and maps as the games' notes,
+// under its date ("2026-12-25") instead of a game id, as a GameNote that uses its first space only. On disk it has a key
+// of its own, DAY_NOTES_KEY ({ [date]: { text, fmt? } }), never NOTES_KEY: a reader from before it takes a map with
+// anything but game ids for broken, and would start over from no notes.
+
+import { readSegs, type NoteFmt, type Seg } from './richNote';
 
 export const NOTES_KEY = 'ck:notes:v1';
+export const DAY_NOTES_KEY = 'ck:notes:days:v1';
+/** Is this note's id a day (its text in `pre`), not a game. */
+export const isDayId = (id: string) => /^\d{4}-\d{2}-\d{2}$/.test(id);
 export const SLOTS = ['pre', 'live', 'post'] as const;
 export type Slot = (typeof SLOTS)[number];
 export const SLOT_LABEL: Record<Slot, string> = { pre: 'PRE', live: 'LIVE', post: 'POST' };
@@ -73,9 +82,32 @@ export function parseNotes(v: unknown): NotesMap {
   return out;
 }
 
-/** The export file: { format, exported, notes }. */
+const only = (notes: NotesMap, days: boolean): NotesMap => Object.fromEntries(Object.entries(notes).filter(([id]) => isDayId(id) === days));
+
+/** The days' notes as stored and exported: { [date]: { text, fmt? } }. */
+type DayNotes = Record<string, { text: string; fmt?: Seg[] }>;
+const dayNotesOf = (notes: NotesMap): DayNotes => Object.fromEntries(Object.entries(only(notes, true)).map(([date, n]) => [date, { text: n.pre, ...(n.fmt?.pre ? { fmt: n.fmt.pre } : {}) }]));
+
+/** A stored or exported map of days' notes, checked, as notes by date; throws with a reason when it isn't one. */
+export function parseDayNotes(v: unknown): NotesMap {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('the days are not a notes object');
+  const out: NotesMap = {};
+  for (const [date, n] of Object.entries(v)) {
+    if (!isDayId(date)) throw new Error(`"${date}" is not a day`);
+    const { text, fmt } = (n ?? {}) as { text?: unknown; fmt?: unknown };
+    const segs = fmt === undefined ? [] : readSegs(fmt);
+    if (typeof text !== 'string' || !segs) throw new Error(`the note of ${date} is not { text }`);
+    out[date] = { ...EMPTY_NOTE, pre: text, ...(segs.length ? { fmt: { pre: segs } } : {}) };
+  }
+  return out;
+}
+
+/** The export file: { format, exported, notes, days? } (`days` only when a day has a note). */
 export const EXPORT_FORMAT = NOTES_KEY;
-export const exportFile = (notes: NotesMap, now = new Date()) => JSON.stringify({ format: EXPORT_FORMAT, exported: now.toISOString(), notes }, null, 2);
+export const exportFile = (notes: NotesMap, now = new Date()) => {
+  const days = dayNotesOf(notes);
+  return JSON.stringify({ format: EXPORT_FORMAT, exported: now.toISOString(), notes: only(notes, false), ...(Object.keys(days).length ? { days } : {}) }, null, 2);
+};
 
 /** An export file's notes (or a bare notes map); throws with a reason for anything else. */
 export function parseExport(text: string): NotesMap {
@@ -86,9 +118,9 @@ export function parseExport(text: string): NotesMap {
     throw new Error('the file is not JSON');
   }
   if (v && typeof v === 'object' && 'notes' in v) {
-    const f = v as { format?: unknown; notes: unknown };
+    const f = v as { format?: unknown; notes: unknown; days?: unknown };
     if (f.format !== undefined && f.format !== EXPORT_FORMAT) throw new Error(`unknown format "${String(f.format)}"`);
-    return parseNotes(f.notes);
+    return { ...parseNotes(f.notes), ...(f.days === undefined ? {} : parseDayNotes(f.days)) };
   }
   return parseNotes(v);
 }
@@ -115,7 +147,7 @@ export function mergeNotes(ours: NotesMap, theirs: NotesMap): NotesMap {
  * gauntlet pass the default, localNotesStore() (localStorage NOTES_KEY, live between tabs); a host may pass its own.
  */
 export interface SlateNotes {
-  /** The game's note (EMPTY_NOTE when it has none). Must return the same object until that game's note changes. */
+  /** The game's note, or a day's by its date (EMPTY_NOTE when it has none). Must return the same object until that game's note changes. */
   get(id: string): GameNote;
   /** Changes one game's note (text of a slot, the slot on show); saved after SAVE_DELAY_MS, or at once with `now`. */
   set(id: string, patch: Partial<GameNote>, now?: boolean): void;
@@ -132,7 +164,7 @@ export interface NotesStore extends SlateNotes {
   /** Every listed game on one slot (the toolbar's "Switch all"), saved at once. */
   showAll(ids: readonly string[], slot: Slot): void;
   all(): NotesMap;
-  /** Merges an imported map (mergeNotes), saved at once; returns how many games it held. */
+  /** Merges an imported map (mergeNotes), saved at once; returns how many notes (games and days) it held. */
   importNotes(theirs: NotesMap): number;
   /** Follows other tabs (`storage` events) and saves when the page is hidden or left; returns the undo (which saves too). */
   listen(): () => void;
@@ -140,25 +172,33 @@ export interface NotesStore extends SlateNotes {
 
 /** Storage that may be missing or throw (private mode, blocked site data): the notes then live for the page only. */
 function safeStorage(s: Storage | undefined) {
+  const readKey = (key: string): NotesMap => {
+    try {
+      return readStored(key, s?.getItem(key));
+    } catch {
+      return {};
+    }
+  };
+  const writeKey = (key: string, m: object) => {
+    try {
+      if (Object.keys(m).length) s?.setItem(key, JSON.stringify(m));
+      else s?.removeItem(key);
+    } catch {
+      /* full or blocked: kept in memory */
+    }
+  };
   return {
-    read(): NotesMap {
-      try {
-        const raw = s?.getItem(NOTES_KEY);
-        return raw ? parseNotes(JSON.parse(raw)) : {};
-      } catch {
-        return {};
-      }
-    },
-    write(m: NotesMap) {
-      try {
-        if (Object.keys(m).length) s?.setItem(NOTES_KEY, JSON.stringify(m));
-        else s?.removeItem(NOTES_KEY);
-      } catch {
-        /* full or blocked: kept in memory */
-      }
+    read: (): NotesMap => ({ ...readKey(NOTES_KEY), ...readKey(DAY_NOTES_KEY) }),
+    /** Writes the games' notes, the days' notes, or both: only what changed, so the other key raises no event. */
+    write(m: NotesMap, changed: { games: boolean; days: boolean }) {
+      if (changed.games) writeKey(NOTES_KEY, only(m, false));
+      if (changed.days) writeKey(DAY_NOTES_KEY, dayNotesOf(m));
     },
   };
 }
+
+/** A stored key's text as notes; throws when it is not that key's format. */
+const readStored = (key: string, raw: string | null | undefined): NotesMap => (raw ? (key === DAY_NOTES_KEY ? parseDayNotes : parseNotes)(JSON.parse(raw)) : {});
 
 export function createNotesStore(storage: Storage | undefined = typeof localStorage === 'undefined' ? undefined : localStorage, win: Window | undefined = typeof window === 'undefined' ? undefined : window): NotesStore {
   const disk = safeStorage(storage);
@@ -187,16 +227,18 @@ export function createNotesStore(storage: Storage | undefined = typeof localStor
       if (isEmpty(n)) delete stored[id];
       else stored[id] = n;
     }
+    const ids = [...pending.keys()];
     pending.clear();
-    disk.write(stored);
+    disk.write(stored, { games: !ids.every(isDayId), days: ids.some(isDayId) });
   };
   // another tab saved: take its notes — except what was changed here and not saved yet (kept, so the text being typed
   // and its caret stay; saving it then makes it the last edit)
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== NOTES_KEY && e.key !== null) return;
+    if (e.key !== NOTES_KEY && e.key !== DAY_NOTES_KEY && e.key !== null) return;
     let theirs: NotesMap;
     try {
-      theirs = e.newValue ? parseNotes(JSON.parse(e.newValue)) : {};
+      // the other key's notes stay as they are here (no key: the whole storage was cleared)
+      theirs = e.key === null ? {} : { ...only(notes, e.key === NOTES_KEY), ...readStored(e.key, e.newValue) };
     } catch {
       return;
     }

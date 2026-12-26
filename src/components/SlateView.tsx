@@ -99,7 +99,7 @@ export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840
       )}
       {onSpots && <SpotsLine data={data} games={games} onSpots={onSpots} />}
       <div className="ck-slate-scroll" data-testid="slate" data-select-scroller ref={scroll}>
-        <SlateDay data={data} date={date} tvOnly={tvOnly} timeZone={timeZone} gameLink={gameLink} width={width} notes={hideNotes ? undefined : notes} marksColumn={notes} odds={odds} cold={cold} gameMenu only={only} cards />
+        <SlateDay data={data} date={date} tvOnly={tvOnly} timeZone={timeZone} gameLink={gameLink} width={width} notes={hideNotes ? undefined : notes} marksColumn={notes} odds={odds} cold={cold} gameMenu only={only} cards dayNote={hideNotes ? undefined : notes} />
       </div>
     </section>
   );

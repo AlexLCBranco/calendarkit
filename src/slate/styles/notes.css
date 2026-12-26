@@ -152,6 +152,61 @@
 .ck-gnote-copy[data-editable] {
   cursor: text;
 }
+/* CK-182: the day's own note, a strip across the grid under the header line: one line when empty, as tall as its text up
+   to three lines, then it scrolls inside (the cards' note boxes are always three) */
+.ck-daynote {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0 -1px -1px 0;
+  background: var(--ck-note-bg);
+  border: 1px solid var(--ck-note-line);
+  color: var(--ck-text);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.ck-slate-cards > .ck-daynote {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ck-daynote:focus-within {
+  border-color: var(--ck-note-focus);
+}
+.ck-daynote-grow {
+  display: block;
+  position: relative;
+  max-height: calc(3 * 1.35em + 2 * 6px);
+  overflow: hidden;
+}
+.ck-daynote-grow::after {
+  content: attr(data-text);
+  visibility: hidden;
+}
+.ck-daynote-grow::after,
+.ck-daynote .ck-gnote-rich,
+.ck-daynote-copy {
+  display: block;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* the same line breaks in the hidden copy and in the field, scrolling or not */
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.ck-daynote-copy {
+  overflow: visible;
+}
+.ck-daynote[data-empty] .ck-daynote-grow::before {
+  content: attr(data-hint);
+  position: absolute;
+  inset: 0;
+  padding: 6px 10px;
+  color: var(--ck-muted);
+  pointer-events: none;
+}
 /* The bar over selected words (RichField): six colours, then B I U S and the highlight; fixed, over the page */
 .ck-style-bar {
   position: fixed;

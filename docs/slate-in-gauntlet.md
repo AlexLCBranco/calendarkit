@@ -21,6 +21,9 @@ rewrites (`/calendar`, `/calendar/`, `/calendar/:path+` → calendarkit-brown.ve
 - `timeZone?: string` — IANA zone for the tip-off times (default: the browser's). The time's hover gives the full
   local date and time ("Mon Dec 21, 00:30"); a game after local midnight has no other mark (CK-136).
 - `notes?: SlateNotes` — the notes store (below). Leave it out for info-only cards (no note boxes).
+- `dayNote?: SlateNotes` (CK-182; `SlateDay`, and `SlateCopy` where it is the text only) — the same store: a strip under the header line with the
+  day's own note. Leave it out for no strip (the widget today). The store has it under its date (`get('2026-12-25').pre`); on disk
+  it is `localStorage["ck:notes:days:v1"]`, `{ [date]: { text, fmt? } }`, beside the games' key. A backup of the notes needs both keys.
 - `width?: number` — the CSS width the grid fills (default 1840); decides one or two columns.
 - `gameLink?: GameLink` — pass `hoopsjunkieLink` for the "↗" icon after each time (opens the game's hoopsjunkie.io
   page in a new tab); leave it out for no icon.

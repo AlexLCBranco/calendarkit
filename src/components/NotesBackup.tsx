@@ -4,8 +4,15 @@
 
 import { useContext, useEffect, useRef, useState } from 'react';
 import { PRIVATE_SITE } from '../gate';
-import { exportFile, localNotesStore, parseExport } from '../slate/notes';
+import { exportFile, isDayId, localNotesStore, parseExport, type NotesMap } from '../slate/notes';
+import { countText } from './notesList';
 import { PopoverOpen } from './Popover';
+
+/** "2 games and 1 night": what a map of notes holds. */
+const held = (notes: NotesMap) => {
+  const nights = Object.keys(notes).filter(isDayId).length;
+  return countText(Object.keys(notes).length - nights, nights);
+};
 
 export function NotesBackup() {
   const notes = localNotesStore();
@@ -24,13 +31,13 @@ export function NotesBackup() {
     a.download = `${PRIVATE_SITE ? 'calendarkit' : 'hoops-calendar'}-notes-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    const n = Object.keys(notes.all()).length;
-    setMessage({ text: `Exported notes for ${n} game${n === 1 ? '' : 's'}.` });
+    setMessage({ text: `Exported notes for ${held(notes.all())}.` });
   };
   const importNotes = async (f: File) => {
     try {
-      const n = notes.importNotes(parseExport(await f.text()));
-      setMessage({ text: `Imported notes for ${n} game${n === 1 ? '' : 's'}.` });
+      const theirs = parseExport(await f.text());
+      notes.importNotes(theirs);
+      setMessage({ text: `Imported notes for ${held(theirs)}.` });
     } catch (e) {
       setMessage({ text: `Not imported: ${(e as Error).message}. Nothing was changed.`, error: true });
     }

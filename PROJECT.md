@@ -378,7 +378,9 @@ measurement; open it only when a question needs the backstory.
   open moves today along.
 - Defaults are never stored (rest days on, Hide all notes **on** — the Slate opens with notes hidden —, TV filter) until a settings page exists; the exception is "Fatigue info" (CK-42 asked for it to be remembered). Slate notes are
   stored (content): localStorage `ck:notes:v1`, per game, three slots (pre / live / post), the slot switched only by the
-  person — format and rules in docs/slate-in-gauntlet.md.
+  person — format and rules in docs/slate-in-gauntlet.md. A day has one note of its own (CK-182, `src/slate/DayNote.tsx`, the strip under the
+  Slate's header line): the same store under its date, on disk in `ck:notes:days:v1` (never in the games' key, whose older readers
+  drop everything at an id that is no game), `days` in the export file, a card on the Notes page; in the whole night's picture only, not a selection's.
 - No countdown on game rows (no minute tick in the widget clock; it moves at midnight and on waking). The one countdown
   is the Slate *page*'s "First tip-off in 2h 14m" (CK-14): `useMinuteTick` in clock.ts, ticking only while it shows,
   never in the Slate part or a copy.

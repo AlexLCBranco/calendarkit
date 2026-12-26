@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- CK-182 — Slate: a note for the whole day (v1.221.0)
+  With notes shown, a line under the Slate's header takes a note about the night itself; it is saved like a game's note, listed on the Notes page under its day, and goes with Export / Import. On both sites.
 - CK-181 — Grid: drag sideways to move the days one at a time (v1.220.0)
   Press anywhere on All teams › Grid and drag left or right: the days follow the mouse and stop on a whole day, any day of the season; one drag is one step of ←. A box around games there needs Shift now (the Share menu says so). On both sites.
 - CK-180 — Grid: every second row a shade lighter (v1.219.0)
