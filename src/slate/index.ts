@@ -55,7 +55,7 @@ export { useStreakPopup } from './streakPopup';
 export { useSeriesPopup } from './series';
 // A team's seven games around this one, on its name or logo (CK-170; private only), for a host that wants it on its cards
 export { useTeamAroundPopup } from './teamAround';
-// A card's game button (SlateDay gameMenu) and its pop-up: that game on Hoop Rotations (once over) and NBA.com (CK-165; private only)
+// A card's game button (SlateDay gameMenu) and its pop-up: that game on Hoop Rotations (once over) and NBA.com, each team's last 10 games (CK-165, CK-190; private only)
 export { gameLinks } from '../gate';
 export { injuryUrl, useGameLinksPopup } from './gameLinks';
 // Cold-weather flags (Open-Meteo): pass liveColdStore() to SlateDay cold and useGameLinksPopup

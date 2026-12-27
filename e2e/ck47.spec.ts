@@ -54,7 +54,8 @@ test('live copy: the button is where the Slate page\'s cards have it, and opens 
   await page.getByTestId('game-menu').first().click();
   const pop = page.getByTestId('game-links-popup');
   await expect(pop).toBeVisible();
-  await expect(pop.locator('.ck-game-link').last()).toHaveText('NBA.com ↗');
+  await expect(pop.locator('.ck-game-link').filter({ hasText: 'NBA.com ↗' })).toHaveCount(1);
+  await expect(pop.locator('.ck-game-link').last()).toHaveText(/ last 10 ↗$/);
 });
 
 test('live copy: "❄" on a cold game\'s button is the Slate\'s rule (unit-tested); here every button has the arrow without weather', async ({ page }) => {

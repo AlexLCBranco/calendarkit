@@ -37,17 +37,3 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
 A new batch from the owner (2026-12-25, Claude chat).
-
-### CK-190 — Game menu: each team's last 10 games on the statmuse builder
-**In short:** The small menu on a game (today only "NBA.com") gets two more links: each team's last 10 games, opened as a search on the statmuse builder.
-**Batch:** AG
-**Sites:** private (the builder is his own tool; Claude chat's choice, not asked)
-**Why (owner, 2026-12-26, in Claude chat):** "i think two of these links hsould be search on statmuse builder the stats of each team last 10 games" (the pop-up with the single line "NBA.com ↗").
-**Read in the code (Claude chat, 2026-12-26):** statmuse-builder `src/app/useUrlQuery.ts` keeps the question in the address; its exact form was not read.
-**What:**
-1. In `src/slate/gameLinks.tsx`'s menu, under "NBA.com": "<Away> last 10 ↗" and "<Home> last 10 ↗" (team names as the card writes them).
-2. Each opens the owner's statmuse builder in a new tab with that team's last-10-games question already filled in. The builder reads its question from the address (`src/app/useUrlQuery.ts`, `searchToQuery` in the statmuse-builder repo): read that file for the exact form and write the link to match; do not guess the parameters.
-3. The whiteboard's Slate and game bar get the links through the kit.
-4. If the builder's address cannot carry a team's last 10 games, stop with `Blocked:` saying what it lacks (it becomes a statmuse-builder item).
-**Tests:** unit: the two addresses for a game. e2e: the menu has three lines; the links' targets. Public e2e: the menu is unchanged there.
-**Estimate:** build ~30 min · suite ~5 min

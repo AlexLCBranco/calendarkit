@@ -1,7 +1,7 @@
 // CK-9: the divider lines between Slate cards are clearly visible and never run under the TV pill.
 // CK-12: a finished game's score sits right after the team's name; the card keeps its width.
 
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Locator, type Page } from './fixtures';
 import { APP } from './app';
 import { copySlate } from './slatecopy';
 
@@ -98,6 +98,9 @@ test('CK-14: no countdown once the night has started', async ({ page }) => {
   await expect(page.getByTestId('first-tip')).toHaveCount(0);
 });
 
+// CK-190: the teams' names as the card writes them
+const lastTen = async (card: Locator) => (await card.locator('.ck-slate-name').allTextContents()).map((n) => `${n} last 10 ↗`);
+
 test('CK-15: the game button opens the pop-up with the links to that game (CK-165); cards keep their size', async ({ page }) => {
   await open(page, '2026-11-16');
   const sizes = () => page.locator('.ck-slate-card').evaluateAll((cs) => cs.map((c) => [Math.round(c.getBoundingClientRect().width), Math.round(c.getBoundingClientRect().height)]));
@@ -107,15 +110,20 @@ test('CK-15: the game button opens the pop-up with the links to that game (CK-16
   const pop = page.getByTestId('game-links-popup');
   await expect(pop).toBeVisible();
   // the night before the test's clock: over, so rotations too
-  await expect(pop.locator('.ck-game-link')).toHaveText(['Hoop Rotations ↗', 'NBA.com ↗']);
+  await expect(pop.locator('.ck-game-link')).toHaveText(['Hoop Rotations ↗', 'NBA.com ↗', ...(await lastTen(card))]);
   const id = (await card.getAttribute('data-game-id'))!;
   await expect(pop.locator('.ck-game-link').nth(0)).toHaveAttribute('href', `https://rotationkit.vercel.app/?game=${id}`);
   await expect(pop.locator('.ck-game-link').nth(1)).toHaveAttribute('href', new RegExp(`^https://www\\.nba\\.com/game/[a-z]{3}-vs-[a-z]{3}-${id}$`));
+  // each team's last 10 games on the StatMuse builder, in a new tab (CK-190)
+  for (const i of [2, 3]) {
+    await expect(pop.locator('.ck-game-link').nth(i)).toHaveAttribute('href', /^https:\/\/statmuse-builder\.vercel\.app\/\?player=[A-Za-z0-9+]+&period=last\+10\+games$/);
+    await expect(pop.locator('.ck-game-link').nth(i)).toHaveAttribute('target', '_blank');
+  }
   // the button takes no room of its own (CK-91: it heads the marks column): without it the cards are the same size
   await page.evaluate(() => document.querySelectorAll('[data-testid="game-menu"]').forEach((b) => b.remove()));
   expect(await sizes()).toEqual(withButton);
   // a game still to come: no rotations yet
   await open(page, '2026-11-18');
   await page.getByTestId('game-menu').first().click();
-  await expect(pop.locator('.ck-game-link')).toHaveText(['NBA.com ↗']);
+  await expect(pop.locator('.ck-game-link')).toHaveText(['NBA.com ↗', ...(await lastTen(page.locator('.ck-slate-card').first()))]);
 });

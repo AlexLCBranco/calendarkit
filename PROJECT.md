@@ -399,7 +399,7 @@ measurement; open it only when a question needs the backstory.
 - Slate cards (v1.80–1.85): the season-series chip is drawn inverted for a back-to-back meeting (`leagueRematches`);
   the score follows the name (one track); a header line "SLATE · Wed, Nov 18 · NBA" (`slateHeaderLabel`, shared pattern
   with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (CK-165, private only: that
-  game on Hoop Rotations once it is over, and on NBA.com; no StatsHub, whose game pages need its own number), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
+  game on Hoop Rotations once it is over, and on NBA.com, then each team's last 10 games on the StatMuse builder, CK-190, `lastTenUrl`; no StatsHub, whose game pages need its own number), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
   like the odds; e2e and unit tests never call it). Temperatures are kept and compared in °C and written in the unit of
   Options → Temperature (CK-183, `src/slate/tempUnit.ts`: this mark and the maps' weather). The gauntlet gets the button and the flag only once it passes
   `gameMenu` / `cold` and renders `useGameLinksPopup`; `SlateCopy` (what the whiteboard draws) takes `gameMenu` too

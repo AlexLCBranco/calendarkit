@@ -33,6 +33,7 @@ const TEXTS: Record<string, string> = {
   Underdog: 'https://x.com/UnderdogNBA',
   gauntlet: 'https://gauntlet-home.vercel.app',
   rotationkit: 'https://rotationkit.vercel.app',
+  'StatMuse builder': 'https://statmuse-builder.vercel.app/?player=Celtics',
   'NBA Nightly': 'https://nba-nightly.vercel.app/',
   'halftime-timer': 'https://halftime-timer.vercel.app',
   CalendarKit: 'CalendarKit',

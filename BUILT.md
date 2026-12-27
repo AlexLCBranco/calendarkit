@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-27
+- CK-190 — Game menu: each team's last 10 games on the statmuse builder (v1.227.0)
+  On CalendarKit, the small menu on a Slate card has two more links, like "Celtics last 10": they open the StatMuse builder with that team's last 10 games already filled in.
 - CK-189 — "Final" is said only on finals (v1.226.0)
   A finished game no longer says "Final" beside its score; overtime still says "OT", and "Final" stays only where it names the game, like the Cup Final.
 

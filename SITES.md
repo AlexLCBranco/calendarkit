@@ -11,7 +11,7 @@ Public: https://hoops-calendar.vercel.app
 - Past seasons in the season-series pop-up: the two teams' games and playoff series of other years
 - "PRIVATE" in small type at the left end of the header
 - The site's old address sends you to the new one and takes your notes along
-- In a Slate card's small menu, that game on NBA.com and, once it is over, on Hoop Rotations
+- In a Slate card's small menu, that game on NBA.com and, once it is over, on Hoop Rotations, and each team's last 10 games on the StatMuse builder
 - Live scores while games are on, and the final score as soon as a game ends (the public site gets its scores once a day)
 - The "stay away" and "the one bet" marks on games
 - On today's Slate, the "NBA Nightly ↗" link beside the date

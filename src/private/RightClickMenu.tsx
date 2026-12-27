@@ -14,7 +14,7 @@ import { openNotes } from '../slate/NoteMark';
 import { filledSlots, hasNoteText } from '../slate/noteMarks';
 import { localNotesStore, SLOT_LABEL, type GameNote, type Slot } from '../slate/notes';
 import { claimPopup, pinPopup, releasePopup } from '../slate/popupGate';
-import { gameLinks } from './gameMenuLinks';
+import { gamePages } from './gameMenuLinks';
 import { gameText } from './gameText';
 import { POPUP, type Thing } from './rightClickThing';
 
@@ -42,7 +42,7 @@ function gameLines(g: ScheduleGame, el: HTMLElement, h: RightClickHost, note: Ga
   const picture = el.closest<HTMLElement>('.ck-day-cell') ?? el;
   return [
     ...(page ? [{ id: 'page', text: 'Open in Hoops Junkie', href: page }] : []),
-    ...gameLinks(g, h.now).map((l) => ({ id: l.label === 'NBA.com' ? 'nba' : 'rotations', text: l.label, href: l.url })),
+    ...gamePages(g, h.now).map((l) => ({ id: l.label === 'NBA.com' ? 'nba' : 'rotations', text: l.label, href: l.url })),
     ...(both ? [{ id: 'both', text: 'Both teams’ schedules', go: () => h.openMatchup(g.gameId) }] : []),
     ...(el.closest(`${POPUP}, .ck-map`) ? [] : [{ id: 'copy-image', text: 'Copy as image', copy: () => h.copyNode(picture) }]),
     { id: 'copy-text', text: 'Copy the game as text', copy: () => copyText(gameText(g, h.timeZone)) },

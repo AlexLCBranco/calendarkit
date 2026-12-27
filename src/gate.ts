@@ -20,7 +20,7 @@ export {
   PAGE_FOOT, // @site site-bottom-line
   AddToCalendar, // @site game-add-to-calendar public: "Add to my calendar" in a game's menu: Google Calendar, or a file for any other calendar
   openGameHandler, // @site game-rotations private: "Rotations ↗" on finished games (switched off for now)
-  gameLinks, // @site slate-game-menu private: In a Slate card's small menu, that game on NBA.com and, once it is over, on Hoop Rotations
+  gameLinks, // @site slate-game-menu private: In a Slate card's small menu, that game on NBA.com and, once it is over, on Hoop Rotations, and each team's last 10 games on the StatMuse builder
   LogoImg, // @site team-logos different: Teams: their logos on the private site, their three letters on the team's color on the public one
   triBadge, // @site team-logos
   StackedTeams, // @site team-calendar-cells different: A team's calendar by month: on the public site the two teams stand one above the other in each day, on the private one side by side
