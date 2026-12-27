@@ -191,7 +191,7 @@ test('league list: one day at a time, never changed by scrolling, every navigati
   await settle(page);
   await expect.poll(() => shownList(page).then((x) => [x.days, x.ids])).toEqual([[DEFAULT_DAY], await feedDay(page, DEFAULT_DAY)]);
   await expect(page.getByTestId('day-title')).toHaveText(/Nov(ember)? 15$/);
-  expect(new URL(page.url()).searchParams.get('date')).toBe(DEFAULT_DAY); // The address names the day on show
+  expect(new URL(page.url()).searchParams.get('date')).toBeNull(); // today is not named (CK-186)
 
   // every way to change the day; a new day starts at its top
   await page.getByLabel('Next day').click();

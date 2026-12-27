@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-26
+- CK-186 — A bookmark of the site opens on today (v1.225.0)
+  While a page shows today its address names no day, so a bookmark or saved link opens on that day's games every day; the tab says "Today". Another day keeps its date, and Share still sends the day on show. On both sites.
 - CK-185 — Streak pop-up: the scores stand beside the team names (v1.224.0)
   In the pop-up of a streak each game reads "POR 104 @ 107 BOS", the winner in bold, then the day and "W +3", all in line; the games behind a Standings number read the same. On both sites.
 - CK-184 — Slate: the free cell in the last row is put to use (v1.223.0)

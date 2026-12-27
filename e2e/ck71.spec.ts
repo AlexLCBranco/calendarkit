@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 const onStart = async (page: Page) => {
-  await expect(page).toHaveURL(/[?&]view=league&layout=list&date=2026-11-15$/);
+  await expect(page).toHaveURL(/[?&]view=league&layout=list$/);
   await expect(page.getByTestId('top-bar')).toHaveAttribute('data-destination', 'schedule');
 };
 

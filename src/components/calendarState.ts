@@ -65,8 +65,42 @@ export interface ViewSnapshot {
   mu?: { game: string; from: string };
   /** The date looked at (YYYY-MM-DD), for the address. */
   at: string;
+  /** All teams, Calendar and Grid: seven days from the state's date are on show (not a phone's month). */
+  week?: boolean;
+  /** The app's today when this was taken, and the league day a visit without a date opens on (seasonDay), CK-186. */
+  now?: PageNow;
   /** For the ← → tooltips: "Boston Celtics, Oct 2026". */
   label: string;
+}
+
+export interface PageNow {
+  today: string;
+  home: string;
+}
+
+/** The league day a Schedule page shows (its first one, for seven days), or the date looked at in a team's. */
+const shownDay = (snap: ViewSnapshot) => (snap.state.mode === 'league' && snap.week ? snap.state.date : snap.at);
+
+/** CK-186: the Schedule page on show is today's: the league's day (or seven days from) today, a team's months or weeks that hold it. A zoomed stretch never is. */
+export function showsToday(snap: ViewSnapshot): boolean {
+  const { state: s, now } = snap;
+  if (!now) return false;
+  if (s.mode !== 'team') return shownDay(snap) === now.today;
+  if (snap.zm) return false;
+  const month = now.today.slice(0, 7);
+  if (s.layout !== 'calendar') return snap.teamListMonth <= month && month <= (snap.teamListTo ?? snap.teamListMonth);
+  if (s.teamSpan === 'month') return snap.teamMonth === month;
+  return snap.teamWeek <= now.today && now.today < addDays(snap.teamWeek, 7 * s.teamSpan);
+}
+
+/**
+ * CK-186: the day a Schedule page's address names — none on today, so a bookmark made then opens on the day it is
+ * opened. Nor where today leads: with the season over (or no TV game today) a visit without a date opens on the same day.
+ */
+export function addressDay(snap: ViewSnapshot): string | undefined {
+  const s = snap.state;
+  const opensHere = s.mode === 'league' && (snap.week || s.layout !== 'calendar') && s.date === snap.now?.home;
+  return showsToday(snap) || opensHere ? undefined : shownDay(snap);
 }
 
 export interface CalendarHandle {

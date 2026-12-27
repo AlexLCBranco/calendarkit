@@ -33,5 +33,5 @@ test('no date in the link: today', async ({ page }) => {
   await page.goto('/calendar/?view=league&layout=list');
   await ready(page);
   await expect(page.getByTestId('day-title')).toHaveText(/Dec(ember)? 20/);
-  expect(date(page)).toBe('2026-12-20');
+  expect(date(page)).toBeNull(); // CK-186: today is not named
 });

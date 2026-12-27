@@ -12,7 +12,9 @@ test('00:20: yesterday is today; at 06:00 the day turns', async ({ page }) => {
   await page.goto(`${APP}?view=league&layout=list`);
   await expect(page.getByTestId('day-title')).toHaveText('Sat, Dec 12');
   await page.goto(`${APP}?view=league&layout=slate`);
-  await expect(page).toHaveURL(/date=2026-12-12/);
+  await expect(page).toHaveTitle('Slate · Today — CalendarKit');
+  await expect(page.getByTestId('day-title')).toHaveText('Sat, Dec 12');
+  await expect(page).not.toHaveURL(/date=/); // today is not named (CK-186)
   await page.clock.setFixedTime(new Date('2026-12-13T09:00:00Z')); // 06:00
   await page.goto(`${APP}?view=team&layout=calendar&team=CLE`);
   await expect(page.locator('.ck-team-grid .ck-cell-today')).toHaveAttribute('data-date', '2026-12-13');

@@ -46,7 +46,7 @@ test('CK-181: dragged right by two columns the Grid starts two days earlier, als
   const box = (await cell(page, 'GSW', '2026-12-28').boundingBox())!;
   expect(Math.abs(box.x + box.width / 2 - (at.x + w * 1.3))).toBeLessThan(2);
   expect(await heads(page)).toEqual([plus(DAY, -2), ...seven(plus(DAY, -1)), plus(DAY, 6)]);
-  await expect(page).toHaveURL(new RegExp(`date=${DAY}`));
+  await expect(page).toHaveURL(/layout=grid$/); // DAY is today: not named (CK-186)
   await expect(page.locator('[data-testid="marquee"]')).toBeHidden();
   expect(await page.locator('.ck-lgrid-table').evaluate((e) => getComputedStyle(e).cursor)).toBe('grabbing');
   await page.screenshot({ path: 'test-output/ck181/dragging.png' });
@@ -57,7 +57,7 @@ test('CK-181: dragged right by two columns the Grid starts two days earlier, als
   await expect(page).toHaveURL(/view=league&layout=grid&date=2026-12-22/);
   expect(await page.evaluate(() => history.length)).toBe(before + 1);
   // (the opening address may be reported late: only a changed one counts)
-  expect(urls.filter((u) => !u.includes(`date=${DAY}`))).toHaveLength(1);
+  expect(urls.filter((u) => u.includes('date=') && !u.includes(`date=${DAY}`))).toHaveLength(1);
   // the address opens the same days in a new tab
   const link = await context.newPage();
   await open(link, new URL(page.url()).searchParams.get('date')!);
@@ -69,7 +69,7 @@ test('CK-181: dragged right by two columns the Grid starts two days earlier, als
   await page.screenshot({ path: 'test-output/ck181/after.png' });
   expect(pages).toBe(1); // only the new tab above: the drag opened no game
   await page.goBack();
-  await expect(page).toHaveURL(new RegExp(`date=${DAY}`));
+  await expect(page).toHaveURL(/layout=grid$/); // DAY is today: not named (CK-186)
   expect(await heads(page)).toEqual(seven(DAY));
   // left: later days; from a day's head without games, whose button is dead
   const head = (await page.locator(`.ck-lgrid-head [data-date="${DAY}"] .ck-wday`).boundingBox())!;

@@ -82,7 +82,7 @@ test('Team List: the band runs down the rows, every game of the run labelled wit
 
 test('side arrows step the shown range; the tab title follows; a team link opens the Calendar', async ({ page }) => {
   await open(page, '?view=team&layout=calendar&team=BOS');
-  await expect(page).toHaveTitle('BOS schedule · Nov 2026 — CalendarKit');
+  await expect(page).toHaveTitle('BOS schedule · Today — CalendarKit'); // the month that holds today (CK-186)
   await page.getByTestId('side-next').click();
   await expect(page).toHaveTitle('BOS schedule · Dec 2026 — CalendarKit');
   await page.getByRole('tablist', { name: 'Span' }).getByRole('tab', { name: '1 week' }).click();

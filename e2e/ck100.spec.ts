@@ -20,7 +20,7 @@ test('Slate | Spots: 26 teams on Dec 16, each game’s two teams together, the a
   await openSpots(page);
   expect(await teams(page)).toHaveLength(26);
   await expect(page).toHaveURL(/layout=spots/);
-  await expect(page).toHaveTitle(/^Spots · Dec 16/);
+  await expect(page).toHaveTitle(/^Spots · Today/);
   // a card per game, away team first: CLE @ ORL
   const cle = page.locator('tbody', { has: page.locator('[data-team="CLE"]') });
   expect(await cle.getByTestId('spot-row').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-team')))).toEqual(['CLE', 'ORL']);

@@ -82,7 +82,7 @@ export function scheduleShape(state: CalendarState, size: WidgetSize) {
 export interface ScheduleApi extends DestinationApi {
   /** The date-only parts of the page (a change is a day step). */
   dateKey(): unknown[];
-  snap(): Pick<ViewSnapshot, 'leagueMonth' | 'teamMonth' | 'teamWeek' | 'teamListMonth' | 'teamListTo' | 'top' | 'zm' | 'sf'>;
+  snap(): Pick<ViewSnapshot, 'leagueMonth' | 'teamMonth' | 'teamWeek' | 'teamListMonth' | 'teamListTo' | 'top' | 'week' | 'zm' | 'sf'>;
   /** The parts of the page that make a new page (CK-79: a zoomed stretch and its length). */
   pageKey(): unknown;
   restore(snap: ViewSnapshot): void;
@@ -479,7 +479,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     openSlate: () => (team ? setLayout('slate') : update({ layout: 'slate', date: lookingAt() })),
     dateKey: () => [leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, zoomOn?.from ?? ''],
     pageKey: () => (zoomOn ? spanLength(zoomOn) : 0),
-    snap: () => ({ leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, top: team && list ? teamTop.get() || undefined : undefined, zm: zoomOn, sf: spots ? spotsFilter : undefined }),
+    snap: () => ({ leagueMonth, teamMonth, teamWeek, teamListMonth, teamListTo, top: team && list ? teamTop.get() || undefined : undefined, week: weekView || undefined, zm: zoomOn, sf: spots ? spotsFilter : undefined }),
     restore: (snap) => {
       const s = snap.state;
       const sTeam = s.mode === 'team';

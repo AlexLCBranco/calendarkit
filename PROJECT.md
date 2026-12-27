@@ -375,7 +375,9 @@ measurement; open it only when a question needs the backstory.
   the owner chose that bookmarks open on their day too), else on today. A reload of
   the same tab keeps its page (day, month / week, Team List row, scroll) from the tab's history entry (`history.state`,
   written on every change and a moment after scrolling stops); "Show rest days" still resets. Midnight with the tab
-  open moves today along.
+  open moves today along. The address names no day while the page shows today (`addressDay`, `showsToday` in `calendarState.ts`, CK-186; a
+  team page: while its month or weeks hold today), so a bookmark made then opens on the day it is opened, and the tab's
+  title says "Today". Share's links always name the day (`on=`).
 - Defaults are never stored (rest days on, Hide all notes **on** — the Slate opens with notes hidden —, TV filter) until a settings page exists; the exception is "Fatigue info" (CK-42 asked for it to be remembered). Slate notes are
   stored (content): localStorage `ck:notes:v1`, per game, three slots (pre / live / post), the slot switched only by the
   person — format and rules in docs/slate-in-gauntlet.md. A day has one note of its own (CK-182, `src/slate/DayNote.tsx`, the strip under the

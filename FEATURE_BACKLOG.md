@@ -38,23 +38,6 @@ The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on
 
 A new batch from the owner (2026-12-25, Claude chat).
 
-### CK-186 — A bookmark of the site opens on today
-**In short:** A bookmark or saved link made while looking at today opens on today's games every day, not on the day it was saved.
-**Batch:** AE
-**Sites:** both
-**Why (owner, 2026-12-25, in Claude chat, on the bookmark box reading "League · Dec 25 — Hoops Calendar"):** "if someone bookmarks or saves the calendarkits landing page it should always appear as today not the day that i made the bookmark fucking hoops junkie has this fucking problem i always gotta change the bookmark to update the day".
-**Read in the code (Claude chat, 2026-12-25):** `urlOf` (`src/App.tsx`) always writes `date=` for the schedule views, so every address pins its day.
-**What:**
-1. While the day shown is today (the app's today, late games included), the address has no `date=`; an address without it opens on today, as now. Any other day keeps `date=`.
-2. The same for the team views: a month or week that holds today has no `date=`.
-3. The tab's title on today says "Today" instead of the date ("League · Today — Hoops Calendar"), so a bookmark's name does not go stale either.
-4. "Share" still writes the date it shows: a link sent to someone is about that day.
-5. A reload keeps the page, and ← → still work (`history.state`).
-
-**Not confirmed by the owner (Claude chat chose; say so in the report):** points 3 and 4.
-**Tests:** unit on `urlOf`: today has no date, another day has, a team's current month has none. e2e with the clock moved: an address saved on one day opens the next day's games the day after; Share's link keeps the date; the title on today. Public e2e: the same address rule.
-**Estimate:** build ~30 min · suite ~5 min
-
 ### CK-187 — Hoops Calendar follows `main` by itself until it launches
 **In short:** Nothing changes on your site: until launch day, everything built shows up on hoops-calendar.vercel.app by itself, with no "publish" step.
 **Batch:** AF

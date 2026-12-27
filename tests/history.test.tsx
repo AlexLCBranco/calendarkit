@@ -8,6 +8,7 @@ import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readUrlState, urlOf } from '../src/App';
 import { CalendarView, type CalendarHandle, type ViewSnapshot } from '../src/components/CalendarView';
+import { showsToday } from '../src/components/calendarState';
 import { data } from './feed';
 import { goTo, pickScope, scopeTeam } from './nav';
 import raw from './fixtures/feed-2026-10-23.json';
@@ -56,7 +57,7 @@ describe('URL ↔ state round-trips', () => {
       expect(back.mode, name).toBe(s.mode);
       if (s.mode === 'team' || s.mode === 'league') {
         expect(back.layout, name).toBe(s.layout);
-        expect(new URLSearchParams(url.split('?')[1]).get('date'), name).toBe(snap.at);
+        expect(new URLSearchParams(url.split('?')[1]).get('date'), name).toBe(showsToday(snap) ? null : snap.at); // none on today (CK-186)
       }
       if (s.mode === 'team') expect(back.teamId, name).toBe(s.teamId);
       expect(!!back.tvOnly, name).toBe(s.tvOnly);

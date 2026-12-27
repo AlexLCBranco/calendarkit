@@ -88,7 +88,7 @@ test('a full season of rows: the rail and the matchup fit their room, one line e
   const bad: string[] = [];
   let days = 0;
   for (let prev = ''; ; ) {
-    const day = new URL(page.url()).searchParams.get('date') ?? '';
+    const day = new URL(page.url()).searchParams.get('date') ?? 'today'; // today is not named (CK-186)
     if (day === prev) break;
     days++;
     bad.push(
@@ -101,7 +101,7 @@ test('a full season of rows: the rail and the matchup fit their room, one line e
     );
     prev = day;
     await page.keyboard.press('ArrowRight');
-    await page.waitForURL((u) => u.searchParams.get('date') !== prev, { timeout: 2000 }).catch(() => {});
+    await page.waitForURL((u) => (u.searchParams.get('date') ?? 'today') !== prev, { timeout: 2000 }).catch(() => {});
   }
   expect(days).toBeGreaterThan(100);
   expect(bad).toEqual([]);

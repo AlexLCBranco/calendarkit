@@ -459,12 +459,13 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       const other = inCup || inMatchup || (s.mode === 'standings' && fits);
       return {
         page: JSON.stringify([s.mode, other && !inMatchup ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.teamSpan, s.showRest, s.mode === 'team' ? scheduleApi.current!.pageKey() : 0, inCup ? c.pageKey() : '', other && !inCup && !inMatchup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0, standingsApi.current!.team ?? 0] : '', inMatchup ? matchupApi.current!.keys()[0] : '']),
-        date: JSON.stringify([s.date, ...scheduleApi.current!.dateKey(), inCup ? c.night : '', inMatchup ? matchupApi.current!.keys()[1] : '']),
+        // today too: the address and the title of a page change as it becomes, or stops being, today's (CK-186)
+        date: JSON.stringify([today, s.date, ...scheduleApi.current!.dateKey(), inCup ? c.night : '', inMatchup ? matchupApi.current!.keys()[1] : '']),
       };
     },
     snap: (): ViewSnapshot => {
       const sch = scheduleApi.current!.snap();
-      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, zm: sch.zm, sf: sch.sf, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, hl: stateRef.current.mode === 'standings' ? standingsApi.current!.team : undefined, mu: matchupApi.current!.page, top: sch.top, at: lookingAt(), label: apiOf().label() };
+      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, zm: sch.zm, sf: sch.sf, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, hl: stateRef.current.mode === 'standings' ? standingsApi.current!.team : undefined, mu: matchupApi.current!.page, top: sch.top, week: sch.week, at: lookingAt(), now: { today, home: seasonDay(data, today) }, label: apiOf().label() };
     },
     check: () => {
       const k = history.keys();
