@@ -2,6 +2,19 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-26 — Batch AE: CK-185, CK-186
+Built, both sites: CK-185 (v1.224.0), CK-186 (v1.225.0), live. Batch AE is closed.
+CK-185: in a streak's pop-up each game reads "POR 104 @ 107 BOS", the winner in bold, then the day and "W +3" (and OT), all in line. The games behind a number in Standings and in the Playoff race read the same way.
+CK-186: while a page shows today its address names no day, so a bookmark opens on that day's games every day. Another day keeps its date. Bookmarks saved before this version still have their old day in them: save them once more.
+Not confirmed by the owner (Claude chat chose): the tab says "Today" instead of the date, and Share still sends the day on show.
+Choice made without asking: a team's month, weeks or list that holds today also says "Today" in the tab ("BOS schedule · Today").
+Found and fixed on the way: on the public site the streak pop-up's rows were jumbled (since v1.175.0); an address of seven days that started before today named today instead of their first day.
+Checks: the full check (34 min) did not pass, on one test: typing a note with the Slate open in two tabs. It failed now and then before too, on old versions as well; repeated 30 times on this version it passed 30 times. On GitHub everything passed, the live check too.
+Seen, not touched: in that failed run two typed letters were lost and the cursor jumped to the start of the note, so it may be a rare real fault with notes open in two tabs. A tab the browser reopens the next day still shows the day it was on. GitHub still warns that upload-artifact@v4 uses an old Node version.
+For the gauntlet: nothing to change; the streak pop-up comes with the kit.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batch AF (CK-187; CK-188 waits for backlogkit BL-82), Batch AG (CK-189, CK-190).
+To judge by eye: the streak pop-up, and the tab's name on a team's page.
+
 ## 2026-12-26 — Batch AD: CK-184
 Built, both sites: CK-184 (v1.223.0), live. Batch AD is closed.
 When the last row of the Slate has an empty place, the night's note sits there, as big as a card, also with notes hidden. A second empty place has a "Tonight" card: how many games, how many on national TV, the teams on the first and on the second night of a back-to-back, and the teams not playing. A click on a team opens its schedule. The game cards keep their size and place.
