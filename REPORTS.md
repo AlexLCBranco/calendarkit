@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-26 — Batch AF: CK-187, CK-188
+Built, both sites: CK-187 (v1.225.1), CK-188 (v1.225.2), live. Batch AF is closed. Hoops Calendar is on v1.225.2 too: it published itself after this push.
+CK-187: the switch AUTO_PUBLISH is on. Every code change that passes all of GitHub's checks now goes live on hoops-calendar.vercel.app by itself, about 13 minutes after the push. A failed check publishes nothing. A push of only lists or only scores publishes nothing. `GO_PUBLIC.md` has the launch-day step "turn AUTO_PUBLISH off".
+CK-188: `SITES.md` lists 32 differences: 20 only on the private site, 3 only on the public one, 9 different on each. BacklogKit's "Public vs private" page reads it. It unblocked itself: backlogkit BL-82 shipped (v1.74.0).
+Choices made without asking: an automatic publish never puts an older version over a newer one. To go back to an older version by hand, turn the switch off first, or the next change puts the newest back. The list includes "Rotations ↗" as "switched off for now", because the code still has it.
+Checks: the full check (33 min) did not pass, on two things. A test of the GitHub setup read the new publish job as part of the live check: the test was fixed. All teams › List loaded in 404 ms (limit 396): the app's built files are the same as before but for the version number, so it was not this batch. Both parts were run again whole and passed (359 ms). No limit was changed. On GitHub everything passed, the speed check and both live checks too.
+Seen, not touched: GitHub still warns that upload-artifact@v4 uses an old Node version.
+For the gauntlet: nothing to change. Blocked: none. Ideas added: none. Still waiting: Batch AG (CK-189, CK-190).
+To judge by eye: the wording of the list, on BacklogKit's "Public vs private" page.
+
 ## 2026-12-26 — Batch AE: CK-185, CK-186
 Built, both sites: CK-185 (v1.224.0), CK-186 (v1.225.0), live. Batch AE is closed.
 CK-185: in a streak's pop-up each game reads "POR 104 @ 107 BOS", the winner in bold, then the day and "W +3" (and OT), all in line. The games behind a number in Standings and in the Playoff race read the same way.
