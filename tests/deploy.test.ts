@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { changedFiles, SITES, sitesToDeploy, startDeploys } from '../scripts/deploy.mjs';
+import { autoPublish, changedFiles, pushPlan, SITES, sitesToDeploy, startDeploys } from '../scripts/deploy.mjs';
 
 const secrets = (files: string[] | null) => sitesToDeploy(files).map((s) => s.secret);
 const BOTH = ['VERCEL_DEPLOY_HOOK', 'VERCEL_DEPLOY_HOOK_HOOPS'];
@@ -24,6 +24,34 @@ describe('BL-74: which deployments a push starts', () => {
     expect(secrets(['BUILT.md', 'src/App.tsx'])).toEqual(BOTH);
     expect(secrets([])).toEqual(BOTH);
     expect(secrets(null)).toEqual(BOTH);
+  });
+
+  it('CK-187: with AUTO_PUBLISH on, code → the private site and a publish, no preview; off, as before; lists or data publish nothing', () => {
+    const plan = (files: string[] | null, auto: boolean) => {
+      const { sites, publish } = pushPlan(files, auto);
+      return [sites.map((s) => s.secret), publish];
+    };
+    for (const code of [['src/App.tsx'], ['BUILT.md', 'src/App.tsx'], [], null]) {
+      expect(plan(code, true)).toEqual([['VERCEL_DEPLOY_HOOK'], true]);
+      expect(plan(code, false)).toEqual([BOTH, false]);
+    }
+    for (const auto of [true, false]) {
+      expect(plan(LISTS, auto)).toEqual([[], false]);
+      expect(plan(['public/data/schedule.json', 'BUILT.md'], auto)).toEqual([['VERCEL_DEPLOY_HOOK'], false]);
+    }
+  });
+
+  it('CK-187: only the word "on" turns the switch on', () => {
+    expect(['on', ' On\n'].map((v) => autoPublish({ AUTO_PUBLISH: v }))).toEqual([true, true]);
+    expect(['', 'off', 'true', '1', undefined].map((v) => autoPublish({ AUTO_PUBLISH: v }))).toEqual([false, false, false, false, false]);
+  });
+
+  it('CK-187: every workflow that starts deployments, or decides on them, is told about the switch', () => {
+    for (const f of ['deploy', 'schedule-update', 'ci']) {
+      const s = readFileSync(`.github/workflows/${f}.yml`, 'utf8');
+      expect(s.match(/run: node scripts\/deploy\.mjs/g), f).toHaveLength(1);
+      expect(s.slice(s.indexOf('run: node scripts/deploy.mjs')), f).toMatch(/^.*\r?\n\s+env:\r?\n(\s+[A-Z_]+: .*\r?\n)*?\s+AUTO_PUBLISH: \$\{\{ vars\.AUTO_PUBLISH \}\}/);
+    }
   });
 
   it('reads every commit of the push, and a code file renamed to a list file still deploys', () => {

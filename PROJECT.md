@@ -339,13 +339,17 @@ measurement; open it only when a question needs the backstory.
   `public-release`, https://hoops-calendar.vercel.app. Why a branch and not Vercel's Promote button (owner's pick,
   2026-12-21): Vercel builds whole commits of `main`, so a scores update would have carried unapproved code, or needed a
   Vercel token in GitHub.
-  - Publish: GitHub → Actions → "Publish Hoops Calendar" (`publish-public.yml`, `scripts/publish-public.ts`): the chosen
-    commit of `main` with `main`'s latest data goes on top of the branch. A push of code to `main` makes a preview in that
-    Vercel project (behind the owner's Vercel login) to look at first.
+  - Publish (`publish-public.yml`, `scripts/publish-public.ts`): the chosen commit of `main` with `main`'s latest data goes on
+    top of the branch. Two states, the repository variable `AUTO_PUBLISH` (CK-187):
+    - `on` (until launch day): CI's last job, `publish`, does it for every push of code to `main` whose other jobs are all
+      green; no preview is made. Never for an older commit than the site has.
+    - anything else: by hand only (GitHub → Actions → "Publish Hoops Calendar"), and a push of code to `main` makes a
+      preview in that Vercel project (behind the owner's Vercel login) to look at first.
   - Scores: the daily job's `public` job copies only the two daily data files to the branch.
   - After each deploy: `wait-live.ts` (the commit is live), then `check-public.ts` (one page load: starts, right version,
     noindex, blocklist). `data-freshness.yml` watches both sites.
-  - Back to an older version: publish an older commit, v1.181.0 or newer (keeps today's scores). Faster: Instant Rollback in Vercel, to the
+  - Back to an older version: publish an older commit by hand, v1.181.0 or newer (keeps today's scores); turn `AUTO_PUBLISH` off
+    first, or the next push of code puts the newest version back. Faster: Instant Rollback in Vercel, to the
     previous deploy only (free plan); Vercel then stops putting new deploys live, daily scores included, until a
     deployment is promoted there.
   - `scripts/ignore-build.mjs` decides which project builds which push.

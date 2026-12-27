@@ -38,21 +38,6 @@ The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on
 
 A new batch from the owner (2026-12-25, Claude chat).
 
-### CK-187 — Hoops Calendar follows `main` by itself until it launches
-**In short:** Nothing changes on your site: until launch day, everything built shows up on hoops-calendar.vercel.app by itself, with no "publish" step.
-**Batch:** AF
-**Sites:** both
-**Why (owner, 2026-12-25, in Claude chat, after finding the public site still on v1.181.0 while `main` was v1.218.2):** "i wanna see the changes as they get built myself at this point both versions technically private but then eventually the public version will actually go public".
-**What:**
-1. A switch `AUTO_PUBLISH` (a GitHub Actions repository variable, on now). While on: after a push of code to `main` whose checks are green, the publish step (`scripts/publish-public.ts`) runs for that commit by itself, then its live check.
-2. While on, the push no longer makes the hoops-calendar preview of `main` (`VERCEL_DEPLOY_HOOK_HOOPS`): the production build replaces it, so a push costs the same number of deployments as today.
-3. Every safety net stays: the public build's scan (CK-124), noindex, the address given to no one. A failed scan or check publishes nothing and turns the run red.
-4. Off: everything is as before this item (preview on a push, publish only when the owner says so).
-5. `GO_PUBLIC.md` gets a launch-day step: "turn AUTO_PUBLISH off". CLAUDE.md's "Publish only when the owner says so" is rewritten to say both states.
-6. A push of only `.md` files or only data publishes nothing new, as today.
-**Tests:** unit on the deploy rules (`scripts/ignore-build.mjs` / `scripts/deploy.mjs`): with the switch on, a code push gives calendarkit + publish and no preview; off, today's answer; docs-only gives none. The workflow's own run after this item's push is the live proof: the report gives the public site's version.
-**Estimate:** build ~40 min · suite ~5 min
-
 ### CK-188 — SITES.md: the list of what differs between the two sites, kept true by a check
 **In short:** Nothing changes on screen: the repo gets the list BacklogKit shows of what is only on the private site, only on the public one, or different on each, and a check fails when it goes stale.
 **Batch:** AF

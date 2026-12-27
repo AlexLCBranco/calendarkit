@@ -73,6 +73,7 @@ jobs:
           BEFORE: ${{ github.sha }}
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
           VERCEL_DEPLOY_HOOK_HOOPS: ${{ secrets.VERCEL_DEPLOY_HOOK_HOOPS }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }} # "on": no preview of Hoops Calendar, CI publishes it (CK-187)
       # No new snapshot today: nothing to check.
       - name: Verify the live site serves the committed snapshot
         if: steps.commit.outputs.committed == 'true'

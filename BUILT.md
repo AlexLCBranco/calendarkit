@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-26
+- CK-187 — Hoops Calendar follows CalendarKit by itself until it launches (v1.225.1)
+  Until launch day every change goes live on hoops-calendar.vercel.app by itself once all its checks pass, with no "publish" step; a switch turns that off on launch day.
 - CK-186 — A bookmark of the site opens on today (v1.225.0)
   While a page shows today its address names no day, so a bookmark or saved link opens on that day's games every day; the tab says "Today". Another day keeps its date, and Share still sends the day on show. On both sites.
 - CK-185 — Streak pop-up: the scores stand beside the team names (v1.224.0)
