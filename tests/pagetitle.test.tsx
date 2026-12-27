@@ -41,15 +41,15 @@ describe('pageTitle: every view', () => {
     click('Layout', 'Grid');
     expect(title()).toBe('Grid · Nov 14 – 20 — CalendarKit'); // CK-154
     pickScope('Boston Celtics');
-    expect(title()).toBe('BOS schedule · Nov 2026 — CalendarKit');
+    expect(title()).toBe('BOS schedule · Today — CalendarKit'); // the month that holds today (CK-186)
     fireEvent.click(within(screen.getByTestId('date-block')).getByLabelText('Next month'));
     expect(title()).toBe('BOS schedule · Dec 2026 — CalendarKit');
     pickScope('Miami Heat');
-    expect(title()).toMatch(/^MIA schedule · \w{3} 2026 — CalendarKit$/);
+    expect(title()).toBe('MIA schedule · Today — CalendarKit');
     click('Span', '1 week');
-    expect(title()).toMatch(/^MIA schedule · \w{3} \d+ – (\d+|\w{3} \d+) — CalendarKit$/);
+    expect(title()).toMatch(/^MIA schedule · (Today|\w{3} \d+ – (\d+|\w{3} \d+)) — CalendarKit$/);
     click('Layout', 'List');
-    expect(title()).toMatch(/^MIA schedule · \w{3} 2026 — CalendarKit$/);
+    expect(title()).toBe('MIA schedule · Today — CalendarKit');
     goTo('Cup');
     expect(title()).toBe('Cup standings — CalendarKit');
     click('Cup view', 'Schedule');

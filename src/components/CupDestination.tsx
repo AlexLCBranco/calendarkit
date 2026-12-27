@@ -41,12 +41,13 @@ export interface CupApi extends DestinationApi {
 /** Where the Cup opens: Groups during group play, the knockout Bracket once group play is over. */
 export const cupStart = (today: string): CupState => ({ ...CUP_START, tab: today > CUP_GROUP_END ? 'bracket' : 'standings' });
 
-const CUP_TABS: [CupState['tab'], string][] = [['standings', 'Groups'], ['bracket', 'Bracket'], ['schedule', 'Schedule'], ['simulator', 'Simulator'], ...(PRIVATE_SITE ? [['history', 'History'] as [CupState['tab'], string]] : [])];
+// @site cup-history private: The Cup's "History" tab: the Cups of 2023, 2024 and 2025
+const CUP_TABS: [CupState['tab'], string][] = [['standings', 'Groups'], ['bracket', 'Bracket'], ['schedule', 'Schedule'], ['simulator', 'Simulator'], ...(PRIVATE_SITE /* @site cup-history */ ? [['history', 'History'] as [CupState['tab'], string]] : [])];
 /** The Cup's pages (its parts in the header, CK-48), for "Go anywhere". */
 export const cupTabs = CUP_TABS;
 /** The past Cups (History), newest first: written out, so the shell doesn't load the History's data (its own chunk);
  * a unit test keeps it equal to cupHistory.json. */
-export const CUP_SEASONS = PRIVATE_SITE ? [2025, 2024, 2023] : [];
+export const CUP_SEASONS = PRIVATE_SITE /* @site cup-history */ ? [2025, 2024, 2023] : [];
 
 export function CupDestination(p: DestinationProps & { initial?: Partial<CupState>; api: RefObject<CupApi | undefined> }) {
   const { active, data, size, now, today, timeZone, compact, headRow, state, root, onOpenGame, gameLink, slots, selection, initial } = p;
@@ -94,11 +95,12 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
     // night on show as the League List copies its day, or the team's Cup games with its header — as on screen (the
     // Schedule never scrolls, so the node on screen is the whole view)
     copy: (button, out) => {
-      const node = root.current?.querySelector<HTMLElement>(PRIVATE_SITE && cupHist ? '[data-testid="cup-history"]' : cupBracket ? '[data-testid="cup-bracket"]' : cupSim ? '[data-testid="cup-sim"]' : cupSchedule ? (cupTeam ? '[data-testid="cup-team"]' : '[data-testid="cup-league"] [data-testid="cup-copy"]') : '[data-testid="cup-grid"]');
+      const node = root.current?.querySelector<HTMLElement>(PRIVATE_SITE /* @site cup-history */ && cupHist ? '[data-testid="cup-history"]' : cupBracket ? '[data-testid="cup-bracket"]' : cupSim ? '[data-testid="cup-sim"]' : cupSchedule ? (cupTeam ? '[data-testid="cup-team"]' : '[data-testid="cup-league"] [data-testid="cup-copy"]') : '[data-testid="cup-grid"]');
       if (!node) return Promise.reject(new Error('the Cup standings are not on screen yet'));
       button.dataset.captured = `${node.offsetWidth}x${node.offsetHeight}@${capturePixelRatio(node.scrollWidth, node.scrollHeight, COPY_PIXEL_RATIO)}`;
+      // @site copy-gauntlet-day private: A copied picture of the Cup's groups tells the whiteboard which day it shows
       // CK-76: the Groups tables carry their day for the gauntlet: the "Through" day, or the day shown before any group game
-      const extras = PRIVATE_SITE && cupView.tab === 'standings' ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(node.dataset.through || seasonDay(data, today), 'cup') } : undefined;
+      const extras = PRIVATE_SITE /* @site copy-gauntlet-day */ && cupView.tab === 'standings' ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(node.dataset.through || seasonDay(data, today), 'cup') } : undefined;
       return copyElement(node, cupSchedule ? undefined : 1, extras, out);
     },
     selKind,
@@ -145,7 +147,7 @@ export function CupDestination(p: DestinationProps & { initial?: Partial<CupStat
         <CupView data={data} today={today} gameLink={gameLink} focus={cupView.focus} bracket={cupBracket ? { timeZone } : undefined} history={cupHist ? { season: cupView.hs, view: cupView.hv ?? 'groups', onSeason: (hs) => setCupView((v) => ({ ...v, hs, hv: hs ? v.hv : undefined })), onView: (view) => setCupView((v) => ({ ...v, hv: view === 'bracket' ? 'bracket' : undefined })) } : undefined} sim={cupSim ? { picks: simPicks, onPicks: setSimPicks, mode: simMode, onMode: setSimMode, bracket: koPicks, onBracket: setKoPicks, scenarios: simScenarios } : undefined} schedule={cupSchedule ? { list: cupView.list, by: cupView.by, teamId: cupView.teamId, size, now, today, timeZone, onOpenGame, gameLink, onNight: onCupNight } : undefined} />
       </Suspense>
       {selKind && <SelectionBar store={selection} copy={copySelection} />}
-      {PRIVATE_SITE && selCapture && selKind && <SelectionCopyStage capture={selCapture} kind={selKind} list team={cupTeam} teamId={selTeamId} cup p={p} />}
+      {PRIVATE_SITE /* @site copy-pictures */ && selCapture && selKind && <SelectionCopyStage capture={selCapture} kind={selKind} list team={cupTeam} teamId={selTeamId} cup p={p} />}
     </DestinationFrame>
   );
 }

@@ -26,13 +26,20 @@ Vercel project, in GitHub Actions secrets and in the owner's untracked `.env.loc
   unless its spec says `**Sites:** both` or `public only`. A spec with no `**Sites:**` line is private only.
 - Only `src/gate.ts` imports `src/private/` (an ESLint rule). The public build swaps the gate for
   `src/gate.public.tsx` (same names, empty stand-ins), so private code is left out of its files, not just hidden.
+- `SITES.md` (backlogkit's "Public vs private" page reads it) lists what differs between the two sites. Never write it by hand:
+  each difference has one line in the owner's words in the code, `@site <id> <private|public|different>: <line>`, and every name
+  of `src/gate.ts` and every `PRIVATE_SITE` has `/* @site <id> */` right after it; then `npm run sites` (CK-188). A missing
+  or stale one fails `npm run check-version`: fix the lines, never the check.
 - The public build never makes the gauntlet's Slate widget or `slate.html`. The gauntlet imports this repo's source
   without the swap, so its widgets always get the real gate.
 - Builds: `npm run build` (`dist/`: private with the key, else public), `npm run build:public` (`dist-public/`),
   `npm run preview:public` (port 4181), `npm run e2e:public` (`e2e/public/`, part of the full check before a push).
 - The public site (https://hoops-calendar.vercel.app, Vercel project `hoops-calendar`, no private key there) is built only
-  from the `public-release` branch (CK-125). Pushing `main` never changes it. Publish only when the owner says so
-  ("publish Hoops Calendar"): `gh workflow run publish-public.yml` (`-f commit=<sha>` for an older version). Never push or
+  from the `public-release` branch (CK-125). What moves that branch is the repository variable `AUTO_PUBLISH` (CK-187;
+  `gh variable list` shows it). **On, until launch day:** every push of code to `main` is published by itself once all of
+  CI is green (its `publish` job), so the report names the public site's version too. **Off (any other value):** pushing
+  `main` never changes it; publish only when the owner says so ("publish Hoops Calendar"). By hand, in both states:
+  `gh workflow run publish-public.yml` (`-f commit=<sha>` for an older version). Only the owner turns the switch. Never push or
   merge to that branch by hand; the daily data job adds the scores to it. Its address goes to no one until he launches.
 - Every public build scans its own files (`scripts/scan-public.ts`) for `scripts/public-blocklist.ts` and fails on a hit
   (CK-124). Take the private thing out; only a word that must appear gets an exact text in `allow`. A new private
@@ -167,7 +174,8 @@ backlogkit (the owner's site that shows every repo's lists) reads these lines; k
 
 Vercel allows 100 deployments a day for all the owner's projects together, so its automatic deployments are off for `main`
 (`vercel.json`). The `deploy` workflow (`scripts/deploy.mjs`) starts the ones a push needs, each through its own Deploy
-Hook (secrets `VERCEL_DEPLOY_HOOK` for calendarkit, `VERCEL_DEPLOY_HOOK_HOOPS` for hoops-calendar's preview of `main`), by the
+Hook (secrets `VERCEL_DEPLOY_HOOK` for calendarkit, `VERCEL_DEPLOY_HOOK_HOOPS` for hoops-calendar's preview of `main`, not
+started while `AUTO_PUBLISH` is on: the publish takes its place), by the
 rules of `scripts/ignore-build.mjs`: only `.md` files = none, only `.md` and `public/data/` = calendarkit, anything else =
 both. `public-release` still deploys by itself.
 - A push of only `.md` files puts nothing live, so there is no new deployment or commit to wait for after it.

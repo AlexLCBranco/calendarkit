@@ -36,11 +36,11 @@ test('CK-59: the league calendar starts today; arrows ±7 days, Today, the date 
   await page.clock.setFixedTime(NOW);
   await page.goto('/calendar/?view=league&layout=calendar');
   await ready(page);
-  // today is the first column, with the today highlight; the tab title names the range without the year (pageTitle.ts range())
+  // today is the first column, with the today highlight; the tab title says Today (CK-186), another week's names the range without the year (pageTitle.ts range())
   await expectWeek(page, '2026-12-11', 'Dec 11 – 17, 2026');
   await expect(days(page).first()).toHaveClass(/ck-cell-today/);
   await expect(page.locator('.ck-cell-today')).toHaveCount(1);
-  await expect(page).toHaveTitle('League · Dec 11 – 17 — CalendarKit');
+  await expect(page).toHaveTitle('League · Today — CalendarKit');
   await expect(page.getByTestId('today')).toBeDisabled();
 
   // Next week: 7 days on

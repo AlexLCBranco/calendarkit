@@ -16,7 +16,7 @@ export const COLUMN_SETS: Record<StandingsSet, { label: string; keys: string[]; 
   form: { label: 'Form & scoring', keys: ['wl', 'l10', 'streak', 'ppg', 'oppg', 'diff'] },
   schedule: { label: 'Schedule & B2B', keys: ['wl', 'left', 'leftHome', 'leftRoad', 'leftB2b', 'b2b1', 'b2b2'] },
   // private only (CK-121: ESPN's numbers): the public site has no `ratings` key at all
-  ...((PRIVATE_SITE ? { ratings: { label: 'Ratings', keys: ['wl', 'ortg', 'drtg', 'net'] } } : {}) as { ratings: { label: string; keys: string[] } }),
+  ...((PRIVATE_SITE /* @site standings-ratings */ ? { ratings: { label: 'Ratings', keys: ['wl', 'ortg', 'drtg', 'net'] } } : {}) as { ratings: { label: string; keys: string[] } }),
 };
 
 /** The set a plain visit opens on (no `set=` in the address). */

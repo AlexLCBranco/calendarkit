@@ -15,5 +15,5 @@ export const buildSite = (mode: string): Site => siteFor(process.env[PRIVATE_KEY
 
 /** The gauntlet's Slate builds (vite.slate.config.ts, vite.slatekit.config.ts) refuse to make anything for the public site. */
 export function privateOnly(what: string, mode: string) {
-  if (buildSite(mode) !== 'private') throw new Error(`${what} is the private site's only: this build is the public one (no ${PRIVATE_KEY_ENV}, or not the right one)`);
+  if (buildSite(mode) !== 'private' /* @site whiteboard-slate */) throw new Error(`${what} is the private site's only: this build is the public one (no ${PRIVATE_KEY_ENV}, or not the right one)`);
 }

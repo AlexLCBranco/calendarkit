@@ -190,9 +190,10 @@ export function AllTeamsButton({ on, onClick }: { on: boolean; onClick: () => vo
   );
 }
 
+// @site team-injuries private: "Injuries ↗", a team's injury report on ESPN: beside the team's name on its pages, and in a streak's pop-up
 /** The team's ESPN injury page, small and muted after the team box (team pages only). */
 export function InjuriesLink({ teamId }: { teamId: number }) {
-  if (!PRIVATE_SITE) return null; // none on the public site (CK-121)
+  if (!PRIVATE_SITE /* @site team-injuries */) return null; // none on the public site (CK-121)
   const url = injuryUrl(teamId);
   if (!url) return null;
   return (

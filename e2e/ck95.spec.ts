@@ -52,14 +52,14 @@ for (const width of [1920, 1366]) {
     const over: string[] = [];
     let days = 0;
     for (let prev = ''; ; ) {
-      const day = new URL(page.url()).searchParams.get('date') ?? '';
+      const day = new URL(page.url()).searchParams.get('date') ?? 'today'; // today is not named (CK-186)
       if (day === prev) break;
       const m = await measure(page);
       days++;
       if (m.scrollWidth !== m.clientWidth || m.rows.some((r) => r.h >= 60 || !r.copyInside || !r.copyAfterLink)) over.push(`${day} ${m.scrollWidth}/${m.clientWidth}`);
       prev = day;
       await page.keyboard.press('ArrowRight');
-      await page.waitForURL((u) => u.searchParams.get('date') !== prev, { timeout: 2000 }).catch(() => {});
+      await page.waitForURL((u) => (u.searchParams.get('date') ?? 'today') !== prev, { timeout: 2000 }).catch(() => {});
     }
     expect(days).toBeGreaterThan(100);
     expect(over).toEqual([]);

@@ -20,7 +20,7 @@ import { COLUMN_SETS, FIRST_SET, SET_OPTIONS, type StandingsSet } from './standi
 /** The standings view, its own chunk (shared with the shell's Quick standings popup), loaded on first use. */
 const StandingsView = lazyPart(() => import('./Standings'));
 /** A past season, its own chunk (and its data) loaded only when one is opened. */
-const NbaHistory = PRIVATE_SITE ? lazyPart(() => import('./NbaHistory')) : undefined;
+const NbaHistory = PRIVATE_SITE /* @site standings-seasons */ ? lazyPart(() => import('./NbaHistory')) : undefined;
 
 export interface StandingsApi extends DestinationApi {
   /** The column set on show (the address's `set=`, the page's snapshot). */
@@ -38,7 +38,7 @@ export interface StandingsApi extends DestinationApi {
   showTeam(teamId: number): void;
 }
 
-export const isHistoryYear = (y: unknown): y is number => PRIVATE_SITE && typeof y === 'number' && HISTORY_YEARS.includes(y);
+export const isHistoryYear = (y: unknown): y is number => PRIVATE_SITE /* @site standings-seasons */ && typeof y === 'number' && HISTORY_YEARS.includes(y);
 
 export const isStandingsSet = (x: unknown): x is StandingsSet => typeof x === 'string' && Object.hasOwn(COLUMN_SETS, x);
 
@@ -68,7 +68,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
   // a new column set is a new page (its address, back / forward)
   useEffect(() => p.rendered());
   // a past season's page has no marks to explain
-  usePageKey(p.pageKey, active, season ? undefined : race ? 'playoff-race' : playoff ? 'playoff-picture' : PRIVATE_SITE && stSet === 'ratings' ? (date && date < today ? 'standings-ratings-past' : 'standings-ratings') : stSet === 'games' ? 'standings-games' : 'standings');
+  usePageKey(p.pageKey, active, season ? undefined : race ? 'playoff-race' : playoff ? 'playoff-picture' : PRIVATE_SITE /* @site standings-ratings */ && stSet === 'ratings' ? (date && date < today ? 'standings-ratings-past' : 'standings-ratings') : stSet === 'games' ? 'standings-games' : 'standings');
 
   p.api.current = {
     set: stSet,
@@ -107,7 +107,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
       slots={slots}
       what={
         // the public site has this season only (CK-121): nothing to pick
-        PRIVATE_SITE && <PageRow label="What" className=" ck-prow-what">
+        PRIVATE_SITE /* @site standings-seasons */ && <PageRow label="What" className=" ck-prow-what">
           <SeasonMenu value={season} onChange={setSeason} />
         </PageRow>
       }

@@ -211,7 +211,7 @@ measurement; open it only when a question needs the backstory.
   **League Calendar**: one week (CK-153): a game is one line, AWAY @ HOME together, then the score or TV (`WEEK_LINE` in dayflow.ts,
   one scale from the cell's width and the season's busiest day); tiredness on the tricode (`FatigueMark essentials`), no chips.
   **League Grid** (CK-154, `layout=grid`, `LeagueGridView.tsx`, `styles/league-grid.css`): teams by days on the Calendar's seven days, All teams
-  only, from `WEEK_MIN_WIDTH`; the 30 rows share the window's height, a whole cell is the game's link; no marquee (a game is there twice). **Slate**: a day of games as cards with a note box per game.
+  only, from `WEEK_MIN_WIDTH`; the 30 rows share the window's height, a whole cell is the game's link; every second row is a band (CK-180, `.ck-lgrid-alt`), seen through the empty cells. A sideways drag moves the days (CK-181, `gridDrag.ts`: `--ck-gdx` per pointer move, one render per day, one `update` with `jump` on the release; one extra day at each side while moving), so the marquee needs Shift there (`DestinationApi.selShift`); a selected game is outlined in both teams' rows, and the address has the first day on show, not today. **Slate**: a day of games as cards with a note box per game.
   **Team List**: one calendar month, records / streaks / scores, a line per stretch of days off, the travel map (1920); no day strip
   (date picker, ‹ › game, Today, load more). Rows (CK-148, `.ck-card-trow` in `styles/team.css`): the rail with date over time, then one
   grid of fixed columns, filled or not: game number, run chip ("Home 4/7"), tags, matchup, tags, series + ↗, Cup / TV, record, streak.
@@ -298,6 +298,7 @@ measurement; open it only when a question needs the backstory.
   CK-123: the bottom line (`SiteFooter`, `PAGE_FOOT`) and its settings are in `src/public/`. CK-131: the B2B badge differs per site (`B2BBadge`).
   CK-169: the team calendar's cell stacks the teams (`StackedTeams`, `src/public/StackedTeams.tsx`, none in the private gate): "@" slot, badge,
   score, then the streak and chips; what does not fit goes behind a "+1" (`chipsThatFit`). The text's size is still measured on the four-line card (`month.probe`).
+  CK-188: `SITES.md` (what differs between the two sites) is made from the `@site` comments by `npm run sites` (`scripts/sites.ts`).
   CK-124: every public build scans its files (`scripts/scan-public.ts`, `scripts/public-blocklist.ts`) and fails on a hit.
 - **Full check** (before a push, once per batch): `npm run full-check` (`scripts/check-all.ts`, parts and limits in
   `scripts/check-parts.ts`; CK-175).
@@ -339,13 +340,17 @@ measurement; open it only when a question needs the backstory.
   `public-release`, https://hoops-calendar.vercel.app. Why a branch and not Vercel's Promote button (owner's pick,
   2026-12-21): Vercel builds whole commits of `main`, so a scores update would have carried unapproved code, or needed a
   Vercel token in GitHub.
-  - Publish: GitHub → Actions → "Publish Hoops Calendar" (`publish-public.yml`, `scripts/publish-public.ts`): the chosen
-    commit of `main` with `main`'s latest data goes on top of the branch. A push of code to `main` makes a preview in that
-    Vercel project (behind the owner's Vercel login) to look at first.
+  - Publish (`publish-public.yml`, `scripts/publish-public.ts`): the chosen commit of `main` with `main`'s latest data goes on
+    top of the branch. Two states, the repository variable `AUTO_PUBLISH` (CK-187):
+    - `on` (until launch day): CI's last job, `publish`, does it for every push of code to `main` whose other jobs are all
+      green; no preview is made. Never for an older commit than the site has.
+    - anything else: by hand only (GitHub → Actions → "Publish Hoops Calendar"), and a push of code to `main` makes a
+      preview in that Vercel project (behind the owner's Vercel login) to look at first.
   - Scores: the daily job's `public` job copies only the two daily data files to the branch.
   - After each deploy: `wait-live.ts` (the commit is live), then `check-public.ts` (one page load: starts, right version,
     noindex, blocklist). `data-freshness.yml` watches both sites.
-  - Back to an older version: publish an older commit, v1.181.0 or newer (keeps today's scores). Faster: Instant Rollback in Vercel, to the
+  - Back to an older version: publish an older commit by hand, v1.181.0 or newer (keeps today's scores); turn `AUTO_PUBLISH` off
+    first, or the next push of code puts the newest version back. Faster: Instant Rollback in Vercel, to the
     previous deploy only (free plan); Vercel then stops putting new deploys live, daily scores included, until a
     deployment is promoted there.
   - `scripts/ignore-build.mjs` decides which project builds which push.
@@ -375,10 +380,18 @@ measurement; open it only when a question needs the backstory.
   the owner chose that bookmarks open on their day too), else on today. A reload of
   the same tab keeps its page (day, month / week, Team List row, scroll) from the tab's history entry (`history.state`,
   written on every change and a moment after scrolling stops); "Show rest days" still resets. Midnight with the tab
-  open moves today along.
+  open moves today along. The address names no day while the page shows today (`addressDay`, `showsToday` in `calendarState.ts`, CK-186; a
+  team page: while its month or weeks hold today), so a bookmark made then opens on the day it is opened, and the tab's
+  title says "Today". Share's links always name the day (`on=`).
 - Defaults are never stored (rest days on, Hide all notes **on** — the Slate opens with notes hidden —, TV filter) until a settings page exists; the exception is "Fatigue info" (CK-42 asked for it to be remembered). Slate notes are
   stored (content): localStorage `ck:notes:v1`, per game, three slots (pre / live / post), the slot switched only by the
-  person — format and rules in docs/slate-in-gauntlet.md.
+  person — format and rules in docs/slate-in-gauntlet.md. A day has one note of its own (CK-182, `src/slate/DayNote.tsx`, the strip under the
+  Slate's header line): the same store under its date, on disk in `ck:notes:days:v1` (never in the games' key, whose older readers
+  drop everything at an id that is no game), `days` in the export file, a card on the Notes page; in the whole night's picture only, not a selection's.
+  Where the last row of cards has a free place the note sits there instead of in the strip, also with notes hidden, and a second free place
+  has the "Tonight" card (CK-184, `fillRow`, `src/data/tonight.ts`); neither box is in a picture.
+- A pop-up that lists games writes each one with `GameLine` (`src/slate/GameLine.tsx`, CK-185: "POR 104 @ 107 BOS", the winner bold, fixed places),
+  then the day and `resultText` ("W +3"): the streak pop-up, the games behind a Standings cell and the Playoff race.
 - No countdown on game rows (no minute tick in the widget clock; it moves at midnight and on waking). The one countdown
   is the Slate *page*'s "First tip-off in 2h 14m" (CK-14): `useMinuteTick` in clock.ts, ticking only while it shows,
   never in the Slate part or a copy.
@@ -386,7 +399,8 @@ measurement; open it only when a question needs the backstory.
   the score follows the name (one track); a header line "SLATE · Wed, Nov 18 · NBA" (`slateHeaderLabel`, shared pattern
   with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (CK-165, private only: that
   game on Hoop Rotations once it is over, and on NBA.com; no StatsHub, whose game pages need its own number), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
-  like the odds; e2e and unit tests never call it). The gauntlet gets the button and the flag only once it passes
+  like the odds; e2e and unit tests never call it). Temperatures are kept and compared in °C and written in the unit of
+  Options → Temperature (CK-183, `src/slate/tempUnit.ts`: this mark and the maps' weather). The gauntlet gets the button and the flag only once it passes
   `gameMenu` / `cold` and renders `useGameLinksPopup`; `SlateCopy` (what the whiteboard draws) takes `gameMenu` too
   (v1.102.0, CK-47), the copied image never passes it.
 - Season-series popup: ◀ season ▶ back two seasons from `public/data/past-seasons.json` (scripts/make-past-seasons.ts,

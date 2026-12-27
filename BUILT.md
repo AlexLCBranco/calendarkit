@@ -4,7 +4,27 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-26
+- CK-188 — A list of what differs between the two sites, kept true by a check (v1.225.2)
+  BacklogKit's "Public vs private" page now lists what is only on the private site, only on the public one, or different on each; the list is made from the code, and a check fails when it goes stale.
+- CK-187 — Hoops Calendar follows CalendarKit by itself until it launches (v1.225.1)
+  Until launch day every change goes live on hoops-calendar.vercel.app by itself once all its checks pass, with no "publish" step; a switch turns that off on launch day.
+- CK-186 — A bookmark of the site opens on today (v1.225.0)
+  While a page shows today its address names no day, so a bookmark or saved link opens on that day's games every day; the tab says "Today". Another day keeps its date, and Share still sends the day on show. On both sites.
+- CK-185 — Streak pop-up: the scores stand beside the team names (v1.224.0)
+  In the pop-up of a streak each game reads "POR 104 @ 107 BOS", the winner in bold, then the day and "W +3", all in line; the games behind a Standings number read the same. On both sites.
+- CK-184 — Slate: the free cell in the last row is put to use (v1.223.0)
+  An empty place in the last row holds the night's note (then no line under the header), also with notes hidden; a second empty place has a small "Tonight" card: games, games on TV, teams on a back-to-back by night, teams not playing. On both sites.
+
 ## 2026-12-25
+- CK-183 — Options: temperature in Celsius or Fahrenheit (v1.222.0)
+  Options has "Temperature: °C / °F" under Distances, remembered; the Slate's cold mark and the weather on the travel maps follow it. On both sites.
+- CK-182 — Slate: a note for the whole day (v1.221.0)
+  With notes shown, a line under the Slate's header takes a note about the night itself; it is saved like a game's note, listed on the Notes page under its day, and goes with Export / Import. On both sites.
+- CK-181 — Grid: drag sideways to move the days one at a time (v1.220.0)
+  Press anywhere on All teams › Grid and drag left or right: the days follow the mouse and stop on a whole day, any day of the season; one drag is one step of ←. A box around games there needs Shift now (the Share menu says so). On both sites.
+- CK-180 — Grid: every second row a shade lighter (v1.219.0)
+  In All teams › Grid every second team's row has a slightly lighter band from the logo to the Games number, through the days off too; the row under the pointer is clearly stronger. The copied picture has the bands. On both sites.
 - Cup groups: the squares fit beside "Oklahoma City Thunder" again on a 1600-pixel window (v1.218.2)
   With the "vs" in the squares that row was full to the edge; the group cards have a little less empty edge at that size. On both sites.
 - CK-179 — "vs" is back where only the opponent is written (v1.218.1)

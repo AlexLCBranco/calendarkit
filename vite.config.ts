@@ -102,12 +102,13 @@ const publicFiles: Plugin = {
 
 export default defineConfig(({ mode }) => {
   const site: Site = mode === 'test' ? 'private' : buildSite(mode);
-  if (mode !== 'test') console.log(`[site] building the ${site} site (${site === 'private' ? 'CalendarKit' : 'Hoops Calendar'})`);
+  if (mode !== 'test') console.log(`[site] building the ${site} site (${site === 'private' /* @site site-name */ ? 'CalendarKit' : 'Hoops Calendar'})`);
+  // @site site-search-engines public: Search engines are asked not to list the site (until launch day)
   return {
     // round 10: served under the gauntlet's address, gauntlet-home.vercel.app/calendar/ (src/data/address.ts)
     base: CALENDARKIT_BASE,
-    plugins: [...(site === 'public' ? [publicGate, publicFiles] : []), react(), oddsDev, { name: 'version-json', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(BUILD) }); } }],
-    ...(site === 'public' ? { css: { postcss: { plugins: [privateCss] } } } : {}),
+    plugins: [...(site === 'public' /* @site site-name, site-search-engines, team-logos, standings-ratings, standings-seasons, series-past, cup-history */ ? [publicGate, publicFiles] : []), react(), oddsDev, { name: 'version-json', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(BUILD) }); } }],
+    ...(site === 'public' /* @site slate-odds, slate-underdog, team-injuries */ ? { css: { postcss: { plugins: [privateCss] } } } : {}),
     define: { __APP_VERSION__: JSON.stringify(BUILD.version), __APP_COMMIT__: JSON.stringify(BUILD.commit), __BUILT_AT__: JSON.stringify(BUILD.builtAt) },
     test: {
       setupFiles: ['tests/setup.ts'],

@@ -4,7 +4,7 @@
 import { liveOddsStore } from './slate/odds';
 import { liveColdStore } from './slate/weather';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { isViewSnapshot } from './components/calendarState';
+import { addressDay, isViewSnapshot } from './components/calendarState';
 import { isHistoryYear, isStandingsSet } from './components/StandingsDestination';
 import { FIRST_SET, type StandingsSet } from './components/standingsSets';
 import { CalendarView, type CalendarHandle, type CalendarState, type CupState, type PageHistory, type PageHistoryLabels, type TeamTarget, type ViewSnapshot } from './components/CalendarView';
@@ -62,7 +62,7 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
     hl: view === 'standings' ? team?.id : undefined,
     // The Cup's sub-view
     // no (or an unknown) cup=: where the Cup opens (Groups, or the Bracket once group play is over: CupDestination)
-    cup: view === 'cup' ? { ...(['standings', 'bracket', 'schedule', 'simulator', ...(PRIVATE_SITE ? ['history'] : [])].includes(p.get('cup') ?? '') ? { tab: p.get('cup') as CupState['tab'] } : {}), hs: /^\d{4}$/.test(p.get('hs') ?? '') ? Number(p.get('hs')) : undefined, hv: /^\d{4}$/.test(p.get('hs') ?? '') && p.get('hv') === 'bracket' ? 'bracket' : undefined, list: p.get('cl') === 'team' ? 'team' : 'league', by: p.get('by') === 'date' ? 'date' : 'group', teamId: cupTeam?.id, focus: p.get('cg') ?? undefined } : undefined,
+    cup: view === 'cup' ? { ...(['standings', 'bracket', 'schedule', 'simulator', ...(PRIVATE_SITE /* @site cup-history */ ? ['history'] : [])].includes(p.get('cup') ?? '') ? { tab: p.get('cup') as CupState['tab'] } : {}), hs: /^\d{4}$/.test(p.get('hs') ?? '') ? Number(p.get('hs')) : undefined, hv: /^\d{4}$/.test(p.get('hs') ?? '') && p.get('hv') === 'bracket' ? 'bracket' : undefined, list: p.get('cl') === 'team' ? 'team' : 'league', by: p.get('by') === 'date' ? 'date' : 'group', teamId: cupTeam?.id, focus: p.get('cg') ?? undefined } : undefined,
   };
 }
 
@@ -117,8 +117,8 @@ const linkedDay = () => {
 const e2eOpenDate = () => (window as { __ckOpenDate?: unknown }).__ckOpenDate as string | undefined;
 
 /**
- * A page's address — the view, the team, the date looked at (`date=`: a link's league view opens on it, CK-128;
- * a reload keeps its page from history.state), the options, and the Cup's sub-view (`cup=`, `cl=`, `by=`, `ct=`).
+ * A page's address — the view, the team, the date looked at (`date=`: a link's league view opens on it, CK-128; none
+ * while it is today, so a bookmark opens on today every day, CK-186; a reload keeps its page from history.state), the options, and the Cup's sub-view (`cup=`, `cl=`, `by=`, `ct=`).
  */
 export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): string {
   const s = snap.state;
@@ -127,7 +127,9 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
   p.set('view', s.mode);
   if (schedule) p.set('layout', s.layout);
   if (s.mode === 'team') p.set('team', TEAM_BY_ID.get(s.teamId)?.tricode ?? '');
-  if (schedule) p.set('date', snap.at);
+  // the league's seven days start on any day (CK-59, CK-181), so their address has the first one, also while today is in them
+  const day = schedule && addressDay(snap);
+  if (day) p.set('date', day);
   if (s.tvOnly) p.set('tv', '1');
   if (s.teamSpan !== 'month') p.set('span', `${s.teamSpan}w`);
   if (s.mode === 'team' && (s.layout === 'calendar' || s.layout === 'list') && snap.zm) p.set('zoom', zoomParam(snap.zm));
@@ -249,11 +251,13 @@ export function usePageHistory(handle: RefObject<CalendarHandle | null>) {
       const trail = cur.trail.length > st.trail.length ? cur.trail : st.trail;
       const next = { i: st.i, max, trail };
       // this entry remembers how far the pages go (after a reload of it, forward still knows)
-      window.history.replaceState({ ...st, max, trail }, '');
+      // and its address and title are today's: a page left open as "today" may be yesterday's by now (CK-186)
+      const snap = { ...st.snap, now: handle.current?.snap().now ?? st.snap.now };
+      window.history.replaceState({ ...st, max, trail, snap }, '', urlOf(snap));
       posRef.current = next;
       setPos(next);
-      handle.current?.restore(st.snap);
-      document.title = pageTitle(st.snap);
+      handle.current?.restore(snap);
+      document.title = pageTitle(snap);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -363,7 +367,7 @@ export function App() {
       <div ref={widgetRef}>
         {data && (
           <CalendarView
-            odds={PRIVATE_SITE ? liveOddsStore() : undefined}
+            odds={PRIVATE_SITE /* @site slate-live, slate-odds */ ? liveOddsStore() : undefined}
             cold={liveColdStore()}
             data={data}
             size={size}

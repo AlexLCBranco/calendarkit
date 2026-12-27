@@ -26,7 +26,7 @@ describe('e2e:live arguments', () => {
   });
   it("CI's live job runs this script with no extras (so only the small check), nothing else against the live site", () => {
     const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
-    const live = ci.slice(ci.indexOf('\n  live:'));
+    const live = /\n {2}live:[\s\S]*?(?=\n\s*\n {2}(?:#|\S)|$)/.exec(ci.replaceAll('\r\n', '\n'))![0]; // this job only, not the ones after it
     expect(live).toMatch(/npx tsx scripts\/e2e-live\.ts https:\/\/gauntlet-home\.vercel\.app\s*$/);
     expect(live).not.toContain('npx playwright test');
     expect(live).not.toContain('--full');

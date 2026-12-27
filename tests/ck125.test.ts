@@ -106,6 +106,19 @@ describe('publishing, in a real repo', () => {
     expect(onPublic('public/data/schedule.json')).toBe('day 3');
   });
 
+  it('CK-187, after each push: a newer commit goes live, one the site has or is past does not', () => {
+    const a = commit({ 'app.ts': 'a' });
+    const b = commit({ 'app.ts': 'b' });
+    expect(publish(b, dir, true)).toBeTruthy();
+    for (const old of [a, b, v1]) expect(publish(old, dir, true)).toBeUndefined();
+    git('fetch', '-q');
+    expect(onPublic('app.ts')).toBe('b');
+    // by hand an older one still goes back
+    expect(publish(a, dir)).toBeTruthy();
+    git('fetch', '-q');
+    expect(onPublic('app.ts')).toBe('a');
+  });
+
   it('a commit that is not on main is refused', () => {
     git('checkout', '-q', '-b', 'side');
     const side = commit({ 'app.ts': 'side' });
@@ -117,11 +130,19 @@ describe('publishing, in a real repo', () => {
 
 describe('the workflows', () => {
   const yml = (f: string) => readFileSync(`.github/workflows/${f}.yml`, 'utf8').replaceAll('\r\n', '\n');
-  it('code is published by hand only', () => {
+  it('code is published by hand, or by CI after all its other jobs are green and the switch says so (CK-187)', () => {
     const on = /\non:\n([\s\S]*?)\npermissions:/.exec(yml('publish-public'))![1]!;
     expect(on).toContain('workflow_dispatch:');
     expect(on).not.toMatch(/push:|schedule:|pull_request/);
-    expect(yml('ci')).not.toContain('publish-public');
+    expect(on).toContain('workflow_call:');
+    const ci = yml('ci');
+    const jobs = [...ci.slice(ci.indexOf('\njobs:')).matchAll(/^ {2}([\w-]+):$/gm)].map((m) => m[1]!);
+    const job = ci.slice(ci.indexOf('\n  publish:\n'));
+    expect(/needs: \[(.*)\]/.exec(job)![1]!.split(', ').sort()).toEqual(jobs.filter((j) => j !== 'publish').sort());
+    // no always(): one red job and nothing is published
+    expect(job).toMatch(/\n {4}if: needs\.live\.outputs\.publish == 'true'\n/);
+    expect(job).toMatch(/commit: \$\{\{ github\.sha \}\}\n\s+newer_only: true/);
+    expect(ci.match(/publish-public\.yml$/gm)).toHaveLength(1);
   });
   it('the daily job takes only the data files to public-release, tests them there, and never forces a push', () => {
     const s = yml('schedule-update');

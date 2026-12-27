@@ -40,8 +40,8 @@ export const MARKS: readonly MarkDef[] = [
   { id: 'part-2q', group: 'part', label: '2Q only', letters: '2Q' },
   { id: 'part-3q', group: 'part', label: '3Q only', letters: '3Q' },
   { id: 'part-4q', group: 'part', label: '4Q only', letters: '4Q' },
-  // private only (CK-121, CK-122)
-  ...(PRIVATE_SITE ? [{ id: 'stay-away', group: 'away', label: 'Stay away' } as const, { id: 'one-bet', group: 'bet', label: 'The one bet' } as const] : []),
+  // @site slate-marks private: The "stay away" and "the one bet" marks on games
+  ...(PRIVATE_SITE /* @site slate-marks */ ? [{ id: 'stay-away', group: 'away', label: 'Stay away' } as const, { id: 'one-bet', group: 'bet', label: 'The one bet' } as const] : []),
 ];
 /** The part choice's first button: no part mark. */
 export const WHOLE_GAME = 'Whole game';
@@ -116,7 +116,7 @@ export function shownIcons(icons: readonly MarkIcon[], max = MARKS_SHOWN): MarkI
 /** The Slate's counts and filters: games with a watch mark, stayed away from, the one bet. */
 export const MARK_FILTERS: readonly { id: 'eyes' | 'away' | 'bet'; label: string; tip: string; group: MarkGroup }[] = [
   { id: 'eyes', label: 'eyes', tip: 'Games you will watch or watched', group: 'watch' },
-  ...(PRIVATE_SITE ? [{ id: 'away', label: 'stay away', tip: 'Games to stay away from', group: 'away' } as const, { id: 'bet', label: 'one bet', tip: 'The one bet', group: 'bet' } as const] : []),
+  ...(PRIVATE_SITE /* @site slate-marks */ ? [{ id: 'away', label: 'stay away', tip: 'Games to stay away from', group: 'away' } as const, { id: 'bet', label: 'one bet', tip: 'The one bet', group: 'bet' } as const] : []),
 ];
 export type MarkFilter = (typeof MARK_FILTERS)[number]['id'];
 

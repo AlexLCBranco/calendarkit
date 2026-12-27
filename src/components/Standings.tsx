@@ -120,7 +120,8 @@ const COLUMNS: Column[] = [
   num('leftB2b', 'B2B', 'Remaining', 'Back-to-backs left (2nd night still to come)', (t) => t.left.b2b, { asc: true }),
   rec('b2b1', '1st', 'B2B legs', 'Record on the 1st night of back-to-backs', (t) => t.b2bFirst),
   rec('b2b2', '2nd', 'B2B legs', 'Record on the 2nd night of back-to-backs', (t) => t.b2bSecond),
-  ...(PRIVATE_SITE
+  // @site standings-ratings private: "Ratings" in Standings: points scored and allowed per 100 possessions
+  ...(PRIVATE_SITE /* @site standings-ratings */
     ? [
         rating('ortg', 'ORtg', 'Offensive rating: points scored per 100 possessions'),
         rating('drtg', 'DRtg', 'Defensive rating: points allowed per 100 possessions (lower is better)', true),
@@ -260,9 +261,9 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, onT
   // ratings.json (CK-19), fetched the first time the Ratings set is shown
   const [ratingsFile, setRatingsFile] = useState<RatingsFile>();
   useEffect(() => {
-    if (PRIVATE_SITE && set === 'ratings' && !ratingsFile) loadRatings().then(setRatingsFile, () => {});
+    if (PRIVATE_SITE /* @site standings-ratings */ && set === 'ratings' && !ratingsFile) loadRatings().then(setRatingsFile, () => {});
   }, [set, ratingsFile]);
-  const ratings = useMemo(() => (PRIVATE_SITE && ratingsFile ? leagueRatings(data, ratingsFile) : undefined), [data, ratingsFile]);
+  const ratings = useMemo(() => (PRIVATE_SITE /* @site standings-ratings */ && ratingsFile ? leagueRatings(data, ratingsFile) : undefined), [data, ratingsFile]);
   // a sort by a column the new set doesn't show goes back to seeds
   useEffect(() => setSort((cur) => (cur.key === 'seed' || COLUMN_SETS[set].keys.includes(cur.key) ? cur : SEED_SORT)), [set]);
   const lines = sort.key === 'seed' && sort.asc;

@@ -2,6 +2,57 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-26 — Batch AE: CK-185, CK-186
+Built, both sites: CK-185 (v1.224.0), CK-186 (v1.225.0), live. Batch AE is closed.
+CK-185: in a streak's pop-up each game reads "POR 104 @ 107 BOS", the winner in bold, then the day and "W +3" (and OT), all in line. The games behind a number in Standings and in the Playoff race read the same way.
+CK-186: while a page shows today its address names no day, so a bookmark opens on that day's games every day. Another day keeps its date. Bookmarks saved before this version still have their old day in them: save them once more.
+Not confirmed by the owner (Claude chat chose): the tab says "Today" instead of the date, and Share still sends the day on show.
+Choice made without asking: a team's month, weeks or list that holds today also says "Today" in the tab ("BOS schedule · Today").
+Found and fixed on the way: on the public site the streak pop-up's rows were jumbled (since v1.175.0); an address of seven days that started before today named today instead of their first day.
+Checks: the full check (34 min) did not pass, on one test: typing a note with the Slate open in two tabs. It failed now and then before too, on old versions as well; repeated 30 times on this version it passed 30 times. On GitHub everything passed, the live check too.
+Seen, not touched: in that failed run two typed letters were lost and the cursor jumped to the start of the note, so it may be a rare real fault with notes open in two tabs. A tab the browser reopens the next day still shows the day it was on. GitHub still warns that upload-artifact@v4 uses an old Node version.
+For the gauntlet: nothing to change; the streak pop-up comes with the kit.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batch AF (CK-187; CK-188 waits for backlogkit BL-82), Batch AG (CK-189, CK-190).
+To judge by eye: the streak pop-up, and the tab's name on a team's page.
+
+## 2026-12-26 — Batch AD: CK-184
+Built, both sites: CK-184 (v1.223.0), live. Batch AD is closed.
+When the last row of the Slate has an empty place, the night's note sits there, as big as a card, also with notes hidden. A second empty place has a "Tonight" card: how many games, how many on national TV, the teams on the first and on the second night of a back-to-back, and the teams not playing. A click on a team opens its schedule. The game cards keep their size and place.
+One test in the spec could not be written as it stood: "a 9-game Slate has the strip". With notes shown there are 2 columns, so 9 games leave a place and the note goes there; with notes hidden 9 games fill 3 columns, so there is no note to see until "Show notes". The line under the header is left for nights with an even number of games, notes shown.
+Choices made without asking: the card says "Tonight" on any day, past or to come; it counts the whole night, also under the TV or marks filter; while a game's teams are still to be decided it names no teams off; the copied picture has neither box, but with notes shown the night's note is still a line of text in it, as before (CK-182).
+Checks: the full check (34 min) did not pass, on two timing tests of other pages: All teams › List loaded in 399 ms (limit 396), and the quick hover on the map. Old and new version in turns: the pages load equally fast (352, 389 and 353 ms on the old, 348, 376 and 355 on the new), and the hover passed 12 of 12 on both. No limit was changed. On GitHub everything passed, the speed check and the live check too.
+Seen, not touched: GitHub still warns that upload-artifact@v4 uses an old Node version; nothing breaks today.
+For the gauntlet: nothing to change; its Slate widget looks the same, pixel for pixel.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batch AE (CK-185, CK-186), Batch AF (CK-187; CK-188 waits for backlogkit BL-82), Batch AG (CK-189, CK-190).
+To judge by eye: the note's box and the "Tonight" card, for example on Mon, Dec 21.
+
+## 2026-12-26 — Batch AD: CK-182, CK-183, CK-184
+Built, both sites: CK-182 (v1.221.0), CK-183 (v1.222.0). Not built: CK-184, it needs your answer.
+CK-182: with notes shown, a line under the Slate's header takes a note about the night itself. It is saved like a game's note, listed on the Notes page under its day as "The night", and goes with Export / Import.
+CK-183: Options has "Temperature: °C / °F" under Distances, and the site remembers it. The Slate's cold mark follows it.
+CK-184, the question: with notes hidden (how the Slate opens), may the night's note still show in the free place, so that "Hide all notes" hides only the games' notes and the line under the header? The spec contradicts itself: the Slate has 3 columns only while notes are hidden, but the spec hides the note in the free place together with the notes. As written, the holes on Slates of 5 and 8 games would stay empty. If yes, I build the rest as written; if no, say what goes in a single free place.
+Choices made without asking (CK-182): the words can have colours and styles like in games' notes; a day without games has no line; a picture of only some games leaves the night's note out, the whole night's picture has it; on the Notes page the team and PRE / LIVE / POST filters leave it out, the month and the search find it. The Slate opens with notes hidden, so the line appears after "Show notes".
+Choices made without asking (CK-183): the weather on the travel maps follows the choice too (the spec knew only the cold mark). When a game counts as cold is still measured in °C.
+Checks: the full check (40 min, after waiting 18 min for the gauntlet's) did not pass: two unit tests ran out of time, two browser tests did not see the page within 5 s, and three pages loaded over their limits (league list, week view, team calendar). During it another session's test runs rebuilt this repo's built site several times, which probably explains the two browser tests; I found no sure cause for the slow ones. Old and new version in turns: the pages load equally fast (380, 410 and 467 ms on the old, 379, 425 and 457 on the new), and all four tests passed every time on both. Then I ran the failed parts again whole on a fresh build (24 min, after waiting 44 min for the gauntlet's): everything passed. No limit was changed. On GitHub everything passed, the speed check and the live check too.
+Also failed on the way: a longer sentence on the empty Notes page wrapped and broke a layout test; I shortened it.
+Seen, not touched: GitHub still warns that upload-artifact@v4 uses an old Node version; nothing breaks today.
+For the gauntlet: its backup copies only the games' notes (`ck:notes:v1`), so the nights' notes are not in it until it also copies `ck:notes:days:v1`. The kit has the new line (`DayNote`, the `dayNote` prop); the widget itself looks the same. A Slate widget that shares this browser's storage follows the °C / °F choice.
+Hoops Calendar is unchanged until you publish it. Ideas added: none. Still waiting: CK-184 (your answer), Batch AE (CK-185, CK-186), Batch AF (CK-187; CK-188 waits for backlogkit BL-82).
+To judge by eye: the line for the night's note, and its card on the Notes page.
+
+## 2026-12-25 — Batch AC: CK-180, CK-181
+Built, both sites: CK-180 (v1.219.0), CK-181 (v1.220.0).
+CK-180: in All teams › Grid every second team's row has a slightly lighter band, from the logo to the Games number. The copied picture has it too.
+CK-181: press anywhere on the Grid and drag left or right; the days follow the mouse and stop on a whole day, any day of the season. One drag is one step of ←. The arrows still move a week.
+Claude chat's choice, not your words: on the Grid a box around games needs Shift held, because a plain drag moves the days. The Grid had no such box before; it has one now, and the Share menu there says "To share some games: Shift + drag over them". Other pages keep their box as it was.
+Choices made without asking: empty cells lost their own faint box, so the band runs through them; the row under the mouse is a little lighter than before; a picked game is outlined in both teams' rows and keeps its colour; dragging works with the mouse, not by touch; the Grid's address now has the first day shown, where it had today when today was in view.
+Checks: the full check (32 min, after waiting 5 min for bettracker's) did not pass: two hover tests (104 and 118 ms, limit 100) and three speed tests went over their time limits. Old and new version in turns: the hover tests went over in 11 of 50 on the old and 8 of 50 on the new; pages load equally fast. Two clicks first looked slower on the new one (5 rounds); with 12 rounds each there was no difference. So this batch is not slower. No limit was changed. On GitHub everything passed, the speed check too.
+Also failed on the way: the public site's test server did not start once, as bettracker's check was using the whole processor; it passed on the second run. The 12-hour wait for Batch AB ran out once and was started again.
+Seen, not touched: GitHub warns that one of its own steps (upload-artifact@v4) uses an old Node version; nothing breaks today.
+For the gauntlet: nothing to change.
+Hoops Calendar was published today at 18:41 with v1.218.2, not by this session; it does not have this batch until it is published again. Blocked: none. Ideas added: none. Still waiting: Batch AD.
+To judge by eye: how strong the lighter rows are, and how the drag feels.
+
 ## 2026-12-25 — Batch AB: CK-178, CK-179
 Built, both sites: CK-178 (v1.218.0), CK-179 (v1.218.1, with a fix in v1.218.2).
 CK-178: hovering a back-to-back mark shows the days as squares: opponents, scores, days off as empty squares, the two nights in yellow, tonight ringed. Only the travel, the stretch and the record stay in words.

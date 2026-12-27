@@ -100,9 +100,10 @@ test('CK-154: List · Calendar · Grid for All teams, List · Calendar for a tea
   await expect(tabs(page)).toHaveText(['List', 'Calendar', 'Grid']);
   await tabs(page).nth(2).click();
   await expect(page.getByTestId('period-title')).toHaveText(/^Dec 14 – 20, 2026/);
-  await expect(page).toHaveTitle(/^Grid · Dec 14 – 20/);
+  await expect(page).toHaveTitle(/^Grid · Today/); // CK-186
   await page.getByTestId('side-next').click();
   await expect(page.locator('.ck-lgrid-head [data-date]').first()).toHaveAttribute('data-date', '2026-12-21');
+  await expect(page).toHaveTitle(/^Grid · Dec 21 – 27/);
   await page.getByTestId('where-tabs').getByRole('button', { name: 'Standings', exact: true }).click();
   await expect(page.locator('.ck-lgrid')).toHaveCount(0);
   await page.getByTestId('where-tabs').getByRole('button', { name: 'Schedule', exact: true }).click();

@@ -26,7 +26,8 @@ export const NightIcon = ({ home, tonight }: { home: boolean; tonight: boolean }
  * The "B2B" badge with the leg dot: `leg` 1 → dot before the first B, 2 → after the second B. The public site tries
  * another one (CK-131, public.css): "B2B 1/2" outlined, "B2B 2/2" filled; the owner picks the winner after using both.
  */
-export const B2BBadge = ({ leg }: { leg: 1 | 2 }) => !PRIVATE_SITE ? (
+// @site back-to-back-badge different: Back-to-backs: "B2B" with a dot on the Slate and "1/2", "2/2" on the calendars on the private site, "B2B 1/2" and "B2B 2/2" everywhere on the public one
+export const B2BBadge = ({ leg }: { leg: 1 | 2 }) => !PRIVATE_SITE /* @site back-to-back-badge */ ? (
   <span className="ck-fx-b2b" data-leg={leg} data-night-badge={`${leg}/2`}>
     B2B {leg}/2
   </span>

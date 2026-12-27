@@ -93,6 +93,8 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      publish: ${{ steps.deploys.outputs.publish }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -106,6 +108,7 @@ jobs:
         run: node scripts/deploy.mjs --check
         env:
           BEFORE: ${{ github.event.before }}
+          AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
       - if: steps.deploys.outputs.needed == 'true'
         run: npm ci
       - if: steps.deploys.outputs.needed == 'true'
@@ -116,3 +119,16 @@ jobs:
       # the live check: version + smoke (its list is LIVE_TESTS in scripts/e2e-live.ts)
       - if: steps.deploys.outputs.needed == 'true'
         run: npx tsx scripts/e2e-live.ts https://gauntlet-home.vercel.app
+
+  # CK-187: until launch day Hoops Calendar follows main by itself. While the repository variable AUTO_PUBLISH is "on", a push
+  # of code whose checks are all green is published (publish-public.yml: Vercel builds and scans it, then one live check).
+  # Any other value: nothing here runs, and the public site changes only by hand.
+  publish:
+    needs: [unit, e2e, e2e-public, perf, live]
+    if: needs.live.outputs.publish == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-public.yml
+    with:
+      commit: ${{ github.sha }}
+      newer_only: true

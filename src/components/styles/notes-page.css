@@ -154,6 +154,10 @@
   font-weight: 800;
   letter-spacing: 0.06em;
 }
+/* a day's own note has no PRE / LIVE / POST: its text starts where the others' do */
+.ck-notes-day .ck-notes-slot > * {
+  grid-column: 2;
+}
 /* the text and its field: the same box, so a click into it moves nothing */
 .ck-notes-text,
 .ck-notes-field .ck-gnote-rich {

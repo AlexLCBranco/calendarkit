@@ -36,71 +36,32 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
-### CK-180 — Grid: every second row a shade lighter
-**In short:** In the All teams Grid every second team's row has a slightly lighter band, as in Excel, so a row in the middle can be followed across.
-**Batch:** AC
-**Sites:** both
-**Why (owner, 2026-12-24, on the Grid):** "u know on excel when they have slightly different colors on even and uneven rows so i get to follow rows better i think we should have something similar here cause middleish teams get lost in the shuffle on grid view".
-**Read in the code (Claude chat):** `LeagueGridView.tsx` and `styles/league-grid.css`: 30 rows of one colour, 2 px apart; only the row under the pointer is lit.
-**What:** Every second row (the 2nd, the 4th, the 6th and so on, by position) has a band a shade lighter than the page, from the logo to the "Games" number, behind the empty cells too. Game cells keep their own colours (plain, first night, second night, TV); the band is only what shows between and behind them. The row under the pointer stays clearly stronger than the band. The copied picture has the bands too.
-**Tests:** e2e: rows 1 and 3 have the same background, row 2 another; a second-night cell has the same yellow on an odd and an even row; the hovered row differs from both.
-**Estimate:** build ~15 min · suite ~5 min
+A new batch from the owner (2026-12-25, Claude chat).
 
-### CK-181 — Grid: drag sideways to move the days one at a time
-**In short:** Press anywhere on the Grid and drag left or right: the days slide one column at a time, so you can pull yesterday back in or look a few days ahead.
-**Batch:** AC
-**Sites:** both
-**Why (owner, 2026-12-24, on the Grid):** "i should be able to click and drag around to move the days one by 1 cause sometimes i wanna see the dyas that already happened it varies".
-**Read in the code (Claude chat):** the Grid draws seven days from one start day (`leagueWeek(start)`, `state.date`); the start moves only with the arrows and the date picker.
+### CK-189 — "Final" is said only on finals
+**In short:** A finished regular game no longer says "Final"; the word is kept for games that are a final.
+**Batch:** AG
+**Sites:** both (Claude chat's choice, not asked)
+**Why (owner, 2026-12-26, in Claude chat):** "NO NEED FOR 'FINAL'" (a calendar cell reading "Final · Cup Final · TV" over SAS 84, BOS 94); "final only for finals not for regular season games that ended i picked the worst possible calendar cell for the screenshot my bad".
 **What:**
-1. Press on the Grid and drag sideways: the columns follow the pointer; on release they settle on whole days. Dragging right brings earlier days in from the left. Any start day is allowed, not only the week's first.
-2. One drag is one step of ← → and one address change, made on release.
-3. A press that moves less than 5 px is still a click (a cell opens its game, a day's head opens that day, a team its schedule).
-4. The cursor is a hand over the Grid's empty parts and while dragging.
-5. The drag-a-box selection (marquee) on the Grid then needs Shift held, only on this page; the Share menu's words for it say so. Every other page keeps its marquee as it is.
-6. The arrows keep today's step. The season's first and last day stop the drag.
-
-Claude chat's choice, not the owner's words: Shift for the marquee on this page, so that a plain drag can move the days. Say so in the report.
-**Tests:** e2e: drag right by two columns' width, the first column is two days earlier and the address has that day; ← undoes it in one step; a click on a cell still opens the game; Shift + drag draws the selection box.
-**Estimate:** build ~45 min · suite ~5 min
-
-### CK-182 — Slate: a note for the whole day
-**In short:** A day's Slate gets one note of its own, for words about the night and not about one game.
-**Batch:** AD
-**Sites:** both
-**Why (owner, 2026-12-24, on the Slate of Fri, Dec 25):** "i should be able to make a general note for slate".
-**Read in the code (Claude chat):** `src/slate/notes.ts`: a note belongs to a GAME (`{ [gameId]: { pre, live, post, shown } }` under `ck:notes:v1`); nothing belongs to a day.
-**What:**
-1. One strip between the Slate's header line and the first row of cards, the Slate's full width, one line tall when empty ("Note for the night…", grey) and growing with its text to three lines, then scrolling inside.
-2. Click to type, saved like a game's note (the same delay, on blur, on leaving). One text per NBA day, no PRE / LIVE / POST.
-3. Kept with the games' notes: same storage key family, in "Export notes" / "Import notes" and their merge, and in the Notes page's list under its day.
-4. "Hide notes" hides it with the others. It is in the copied picture only when the cards' notes are, and only when it has text.
-5. The cards keep their size and place: the strip adds its own height above them.
-6. In the Slate kit, so the whiteboard's Slate widget can show the same text later; the widget itself does not change in this item (`e2e/slate-same.spec.ts` stays green).
-**Tests:** unit: a day note in the export file and the merge (theirs wins when ours is empty). e2e: type a day note, reload, it is there; another day has none; "Hide notes" hides it; the first card's size is what it was.
+1. Wherever a finished game shows the status word "Final" next to its score (calendar cells, day strips, lists, Slate cards, pop-ups), drop the word: the score says it is over.
+2. Overtime keeps its mark: "Final/OT" becomes "OT", "Final/2OT" becomes "2OT" (Claude chat's choice, not asked).
+3. "Final" stays where it names the game: the Cup Final tag, "Finals" rounds, bracket labels. On the Cup Final's own cell the status word goes too, so "Final" is not said twice.
+4. Where the word was the only thing in a slot that tip-off times share (the Slate's left strip, `src/slate/layout.ts`), leave the slot empty or put "OT" there; do not let the layout shift.
+5. Tooltips and copied text (`final:` strings) may keep the word.
+**Tests:** unit: the status text for a finished game, an OT game, the Cup Final. e2e: a finished day shows no "Final" on regular games; alignment of the Slate's left strip unchanged. Public e2e: same.
 **Estimate:** build ~40 min · suite ~5 min
 
-### CK-183 — Options: temperature in Celsius or Fahrenheit
-**In short:** Options gets "Temperature: °C / °F", and the cold mark's degrees follow it.
-**Batch:** AD
-**Sites:** both
-**Why (owner, 2026-12-24, on the Options box):** "settings should have temperature on either celsius or fharhenheit".
-**Read in the code (Claude chat):** the only temperature on the site is the Slate's cold-weather mark (CK-16): feels-like degrees at tip-off, always written in °C (`fmtTemp` in `src/data/cold.ts`). Options has "Distances: miles / km" (`DistanceSwitch.tsx`) and no word on temperature.
-**What:** In Options, under Distances, the same kind of switch: "Temperature: °C · °F", °C first chosen as today, kept after a reload the way Distances is. Every place `fmtTemp` writes follows it, whole degrees ("−14 °C" is "7 °F"). The mark's rule (how cold it must be) does not move: it stays measured in °C inside. A copied picture is written in the unit chosen.
-**Tests:** unit: `fmtTemp` in both units, a negative and the rounding. e2e: choose °F, a cold mark's hover reads °F; reload, still °F.
-**Estimate:** build ~15 min · suite ~5 min
-
-### CK-184 — Slate: the free cell in the last row is put to use
-**In short:** When the last row of the Slate has an empty place, the day's note sits there, and a second empty place gets a small "Tonight" card.
-**Batch:** AD
-**Sites:** both
-From I-28.
-**Why (owner, 2026-12-24, on Slates of 8 and of 5 games in 3 columns, each ending in a hole):** "can we find a way of fillingthat empty space on slates whenever its there? gimme some options". Given four options in chat, he took Claude chat's pick: "8 ok to ur suggestion" (the day's note in the free cell, and a "Tonight" card when two are free).
+### CK-190 — Game menu: each team's last 10 games on the statmuse builder
+**In short:** The small menu on a game (today only "NBA.com") gets two more links: each team's last 10 games, opened as a search on the statmuse builder.
+**Batch:** AG
+**Sites:** private (the builder is his own tool; Claude chat's choice, not asked)
+**Why (owner, 2026-12-26, in Claude chat):** "i think two of these links hsould be search on statmuse builder the stats of each team last 10 games" (the pop-up with the single line "NBA.com ↗").
+**Read in the code (Claude chat, 2026-12-26):** statmuse-builder `src/app/useUrlQuery.ts` keeps the question in the address; its exact form was not read.
 **What:**
-1. Build after CK-182 (same batch). When the last row has a free cell, the day's note (CK-182) is drawn in it, the size of a card, instead of in its strip above the cards; the strip is then not drawn. No free cell: the strip, as CK-182 says. Same text, same saving, either place.
-2. Two free cells: the note in the first, a "Tonight" card in the second: how many games, which teams are on a back-to-back (first and second night told apart, the app's yellow), how many games are on national TV, and the teams not playing tonight as tricodes. Each team opens its schedule. Counted by the functions the cards already use, never a second rule.
-3. "Hide notes" hides the note cell too; the "Tonight" card stays.
-4. The game cards keep their size and place. Neither box is in the copied picture, which has its own columns, and the gauntlet's Slate widget keeps today's look (`e2e/slate-same.spec.ts` stays green).
-5. The public site shows the "Tonight" card without anything on its blocklist (tricodes there are already badges, not logos).
-**Tests:** unit: free cells for 5, 8, 9 and 10 games in 3 columns (1, 1, 0, 2); the "Tonight" numbers on a saved night. e2e: an 8-game Slate has the note in the ninth place and no strip; a 9-game Slate has the strip; a 10-game Slate has the note and "Tonight"; the first card's size is what it was.
-**Estimate:** build ~45 min · suite ~5 min
+1. In `src/slate/gameLinks.tsx`'s menu, under "NBA.com": "<Away> last 10 ↗" and "<Home> last 10 ↗" (team names as the card writes them).
+2. Each opens the owner's statmuse builder in a new tab with that team's last-10-games question already filled in. The builder reads its question from the address (`src/app/useUrlQuery.ts`, `searchToQuery` in the statmuse-builder repo): read that file for the exact form and write the link to match; do not guess the parameters.
+3. The whiteboard's Slate and game bar get the links through the kit.
+4. If the builder's address cannot carry a team's last 10 games, stop with `Blocked:` saying what it lacks (it becomes a statmuse-builder item).
+**Tests:** unit: the two addresses for a game. e2e: the menu has three lines; the links' targets. Public e2e: the menu is unchanged there.
+**Estimate:** build ~30 min · suite ~5 min

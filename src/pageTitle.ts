@@ -1,7 +1,8 @@
 // The browser tab's title for a page: the most specific part first, so it still reads in a narrow tab
-// ("BOS schedule · Nov 2026 — CalendarKit", "Slate · Nov 13 — CalendarKit", "Cup standings — CalendarKit").
+// ("BOS schedule · Nov 2026 — CalendarKit", "Slate · Nov 13 — CalendarKit", "Cup standings — CalendarKit"). On today it says "Today", so a bookmark's name stays
+// true (CK-186): "League · Today — CalendarKit".
 
-import type { ViewSnapshot } from './components/calendarState';
+import { showsToday, type ViewSnapshot } from './components/calendarState';
 import { addDays } from './data/model';
 import { TEAM_BY_ID } from './data/teams';
 
@@ -27,20 +28,21 @@ export function pagePart(snap: ViewSnapshot): string {
   if (s.mode === 'standings') return 'Standings';
   if (s.mode === 'matchup') return snap.label.split(' · ')[0] ?? 'Matchup';
   if (s.mode === 'cup') return snap.cup.tab === 'history' && snap.cup.hs ? `Cup history · ${snap.cup.hs}${snap.cup.hv === 'bracket' ? ' bracket' : ''}` : CUP_TAB[snap.cup.tab] ?? 'Cup';
+  const today = showsToday(snap) ? 'Today' : undefined;
   if (s.mode === 'team') {
     const tri = TEAM_BY_ID.get(s.teamId)?.tricode ?? 'Team';
-    if (s.layout !== 'calendar') return `${tri} schedule · ${months(snap.teamListMonth, snap.teamListTo ?? snap.teamListMonth)}`;
+    if (s.layout !== 'calendar') return `${tri} schedule · ${today ?? months(snap.teamListMonth, snap.teamListTo ?? snap.teamListMonth)}`;
     if (snap.zm) return `${tri} schedule · ${range(snap.zm.from, snap.zm.to)}`;
-    if (s.teamSpan === 'month') return `${tri} schedule · ${my(snap.teamMonth)}`;
-    return `${tri} schedule · ${range(snap.teamWeek, addDays(snap.teamWeek, 7 * s.teamSpan - 1))}`;
+    if (s.teamSpan === 'month') return `${tri} schedule · ${today ?? my(snap.teamMonth)}`;
+    return `${tri} schedule · ${today ?? range(snap.teamWeek, addDays(snap.teamWeek, 7 * s.teamSpan - 1))}`;
   }
-  if (s.layout === 'slate') return `Slate · ${md(snap.at)}`;
-  if (s.layout === 'spots') return `Spots · ${md(snap.at)}`;
+  if (s.layout === 'slate') return `Slate · ${today ?? md(snap.at)}`;
+  if (s.layout === 'spots') return `Spots · ${today ?? md(snap.at)}`;
   if (s.layout === 'notes') return 'Notes';
   if (s.layout === 'calendar' || s.layout === 'grid') {
-    return `${s.layout === 'grid' ? 'Grid' : 'League'} · ${range(s.date, addDays(s.date, 6))}`;
+    return `${s.layout === 'grid' ? 'Grid' : 'League'} · ${today ?? range(s.date, addDays(s.date, 6))}`;
   }
-  return `League · ${md(snap.at)}`;
+  return `League · ${today ?? md(snap.at)}`;
 }
 
 /** "BOS schedule · Nov 2026 — calendarkit" */

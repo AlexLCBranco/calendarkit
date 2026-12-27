@@ -7,6 +7,7 @@ import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { COLD_FEELS_LIKE_C } from './cold';
 import { arenaOf } from './geo';
 import { addDays } from './model';
+import { degrees, type TempUnit } from './temperature';
 
 /** Hot: 35° or more (temperature, °C). */
 export const HOT_C = 35;
@@ -45,14 +46,14 @@ export function marksOf(w: GameWeather): WxMark[] {
   return m;
 }
 
-/** "−6°" (a real minus sign, whole degrees). */
-export const deg = (c: number) => `${Math.round(c) < 0 ? '−' : ''}${Math.abs(Math.round(c))}°`;
+/** "−6°", from °C; the texts below are in the unit asked for (CK-183), the rules always in °C. */
+export const deg = (c: number, unit: TempUnit = 'c') => `${degrees(c, unit)}°`;
 /** The map's text: "−6° ❄". */
-export const wxShort = (w: GameWeather) => `${deg(w.temp)} ${SKY_PICTURE[w.sky]}`;
+export const wxShort = (w: GameWeather, unit?: TempUnit) => `${deg(w.temp, unit)} ${SKY_PICTURE[w.sky]}`;
 /** The lines' text: "−6° snow". */
-export const wxWords = (w: GameWeather) => `${deg(w.temp)} ${w.sky}`;
+export const wxWords = (w: GameWeather, unit?: TempUnit) => `${deg(w.temp, unit)} ${w.sky}`;
 /** The hover: "Feels like −12° · snow". */
-export const wxTitle = (w: GameWeather) => `Feels like ${deg(w.feels)} · ${w.sky}${marksOf(w).includes('cold') ? ' · very cold' : ''}${marksOf(w).includes('heat') ? ' · very hot' : ''}`;
+export const wxTitle = (w: GameWeather, unit?: TempUnit) => `Feels like ${deg(w.feels, unit)} · ${w.sky}${marksOf(w).includes('cold') ? ' · very cold' : ''}${marksOf(w).includes('heat') ? ' · very hot' : ''}`;
 
 const severe = (w: GameWeather) => w.sky === 'snow' || w.sky === 'storm';
 
@@ -61,10 +62,10 @@ const severe = (w: GameWeather) => w.sky === 'snow' || w.sky === 'storm';
  * more, or one end has snow or a storm and the other not. "24° → −6°, snow" (", snow" / ", storm" after each end that
  * has it). Undefined when either end is unknown or the change is small.
  */
-export function legChange(from: GameWeather | undefined, to: GameWeather | undefined): string | undefined {
+export function legChange(from: GameWeather | undefined, to: GameWeather | undefined, unit?: TempUnit): string | undefined {
   if (!from || !to) return undefined;
   if (Math.abs(Math.round(from.temp) - Math.round(to.temp)) < BIG_CHANGE_C && severe(from) === severe(to)) return undefined;
-  const end = (w: GameWeather) => `${deg(w.temp)}${severe(w) ? `, ${w.sky}` : ''}`;
+  const end = (w: GameWeather) => `${deg(w.temp, unit)}${severe(w) ? `, ${w.sky}` : ''}`;
   return `${end(from)} → ${end(to)}`;
 }
 

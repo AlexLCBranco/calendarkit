@@ -242,7 +242,8 @@ function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: S
   const [back, setBack] = useState(0);
   const [past, setPast] = useState<PastSeasons | 'failed'>();
   useEffect(() => {
-    if (PRIVATE_SITE && back > 0 && !past) loadPastSeasons().then(setPast, () => setPast('failed'));
+    // @site series-past private: Past seasons in the season-series pop-up: the two teams' games and playoff series of other years
+    if (PRIVATE_SITE /* @site series-past */ && back > 0 && !past) loadPastSeasons().then(setPast, () => setPast('failed'));
   }, [back, past]);
   const shown = back ? seasonBefore(season, back) : season;
   // that season's playoffs (the history file of the year it ended), loaded with the first look at it
@@ -250,11 +251,11 @@ function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: S
   const [hist, setHist] = useState<HistSeason>();
   useEffect(() => {
     let live = true;
-    if (PRIVATE_SITE && back) loadSeason(endYear).then((x) => live && setHist(x), () => {});
+    if (PRIVATE_SITE /* @site series-past */ && back) loadSeason(endYear).then((x) => live && setHist(x), () => {});
     return () => void (live = false);
   }, [back, endYear]);
-  const po = PRIVATE_SITE && back && hist?.year === endYear ? pastPlayoffs(hist, tri(a), tri(b)) : undefined;
-  const old = PRIVATE_SITE && back && past && past !== 'failed' ? pastMeetings(past, shown, tri(a), tri(b)) : undefined;
+  const po = PRIVATE_SITE /* @site series-past */ && back && hist?.year === endYear ? pastPlayoffs(hist, tri(a), tri(b)) : undefined;
+  const old = PRIVATE_SITE /* @site series-past */ && back && past && past !== 'failed' ? pastMeetings(past, shown, tri(a), tri(b)) : undefined;
   const count = back ? old?.length : s.series.games.length;
   return (
     <>
@@ -263,7 +264,7 @@ function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: S
           <TeamLink teamId={a}>{tri(a)}</TeamLink> – <TeamLink teamId={b}>{tri(b)}</TeamLink>
           <span data-testid="series-count">{count === undefined ? '' : ` · ${count} meeting${count === 1 ? '' : 's'}`}</span>
         </span>
-        {PRIVATE_SITE && <span className="ck-series-seasons" role="group" aria-label="Season">
+        {PRIVATE_SITE /* @site series-past */ && <span className="ck-series-seasons" role="group" aria-label="Season">
           <button type="button" className="ck-series-season-step" disabled={back >= PAST_SEASONS_BACK} onClick={() => setBack(back + 1)} aria-label="Earlier season" data-testid="series-prev-season">
             ◀
           </button>
@@ -275,7 +276,7 @@ function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: S
           </button>
         </span>}
         <span className="ck-series-status" data-testid="series-status">
-          {!PRIVATE_SITE || !back ? seriesStatus(s.series, tri) : old ? pastStatus(old, tri(a), tri(b)) : past === 'failed' ? 'Not available' : 'Loading…'}
+          {!PRIVATE_SITE /* @site series-past */ || !back ? seriesStatus(s.series, tri) : old ? pastStatus(old, tri(a), tri(b)) : past === 'failed' ? 'Not available' : 'Loading…'}
         </span>
       </div>
       {!back &&
@@ -285,12 +286,12 @@ function Popup({ s, current, gameLink, rematch, season, playoffs, view }: { s: S
           </div>
         ))}
       <div className="ck-series-row">
-        {!PRIVATE_SITE || !back
+        {!PRIVATE_SITE /* @site series-past */ || !back
           ? s.series.games.map((g) => <Square key={g.gameId} g={g} current={g.gameId === current} gameLink={gameLink} />)
           : old?.map((g) => <PastSquare key={g[0] + g[1]} g={g} />)}
       </div>
       {!back && <PlayoffRows games={playoffs} current={current} gameLink={gameLink} />}
-      {PRIVATE_SITE && po && hist && <PastPlayoffRows po={po} games={hist.playIn} view={view} />}
+      {PRIVATE_SITE /* @site series-past */ && po && hist && <PastPlayoffRows po={po} games={hist.playIn} view={view} />}
     </>
   );
 }

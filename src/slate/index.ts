@@ -19,6 +19,7 @@ export { gameLinkUrl, hoopsjunkieLink, UNDERDOG_URL, type GameLink } from './lin
 export { slateHeaderLabel } from './header';
 export {
   createNotesStore,
+  DAY_NOTES_KEY,
   EMPTY_NOTE,
   localNotesStore,
   mergeNotes,
@@ -32,6 +33,8 @@ export {
   type Slot,
   type SlateNotes,
 } from './notes';
+// The day's own note (CK-182): a strip for a host that wants it (SlateDay / SlateCopy `dayNote`), or on its own
+export { DayNote } from './DayNote';
 // Styled notes (CK-56): a slot's styled words, and the six colours
 export { NOTE_COLORS, segsFor, type NoteFmt, type Seg, type SegStyle } from './richNote';
 export { slateColumns, slateCopyCardWidth, slateCopyColumns, slateImageSize, slateInfoColumns, slateNoteWidth, slatePixelRatio, SLATE_CARD_WIDTH, SLATE_COPY_GAP, SLATE_COPY_MARGIN, SLATE_INFO_WIDTH, SLATE_NOTE_MIN } from './layout';

@@ -2,7 +2,7 @@
 // space filters and the search, alone and together; the search's matches cut out of plain and styled text.
 
 import { describe, expect, it } from 'vitest';
-import { filterNotes, groupByMonth, markHits, matchParts, noteEntries, noteMonths, shownSlots } from '../src/components/notesList';
+import { entryId, filterNotes, groupByMonth, markHits, matchParts, noteEntries, noteMonths, shownSlots, type NoteEntry } from '../src/components/notesList';
 import type { GameNote, NotesMap } from '../src/slate/notes';
 import { game, TEAM } from './synthetic';
 
@@ -23,7 +23,7 @@ const NOTES: NotesMap = {
   blank: n('  ', '\n', ''),
   gone: n('old season', '', ''),
 };
-const ids = (es: { game: { gameId: string } }[]) => es.map((e) => e.game.gameId);
+const ids = (es: NoteEntry[]) => es.map(entryId);
 const all = noteEntries({ ...NOTES, nov15b: n('', '', '') }, GAMES);
 
 describe('noteEntries / groupByMonth', () => {

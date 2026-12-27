@@ -32,7 +32,7 @@ export function squareTip(g: ScheduleGame, teamId: number, timeZone?: string): s
   const first = r
     ? `${longDay(g.dateEt)} · ${teamLabel(me)} ${r.score}, ${teamLabel(opp)} ${r.oppScore} · ${g.isNeutral ? 'neutral court' : home ? 'home' : 'away'}`
     : `${longDay(g.dateEt)}${t.dayOffset ? ` (${t.full})` : `, ${t.time}`} · ${matchupText(g)}`;
-  return `${first}\nClick: ${owns(TEAM_BY_ID.get(teamId)?.name ?? '')} schedule · double click: ${PRIVATE_SITE ? 'game page' : 'search on Google'}`;
+  return `${first}\nClick: ${owns(TEAM_BY_ID.get(teamId)?.name ?? '')} schedule · double click: ${PRIVATE_SITE /* @site game-link */ ? 'game page' : 'search on Google'}`;
 }
 
 interface SquareProps {

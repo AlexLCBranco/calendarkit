@@ -6,6 +6,7 @@
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { arenaOf } from './geo';
 import { addDays } from './model';
+import { degrees, type TempUnit } from './temperature';
 
 /** Flagged at or below this feels-like temperature at tip-off (°C). */
 export const COLD_FEELS_LIKE_C = -10;
@@ -14,8 +15,8 @@ export const COLD_ATTRIBUTION_URL = 'https://open-meteo.com/';
 
 export const isCold = (feelsC: number | undefined) => feelsC !== undefined && feelsC <= COLD_FEELS_LIKE_C;
 
-/** "−14 °C" (a real minus sign, whole degrees). */
-export const fmtTemp = (c: number) => `${Math.round(c) < 0 ? '−' : ''}${Math.abs(Math.round(c))} °C`;
+/** A temperature given in °C, written in `unit`: "−14 °C" / "7 °F". */
+export const fmtTemp = (c: number, unit: TempUnit = 'c') => `${degrees(c, unit)} °${unit === 'f' ? 'F' : 'C'}`;
 
 /** The games with a set tip-off and a known arena: [game, lat, lon, tip-off ms]. */
 const located = (games: readonly ScheduleGame[]) =>

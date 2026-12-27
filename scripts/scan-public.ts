@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { BLOCKLIST, type Blocked } from './public-blocklist';
+import { linesOf, readFiles } from './sites';
 
 export interface Hit {
   file: string;
@@ -22,6 +23,14 @@ const privateFiles = (dir = 'src/private'): Blocked => ({
   what: 'a file of the private folder',
   why: 'private code never reaches the public site (CK-120)',
   text: new RegExp(`private/(${walk(dir).map((f) => relative(dir, f).replaceAll('\\', '/').replace(/\.\w+$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g'),
+});
+
+/** The list of what differs between the two sites (CK-188): its file, its comments' mark, and every line of it. */
+export const siteList = (lines = linesOf(readFiles()).map((l) => l.text)): Blocked => ({
+  what: 'the list of what differs between the two sites',
+  why: 'it names private things (CK-188)',
+  text: new RegExp(['@site [\\w-]+', 'SITES\\.md', ...lines.map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))].join('|'), 'g'),
+  file: /(^|\/)SITES\.md$/i,
 });
 
 /** Every blocked thing in one file's text. */
@@ -44,7 +53,7 @@ export const scanFile = (file: string, text: string, list: Blocked[] = BLOCKLIST
 
 export function scanPublic(dir: string): Hit[] {
   if (!existsSync(join(dir, 'index.html'))) throw new Error(`${dir} is not a built site`);
-  const list = [...BLOCKLIST, privateFiles()];
+  const list = [...BLOCKLIST, privateFiles(), siteList()];
   // every file, whatever it is called; a font's bytes simply hold none of it
   return walk(dir).flatMap((path) => scanFile(relative(dir, path).replaceAll('\\', '/'), readFileSync(path, 'utf8'), list));
 }

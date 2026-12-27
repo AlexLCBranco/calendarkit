@@ -19,7 +19,8 @@ const vite = (...args: string[]) => run(['node_modules/vite/bin/vite.js', 'build
 
 run(['node_modules/typescript/bin/tsc']);
 vite(...(pub ? ['--outDir', 'dist-public', '--emptyOutDir'] : []));
-if (site === 'private') {
+// @site whiteboard-slate private: The Slate for the whiteboard: the site offers its files
+if (site === 'private' /* @site whiteboard-slate */) {
   vite('--config', 'vite.slate.config.ts');
   vite('--config', 'vite.slatekit.config.ts');
 } else {

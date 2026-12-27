@@ -45,6 +45,7 @@ import { CupDestination, type CupApi } from './CupDestination';
 import type { BarSlots, DestinationApi, DestinationProps } from './destination';
 import type { GameLink } from './GameCard';
 import { ScheduleDestination, scheduleShape, type ScheduleApi } from './ScheduleDestination';
+import { WEEK_MIN_WIDTH } from './dayflow';
 import { createSelectionStore, useMarqueeSelection } from './selection';
 import type { ZoomSpan } from '../data/zoom';
 import { SelectionStyle } from './SelectionBar';
@@ -61,6 +62,7 @@ import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
 import { createKeyStore, KeyButton } from './PageKey';
 import { PageArrows } from './TopBar';
 import { DistanceSwitch } from './DistanceSwitch';
+import { TemperatureSwitch } from './TemperatureSwitch';
 import { fullName, isCompact, type WidgetSize } from './widget';
 import './calendar.css';
 
@@ -272,7 +274,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       if (!area || !(e.target instanceof Element) || e.target === area || !e.target.contains(area)) return;
       const head = area.querySelector('.ck-header');
       if (head && e.clientY < head.getBoundingClientRect().bottom) return;
-      if (apiOfRef.current().selKind) onMarqueeRef.current(e, area);
+      const api = apiOfRef.current();
+      if (api.selKind) onMarqueeRef.current(e, area, api.selShift);
     };
     document.addEventListener('pointerdown', onPage);
     return () => document.removeEventListener('pointerdown', onPage);
@@ -456,12 +459,13 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       const other = inCup || inMatchup || (s.mode === 'standings' && fits);
       return {
         page: JSON.stringify([s.mode, other && !inMatchup ? '' : s.layout, s.mode === 'team' || (inCup && c.teamScoped) ? s.teamId : 0, s.tvOnly, s.teamSpan, s.showRest, s.mode === 'team' ? scheduleApi.current!.pageKey() : 0, inCup ? c.pageKey() : '', other && !inCup && !inMatchup ? [standingsApi.current!.set, standingsApi.current!.season ?? 0, standingsApi.current!.team ?? 0] : '', inMatchup ? matchupApi.current!.keys()[0] : '']),
-        date: JSON.stringify([s.date, ...scheduleApi.current!.dateKey(), inCup ? c.night : '', inMatchup ? matchupApi.current!.keys()[1] : '']),
+        // today too: the address and the title of a page change as it becomes, or stops being, today's (CK-186)
+        date: JSON.stringify([today, s.date, ...scheduleApi.current!.dateKey(), inCup ? c.night : '', inMatchup ? matchupApi.current!.keys()[1] : '']),
       };
     },
     snap: (): ViewSnapshot => {
       const sch = scheduleApi.current!.snap();
-      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, zm: sch.zm, sf: sch.sf, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, hl: stateRef.current.mode === 'standings' ? standingsApi.current!.team : undefined, mu: matchupApi.current!.page, top: sch.top, at: lookingAt(), label: apiOf().label() };
+      return { state: stateRef.current, leagueMonth: sch.leagueMonth, teamMonth: sch.teamMonth, teamWeek: sch.teamWeek, teamListMonth: sch.teamListMonth, teamListTo: sch.teamListTo, zm: sch.zm, sf: sch.sf, cup: cupApi.current!.state, st: standingsApi.current!.set, sy: standingsApi.current!.season, hl: stateRef.current.mode === 'standings' ? standingsApi.current!.team : undefined, mu: matchupApi.current!.page, top: sch.top, week: sch.week, at: lookingAt(), now: { today, home: seasonDay(data, today) }, label: apiOf().label() };
     },
     check: () => {
       const k = history.keys();
@@ -540,7 +544,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     const go = (fn: () => void) => () => {
       fn();
     };
-    const out: SearchEntry[] = SECTIONS.filter(([d]) => shown.current.slateFits || d === 'schedule').map(([d, label, tip]) => entry(label, 'Section', tip + (d === 'slate' ? (PRIVATE_SITE ? ' cards notes odds' : ' cards notes') : ''), go(() => goSectionRef.current(d)), 0));
+    const out: SearchEntry[] = SECTIONS.filter(([d]) => shown.current.slateFits || d === 'schedule').map(([d, label, tip]) => entry(label, 'Section', tip + (d === 'slate' ? (PRIVATE_SITE /* @site slate-odds */ ? ' cards notes odds' : ' cards notes') : ''), go(() => goSectionRef.current(d)), 0));
     for (const [layout, label] of [['list', 'List'], ['calendar', 'Calendar'], ...(shown.current.slateFits ? [['grid', 'Grid'] as const] : [])] as const) out.push(entry(`All teams · ${label}`, 'Schedule', 'league every team', go(() => update({ mode: 'league', layout })), 1));
     for (const t of TEAMS) {
       out.push(...teamEntries(fullName(t), `${t.tricode} ${t.conference} ${t.division}`, (view) => openTeamRef.current(t.id, view)));
@@ -550,7 +554,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
       for (const [tab, label] of cupTabs) out.push(entry(`NBA Cup · ${label}`, 'Cup', 'in-season tournament', go(() => (update({ mode: 'cup' }), cupApi.current!.go({ tab }))), 1));
       for (const y of CUP_SEASONS) out.push(entry(`NBA Cup ${y}`, 'Cup history', 'past cups champion', go(() => (update({ mode: 'cup' }), cupApi.current!.go({ tab: 'history', hs: y }))), 2));
       for (const [set, label] of SET_OPTIONS) out.push(entry(`Standings · ${label}`, 'Standings', 'table columns', go(() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(undefined), standingsApi.current!.setSet(set))), 2));
-      if (PRIVATE_SITE) for (const y of HISTORY_YEARS) out.push(entry(`NBA ${seasonLabel(y)}`, 'Past season', `${y} standings playoffs bracket champions history`, go(() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(y))), 2));
+      if (PRIVATE_SITE /* @site standings-seasons */) for (const y of HISTORY_YEARS) out.push(entry(`NBA ${seasonLabel(y)}`, 'Past season', `${y} standings playoffs bracket champions history`, go(() => (update({ mode: 'standings' }), standingsApi.current!.setSeason(y))), 2));
     }
     return out;
   }, [update]);
@@ -662,6 +666,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     copyNode: (node) => copyElement(node, undefined, undefined, pictureOut(true)),
   });
   const [rightClickHost] = useState(() => () => rightClick.current!());
+  // CK-181: on the Grid a plain drag moves the days, so its selection box needs Shift; the Share menu says so
+  const gridOn = destination === 'schedule' && state.mode === 'league' && state.layout === 'grid' && scheduleSize.width >= WEEK_MIN_WIDTH;
   const shared: DestinationProps = { active: false, data, size, now, today, timeZone, compact, barShort, headRow, slateFits, state, update, root, onOpenGame, gameLink, title, note, slots, pageKey, selection, jump: markJump, rendered };
 
   // The page's own controls (What, How, dates), filled by the active destination: in the header's second row, or (a
@@ -696,7 +702,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         onClickCapture={teamClick}
         className={`ck-root ck-select-area${compact ? ' ck-compact' : ''}${barShort ? ' ck-bar-short' : ''}${compact || size.width < 1200 ? ' ck-bar-wrap' : ''}${teamMap ? ' ck-team-side' : ''}${fill ? ' ck-root-fill' : ' ck-root-grow'}`}
         onPointerDown={(e) => {
-          if (apiOf().selKind) onMarquee(e);
+          const api = apiOf();
+          if (api.selKind) onMarquee(e, undefined, api.selShift);
         }}
         style={{ maxWidth: outerSize.width, height: fill ? size.height : undefined, minHeight: fill || compact ? undefined : size.height + stretch }}
         onMouseOver={(e) => (tooltip.handlers.onMouseOver(e), series.handlers.onMouseOver(e), streakPop.handlers.onMouseOver(e), aroundPop.handlers.onMouseOver(e), gameLinksPop.handlers.onMouseOver(e), cupPop.handlers.onMouseOver(e))}
@@ -737,6 +744,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                 <span className="ck-pop-head">Options</span>
                 <div className="ck-bar-options" />
                 <DistanceSwitch />
+                <TemperatureSwitch />
                 <NoteMarksSwitch />
                 {slateFits && (
                   <label className="ck-check" title="Take the Cup out of the main tabs (it still opens from Go anywhere and Cup links)">
@@ -746,7 +754,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
                 {slateFits && <NotesBackup />}
               </PopoverButton>
               <KeyButton store={pageKey} data={data} today={today} />
-              <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={PRIVATE_SITE && <StripSwitch />} />
+              <ShareMenu label="Share" text="Share" testId="share-button" buttonClass="ck-button ck-share-button" menuLabel="Share this page" lines={shareLines()} footer={(gridOn || PRIVATE_SITE /* @site copy-name */) && <>{gridOn && <p className="ck-share-hint" data-testid="share-hint">To share some games: Shift + drag over them</p>}{PRIVATE_SITE /* @site copy-name */ && <StripSwitch />}</>} />
             </span>
           </div>
           <div className="ck-head-row2">{headRow && controls}</div>
