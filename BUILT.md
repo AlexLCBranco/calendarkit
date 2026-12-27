@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-26
+- CK-184 — Slate: the free cell in the last row is put to use (v1.223.0)
+  An empty place in the last row holds the night's note (then no line under the header), also with notes hidden; a second empty place has a small "Tonight" card: games, games on TV, teams on a back-to-back by night, teams not playing. On both sites.
+
 ## 2026-12-25
 - CK-183 — Options: temperature in Celsius or Fahrenheit (v1.222.0)
   Options has "Temperature: °C / °F" under Distances, remembered; the Slate's cold mark and the weather on the travel maps follow it. On both sites.

@@ -14,7 +14,7 @@ import { dateFormat, finalScore, hasNationalTv, leagueSeasonLines, markers, nati
 import { TEAM_BY_ID } from '../data/teams';
 import { PRIVATE_SITE } from '../gate';
 import { Fatigue } from './Fatigue';
-import { slateCardWidth, slateColumns, slateCopyZoom, slateImageSize, slateInfoColumns, slateInfoWidth, SLATE_CARD_PAD, SLATE_COPY_MARGIN, cupExtra, SLATE_CUP_TRACK, type CupTrackKind, SLATE_ROW_GAP, SLATE_ROW_TRACKS, SLATE_STRIP, SLATE_STRIP_GAP, slateCardsColumns, SLATE_CARDS_GAP, SLATE_CARDS_PAD, SLATE_CARDS_RAIL, SLATE_CARDS_ROW_GAP, SLATE_CARDS_TRACKS } from './layout';
+import { slateCardWidth, slateColumns, slateCopyZoom, slateImageSize, slateInfoColumns, slateInfoWidth, SLATE_CARD_PAD, SLATE_COPY_MARGIN, cupExtra, SLATE_CUP_TRACK, type CupTrackKind, SLATE_ROW_GAP, SLATE_ROW_TRACKS, SLATE_STRIP, SLATE_STRIP_GAP, slateCardsColumns, slateFreeCells, SLATE_CARDS_GAP, SLATE_CARDS_PAD, SLATE_CARDS_RAIL, SLATE_CARDS_ROW_GAP, SLATE_CARDS_TRACKS } from './layout';
 import { cupStandingsOf } from '../data/cup';
 import { useCupFates, useCupStakes } from './cupFates';
 import { cupStakesNow, type StakeChip } from '../data/cupStakes';
@@ -43,6 +43,7 @@ import type { NightCold, SlateCold } from './weather';
 import { UnderdogLink } from './UnderdogLink';
 import { MarksSpot, SideMarks } from './MarksSpot';
 import { DayNote, DayNoteCopy } from './DayNote';
+import { TonightCard } from './TonightCard';
 
 /** The day's games (TV games only when filtered), in tip-off order; [] on a day without games. */
 export const slateGames = (data: CalendarData, date: string, tvOnly = false) => {
@@ -81,6 +82,9 @@ export interface SlateDayProps {
   /** CK-182: the day's own note, in a strip under the header line, read from and saved to this store. None: no strip (a
    *  host's widget, for now). */
   dayNote?: SlateNotes;
+  /** CK-184: the last row's free places are used: the day's own note (this store) in the first, its strip then not drawn,
+   *  and the "Tonight" card in the second. None: they stay empty (a host's widget). */
+  fillRow?: SlateNotes;
 }
 
 /**
@@ -119,12 +123,13 @@ function useNight(data: CalendarData, date: string, tvOnly: boolean, odds?: Slat
   return { nightCold, day, games, fates, chips, cup: cupKind(games, fates, chips) };
 }
 
-export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn, cards = false, dayNote }: SlateDayProps) {
+export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn, cards = false, dayNote, fillRow }: SlateDayProps) {
   const night = useNight(data, date, tvOnly, odds, cold);
   const { nightCold, day, fates, chips, cup } = night;
   const games = only ? night.games.filter((g) => only(g.gameId)) : night.games;
   const markCol = notes ? undefined : marksColumn;
   const cols = cards ? slateCardsColumns(width, cup, !!notes) : notes ? slateColumns(width, cup) : slateInfoColumns(width, cup, !!markCol);
+  const free = fillRow ? slateFreeCells(games.length, cols) : 0;
   useEffect(() => (notes ?? markCol)?.listen?.(), [notes, markCol]);
   return (
     <>
@@ -137,10 +142,12 @@ export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = f
       )}
       <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}${cards ? ' ck-slate-cards' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={cards ? cardsVars(cols, cup) : slateVars(cols, cup, !!markCol)}>
         {night.games.length > 0 && <SlateHeader date={date} data={data} controls />}
-        {night.games.length > 0 && dayNote && <DayNote store={dayNote} date={date} />}
+        {night.games.length > 0 && dayNote && !free && <DayNote store={dayNote} date={date} />}
         {games.map((g) => (
           <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(day, g)} live={gameLive(g, day)} cupNight={cup} fates={fates} chips={chips} gameMenu={gameMenu} cold={nightCold?.get(g.gameId)} markCol={markCol} />
         ))}
+        {fillRow && free > 0 && <DayNote store={fillRow} date={date} cell />}
+        {free > 1 && <TonightCard data={data} date={date} />}
       </div>
     </>
   );

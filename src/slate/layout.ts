@@ -156,6 +156,9 @@ export const slateCardsColumns = (width: number, cup: CupTrackKind = false, note
   return notes ? Math.min(fit, slateColumns(width, cup)) : fit;
 };
 
+/** CK-184: the empty places after the last of `n` cards in `cols` columns. */
+export const slateFreeCells = (n: number, cols: number) => (cols - (n % cols)) % cols;
+
 /** The tight card's height, notes hidden, and what the note box under the info adds (CSS px): the copy's first guess at its own. */
 export const SLATE_CARD_HEIGHT = 78;
 export const SLATE_NOTE_HEIGHT = 85;

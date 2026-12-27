@@ -36,22 +36,6 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
-### CK-184 — Slate: the free cell in the last row is put to use
-**In short:** When the last row of the Slate has an empty place, the day's note sits there, and a second empty place gets a small "Tonight" card.
-**Batch:** AD
-**Sites:** both
-**Answered (2026-12-26):** The spec contradicts itself (measured 2026-12-25 on v1.222.0): the Slate has 3 columns only while notes are hidden, and 2 at most while they are shown, but point 3 hides the note cell with "Hide notes". As written, the holes on Slates of 5 and 8 games would stay empty, and the e2e tests (the note in the ninth place) could not pass. If yes, point 3 is dropped and the rest is built as written; if no, what goes in a single free place? From I-28. → Yes, drop point 3. Build the rest as written.
-**Answered (2026-12-26):** With notes hidden (how the Slate opens), may the night's note still show in the free place, so that "Hide all notes" hides only the games' notes and the strip? → Yes. The night's note stays in the free place with notes hidden. "Hide all notes" hides only the games' notes and the strip.
-**Why (owner, 2026-12-24, on Slates of 8 and of 5 games in 3 columns, each ending in a hole):** "can we find a way of fillingthat empty space on slates whenever its there? gimme some options". Given four options in chat, he took Claude chat's pick: "8 ok to ur suggestion" (the day's note in the free cell, and a "Tonight" card when two are free).
-**What:**
-1. Build after CK-182 (same batch). When the last row has a free cell, the day's note (CK-182) is drawn in it, the size of a card, instead of in its strip above the cards; the strip is then not drawn. No free cell: the strip, as CK-182 says. Same text, same saving, either place.
-2. Two free cells: the note in the first, a "Tonight" card in the second: how many games, which teams are on a back-to-back (first and second night told apart, the app's yellow), how many games are on national TV, and the teams not playing tonight as tricodes. Each team opens its schedule. Counted by the functions the cards already use, never a second rule.
-3. "Hide notes" hides the note cell too; the "Tonight" card stays.
-4. The game cards keep their size and place. Neither box is in the copied picture, which has its own columns, and the gauntlet's Slate widget keeps today's look (`e2e/slate-same.spec.ts` stays green).
-5. The public site shows the "Tonight" card without anything on its blocklist (tricodes there are already badges, not logos).
-**Tests:** unit: free cells for 5, 8, 9 and 10 games in 3 columns (1, 1, 0, 2); the "Tonight" numbers on a saved night. e2e: an 8-game Slate has the note in the ninth place and no strip; a 9-game Slate has the strip; a 10-game Slate has the note and "Tonight"; the first card's size is what it was.
-**Estimate:** build ~45 min · suite ~5 min
-
 A new batch from the owner (2026-12-25, Claude chat).
 
 ### CK-185 — Streak pop-up: the scores stand beside the team names

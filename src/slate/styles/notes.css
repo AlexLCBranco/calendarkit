@@ -169,6 +169,20 @@
   border-radius: 10px;
   overflow: hidden;
 }
+/* CK-184: in a free place of the last row it is as big as the cards beside it, whatever its text: the field fills it and
+   scrolls inside */
+.ck-slate-cards > .ck-daynote-cell {
+  grid-column: auto;
+  position: relative;
+}
+.ck-daynote-cell .ck-daynote-grow {
+  position: absolute;
+  inset: 0;
+  max-height: none;
+}
+.ck-daynote-cell .ck-daynote-grow::after {
+  content: none;
+}
 .ck-daynote:focus-within {
   border-color: var(--ck-note-focus);
 }

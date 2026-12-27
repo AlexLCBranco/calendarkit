@@ -6,7 +6,7 @@ import { APP } from './app';
 import { setNotes } from './nav';
 import { copySlate } from './slatecopy';
 
-const DAY = '2026-11-15';
+const DAY = '2026-11-18'; // 12 games: no free place in the last row, notes shown or hidden (else the note sits there: ck184.spec.ts)
 const KEY = 'ck:notes:days:v1';
 const strip = (page: Page) => page.getByTestId('day-note');
 const field = (page: Page) => page.getByTestId('day-note-text');
@@ -28,18 +28,18 @@ test('typed, saved, back after a reload; another day has none; "Hide all notes" 
   await setNotes(page, true);
   await expect(strip(page)).toHaveAttribute('data-empty', '');
   await field(page).click();
-  await page.keyboard.type('Big night: nine games');
-  await expect.poll(async () => (await saved(page))[DAY]?.text).toBe('Big night: nine games');
+  await page.keyboard.type('Big night: twelve games');
+  await expect.poll(async () => (await saved(page))[DAY]?.text).toBe('Big night: twelve games');
   await page.reload();
   await setNotes(page, true);
-  await expect(field(page)).toHaveText('Big night: nine games');
+  await expect(field(page)).toHaveText('Big night: twelve games');
   await page.getByTestId('notes-hide').click();
   await expect(strip(page)).toHaveCount(0);
   await page.getByTestId('notes-hide').click();
-  await expect(field(page)).toHaveText('Big night: nine games');
+  await expect(field(page)).toHaveText('Big night: twelve games');
   await page.locator('.ck-slate-header').click();
   await page.keyboard.press('ArrowRight');
-  await expect(strip(page)).toHaveAttribute('data-date', '2026-11-16');
+  await expect(strip(page)).toHaveAttribute('data-date', '2026-11-19');
   await expect(field(page)).toHaveText('');
 });
 

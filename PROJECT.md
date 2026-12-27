@@ -381,6 +381,8 @@ measurement; open it only when a question needs the backstory.
   person — format and rules in docs/slate-in-gauntlet.md. A day has one note of its own (CK-182, `src/slate/DayNote.tsx`, the strip under the
   Slate's header line): the same store under its date, on disk in `ck:notes:days:v1` (never in the games' key, whose older readers
   drop everything at an id that is no game), `days` in the export file, a card on the Notes page; in the whole night's picture only, not a selection's.
+  Where the last row of cards has a free place the note sits there instead of in the strip, also with notes hidden, and a second free place
+  has the "Tonight" card (CK-184, `fillRow`, `src/data/tonight.ts`); neither box is in a picture.
 - No countdown on game rows (no minute tick in the widget clock; it moves at midnight and on waking). The one countdown
   is the Slate *page*'s "First tip-off in 2h 14m" (CK-14): `useMinuteTick` in clock.ts, ticking only while it shows,
   never in the Slate part or a copy.
