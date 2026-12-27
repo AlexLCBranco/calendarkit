@@ -322,12 +322,12 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
     // A national TV game's card is outlined and tinted in the TV badge's green (nothing else uses it)
     <article className={`ck-slate-card${result ? ' ck-slate-final' : ''}${live ? ' ck-slate-live' : ''}${tv.length ? ' ck-slate-tv' : ''}${notes ? ' ck-with-note' : ''}${markCol ? ' ck-with-markcol' : ''}`} data-game-id={game.gameId} aria-label={label}>
       <div className="ck-slate-info">
-        {/* The strip — tip-off time (or "Final" + OT) on top, then the ↗ link, the TV pill and the
+        {/* The strip — tip-off time (once over: "OT", or an empty line of the same height: the score says it is over) on top, then the ↗ link, the TV pill and the
             Cup / play-off tags, wrapping inside the strip; beside the two team rows instead of a line of its own */}
         <div className="ck-slate-strip">
           {result ? (
             <span className="ck-slate-status" data-testid="slate-status">
-              Final{ot && <span className="ck-ot"> {ot}</span>}
+              {ot || '\u00a0'}
             </span>
           ) : live ? (
             <span className="ck-slate-status ck-slate-livestatus" data-testid="slate-status">

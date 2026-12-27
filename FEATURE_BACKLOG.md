@@ -38,20 +38,6 @@ The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on
 
 A new batch from the owner (2026-12-25, Claude chat).
 
-### CK-189 — "Final" is said only on finals
-**In short:** A finished regular game no longer says "Final"; the word is kept for games that are a final.
-**Batch:** AG
-**Sites:** both (Claude chat's choice, not asked)
-**Why (owner, 2026-12-26, in Claude chat):** "NO NEED FOR 'FINAL'" (a calendar cell reading "Final · Cup Final · TV" over SAS 84, BOS 94); "final only for finals not for regular season games that ended i picked the worst possible calendar cell for the screenshot my bad".
-**What:**
-1. Wherever a finished game shows the status word "Final" next to its score (calendar cells, day strips, lists, Slate cards, pop-ups), drop the word: the score says it is over.
-2. Overtime keeps its mark: "Final/OT" becomes "OT", "Final/2OT" becomes "2OT" (Claude chat's choice, not asked).
-3. "Final" stays where it names the game: the Cup Final tag, "Finals" rounds, bracket labels. On the Cup Final's own cell the status word goes too, so "Final" is not said twice.
-4. Where the word was the only thing in a slot that tip-off times share (the Slate's left strip, `src/slate/layout.ts`), leave the slot empty or put "OT" there; do not let the layout shift.
-5. Tooltips and copied text (`final:` strings) may keep the word.
-**Tests:** unit: the status text for a finished game, an OT game, the Cup Final. e2e: a finished day shows no "Final" on regular games; alignment of the Slate's left strip unchanged. Public e2e: same.
-**Estimate:** build ~40 min · suite ~5 min
-
 ### CK-190 — Game menu: each team's last 10 games on the statmuse builder
 **In short:** The small menu on a game (today only "NBA.com") gets two more links: each team's last 10 games, opened as a search on the statmuse builder.
 **Batch:** AG

@@ -53,7 +53,7 @@ export function slateCopyColumns(n: number, card: { width: number; height: numbe
 export const slatePixelRatio = (img: { width: number; height: number }, page = SLATE_PAGE) => Math.max(4, Math.ceil(2 * fitScale(img, page) * 4) / 4);
 
 /**
- * The tight info block. A narrow strip on the left (tip-off time or "Final", then a wrapping row of the
+ * The tight info block. A narrow strip on the left (tip-off time or "OT", then a wrapping row of the
  * ↗ link, the season-series chip, the TV pill and the Cup / play-off tags) beside the two team rows, whose tracks are
  * fixed and sized to their widest content at the app's text sizes (nothing shrunk): "@" 13, logo 28,
  * name + score 149 — the final score right after the name, not in a track of its own: the name 110 ("Timberwolves"
