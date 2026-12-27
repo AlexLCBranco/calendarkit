@@ -176,6 +176,7 @@ measurement; open it only when a question needs the backstory.
 - **v1.217.0** (2026-12-25, CK-177): **"NBA Nightly ↗" beside the date on today's Slate** (`src/private/NightlyLink.tsx`, through the gate; the address is on the public blocklist). Only while the day on show is the NBA day (`nbaToday`). `.ck-date-after` has no width while the date box is centred, so the box never moves; `placeDate` counts the link when it checks the room.
 - **v1.218.0** (2026-12-25, CK-178): hovering a fatigue mark shows day squares (`src/data/dayRow.ts`: which days, days off left out beyond nine squares; `MarkTip` in `src/data/fatigue.ts`: words, days and games of a mark, spread with `markTipProps`), drawn by the shared tooltip (`src/slate/tooltip.tsx`). A host passes `stripGamesOf` to `useTooltip` to name the opponents.
 - **v1.218.1** (2026-12-25, CK-179): the opponent alone is "vs NOP" / "@ NYK" / "N NOP" everywhere: `oppLabel` (text) and `oppMark` (the mark on its own); both teams written: `matchupText` / `atMark`, never "vs" (`tests/ck135.test.tsx` holds both halves).
+- **v1.226.0** (2026-12-27, CK-189): **no "Final" beside a score**: the word is only a game's or a round's name ("Cup Final"). A Slate card's rail and the public stretch card keep the time's line, empty or "OT", so the chips under it stay level with the unplayed games'; tooltips and copied text (`finalStatusText`) still say it.
 - **Waiting on Alex**: whether the League List rows look right (then they can leave "in flux").
 
 ## What the app is
@@ -398,7 +399,7 @@ measurement; open it only when a question needs the backstory.
 - Slate cards (v1.80–1.85): the season-series chip is drawn inverted for a back-to-back meeting (`leagueRematches`);
   the score follows the name (one track); a header line "SLATE · Wed, Nov 18 · NBA" (`slateHeaderLabel`, shared pattern
   with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (CK-165, private only: that
-  game on Hoop Rotations once it is over, and on NBA.com; no StatsHub, whose game pages need its own number), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
+  game on Hoop Rotations once it is over, and on NBA.com, then each team's last 10 games on the StatMuse builder, CK-190, `lastTenUrl`; no StatsHub, whose game pages need its own number), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
   like the odds; e2e and unit tests never call it). Temperatures are kept and compared in °C and written in the unit of
   Options → Temperature (CK-183, `src/slate/tempUnit.ts`: this mark and the maps' weather). The gauntlet gets the button and the flag only once it passes
   `gameMenu` / `cold` and renders `useGameLinksPopup`; `SlateCopy` (what the whiteboard draws) takes `gameMenu` too

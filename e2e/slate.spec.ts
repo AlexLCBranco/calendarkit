@@ -84,7 +84,7 @@ test('columns of cards (round 9: 2 at 1920, 1 at 1280 — notes.spec.ts); every 
   await destination(page, 'Schedule').click(); // CK-48: the League List as it was left
   await expect(page.getByTestId('day-title')).toHaveText(titleFor(page, 'Sunday, November 15, 2026'));
   const list = await facts('.ck-lday[data-day="2026-11-15"] .ck-card');
-  // a game already played in the served snapshot: the card shows "Final" (no tip-off time), the List row keeps its time
+  // a game already played in the served snapshot: the card has no tip-off time, the List row keeps its time
   const final = new Set((await snapshot(page))['2026-11-15']!.filter((g) => g.gameStatus === 3).map((g) => g.gameId));
   for (const id of want) {
     if (final.has(id)) {
@@ -117,7 +117,7 @@ test('cards: full team names, "@" before the home team, time or final score with
     await expect(rows.nth(1).locator('.ck-slate-score')).toHaveText(String(g.homeTeam.score));
     const m = /^Final\/(?:(\d*)OT|OT(\d+))$/.exec(g.gameStatusText.trim()); // "Final/2OT" or "Final/OT2"
     const ot = m && `${m[1] || m[2] || ''}OT`;
-    await expect(card.getByTestId('slate-status')).toHaveText(ot ? `Final ${ot}` : 'Final');
+    await expect(card.getByTestId('slate-status')).toHaveText(ot || '');
     const win = g.awayTeam.score > g.homeTeam.score ? 0 : 1;
     await expect(rows.nth(win).locator('.ck-slate-score')).toHaveClass(/ck-score-win/);
   }
@@ -261,7 +261,7 @@ test('a game the snapshot still has upcoming shows ESPN\'s final score, OT inclu
   await expect(rows.nth(0).locator('.ck-slate-score')).toHaveText('118');
   await expect(rows.nth(1).locator('.ck-slate-score')).toHaveText('121');
   await expect(rows.nth(1).locator('.ck-slate-score')).toHaveClass(/ck-score-win/);
-  await expect(card.getByTestId('slate-status')).toHaveText('Final OT');
+  await expect(card.getByTestId('slate-status')).toHaveText('OT');
   // a game ESPN doesn't have as over keeps its tip-off time
   const next = page.locator(`.ck-slate-card[data-game-id="${other!.gameId}"]`);
   await expect(next.locator('.ck-slate-score').first()).toHaveText('');

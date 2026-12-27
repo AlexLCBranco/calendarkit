@@ -29,6 +29,7 @@ export const BLOCKLIST: Blocked[] = [
   { what: 'Underdog', why: 'the owner\'s own news link (CK-122)', text: /underdog/gi },
   { what: 'gauntlet', why: 'the owner\'s private site and its address', text: /gauntlet/gi },
   { what: 'rotationkit', why: 'the owner\'s private site and its address', text: /rotation-?kit|rotations/gi },
+  { what: 'StatMuse builder', why: 'the owner\'s own tool, linked from a game\'s menu (CK-190)', text: /stat-?muse/gi },
   { what: 'NBA Nightly', why: 'the owner\'s own link on today\'s Slate (CK-177)', text: /nba[- ]?nightly/gi },
   { what: 'halftime-timer', why: 'the owner\'s private site', text: /halftime-?timer/gi },
   { what: 'CalendarKit', why: 'the private site\'s name', text: /calendarkit/gi, allow: ['"calendarkit":{"regulation":', '?.calendarkit?.regulation'] }, // the daily data file's own key, and its reader

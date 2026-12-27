@@ -4,6 +4,12 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-27
+- CK-190 — Game menu: each team's last 10 games on the statmuse builder (v1.227.0)
+  On CalendarKit, the small menu on a Slate card has two more links, like "Celtics last 10": they open the StatMuse builder with that team's last 10 games already filled in.
+- CK-189 — "Final" is said only on finals (v1.226.0)
+  A finished game no longer says "Final" beside its score; overtime still says "OT", and "Final" stays only where it names the game, like the Cup Final.
+
 ## 2026-12-26
 - CK-188 — A list of what differs between the two sites, kept true by a check (v1.225.2)
   BacklogKit's "Public vs private" page now lists what is only on the private site, only on the public one, or different on each; the list is made from the code, and a check fails when it goes stale.

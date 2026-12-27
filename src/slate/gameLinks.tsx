@@ -1,4 +1,4 @@
-// A Slate card's game button (CK-15) and its pop-up: the links to that very game (CK-165: private, src/private/gameMenuLinks.ts)
+// A Slate card's game button (CK-15) and its pop-up: the links to that very game and to each team's last 10 games (CK-165, CK-190: private, src/private/gameMenuLinks.ts)
 // and the host's own lines; and each team's ESPN injury page, for the team pages' and the streak pop-up's "Injuries ↗".
 // ESPN's team abbreviations and page slugs come from ESPN's own team list
 // (site.api.espn.com/apis/site/v2/sports/basketball/nba/teams, read 2026-11-18); every injury page was opened once and
@@ -75,7 +75,7 @@ export function GameMenuButton({ gameId, label, cold }: { gameId: string; label:
   const c = isCold(cold);
   const unit = useTempUnit();
   return (
-    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE /* @site slate-game-button */ ? `Links for ${label}: Hoop Rotations after the game, NBA.com` : `Share ${label} or add it to your calendar`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!, unit)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!, unit)})${PRIVATE_SITE /* @site slate-cold, slate-game-button */ ? ' · Hoop Rotations after the game · NBA.com' : ' · share · add to my calendar'}` : PRIVATE_SITE /* @site slate-game-button */ ? 'Hoop Rotations after the game · NBA.com' : 'Share · add to my calendar'}>
+    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE /* @site slate-game-button */ ? `Links for ${label}: Hoop Rotations after the game, NBA.com, each team's last 10 games` : `Share ${label} or add it to your calendar`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!, unit)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!, unit)})${PRIVATE_SITE /* @site slate-cold, slate-game-button */ ? ' · Hoop Rotations after the game · NBA.com · each team’s last 10 games' : ' · share · add to my calendar'}` : PRIVATE_SITE /* @site slate-game-button */ ? 'Hoop Rotations after the game · NBA.com · each team’s last 10 games' : 'Share · add to my calendar'}>
       {c ? '❄' : PRIVATE_SITE /* @site slate-game-button */ ? <Chevron /> : <ShareIcon />}
     </button>
   );

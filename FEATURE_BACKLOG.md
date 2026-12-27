@@ -37,31 +37,3 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
 A new batch from the owner (2026-12-25, Claude chat).
-
-### CK-189 — "Final" is said only on finals
-**In short:** A finished regular game no longer says "Final"; the word is kept for games that are a final.
-**Batch:** AG
-**Sites:** both (Claude chat's choice, not asked)
-**Why (owner, 2026-12-26, in Claude chat):** "NO NEED FOR 'FINAL'" (a calendar cell reading "Final · Cup Final · TV" over SAS 84, BOS 94); "final only for finals not for regular season games that ended i picked the worst possible calendar cell for the screenshot my bad".
-**What:**
-1. Wherever a finished game shows the status word "Final" next to its score (calendar cells, day strips, lists, Slate cards, pop-ups), drop the word: the score says it is over.
-2. Overtime keeps its mark: "Final/OT" becomes "OT", "Final/2OT" becomes "2OT" (Claude chat's choice, not asked).
-3. "Final" stays where it names the game: the Cup Final tag, "Finals" rounds, bracket labels. On the Cup Final's own cell the status word goes too, so "Final" is not said twice.
-4. Where the word was the only thing in a slot that tip-off times share (the Slate's left strip, `src/slate/layout.ts`), leave the slot empty or put "OT" there; do not let the layout shift.
-5. Tooltips and copied text (`final:` strings) may keep the word.
-**Tests:** unit: the status text for a finished game, an OT game, the Cup Final. e2e: a finished day shows no "Final" on regular games; alignment of the Slate's left strip unchanged. Public e2e: same.
-**Estimate:** build ~40 min · suite ~5 min
-
-### CK-190 — Game menu: each team's last 10 games on the statmuse builder
-**In short:** The small menu on a game (today only "NBA.com") gets two more links: each team's last 10 games, opened as a search on the statmuse builder.
-**Batch:** AG
-**Sites:** private (the builder is his own tool; Claude chat's choice, not asked)
-**Why (owner, 2026-12-26, in Claude chat):** "i think two of these links hsould be search on statmuse builder the stats of each team last 10 games" (the pop-up with the single line "NBA.com ↗").
-**Read in the code (Claude chat, 2026-12-26):** statmuse-builder `src/app/useUrlQuery.ts` keeps the question in the address; its exact form was not read.
-**What:**
-1. In `src/slate/gameLinks.tsx`'s menu, under "NBA.com": "<Away> last 10 ↗" and "<Home> last 10 ↗" (team names as the card writes them).
-2. Each opens the owner's statmuse builder in a new tab with that team's last-10-games question already filled in. The builder reads its question from the address (`src/app/useUrlQuery.ts`, `searchToQuery` in the statmuse-builder repo): read that file for the exact form and write the link to match; do not guess the parameters.
-3. The whiteboard's Slate and game bar get the links through the kit.
-4. If the builder's address cannot carry a team's last 10 games, stop with `Blocked:` saying what it lacks (it becomes a statmuse-builder item).
-**Tests:** unit: the two addresses for a game. e2e: the menu has three lines; the links' targets. Public e2e: the menu is unchanged there.
-**Estimate:** build ~30 min · suite ~5 min

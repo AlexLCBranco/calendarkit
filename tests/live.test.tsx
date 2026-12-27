@@ -162,7 +162,7 @@ describe('the views', () => {
     expect(cell.textContent).toContain('44');
   });
 
-  it('Slate: LIVE with the period and clock in the status, the scores by the names; then Final', async () => {
+  it('Slate: LIVE with the period and clock in the status, the scores by the names; then no status word (CK-189)', async () => {
     vi.useFakeTimers({ now: TIP + 60 * 60_000 });
     let answer = inPlay(77, 70, 4, '2:05');
     const store = createOddsStore(async () => answer, Date.now, fakeDoc().doc);
@@ -174,7 +174,7 @@ describe('the views', () => {
     expect(card().querySelector('.ck-loss')).toBeNull();
     answer = final(110, 104);
     await act(async () => vi.advanceTimersByTimeAsync(LIVE_REFRESH_MS));
-    expect(card().querySelector('[data-testid="slate-status"]')!.textContent).toBe('Final');
+    expect(card().querySelector('[data-testid="slate-status"]')!.textContent).toBe('\u00a0');
     expect([...card().querySelectorAll('.ck-slate-score')].map((x) => x.textContent)).toEqual(['110', '104']);
   });
 

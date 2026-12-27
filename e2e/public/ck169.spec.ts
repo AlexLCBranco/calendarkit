@@ -2,6 +2,7 @@
 // column; badges and names start at one x, scores end at one; chips that do not fit wait behind a "+1".
 // On the public site the tricode badge is logo and name in one (CK-121), so "logo" and "tricode" are the same box here.
 import { expect, test, type Page } from '@playwright/test';
+import { rawGames } from '../snapshot';
 
 // Memphis' November has the season's fullest cell (Nov 13: "W1 B2B 1/2 · AH 7in11 · 2nd" after a score), measured over
 // every team and month
@@ -69,10 +70,11 @@ for (const [what, query] of [['month', ''], ['1 week', '&span=1w'], ['2 weeks', 
   });
 }
 
-test('a played game says Final; the names keep the size they had; the own team stays underlined', async ({ page }) => {
+test('a played game has no status word (CK-189); the names keep the size they had; the own team stays underlined', async ({ page }) => {
   await open(page);
   const cell = page.locator('.ck-day-cell[data-date="2026-11-13"]');
-  await expect(cell.getByTestId('tipoff')).toHaveText('Final');
+  await expect(cell.getByTestId('tipoff')).toHaveCount(0);
+  expect(await cell.innerText()).not.toMatch(/final/i);
   await expect(cell.locator('.ck-mc-top')).toHaveCount(1);
   await expect(cell.locator('.ck-mc-line')).toHaveCount(0);
   // v1.213.0's one-line matchup: 1.15 of the card's 12 px
@@ -95,4 +97,23 @@ test('the fullest cell of the season: the last chip waits behind "+1", a hover s
   const free = page.locator('.ck-day-cell[data-date="2026-11-16"]').getByTestId('team-line');
   await expect(free.getByTestId('tif')).toBeVisible();
   await expect(free.getByTestId('more-chips')).toBeHidden();
+});
+
+// CK-189: no "Final" beside a score on the public site either; the stretch cards keep the line, so their chips stay level
+test('no status word on the Slate, in the 2 weeks of a team, or on the Cup Final’s own cell', async ({ page }) => {
+  await open(page, '&span=2w', '2026-11-14T15:00:00Z'); // Nov 13 is played
+  const played = page.locator('.ck-scard.ck-card-final');
+  await expect(played.first()).toBeVisible();
+  for (const s of await played.getByTestId('tipoff').allTextContents()) expect(s.trim()).toMatch(/^(\d?OT)?$/);
+  await page.goto('/calendar/?view=league&layout=slate&on=2026-11-02');
+  await expect(page.getByTestId('slate-status')).toHaveCount(15);
+  for (const s of await page.getByTestId('slate-status').allTextContents()) expect(s.trim()).toMatch(/^(\d?OT)?$/);
+  const final = rawGames.find((g) => g.gameId.startsWith('006') && g.gameStatus === 3);
+  if (final) {
+    await page.clock.setFixedTime(new Date('2026-12-26T15:00:00Z'));
+    await page.goto(`/calendar/?view=team&layout=calendar&team=${final.homeTeam.teamTricode}`);
+    const cell = page.locator(`.ck-card[data-game-id="${final.gameId}"]`);
+    await expect(cell).toBeVisible();
+    expect((await cell.innerText()).match(/final/gi)).toHaveLength(1);
+  }
 });

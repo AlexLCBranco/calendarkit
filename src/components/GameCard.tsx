@@ -660,14 +660,17 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
         })}
       />
     );
-    // a finished game says "Final" there, its tip-off time on hover
-    const whenEl = stacked && result ? (
-      <span className="ck-time" data-testid="tipoff" title={tip.full}>
-        Final
-      </span>
-    ) : (
+    // a finished game says only "OT" there (the score says it is over). A stretch card keeps the line, empty, so its chips
+    // stay level with the cards beside it
+    const over = !!stacked && !!result;
+    const whenEl = !over ? (
       timeEl
+    ) : (ot || st) && (
+      <span className="ck-time" data-testid="tipoff" title={tip.full}>
+        {ot || '\u00a0'}
+      </span>
     );
+    const otAfter = !over && otMark;
     const seriesEl = <SeriesChip s={series} gameId={game.gameId} rematch={rematch} focus={teamId} />;
     return (
       <article className={`ck-card ck-card-${size} ck-mcell${st ? ' ck-scard' : ''}${logos ? ' ck-card-logos' : ''}${result ? ' ck-card-final' : ''}${live ? ' ck-card-live' : ''}`} data-game-id={game.gameId} data-b2b={bracket} data-tip={seriesTip} data-fatigue={month.fatigue ? 'on' : 'off'} aria-label={label}>
@@ -682,7 +685,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
               </span>
               <span className="ck-srail-line">
                 {gameChips}
-                {otMark}
+                {otAfter}
               </span>
               {st.bigDay}
             </span>
@@ -704,7 +707,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
             <span className="ck-mc-top">
               {whenEl}
               {gameChips}
-              {otMark}
+              {otAfter}
               {/* the season-series chip (CK-92): on the time line, the one with room to spare. On the matchup line (no room
                   on a played game) or on the team line (the fullest one is already the widest line) it would make the
                   text smaller */}

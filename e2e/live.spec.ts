@@ -79,14 +79,14 @@ test('League Calendar: the score so far after the teams and LIVE at the end of t
   await expect(line).toHaveText(`${g.awayTeam.teamTricode}@${g.homeTeam.teamTricode}101–99OT`);
 });
 
-test('Slate: LIVE Q3 4:12 in the status, the scores by the names; then Final OT', async ({ page }) => {
+test('Slate: LIVE Q3 4:12 in the status, the scores by the names; then OT', async ({ page }) => {
   const m = await open(page, `${APP}?view=league&layout=slate&date=${DATE}`);
   const card = page.locator(`.ck-slate-card[data-game-id="${g.gameId}"]`);
   await expect(card.getByTestId('slate-status')).toHaveText('LIVE Q3 4:12');
   await expect(card.locator('.ck-slate-score')).toHaveText(['58', '61']);
   m.finish();
   await page.clock.runFor(61_000);
-  await expect(card.getByTestId('slate-status')).toHaveText('Final OT');
+  await expect(card.getByTestId('slate-status')).toHaveText('OT');
   await expect(card.locator('.ck-slate-score')).toHaveText(['101', '99']);
 });
 

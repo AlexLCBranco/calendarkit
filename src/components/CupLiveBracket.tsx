@@ -11,7 +11,7 @@ import { countdown, liveBracket, roundDates, type LiveMatch, type LiveSide } fro
 import { BRACKET_KEYS, type BracketKey } from '../data/cupBracket';
 import { prizeLines } from '../data/cupPrize';
 import type { GameLive } from '../data/odds';
-import { cupRound, tipoff, type CalendarData } from '../data/model';
+import { cupRound, overtime, tipoff, type CalendarData } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { GameLink } from '../slate/links';
@@ -143,7 +143,7 @@ function Match({ m, live, now, next, waiting, gameLink, timeZone }: { m: LiveMat
   const liveScore = (s: LiveSide) => (live && g ? (g.homeTeam.teamId === s.teamId ? live.home : live.away) : undefined);
   const status =
     state === 'final' ? (
-      <span className="ck-lb-final">{g?.statusText && /final/i.test(g.statusText) ? g.statusText : 'Final'}</span>
+      <span className="ck-lb-final">{g && overtime(g)}</span>
     ) : state === 'live' && live ? (
       <LiveLabel live={live} />
     ) : g?.startTimeUtc && set ? (

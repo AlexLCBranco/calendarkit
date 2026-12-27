@@ -48,7 +48,7 @@
   max-width: none;
   grid-template-columns: repeat(var(--ck-slate-cols), minmax(0, 1fr));
 }
-/* One card: the strip (time or "Final", link, TV, labels) beside the away and the home team's rows. */
+/* One card: the strip (time or "OT", link, TV, labels) beside the away and the home team's rows. */
 .ck-slate-card {
   --ck-logo: 28px;
   display: flex;

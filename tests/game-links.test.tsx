@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-// CK-15, CK-165: the Slate card's game button and its links to that game; the team injury links.
+// CK-15, CK-165, CK-190: the Slate card's game button and its links to that game; the team injury links.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { injuryUrl, useGameLinksPopup } from '../src/slate/gameLinks';
 import * as gate from '../src/gate';
+import { gamePages, lastTenUrl } from '../src/private/gameMenuLinks';
 import * as publicGate from '../src/gate.public';
 import { SlateCopy, SlateDay } from '../src/slate/SlateCard';
 import { TEAMS } from '../src/data/teams';
@@ -23,25 +24,48 @@ describe('ESPN injury pages', () => {
   });
 });
 
-describe('a game\'s links (CK-165)', () => {
+describe('a game\'s own pages (CK-165)', () => {
   const g = data.games.find((x) => x.gameId.startsWith('002') && x.startTimeUtc)!;
   const tip = Date.parse(g.startTimeUtc!);
   const HOUR = 3_600_000;
   const href = `${g.awayTeam.teamTricode}-vs-${g.homeTeam.teamTricode}`.toLowerCase();
   it('a finished game: Hoop Rotations, then NBA.com, each that game\'s own page', () => {
-    expect(gate.gameLinks(g, tip + 4 * HOUR)).toEqual([
+    expect(gamePages(g, tip + 4 * HOUR)).toEqual([
       { label: 'Hoop Rotations', url: `https://rotationkit.vercel.app/?game=${g.gameId}` },
       { label: 'NBA.com', url: `https://www.nba.com/game/${href}-${g.gameId}` },
     ]);
   });
   it('not started, or still being played: no Hoop Rotations link', () => {
-    for (const now of [tip - HOUR, tip + HOUR]) expect(gate.gameLinks(g, now).map((l) => l.label)).toEqual(['NBA.com']);
+    for (const now of [tip - HOUR, tip + HOUR]) expect(gamePages(g, now).map((l) => l.label)).toEqual(['NBA.com']);
   });
   it('a game whose teams are not known yet has no NBA.com page', () => {
-    expect(gate.gameLinks({ ...g, homeTeam: { ...g.homeTeam, teamId: 0, teamTricode: '' } }, tip - HOUR)).toEqual([]);
+    expect(gamePages({ ...g, homeTeam: { ...g.homeTeam, teamId: 0, teamTricode: '' } }, tip - HOUR)).toEqual([]);
   });
   it('the public site: none', () => {
     expect(publicGate.gameLinks(g, tip + 4 * HOUR)).toEqual([]);
+  });
+});
+
+// CK-190: the address is the StatMuse builder's own (statmuse-builder, src/domain/url.ts: the Player box and the period)
+describe('each team\'s last 10 games', () => {
+  const g = data.games.find((x) => x.awayTeam.teamTricode === 'BOS' && x.homeTeam.teamTricode)!;
+  const team = (tricode: string) => TEAMS.find((t) => t.tricode === tricode)!;
+  it('two lines after the game\'s own pages, away first, named as on the card', () => {
+    const home = team(g.homeTeam.teamTricode);
+    const links = gate.gameLinks(g, 0);
+    expect(links.map((l) => l.label)).toEqual(['NBA.com', 'Celtics last 10', `${home.name} last 10`]);
+    expect(links[1]!.url).toBe('https://statmuse-builder.vercel.app/?player=Celtics&period=last+10+games');
+    expect(links[2]!.url).toBe(lastTenUrl(home.id));
+  });
+  it('every team by the builder\'s own name for it', () => {
+    // statmuse-builder, src/domain/options.ts, TEAMS
+    const names = '76ers,Bucks,Bulls,Cavaliers,Celtics,Clippers,Grizzlies,Hawks,Heat,Hornets,Jazz,Kings,Knicks,Lakers,Magic,Mavericks,Nets,Nuggets,Pacers,Pelicans,Pistons,Raptors,Rockets,Spurs,Suns,Thunder,Timberwolves,Trail Blazers,Warriors,Wizards'.split(',');
+    const asked = TEAMS.map((t) => new URL(lastTenUrl(t.id)!).searchParams);
+    expect(asked.map((q) => q.get('player')).sort()).toEqual(names.sort());
+    for (const q of asked) expect(q.get('period')).toBe('last 10 games');
+  });
+  it('an undecided team has none', () => {
+    expect(gate.gameLinks({ ...g, homeTeam: { ...g.homeTeam, teamId: 0, teamTricode: '' } }, 0).map((l) => l.label)).toEqual(['Celtics last 10']);
   });
 });
 
@@ -66,7 +90,7 @@ describe('the button', () => {
     const links = [...screen.getByTestId('game-links-popup').querySelectorAll('a')];
     const id = buttons[0]!.getAttribute('data-game-links')!;
     expect(links.length).toBeGreaterThan(0);
-    for (const a of links) expect(a.getAttribute('href')).toContain(id);
+    for (const a of links) expect(a.getAttribute('href')).toMatch(/last 10/.test(a.textContent!) ? /^https:\/\/statmuse-builder\./ : new RegExp(id));
     for (const a of links) expect(a.getAttribute('target')).toBe('_blank');
   });
   it('not without gameMenu: a copy (the images of calendarkit), the Slate', () => {
@@ -100,7 +124,7 @@ describe('the button', () => {
     }
     expect(markup(container)).toEqual(slate);
     fireEvent.mouseOver(buttons[0]!);
-    expect([...screen.getByTestId('game-links-popup').querySelectorAll('a')].at(-1)!.textContent).toBe('NBA.com ↗');
+    expect([...screen.getByTestId('game-links-popup').querySelectorAll('a')].map((a) => a.textContent)).toEqual(expect.arrayContaining(['NBA.com ↗', expect.stringMatching(/ last 10 ↗$/)]));
   });
 });
 
@@ -113,7 +137,7 @@ describe('the kit\'s button', () => {
     const b = container.querySelector('button.ck-game-menu')!;
     expect(b.getAttribute('data-game-links')).toBe(g.gameId);
     expect(b.getAttribute('data-testid')).toBe('game-menu');
-    expect(b.getAttribute('aria-label')).toMatch(/^Links for .+ at .+: Hoop Rotations after the game, NBA\.com$/);
+    expect(b.getAttribute('aria-label')).toMatch(/^Links for .+ at .+: Hoop Rotations after the game, NBA\.com, each team's last 10 games$/);
     expect(b.textContent).toBe('');
     expect([...b.children].map((c) => c.tagName.toLowerCase())).toEqual(['svg']);
   });

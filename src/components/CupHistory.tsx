@@ -432,7 +432,7 @@ function PastGame({ data, s, id, m }: { data: CalendarData; s: Season; id: Brack
       host={v.kind === 'host' ? v.teamId : undefined}
       url={koUrl(k)}
       when={`${KO_ROUND[k.round === 'qf' ? 'QF' : k.round === 'sf' ? 'SF' : 'F']} · ${fmtDay(k.date)}`}
-      status={<span className="ck-lb-final">{k.status}</span>}
+      status={<span className="ck-lb-final">{pastOt(k)}</span>}
       venue={`${v.kind === 'neutral' ? 'Neutral · ' : ''}${k.arena}, ${k.city}`}
     />
   );
