@@ -94,8 +94,8 @@ const fatigueRows = (stretch: string): Row[] => [
 ];
 /** The calendars' marks, one line per team. */
 const calendarRows: Row[] = [
-  [<span className="ck-b2b-label">{PRIVATE_SITE ? '' : 'B2B '}1/2 · HA</span>, 'back-to-back, 1st night; HA: home, then away'],
-  [<span className="ck-b2b-label ck-b2b-n2">{PRIVATE_SITE ? '' : 'B2B '}2/2 <PlaneIcon /></span>, 'back-to-back, 2nd night; the plane: they change cities between the two'],
+  [<span className="ck-b2b-label">{PRIVATE_SITE /* @site back-to-back-badge */ ? '' : 'B2B '}1/2 · HA</span>, 'back-to-back, 1st night; HA: home, then away'],
+  [<span className="ck-b2b-label ck-b2b-n2">{PRIVATE_SITE /* @site back-to-back-badge */ ? '' : 'B2B '}2/2 <PlaneIcon /></span>, 'back-to-back, 2nd night; the plane: they change cities between the two'],
   [<span className="ck-tif">4in6 · 2nd</span>, '4 games in 6 days, this one the 2nd'],
   [<span className="ck-opp-rest">4d</span>, '4 days off before this game (2 days: fainter)'],
 ];
@@ -138,10 +138,10 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
         TV,
         STAR,
         NEUTRAL,
-        ...(PRIVATE_SITE ? [[<b>1.85</b>, 'the odds that this team wins'] as Row] : []),
+        ...(PRIVATE_SITE /* @site slate-odds */ ? [[<b>1.85</b>, 'the odds that this team wins'] as Row] : []),
         [<span className="ck-cold-mark">❄</span>, 'very cold there at tip-off'],
         ...EYES,
-        ...(PRIVATE_SITE ? [[<AwayIcon />, 'stay away'] as Row, [<BetIcon />, 'the one bet'] as Row] : []),
+        ...(PRIVATE_SITE /* @site slate-marks */ ? [[<AwayIcon />, 'stay away'] as Row, [<BetIcon />, 'the one bet'] as Row] : []),
       ];
     case 'spots':
       return [
@@ -190,7 +190,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
       return [...CUP_GROUPS, CUP_SQUARES, DIFF, ...(id === 'cup-season' ? [HOST] : [])];
     case 'cup-bracket':
     case 'cup-season-bracket':
-      return [SEED, HOST, CUP_GROUPS[1]!, [<b>3-1 +51</b>, 'group play: won-lost, and points scored minus points allowed'], ...(PRIVATE_SITE && id === 'cup-season-bracket' ? [[<b>16-8</b>, 'under a team: its season record before the game, its days of rest and its miles to get there'] as Row] : [])];
+      return [SEED, HOST, CUP_GROUPS[1]!, [<b>3-1 +51</b>, 'group play: won-lost, and points scored minus points allowed'], ...(PRIVATE_SITE /* @site cup-history */ && id === 'cup-season-bracket' ? [[<b>16-8</b>, 'under a team: its season record before the game, its days of rest and its miles to get there'] as Row] : [])];
     case 'cup-simulator':
       return [...CUP_GROUPS, DIFF, [<b>H2H</b>, 'a tie settled by the games between the tied teams'], [<b>PD</b>, 'a tie settled by the points difference'], HOST];
     case 'cup-schedule':

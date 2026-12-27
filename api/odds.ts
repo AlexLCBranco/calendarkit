@@ -28,8 +28,10 @@ async function summaryOnce(id: string) {
 }
 
 export async function GET(request: Request): Promise<Response> {
+  // @site slate-live private: Live scores while games are on, and the final score as soon as a game ends (the public site gets its scores once a day)
+  // @site slate-odds private: On the Slate, the odds that each team wins
   // CK-121: ESPN's feeds are the private site's only; the public site's project has no key, so its function gives nothing
-  if (siteFor(process.env[PRIVATE_KEY_ENV]) !== 'private') return Response.json({ error: 'not found' }, { status: 404 });
+  if (siteFor(process.env[PRIVATE_KEY_ENV]) !== 'private' /* @site slate-live, slate-odds */) return Response.json({ error: 'not found' }, { status: 404 });
   const date = new URL(request.url).searchParams.get('date');
   const day = espnDate(date);
   if (!day) return Response.json({ error: 'date=YYYY-MM-DD' }, { status: 400 });

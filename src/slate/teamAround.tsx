@@ -19,8 +19,9 @@ import { NoteMark } from './NoteMark';
 
 const ATTR = 'data-team-around';
 
+// @site slate-team-games private: On a Slate card, a team's name or logo shows its seven games around that one when you point at it
 /** The attribute for a team's name or logo on a game (none for an undecided team, or on the public site). */
-export const teamAroundProps = (teamId: number, gameId: string): { [ATTR]?: string } => (PRIVATE_SITE && TEAM_BY_ID.has(teamId) ? { [ATTR]: `${teamId}|${gameId}` } : {});
+export const teamAroundProps = (teamId: number, gameId: string): { [ATTR]?: string } => (PRIVATE_SITE /* @site slate-team-games */ && TEAM_BY_ID.has(teamId) ? { [ATTR]: `${teamId}|${gameId}` } : {});
 
 const fmtDay = (date: string) => dateFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${date}T12:00:00Z`));
 
@@ -105,7 +106,7 @@ export function useTeamAroundPopup(data: CalendarData | undefined, opts: { gameL
   return useHoverPopup(
     ATTR,
     (value) => {
-      if (!PRIVATE_SITE || !data) return null;
+      if (!PRIVATE_SITE /* @site slate-team-games */ || !data) return null;
       const [team, gameId] = value.split('|');
       return <TeamAround data={data} teamId={Number(team)} gameId={gameId!} gameLink={opts.gameLink} timeZone={opts.timeZone} />;
     },

@@ -26,6 +26,10 @@ Vercel project, in GitHub Actions secrets and in the owner's untracked `.env.loc
   unless its spec says `**Sites:** both` or `public only`. A spec with no `**Sites:**` line is private only.
 - Only `src/gate.ts` imports `src/private/` (an ESLint rule). The public build swaps the gate for
   `src/gate.public.tsx` (same names, empty stand-ins), so private code is left out of its files, not just hidden.
+- `SITES.md` (backlogkit's "Public vs private" page reads it) lists what differs between the two sites. Never write it by hand:
+  each difference has one line in the owner's words in the code, `@site <id> <private|public|different>: <line>`, and every name
+  of `src/gate.ts` and every `PRIVATE_SITE` has `/* @site <id> */` right after it; then `npm run sites` (CK-188). A missing
+  or stale one fails `npm run check-version`: fix the lines, never the check.
 - The public build never makes the gauntlet's Slate widget or `slate.html`. The gauntlet imports this repo's source
   without the swap, so its widgets always get the real gate.
 - Builds: `npm run build` (`dist/`: private with the key, else public), `npm run build:public` (`dist-public/`),

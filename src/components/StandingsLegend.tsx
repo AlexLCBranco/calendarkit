@@ -18,8 +18,8 @@ export function StandingsLegend({ games, ratings, past }: { games: boolean; rati
       </p>
       <p>
         Underlined seed: tied, hover for the tiebreakers (NBA rules, L.2) · Cup games count, the Cup Championship doesn’t
-        {PRIVATE_SITE && ratings && ' · Ratings: points per 100 possessions, possessions from ESPN’s team statistics (updated daily); small text: league rank'}
-        {PRIVATE_SITE && ratings && past && ' · Ratings are today’s, on every date'}
+        {PRIVATE_SITE /* @site standings-ratings */ && ratings && ' · Ratings: points per 100 possessions, possessions from ESPN’s team statistics (updated daily); small text: league rank'}
+        {PRIVATE_SITE /* @site standings-ratings */ && ratings && past && ' · Ratings are today’s, on every date'}
       </p>
     </div>
   );

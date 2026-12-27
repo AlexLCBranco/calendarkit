@@ -261,7 +261,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
               </span>
               {g && <GameCard {...cardProps(g)} watch bothTeams={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
               <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
-              {g && PRIVATE_SITE && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
+              {g && PRIVATE_SITE /* @site copy-pictures */ && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
             </div>
           );
         })}

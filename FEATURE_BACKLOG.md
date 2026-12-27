@@ -38,21 +38,6 @@ The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on
 
 A new batch from the owner (2026-12-25, Claude chat).
 
-### CK-188 — SITES.md: the list of what differs between the two sites, kept true by a check
-**In short:** Nothing changes on screen: the repo gets the list BacklogKit shows of what is only on the private site, only on the public one, or different on each, and a check fails when it goes stale.
-**Batch:** AF
-**Sites:** both
-Blocked: waits for backlogkit BL-82
-**Why (owner, 2026-12-25, in Claude chat):** "i need a very clear and easy way of seeing/controlling whats different between the calendarkit private and public versions like a full section on backlogkit". He accepted a list made from the code ("yeah fine"). Read in the repos: backlogkit BL-60 already reads a `SITES.md` per repo (rotationkit has one), and calendarkit has none, so its card shows nothing.
-**What:**
-1. `SITES.md` in rotationkit's format: `Private:` and `Public:` address lines, `## Only on the private site`, `## Only on the public site`, and BL-82's `## Different on each site`. One plain line per thing, words the owner would use, no code words.
-2. The list comes from the code: every name `src/gate.ts` hands out and every place that asks whether the build is public carries one plain line next to it; `scripts/sites.ts` writes `SITES.md` from those lines.
-3. The check (inside the full check and CI) fails when a gated thing has no line or when `SITES.md` is not what the script writes. The list is fixed, never the check.
-4. First run: every difference there is today, the stacked cells of the public team calendar (CK-169) among "Different on each site".
-5. The public build never contains `SITES.md` or the lines (they name private things): the scan (CK-124) covers it.
-**Tests:** unit: a gate name without a line fails; a changed line makes the file stale; the file parses in backlogkit's format. Public e2e / scan: none of the lines is in `dist-public/`.
-**Estimate:** build ~50 min · suite ~5 min
-
 ### CK-189 — "Final" is said only on finals
 **In short:** A finished regular game no longer says "Final"; the word is kept for games that are a final.
 **Batch:** AG

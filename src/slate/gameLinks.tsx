@@ -69,13 +69,14 @@ const ShareIcon = () => (
   </svg>
 );
 
+// @site slate-game-button different: The small button on a Slate card: a down arrow on the private site, a share icon on the public one
 /** The card's game button (public: the share icon), a small down arrow in a box: a control (never in an image); it sits in the away row's empty "@" cell, so no width is added. */
 export function GameMenuButton({ gameId, label, cold }: { gameId: string; label: string; /** feels-like °C at tip-off: "❄" instead of the arrow when it is cold (CK-16) */ cold?: number }) {
   const c = isCold(cold);
   const unit = useTempUnit();
   return (
-    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE ? `Links for ${label}: Hoop Rotations after the game, NBA.com` : `Share ${label} or add it to your calendar`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!, unit)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!, unit)})${PRIVATE_SITE ? ' · Hoop Rotations after the game · NBA.com' : ' · share · add to my calendar'}` : PRIVATE_SITE ? 'Hoop Rotations after the game · NBA.com' : 'Share · add to my calendar'}>
-      {c ? '❄' : PRIVATE_SITE ? <Chevron /> : <ShareIcon />}
+    <button type="button" className={`ck-game-menu${c ? ' ck-cold' : ''}`} data-game-links={gameId} data-testid="game-menu" data-cold={c ? Math.round(cold!) : undefined} data-capture-exclude="true" aria-label={`${PRIVATE_SITE /* @site slate-game-button */ ? `Links for ${label}: Hoop Rotations after the game, NBA.com` : `Share ${label} or add it to your calendar`}${c ? `. Very cold at tip-off: feels like ${fmtTemp(cold!, unit)}` : ''}`} title={c ? `Very cold at tip-off (feels like ${fmtTemp(cold!, unit)})${PRIVATE_SITE /* @site slate-cold, slate-game-button */ ? ' · Hoop Rotations after the game · NBA.com' : ' · share · add to my calendar'}` : PRIVATE_SITE /* @site slate-game-button */ ? 'Hoop Rotations after the game · NBA.com' : 'Share · add to my calendar'}>
+      {c ? '❄' : PRIVATE_SITE /* @site slate-game-button */ ? <Chevron /> : <ShareIcon />}
     </button>
   );
 }
@@ -118,7 +119,7 @@ export function useGameLinksPopup(data: CalendarData | undefined, opts: { cold?:
             </div>
           )}
           {/* the owner's links to this game (CK-165); the public site has none (CK-121) */}
-          {PRIVATE_SITE && <ul className="ck-game-links">
+          {PRIVATE_SITE /* @site slate-game-menu */ && <ul className="ck-game-links">
             {gameLinks(g, Date.now()).map((l) => (
               <li key={l.label}>
                 <OutLink url={l.url} className="ck-game-link">

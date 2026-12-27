@@ -4,6 +4,7 @@
 
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { checkSites } from './sites';
 
 /** Files whose change doesn't need a new version: data snapshots, tests, docs, CI and tooling. */
 const NO_BUMP = [/^(BUILT|FEATURE_BACKLOG|IDEAS|REPORTS)\.md$/, /^public\/data\//, /^tests\//, /^e2e\//, /^scripts\//, /^\.github\//, /^\.claude\//, /^PROJECT\.md$/, /^docs\//, /^CLAUDE\.md$/, /^\.gitignore$/, /^\.gitattributes$/, /^playwright\.config\.ts$/];
@@ -19,6 +20,11 @@ export function isBumped(before: string, after: string): boolean {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   execSync('node scripts/check-lists.mjs', { stdio: 'inherit' }); // the owner's lists (CLAUDE.md); throws on failure
+  const sites = checkSites(); // SITES.md, what differs between the two sites (CK-188)
+  if (sites.length) {
+    for (const p of sites) console.error(`check-version: ${p}`);
+    process.exit(1);
+  }
   const git = (cmd: string) => execSync(`git ${cmd}`, { encoding: 'utf8' }).trim();
   const files = git('diff --name-only HEAD~1 HEAD').split('\n').filter(Boolean);
   const version = (ref: string) => (JSON.parse(git(`show ${ref}:package.json`)) as { version: string }).version;

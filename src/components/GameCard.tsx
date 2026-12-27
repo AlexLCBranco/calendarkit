@@ -239,7 +239,7 @@ export { seasonTip, TeamLogo, TipTime } from '../slate/parts';
 import { ScoreLink } from '../slate/parts';
 
 /** The labels' night: "1/2"; on the public site "B2B 1/2" (the badge test, CK-131). */
-const legText = (night: 1 | 2) => `${PRIVATE_SITE ? '' : 'B2B '}${night}/2`;
+const legText = (night: 1 | 2) => `${PRIVATE_SITE /* @site back-to-back-badge */ ? '' : 'B2B '}${night}/2`;
 
 /** Small plane: the team changes city between the two nights of a back-to-back. */
 export const PlaneIcon = () => (
@@ -721,7 +721,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
             )}
           </>
         )}
-        {PRIVATE_SITE && canOpen && (
+        {PRIVATE_SITE /* @site game-rotations */ && canOpen && (
           <button type="button" className="ck-open" onClick={() => onOpenGame!(game.gameId)} data-testid="open-game" title="Open rotations in rotationkit">
             Rotations ↗
           </button>
@@ -792,7 +792,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
     >
       {/* first, so the season block stays the last part; positioned in the corner */}
       {/* CK-103: a row with the "↗" gets the game's Share menu in the copy button's place (its picture is one of its lines) */}
-      {copyable && (iconUrl && !cut && shareGame ? shareGame(game) : PRIVATE_SITE && <CopyButton hover label="Copy game as image" of=".ck-card" testId="copy-game" />)}
+      {copyable && (iconUrl && !cut && shareGame ? shareGame(game) : PRIVATE_SITE /* @site copy-pictures */ && <CopyButton hover label="Copy game as image" of=".ck-card" testId="copy-game" />)}
       {teamRail ? (
         <>
           <span className="ck-rail" data-testid="row-rail">
@@ -842,7 +842,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
           <StreakChip teamId={teamId ?? 0} gameId={game.gameId} streak={teamId ? streak : undefined} />
         </span>
       )}
-      {PRIVATE_SITE && canOpen && (
+      {PRIVATE_SITE /* @site game-rotations */ && canOpen && (
         <button type="button" className="ck-open" onClick={() => onOpenGame!(game.gameId)} data-testid="open-game" title="Open rotations in rotationkit">
           Rotations ↗
         </button>

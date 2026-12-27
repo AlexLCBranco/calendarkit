@@ -178,7 +178,7 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
                   <div className="ck-zoom-in">
                     <StretchCard data={data} teamId={teamId} game={g} nights={nights} tif={tif.get(g.gameId)} run={runs.get(g.gameId)} now={now} timeZone={timeZone} gameLink={gameLink} />
                   </div>
-                  {PRIVATE_SITE && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
+                  {PRIVATE_SITE /* @site copy-pictures */ && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
                 </div>
               );
             })}

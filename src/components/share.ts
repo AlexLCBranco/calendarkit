@@ -19,8 +19,9 @@ export const ShareContext = createContext<ShareLinks | undefined>(undefined);
 
 /** The site's name and address on Share's pictures: remembered when it differs from the site's default. */
 export const SHARE_STRIP_KEY = 'ck:sharestrip:v1';
+// @site copy-name different: Pictures made with Share: always with the site's name and address on the public site, only when you switch it on on the private one
 /** Off on the owner's own site (his pictures go on the whiteboard); the public one always has it, with no switch (CK-122). */
-export const STRIP_DEFAULT = !PRIVATE_SITE;
+export const STRIP_DEFAULT = !PRIVATE_SITE /* @site copy-name */;
 
 function stored(): boolean {
   try {
@@ -49,7 +50,7 @@ export const useShareStrip = () => useValue(shareStrip);
 export const siteAddress = (loc: Pick<Location, 'host' | 'pathname'> = window.location) => `${loc.host}${loc.pathname.replace(/\/(index\.html)?$/, '')}`;
 
 /** How a Share picture ends: the strip when the setting is on; off the clipboard unless it is copied. */
-export const pictureOut = (clipboard: boolean): CopyOut => ({ clipboard, ...(!PRIVATE_SITE || shareStrip.get() ? { strip: { name: SITE_NAME, address: siteAddress() } } : {}) });
+export const pictureOut = (clipboard: boolean): CopyOut => ({ clipboard, ...(!PRIVATE_SITE /* @site copy-name */ || shareStrip.get() ? { strip: { name: SITE_NAME, address: siteAddress() } } : {}) });
 
 /** A picture's file name: "calendarkit-<what>-<YYYY-MM-DD>.png". */
 export function pictureName(what: string, now = new Date()): string {

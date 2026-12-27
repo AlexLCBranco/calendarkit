@@ -96,7 +96,7 @@ export function GoAnywhere({ entries }: { entries: () => SearchEntry[] }) {
             <input
               autoFocus
               className="ck-go-input"
-              placeholder={PRIVATE_SITE ? 'Type a team, a view, "cup 2023"…' : 'Type a team, a view, "cup bracket"…'}
+              placeholder={PRIVATE_SITE /* @site cup-history */ ? 'Type a team, a view, "cup 2023"…' : 'Type a team, a view, "cup bracket"…'}
               value={q}
               spellCheck={false}
               autoComplete="off"

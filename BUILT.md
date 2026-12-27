@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-26
+- CK-188 — A list of what differs between the two sites, kept true by a check (v1.225.2)
+  BacklogKit's "Public vs private" page now lists what is only on the private site, only on the public one, or different on each; the list is made from the code, and a check fails when it goes stale.
 - CK-187 — Hoops Calendar follows CalendarKit by itself until it launches (v1.225.1)
   Until launch day every change goes live on hoops-calendar.vercel.app by itself once all its checks pass, with no "publish" step; a switch turns that off on launch day.
 - CK-186 — A bookmark of the site opens on today (v1.225.0)

@@ -232,8 +232,9 @@ function SlateHeader({ date, data, controls }: { date: string; data: CalendarDat
     <div className="ck-slate-header" data-testid="slate-header">
       <span data-testid="slate-header-label">{slateHeaderLabel(date)}</span>
       <BigDayLabel data={data} date={date} className=" ck-bigday-slate" plain />
+      {/* @site slate-underdog private: The link to Underdog NBA on X in the Slate's header */}
       {/* Underdog NBA on X (CK-73): wherever the header has its controls, never in an image; private only (CK-122) */}
-      {PRIVATE_SITE && controls && <UnderdogLink />}
+      {PRIVATE_SITE /* @site slate-underdog */ && controls && <UnderdogLink />}
     </div>
   );
 }
@@ -280,8 +281,9 @@ export function RailChips({ data, game, url, cold }: { data: CalendarData; game:
       {url && (
         <GameLinkIcon url={url} />
       )}
+      {/* @site slate-cold different: The ❄ of a very cold night: on the card's small button on the private site, beside the time on the public one */}
       {/* the public site's game button is a share icon: the cold mark sits here, by the time (CK-122) */}
-      {!PRIVATE_SITE && <ColdMark cold={cold} />}
+      {!PRIVATE_SITE /* @site slate-cold */ && <ColdMark cold={cold} />}
       <SeriesChip s={leagueSeries(data).get(game.gameId)} gameId={game.gameId} rematch={leagueRematches(data).get(game.gameId)} />
       {tv.length > 0 && (
         <span className="ck-slate-tv-pill" data-tip={tv.join(' · ')} aria-label={`National TV: ${tv.join(', ')}`} title={tv.join(' · ')} data-testid="tv-badge">
@@ -342,11 +344,11 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
           <BigDayMark data={data} date={game.dateEt} />
         </div>
         <div className="ck-slate-teams">
-          <TeamRow menu={gameMenu && !markCol ? `${away} at ${home}` : undefined} cold={markCol || !PRIVATE_SITE ? undefined : cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
+          <TeamRow menu={gameMenu && !markCol ? `${away} at ${home}` : undefined} cold={markCol || !PRIVATE_SITE /* @site slate-cold */ ? undefined : cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
           <TeamRow cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.homeTeam} gameId={game.gameId} f={fx?.get(game.homeTeam.teamId)} line={lines?.get(game.homeTeam.teamId)} url={url} score={result ? { n: result.oppScore, win: !result.win } : live && { n: live.home, win: false, live: true }} odds={odds?.home} provider={odds?.provider} home neutral={game.isNeutral} />
         </div>
       </div>
-      {markCol && <MarkColumn store={markCol} gameId={game.gameId} label={`${away} at ${home}`} menu={gameMenu} cold={PRIVATE_SITE ? cold : undefined} />}
+      {markCol && <MarkColumn store={markCol} gameId={game.gameId} label={`${away} at ${home}`} menu={gameMenu} cold={PRIVATE_SITE /* @site slate-cold */ ? cold : undefined} />}
       {notes && (copy ? editNotes ? <NoteLive store={notes} gameId={game.gameId} label={`${away} at ${home}`} /> : <NoteCopy note={notes.get(game.gameId)} /> : <NoteBox store={notes} gameId={game.gameId} label={`${away} at ${home}`} />)}
     </article>
   );
@@ -411,7 +413,7 @@ ${tip}` : ''}` : undefined} data-testid="slate-rec">
       {cup && (isKnockout(cup.game) ? <KoTrack data={cup.data} game={cup.game} teamId={team.teamId} home={home} /> : <CupTrack {...cup} teamId={team.teamId} />)}
       <Fatigue f={f} team={teamLabel(team)} shortChip />
       {/* The moneyline, decimal; its column is reserved, empty until (unless) the odds come */}
-      {PRIVATE_SITE && <span className="ck-slate-odds" data-testid="slate-odds" data-tip={odds ? `${teamLabel(team)} moneyline ${fmtOdds(odds)} (decimal${provider ? `, ${provider}` : ''}; the last line before tip-off once the game has started)` : undefined}>
+      {PRIVATE_SITE /* @site slate-odds */ && <span className="ck-slate-odds" data-testid="slate-odds" data-tip={odds ? `${teamLabel(team)} moneyline ${fmtOdds(odds)} (decimal${provider ? `, ${provider}` : ''}; the last line before tip-off once the game has started)` : undefined}>
         {odds ? fmtOdds(odds) : ''}
       </span>}
     </span>

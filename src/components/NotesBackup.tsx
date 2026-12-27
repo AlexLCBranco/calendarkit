@@ -28,7 +28,7 @@ export function NotesBackup() {
     const blob = new Blob([exportFile(notes.all())], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${PRIVATE_SITE ? 'calendarkit' : 'hoops-calendar'}-notes-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${PRIVATE_SITE /* @site site-name */ ? 'calendarkit' : 'hoops-calendar'}-notes-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     setMessage({ text: `Exported notes for ${held(notes.all())}.` });

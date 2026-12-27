@@ -44,7 +44,7 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
         <span className="ck-series-title">
           <TeamLink teamId={teamId}>{tri}</TeamLink> · {games.length}-game {kind === 'W' ? 'winning' : 'losing'} streak
         </span>
-        {PRIVATE_SITE && injuryUrl(teamId) && (
+        {PRIVATE_SITE /* @site team-injuries */ && injuryUrl(teamId) && (
           <a className="ck-pop-injuries" href={injuryUrl(teamId)} target="_blank" rel="noopener noreferrer" data-testid="popup-injuries">
             Injuries ↗
           </a>

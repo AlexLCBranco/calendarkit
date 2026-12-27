@@ -416,12 +416,13 @@ export function rowRunMarks(rows: readonly (ScheduleGame | string)[], runs: read
 /** "Mon 21" (the month is the rows' around it) */
 const shortDay = (date: string) => `${fmtDate(date, { weekday: 'short' })} ${Number(date.slice(8))}`;
 
+// @site team-days-off different: In a team's List and in two teams' schedules, the days off inside a road trip or homestand: plain on the private site, tinted like the games on the public one
 /** A stretch of days off on one line: "Mon 21 – Tue 22 · 2 days off", with a holiday's label when one falls in it. */
 function RestRow({ data, from, off, run }: { data: CalendarData; from: string; off: { to: string; days: number }; run?: RunMark }) {
   const text = off.days > 1 ? `${shortDay(from)} – ${shortDay(off.to)}` : shortDay(from);
   const count = `${off.days} day${off.days === 1 ? '' : 's'} off`;
   return (
-    <div className={PRIVATE_SITE ? 'ck-rest-row' : 'ck-rest-row ck-rest-tint'} data-rest={from} data-rest-to={off.to} data-row-date={from} data-run={run?.kind} data-run-pos={run?.pos} aria-label={`${text}, ${count}`}>
+    <div className={PRIVATE_SITE /* @site team-days-off */ ? 'ck-rest-row' : 'ck-rest-row ck-rest-tint'} data-rest={from} data-rest-to={off.to} data-row-date={from} data-run={run?.kind} data-run-pos={run?.pos} aria-label={`${text}, ${count}`}>
       <span className="ck-date">{text}</span>
       <span className="ck-rest"> · {count}</span>
       {Array.from({ length: off.days }, (_, i) => addDays(from, i)).map((d) => (

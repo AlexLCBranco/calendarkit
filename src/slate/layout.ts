@@ -67,7 +67,7 @@ export const SLATE_STRIP_GAP = 6;
 /** The name's and the score's parts of the `name` track, 4 px apart (.ck-slate-namecell). */
 export const SLATE_NAME = 110;
 export const SLATE_SCORE = 35;
-export const SLATE_ROW_TRACKS = { at: 13, logo: 28, name: SLATE_NAME + 4 + SLATE_SCORE, rec: 39, streak: 28, fx: PRIVATE_SITE ? 102 : 122, odds: PRIVATE_SITE ? 34 : 0 } as const; // the public site has no odds (CK-121) and a wider B2B badge (CK-131)
+export const SLATE_ROW_TRACKS = { at: 13, logo: 28, name: SLATE_NAME + 4 + SLATE_SCORE, rec: 39, streak: 28, fx: PRIVATE_SITE /* @site back-to-back-badge */ ? 102 : 122, odds: PRIVATE_SITE /* @site slate-odds */ ? 34 : 0 } as const; // the public site has no odds (CK-121) and a wider B2B badge (CK-131)
 export const SLATE_ROW_GAP = 4;
 const trackSum = (t: Record<string, number>, gap: number = SLATE_ROW_GAP) => Object.values(t).reduce((a, b) => a + b, 0) + (Object.keys(t).length - 1) * gap;
 /** The info block's width: strip, its gap, the team rows. */
@@ -141,7 +141,7 @@ export const SLATE_CARDS_RAIL = 74;
 export const SLATE_CARDS_PAD = 8;
 /** Between the cards, both ways. */
 export const SLATE_CARDS_GAP = 8;
-export const SLATE_CARDS_TRACKS = { at: 14, logo: 32, name: 144, rec: 43, streak: 31, fx: PRIVATE_SITE ? 111 : 132, odds: PRIVATE_SITE ? 36 : 0 } as const;
+export const SLATE_CARDS_TRACKS = { at: 14, logo: 32, name: 144, rec: 43, streak: 31, fx: PRIVATE_SITE /* @site back-to-back-badge */ ? 111 : 132, odds: PRIVATE_SITE /* @site slate-odds */ ? 36 : 0 } as const;
 export const SLATE_CARDS_ROW_GAP = 5;
 /** What the name track gives when the window is a little narrow for one more column (the longest name and a score still fit). */
 export const SLATE_CARDS_SQUEEZE = 11;

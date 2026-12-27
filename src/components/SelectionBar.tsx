@@ -36,7 +36,7 @@ function Bar({ n, store, copy, span, zoom }: { n: number; store: SelectionStore;
       const el = document.activeElement;
       if (el instanceof HTMLElement && el.closest('input, textarea, select, [contenteditable="true"], [role="listbox"]')) return;
       if (e.key === 'Escape') store.clear();
-      else if (PRIVATE_SITE && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'c' && !window.getSelection()?.toString()) {
+      else if (PRIVATE_SITE /* @site copy-pictures */ && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'c' && !window.getSelection()?.toString()) {
         e.preventDefault();
         ref.current?.querySelector<HTMLButtonElement>('[data-testid="copy-selection"]')?.click();
       }
@@ -49,7 +49,8 @@ function Bar({ n, store, copy, span, zoom }: { n: number; store: SelectionStore;
       <span className="ck-selbar-count" data-testid="selection-count">
         {n ? `${plural(n)} selected` : 'No games'}
       </span>
-      {PRIVATE_SITE && n > 0 && <CopyButton label="Copy selected games as image" copy={(b) => copy(b, pictureOut(true))} testId="copy-selection" />}
+      {/* @site copy-pictures private: Small buttons that copy a picture of one game, one day or the games you selected (Ctrl + C does it too) */}
+      {PRIVATE_SITE /* @site copy-pictures */ && n > 0 && <CopyButton label="Copy selected games as image" copy={(b) => copy(b, pictureOut(true))} testId="copy-selection" />}
       {n > 0 && <SelectionLink store={store} />}
       {span && zoom && (
         <button

@@ -270,7 +270,7 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
           const run = runs.get(typeof r === 'string' ? r : r.gameId);
           if (typeof r === 'string')
             return (
-              <div key={d} className={`ck-rest-row${PRIVATE_SITE ? '' : ' ck-rest-tint'}${mark}`} data-rest={d} data-row-date={d} data-run={run?.kind} data-run-pos={run?.pos} data-testid="list-row" aria-label={`${d}, rest day`}>
+              <div key={d} className={`ck-rest-row${PRIVATE_SITE /* @site team-days-off */ ? '' : ' ck-rest-tint'}${mark}`} data-rest={d} data-row-date={d} data-run={run?.kind} data-run-pos={run?.pos} data-testid="list-row" aria-label={`${d}, rest day`}>
                 <span className="ck-rest">Rest</span>
               </div>
             );

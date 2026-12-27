@@ -8,7 +8,8 @@ import { PRIVATE_SITE } from '../gate';
 import { earlyPart, PartBoundary } from '../lazyPart';
 import type { TipUnder } from '../slate/tooltip';
 
-const RunMap = PRIVATE_SITE ? earlyPart(() => import('./RunMap')) : undefined;
+// @site map-trip private: The map of the trip in a road trip's pop-up
+const RunMap = PRIVATE_SITE /* @site map-trip */ ? earlyPart(() => import('./RunMap')) : undefined;
 
 /** The map for a tipped element that names a road trip (`data-run`, `data-tip-games`); a homestand or anything else: none. */
 export const tripMap: ((data: CalendarData) => TipUnder) | undefined =

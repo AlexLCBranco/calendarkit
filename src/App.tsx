@@ -62,7 +62,7 @@ export function readUrlState(search = window.location.search): Partial<CalendarS
     hl: view === 'standings' ? team?.id : undefined,
     // The Cup's sub-view
     // no (or an unknown) cup=: where the Cup opens (Groups, or the Bracket once group play is over: CupDestination)
-    cup: view === 'cup' ? { ...(['standings', 'bracket', 'schedule', 'simulator', ...(PRIVATE_SITE ? ['history'] : [])].includes(p.get('cup') ?? '') ? { tab: p.get('cup') as CupState['tab'] } : {}), hs: /^\d{4}$/.test(p.get('hs') ?? '') ? Number(p.get('hs')) : undefined, hv: /^\d{4}$/.test(p.get('hs') ?? '') && p.get('hv') === 'bracket' ? 'bracket' : undefined, list: p.get('cl') === 'team' ? 'team' : 'league', by: p.get('by') === 'date' ? 'date' : 'group', teamId: cupTeam?.id, focus: p.get('cg') ?? undefined } : undefined,
+    cup: view === 'cup' ? { ...(['standings', 'bracket', 'schedule', 'simulator', ...(PRIVATE_SITE /* @site cup-history */ ? ['history'] : [])].includes(p.get('cup') ?? '') ? { tab: p.get('cup') as CupState['tab'] } : {}), hs: /^\d{4}$/.test(p.get('hs') ?? '') ? Number(p.get('hs')) : undefined, hv: /^\d{4}$/.test(p.get('hs') ?? '') && p.get('hv') === 'bracket' ? 'bracket' : undefined, list: p.get('cl') === 'team' ? 'team' : 'league', by: p.get('by') === 'date' ? 'date' : 'group', teamId: cupTeam?.id, focus: p.get('cg') ?? undefined } : undefined,
   };
 }
 
@@ -367,7 +367,7 @@ export function App() {
       <div ref={widgetRef}>
         {data && (
           <CalendarView
-            odds={PRIVATE_SITE ? liveOddsStore() : undefined}
+            odds={PRIVATE_SITE /* @site slate-live, slate-odds */ ? liveOddsStore() : undefined}
             cold={liveColdStore()}
             data={data}
             size={size}
