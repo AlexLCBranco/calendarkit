@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-26
+- CK-185 — Streak pop-up: the scores stand beside the team names (v1.224.0)
+  In the pop-up of a streak each game reads "POR 104 @ 107 BOS", the winner in bold, then the day and "W +3", all in line; the games behind a Standings number read the same. On both sites.
 - CK-184 — Slate: the free cell in the last row is put to use (v1.223.0)
   An empty place in the last row holds the night's note (then no line under the header), also with notes hidden; a second empty place has a small "Tonight" card: games, games on TV, teams on a back-to-back by night, teams not playing. On both sites.
 

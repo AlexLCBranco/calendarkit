@@ -383,6 +383,8 @@ measurement; open it only when a question needs the backstory.
   drop everything at an id that is no game), `days` in the export file, a card on the Notes page; in the whole night's picture only, not a selection's.
   Where the last row of cards has a free place the note sits there instead of in the strip, also with notes hidden, and a second free place
   has the "Tonight" card (CK-184, `fillRow`, `src/data/tonight.ts`); neither box is in a picture.
+- A pop-up that lists games writes each one with `GameLine` (`src/slate/GameLine.tsx`, CK-185: "POR 104 @ 107 BOS", the winner bold, fixed places),
+  then the day and `resultText` ("W +3"): the streak pop-up, the games behind a Standings cell and the Playoff race.
 - No countdown on game rows (no minute tick in the widget clock; it moves at midnight and on waking). The one countdown
   is the Slate *page*'s "First tip-off in 2h 14m" (CK-14): `useMinuteTick` in clock.ts, ticking only while it shows,
   never in the Slate part or a copy.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The streak popup — exactly the streak's games, newest first, for W and L streaks and a 1-game one;
-// each row: date, away @ home (the opponent a team link), "W 118–104, +14", OT; each game a new-tab hoopsjunkie link; it
+// each row: "DEN 104 @ 118 BOS" (the opponent a team link), the date, "W +14", OT (CK-185); each game a new-tab hoopsjunkie link; it
 // opens on hover of a streak and stays while the pointer is in it; never in a copy.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -54,10 +54,10 @@ describe('streakGames', () => {
 });
 
 describe('the popup', () => {
-  it('rows: date, away @ home (CK-135), "W 101–97, +4", OT; each game a new-tab link', () => {
+  it('rows: the scores beside the teams, away @ home, the date, "W +4", OT (CK-185); each game a new-tab link', () => {
     render(<StreakList data={data} teamId={TEAM.BOS} gameId={G[5]!.gameId} gameLink={(g) => `https://hj.test/${g.gameId}`} />);
     const rows = screen.getAllByTestId('streak-row');
-    expect(rows.map((r) => r.textContent)).toEqual(['ATL @ BOSSat, Nov 7W 101–97, +4', 'BOS @ LALFri, Nov 6W 120–108, +12', 'DEN @ BOSWed, Nov 4W 118–104, +14']);
+    expect(rows.map((r) => r.textContent)).toEqual(['ATL 97 @ 101 BOSSat, Nov 7W +4', 'BOS 120 @ 108 LALFri, Nov 6W +12', 'DEN 104 @ 118 BOSWed, Nov 4W +14']);
     for (const r of rows) {
       const a = r.querySelector<HTMLAnchorElement>('a.ck-streak-game')!;
       expect([a.target, a.href]).toEqual(['_blank', `https://hj.test/${r.dataset.gameId}`]);
@@ -65,7 +65,7 @@ describe('the popup', () => {
     expect(screen.getByText(/3-game winning streak/)).toBeTruthy();
     cleanup();
     render(<StreakList data={data} teamId={TEAM.MIA} />);
-    expect(screen.getByTestId('streak-row').textContent).toBe('MIA @ BOSSun, Nov 1L 102–100, −2OT');
+    expect(screen.getByTestId('streak-row').textContent).toBe('MIA 100 @ 102 BOSSun, Nov 1L −2OT');
     expect(screen.getByText(/1-game losing streak/)).toBeTruthy();
   });
 

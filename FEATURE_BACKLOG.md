@@ -38,18 +38,6 @@ The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on
 
 A new batch from the owner (2026-12-25, Claude chat).
 
-### CK-185 — Streak pop-up: the scores stand beside the team names
-**In short:** In the pop-up of a streak (W10), each game reads "POR 104 @ 107 BOS" like everywhere else, instead of the score at the end of the line.
-**Batch:** AE
-**Sites:** both
-**Why (owner, 2026-12-25, in Claude chat, on Boston's 10-game streak pop-up):** "these popups should have the scores next to team names like everywhere else".
-**What:**
-1. Each row: away team, its score, "@", the home score, the home team (the app's rule since 2026-10-28), the winner's side in bold as elsewhere; then the day, then "W +3" or "L −5" and "OT" when there was one.
-2. Columns line up down the pop-up (tricodes, scores, "@").
-3. Same rows in every pop-up that lists played games this way; the gauntlet's Slate gets it with the kit.
-**Tests:** unit on the row's parts for a home win, an away win and an OT game; e2e: the pop-up's first row reads "POR 104 @ 107 BOS", columns aligned @size; public e2e the same.
-**Estimate:** build ~25 min · suite ~5 min
-
 ### CK-186 — A bookmark of the site opens on today
 **In short:** A bookmark or saved link made while looking at today opens on today's games every day, not on the day it was saved.
 **Batch:** AE

@@ -63,12 +63,16 @@
 .ck-root .ck-sim-trow:not(.ck-sim-thead) {
   grid-template-columns: 22px 0 38px minmax(0, 1fr) 30px 40px;
 }
+.ck-root .ck-streak-rows > .ck-streak-row > .ck-logo-backing {
+  display: none;
+}
 .ck-root .ck-streak-rows {
-  grid-template-columns: auto 0 auto auto;
+  grid-template-columns: auto auto; /* no logo: the game, then its day and result */
+  --ck-gl-tri: 3.4em; /* room for the badge */
 }
 .ck-root .ck-cup-race-row [data-tri-badge],
 .ck-root .ck-sim-tri[data-tri-badge],
-.ck-root .ck-streak-opp[data-tri-badge] {
+.ck-root .ck-gl > [data-tri-badge] {
   text-align: center;
 }
 .ck-root .ck-sim-race-row {

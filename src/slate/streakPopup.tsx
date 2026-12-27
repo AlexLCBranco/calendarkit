@@ -1,10 +1,9 @@
-// Hovering a streak ("W6", "L2") opens a popup of the streak's games, newest first: date, "DET @ BOS"
-// + the opponent (logo, tricode: a team link), the result, final score and margin ("W 118–104, +14"), OT when it went
-// there. Each game is its hoopsjunkie page (new tab). Built on the series popup's behaviour (useHoverPopup): it stays
+// Hovering a streak ("W6", "L2") opens a popup of the streak's games, newest first: the opponent's
+// logo, "DEN 104 @ 118 BOS" (GameLine, CK-185; the opponent a team link), the date, "W +14", OT when it went there. Each game is its hoopsjunkie page (new tab). Built on the series popup's behaviour (useHoverPopup): it stays
 // open while the pointer is in it, never in a copy, and needs no request — the games come from the schedule loaded.
 // A streak element carries data-streak="<teamId>|<gameId of the line (through it once final), or empty for the current streak>".
 
-import { atMark, neutralProps } from './matchupLink';
+import { GameLine, resultText } from './GameLine';
 import { dateFormat, type CalendarData } from '../data/model';
 import { streakGames } from '../data/streak';
 import { TEAM_BY_ID } from '../data/teams';
@@ -54,17 +53,10 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
       <div className="ck-streak-rows" data-testid="streak-rows">
         {games.map((s) => {
           const url = gameLink?.(s.game);
-          const text = `${s.win ? 'W' : 'L'} ${Math.max(s.score, s.oppScore)}–${Math.min(s.score, s.oppScore)}, ${s.score > s.oppScore ? '+' : '−'}${Math.abs(s.score - s.oppScore)}`;
-          const own = <span className="ck-streak-own">{tri}</span>;
-          const opp = (
-            <TeamLink teamId={s.opponentId} className="ck-streak-opp" {...triBadge(s.opponentId)}>
-              {s.opponent}
-            </TeamLink>
-          );
           const game = (
             <>
               <span className="ck-streak-date">{fmtDay(s.game.dateEt)}</span>
-              <span className={`ck-streak-res ck-streak-${s.win ? 'w' : 'l'}`}>{text}</span>
+              <span className={`ck-streak-res ck-streak-${s.win ? 'w' : 'l'}`}>{resultText(s.game, teamId)}</span>
               {s.ot && <span className="ck-ot">{s.ot}</span>}
               {/* the game's note mark (CK-106), just past the row's end (the pop-up's right padding widens for it) */}
               <NoteMark game={s.game} className=" ck-note-row" />
@@ -73,10 +65,18 @@ export function StreakList({ data, teamId, gameId, gameLink }: { data: CalendarD
           return (
             <div key={s.game.gameId} className="ck-streak-row" data-game-id={s.game.gameId} data-testid="streak-row">
               <TeamLogo team={{ teamId: s.opponentId, teamTricode: s.opponent } as Parameters<typeof TeamLogo>[0]['team']} beside />
-              {/* away @ home (CK-135): the streak's team muted, the opponent a link */}
-              <span className="ck-streak-match" data-testid="streak-match">
-                {s.home ? opp : own} <span className="ck-streak-at" {...neutralProps(s.game.isNeutral)}>{atMark(s.game)}</span> {s.home ? own : opp}
-              </span>
+              <GameLine
+                game={s.game}
+                team={(t, className) =>
+                  t.teamId === teamId ? (
+                    <span className={className}>{tri}</span>
+                  ) : (
+                    <TeamLink teamId={t.teamId} className={className} {...triBadge(t.teamId)}>
+                      {t.teamTricode}
+                    </TeamLink>
+                  )
+                }
+              />
               {url ? (
                 <a className="ck-streak-game" href={url} target="_blank" rel="noopener noreferrer" title={GAME_LINK_TIP}>
                   {game}
