@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-26 — Batch AD: CK-184
+Built, both sites: CK-184 (v1.223.0), live. Batch AD is closed.
+When the last row of the Slate has an empty place, the night's note sits there, as big as a card, also with notes hidden. A second empty place has a "Tonight" card: how many games, how many on national TV, the teams on the first and on the second night of a back-to-back, and the teams not playing. A click on a team opens its schedule. The game cards keep their size and place.
+One test in the spec could not be written as it stood: "a 9-game Slate has the strip". With notes shown there are 2 columns, so 9 games leave a place and the note goes there; with notes hidden 9 games fill 3 columns, so there is no note to see until "Show notes". The line under the header is left for nights with an even number of games, notes shown.
+Choices made without asking: the card says "Tonight" on any day, past or to come; it counts the whole night, also under the TV or marks filter; while a game's teams are still to be decided it names no teams off; the copied picture has neither box, but with notes shown the night's note is still a line of text in it, as before (CK-182).
+Checks: the full check (34 min) did not pass, on two timing tests of other pages: All teams › List loaded in 399 ms (limit 396), and the quick hover on the map. Old and new version in turns: the pages load equally fast (352, 389 and 353 ms on the old, 348, 376 and 355 on the new), and the hover passed 12 of 12 on both. No limit was changed. On GitHub everything passed, the speed check and the live check too.
+Seen, not touched: GitHub still warns that upload-artifact@v4 uses an old Node version; nothing breaks today.
+For the gauntlet: nothing to change; its Slate widget looks the same, pixel for pixel.
+Hoops Calendar is unchanged until you publish it. Blocked: none. Ideas added: none. Still waiting: Batch AE (CK-185, CK-186), Batch AF (CK-187; CK-188 waits for backlogkit BL-82), Batch AG (CK-189, CK-190).
+To judge by eye: the note's box and the "Tonight" card, for example on Mon, Dec 21.
+
 ## 2026-12-26 — Batch AD: CK-182, CK-183, CK-184
 Built, both sites: CK-182 (v1.221.0), CK-183 (v1.222.0). Not built: CK-184, it needs your answer.
 CK-182: with notes shown, a line under the Slate's header takes a note about the night itself. It is saved like a game's note, listed on the Notes page under its day as "The night", and goes with Export / Import.
