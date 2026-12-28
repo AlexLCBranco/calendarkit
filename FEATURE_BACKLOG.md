@@ -37,3 +37,76 @@ A new batch from the owner (2026-12-22, Claude chat), after the public review's 
 The "vs" rule, corrected (owner, 2026-12-24): "when i said cut the vs i meant on the teams individual schedule for the system cause it was displaying team a vs team b and i always want those to be displayed as team @ team but on these cases of the screenshot i want the vs". So: two teams named is "away @ home", never "A vs B" (CK-135 stays). Where only the opponent is written on one team's row, square or chip, a home game is "vs NOP" and an away game "@ NYK" (CK-179).
 
 A new batch from the owner (2026-12-25, Claude chat).
+
+A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the calendarkit ones are below). His words are in quotes. Pictures are not in the repo.
+
+### CK-193 — Hoops Calendar opens on today
+**In short:** The public site opens on today's games again; it is stuck on 25 December.
+**Batch:** A
+**Sites:** public only
+**Why (owner, 2026-12-28):** "the hoops calendar public should also open on whatever todays day is its currently stuck on december 25".
+**What:**
+1. Find out first why https://hoops-calendar.vercel.app opens on 25 December on 28 December, and write the cause in the report: the page's own "today" (it must be the viewer's day by the app's rule, a game after midnight belonging to the night before), or the public site's data or build having stopped on the 25th (the `publish` job, the daily data job that adds the scores to `public-release`, `AUTO_PUBLISH`).
+2. Fix the cause, so the public site opens on today on every tab that has a day, as the private one does.
+3. A check that would have caught it: the public browser tests (`e2e/public/`) open the site with the clock set three days after the build and expect that later day; and if the cause was stale data, the data-freshness workflow watches the public site too and goes red when its newest day is more than a day behind.
+4. Only what the owner must do himself (a switch only he turns) goes to him, in one plain sentence.
+**Tests:** e2e public: clock three days after the build → the page shows that day.
+**Estimate:** build ~40 min · suite ~27 min
+
+### CK-191 — "CLE leads 2–0" never breaks in the middle
+**In short:** The season series line always stays whole: "2–0" is never split over two lines.
+**Batch:** B
+**Sites:** both
+**Why (owner, 2026-12-28, picture of a small box reading "CLE leads 2–" with "0" on the next line):** "cmon man 2- 0 is crazy".
+**What:**
+1. Where: the series' words (`src/data/series.ts`, `src/slate/series.tsx`, `src/components/GameCard.tsx`, the pop-ups). The score part ("2–0", "1–1", "3–1") can never break: it is one piece. In a place too narrow for the whole sentence the line breaks only between words ("CLE leads" / "2–0"), or the box gets the room.
+2. The same for every score written with a dash in a tight place (records "12-19", "W 112-104").
+3. The owner did not say which screen the picture is from. Look for it at his size (1920 wide) on the Slate, the game card's series chip and its pop-up, the calendar's day boxes and the gauntlet's Slate widget; the fix is in the words themselves, so every place gets it.
+**Tests:** unit: the text holds a non-breaking score. e2e @size: the series chip in its narrowest place has "2–0" on one line.
+**Estimate:** build ~20 min · suite ~27 min
+
+### CK-192 — A finished game still shows when it started
+**In short:** After a game ends its card shows the start time again, small, where it is empty today.
+**Batch:** B
+**Sites:** both
+**Why (owner, 2026-12-28, picture of a finished card: "Raptors 84 · 12-19 L3 · 3d" over "@ Magic 94 · 16-14 W1 · B2B · 6in9", an empty stretch, then the odds 2.50 and 1.56 and "PRE"):** "once games end show the start times again it shouldnt be empty like this".
+**What:**
+1. Where: `src/components/GameCard.tsx` (the Slate's card, and the gauntlet's widget that draws the same card). A finished game keeps its start time in the place it had before the game, smaller and grey ("21:30"), beside "Final" if that is written there.
+2. A live game keeps what it shows today.
+3. No card changes size: the time goes in room that is already there.
+**Tests:** e2e: a finished game's card shows its start time; a live one is unchanged; the card's size is the same as before.
+**Estimate:** build ~20 min · suite ~27 min
+
+### CK-194 — The Slate card lines up
+**In short:** On a Slate card the two teams' lines sit on the same columns: logo, name, score, record, streak, chips.
+**Batch:** B
+**Sites:** both
+**Why (owner, 2026-12-28, picture of the card "SAS Spurs 93 · 27-6 W4 · 2d" over "@ NYK Knicks 91 · 15-16 L4 · 2d", with the star, "G1/2", "TV" and the share icon around it):** "everything here looks not aligned".
+**What:**
+1. Where: `src/components/GameCard.tsx` and its styles. The away and the home line use the same columns, so each thing sits exactly under the same thing: the "@" has its own narrow column (empty on the away line), then the logo, the name, the score (right-aligned, so 93 and 104 end together), the record, the streak, then the chips from one left edge.
+2. Left side: the star, the series chip ("G1/2") and "TV" are centred on one vertical line, and as a group centred on the card's height. Right side: the share icon and the note mark sit on the card's top and bottom lines, the same distance from the edge.
+3. Every text of a line shares one baseline; chips are centred on it.
+4. The card's size does not change (the owner's rule for the NBA cards). Show the owner a before and after picture in the report.
+**Chosen in Claude chat, not yet confirmed by the owner:** what "aligned" means here (steps 1 to 3); he gave only the picture.
+**Tests:** e2e @size: on a card, the left edges of the two logos, names, records and first chips are equal, and the scores' right edges are equal.
+**Estimate:** build ~45 min · suite ~27 min
+
+### CK-195 — The trip in words, beside the team's map
+**In short:** Next to a team's travel map there is a short list that says each trip in words, with dates and miles.
+**Batch:** C
+**Sites:** both
+**Why (owner, 2026-12-28, picture of Toronto's two weeks, Dec 27 to Jan 9: the map with Orlando → Toronto 1,050 mi and Toronto ↔ Cleveland 189 mi, empty room at both sides of it):** "the map here is cool but i need actual words here explaining the travel".
+**What:**
+1. Where: the team's Schedule, Calendar view, where the map is drawn. In the empty room at the map's left, a list "The trip", in order, one line per stretch, from the same data the map and the day boxes use:
+   - "Sat 26 Dec: played in Orlando."
+   - "Sun 27 Dec: flies Orlando → Toronto, 1,050 mi."
+   - "Mon 28 Dec to Sun 3 Jan: home, 4 games, no travel."
+   - "Mon 4 Jan: flies Toronto → Cleveland, 189 mi. Plays there Tue 5 Jan."
+   - "Wed 6 Jan: flies Cleveland → Toronto, 189 mi."
+   - "Thu 7 and Fri 8 Jan: home, 2 games on back-to-back nights."
+   - Last line, the total: "3 flights, 1,428 miles in 14 days."
+2. Pointing at a line lights its leg on the map, and pointing at a leg lights its line.
+3. Home stands of several games are one line; a road trip names each city in order. The day a flight is written on is the day the app already gives it in the day boxes ("→ Toronto 1,050 mi").
+4. The map keeps its size; a window too narrow for both puts the list under the map.
+**Tests:** unit: the lines for Toronto's two weeks from a fixture, the total equal to the header's "1,428 miles". e2e @size: hover a line → its leg is lit.
+**Estimate:** build ~60 min · suite ~27 min
