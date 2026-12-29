@@ -45,7 +45,7 @@ test('1 week: one card per game with everything the old cell had, one strip per 
   await expect(c.getByTestId('opp-line')).toContainText(/TOR \d+-\d+/);
   await expect(c.getByTestId('opp-rec')).toHaveAttribute('data-record', /^\d+-\d+$/);
   await expect(c.getByTestId('team-line')).toBeVisible();
-  await expect(c.getByTestId('zoom-series')).toHaveText(/^(\w{3} (leads|won) \d–\d|Series (tied|split) \d–\d|No games played yet|Only meeting)$/);
+  await expect(c.getByTestId('zoom-series')).toHaveText(/^(\w{3} (leads|won) \d–\u2060\d|Series (tied|split) \d–\u2060\d|No games played yet|Only meeting)$/);
   await expect(c.getByTestId('zoom-miles')).toHaveText(/^\d+ mi since IND$/);
   // the lines in the asked order, top to bottom
   const ys = await Promise.all([c.getByTestId('run-label'), c.locator('.ck-matchup'), c.getByTestId('opp-line'), c.getByTestId('team-line'), c.getByTestId('zoom-series'), c.getByTestId('zoom-miles')].map(async (l) => (await l.boundingBox())!.y));
