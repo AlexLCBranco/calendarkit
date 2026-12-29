@@ -63,18 +63,18 @@
    no width, and its margins leave no room for another chip on that line */
 .ck-slate-cards .ck-slate-chips > .ck-series {
   order: -1;
-  margin-inline: 14px;
+  margin-inline: 16px;
 }
 .ck-slate-cards .ck-slate-chips:has(> .ck-series) > .ck-slate-link {
   order: -2;
   box-sizing: border-box;
-  width: 14px;
-  margin: 0 -18px 0 0; /* its width and the gap after it */
+  width: 16px;
+  margin: 0 -20px 0 0; /* its width and the gap after it */
   padding: 0;
   text-align: center;
 }
 .ck-slate-cards .ck-slate-chips:has(> .ck-series) > .ck-cold-mark {
-  margin: 0 1px 0 -18px; /* back over the chip's margin */
+  margin: 0 3px 0 -20px; /* back over the chip's margin */
 }
 /* the public site's ❄ (CK-122) beside the ↗ and the series chip: closer together, so it adds no line to the rail */
 .ck-slate-cards .ck-slate-chips:has(.ck-cold-mark):not(:has(> .ck-series)) {
