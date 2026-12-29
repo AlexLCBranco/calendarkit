@@ -384,6 +384,8 @@ measurement; open it only when a question needs the backstory.
   open moves today along. The address names no day while the page shows today (`addressDay`, `showsToday` in `calendarState.ts`, CK-186; a
   team page: while its month or weeks hold today), so a bookmark made then opens on the day it is opened, and the tab's
   title says "Today". Share's links always name the day (`on=`).
+  The public site differs (CK-193): it reads and writes a league day as `on=` alone and ignores `date=` (bookmarks saved before
+  CK-186 pin their day with it), and a tab left on "today" and reloaded or restored on a later day moves to the new today.
 - Defaults are never stored (rest days on, Hide all notes **on** — the Slate opens with notes hidden —, TV filter) until a settings page exists; the exception is "Fatigue info" (CK-42 asked for it to be remembered). Slate notes are
   stored (content): localStorage `ck:notes:v1`, per game, three slots (pre / live / post), the slot switched only by the
   person — format and rules in docs/slate-in-gauntlet.md. A day has one note of its own (CK-182, `src/slate/DayNote.tsx`, the strip under the

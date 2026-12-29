@@ -5,7 +5,7 @@ test('a night of ten games: the note, then "Tonight" with tricodes and no pictur
   await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.setViewportSize({ width: 1900, height: 870 });
   await page.clock.setFixedTime(new Date('2026-12-18T15:00:00Z'));
-  await page.goto('/calendar/?view=league&layout=slate&date=2026-11-23');
+  await page.goto('/calendar/?view=league&layout=slate&on=2026-11-23');
   await expect(page.getByTestId('day-note')).toHaveCount(1);
   const card = page.getByTestId('tonight');
   await expect(card.getByTestId('tonight-second').locator('.ck-tonight-team')).toHaveText(['CHI', 'IND', 'OKC', 'UTA']);

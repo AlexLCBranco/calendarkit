@@ -171,7 +171,9 @@ export function ScheduleDestination(p: ScheduleProps) {
 
   // Midnight with the tab open (also on waking from sleep or coming back to the tab — the clock reads the
   // time then): every view still showing the old today moves to the new one; a view moved to another day stays put.
-  const shownToday = useRef(today);
+  // On the public site also a tab reloaded, or restored by the browser, on a later day (CK-193): its page was left as
+  // "today", so it starts from the today it was left on.
+  const shownToday = useRef(PRIVATE_SITE /* @site day-saved */ ? today : p.initialSnap?.now?.today ?? today);
   const stateRef = useRef(state);
   stateRef.current = state;
   useEffect(() => {

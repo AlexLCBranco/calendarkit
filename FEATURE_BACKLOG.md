@@ -40,19 +40,6 @@ A new batch from the owner (2026-12-25, Claude chat).
 
 A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the calendarkit ones are below). His words are in quotes. Pictures are not in the repo.
 
-### CK-193 — Hoops Calendar opens on today
-**In short:** The public site opens on today's games again; it is stuck on 25 December.
-**Batch:** A
-**Sites:** public only
-**Why (owner, 2026-12-28):** "the hoops calendar public should also open on whatever todays day is its currently stuck on december 25".
-**What:**
-1. Find out first why https://hoops-calendar.vercel.app opens on 25 December on 28 December, and write the cause in the report: the page's own "today" (it must be the viewer's day by the app's rule, a game after midnight belonging to the night before), or the public site's data or build having stopped on the 25th (the `publish` job, the daily data job that adds the scores to `public-release`, `AUTO_PUBLISH`).
-2. Fix the cause, so the public site opens on today on every tab that has a day, as the private one does.
-3. A check that would have caught it: the public browser tests (`e2e/public/`) open the site with the clock set three days after the build and expect that later day; and if the cause was stale data, the data-freshness workflow watches the public site too and goes red when its newest day is more than a day behind.
-4. Only what the owner must do himself (a switch only he turns) goes to him, in one plain sentence.
-**Tests:** e2e public: clock three days after the build → the page shows that day.
-**Estimate:** build ~40 min · suite ~27 min
-
 ### CK-191 — "CLE leads 2–0" never breaks in the middle
 **In short:** The season series line always stays whole: "2–0" is never split over two lines.
 **Batch:** B
