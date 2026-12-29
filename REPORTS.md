@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-29 — Batch C: CK-197
+Built and live on both sites: CK-197 (v1.230.0), all eight fixes of the Grid page. Batch C is closed.
+What you see: the date box and the day headings are whole; a played game says "W 112–104 vs CLE" on green or red; TV, stretch ("4in6") and long-rest ("3d") marks after the opponent, with the Slate's pop-ups; the key beside List / Calendar / Grid; "Games" sorts; pointing at a game lights both teams' rows. The 30 rows still fit your window.
+To confirm: this week reads "Dec 28 – Jan 3, 2027". The item's example had no year, but its rule asks for one when the week crosses into another year, so it is written once, at the end.
+Choices made without asking: a played 2nd night stays yellow and its result is a green or red box on it; the rest mark starts at 3 days (the Slate's faint "2d" is left out); the Slate's marks are in the Key button too; the order picked with "Games" goes back to A to Z after a reload. In a window narrower than about 1870 px a played game says only "W" or "L" (the score is in the hover), and under about 1600 px the key is only in the Key button. The League Calendar's date box is no longer cut in the New Year week either; its words are unchanged.
+Not confirmed by you (Claude chat chose): the start time in the hover, not in the cell.
+Checks: the full check (35 min) did not pass, three parts. One was an older test that read the new marks as part of the opponent's name: fixed, all unit tests pass. Two were timing tests, compared with the version before: page loading takes the same time (40 rounds), and the map's quick-hover test fails there too (2 of 12, now 3 of 12). The full check was not run again; GitHub ran everything on the pushed version, all green.
+GitHub still warns that upload-artifact@v4 uses an old Node version.
+Blocked: none. Ideas added: none. Still waiting: Batch B (CK-196), Batch D (CK-195, CK-198).
+
 ## 2026-12-29 — Batch B: CK-191, CK-192, CK-194
 Built and live on both sites, v1.229.1: CK-191 (v1.227.2), CK-192 (v1.228.0), CK-194 (v1.229.0, then a small fix, v1.229.1).
 CK-191: a score is one piece in the series line, the pop-ups and the tooltips; a narrow box breaks between the words ("CLE leads" / "2–0"). The exact box of your picture was not found; tooltips near the window's edge get squeezed like that.
