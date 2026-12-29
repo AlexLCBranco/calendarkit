@@ -9,7 +9,7 @@ export const LeagueMap = earlyPart(() => import('./LeagueMap'));
 /** The Team List's map: the selected team's trips. */
 export const TeamMap = earlyPart(() => import('./TeamMap'));
 /** A week's or a cut stretch's route, under its cards (CK-151). */
-export const StretchMap = earlyPart(() => import('./StretchMap'));
+export const StretchTrip = earlyPart(() => import('./StretchTrip'));
 
 /** Starts loading the map of the page the app opens on, if it has one at this width (the widget's own defaults: every team, the List). */
 export function preloadMap(page: { mode?: string; layout?: string }, width: number) {

@@ -50,7 +50,7 @@ interface CellContext {
   games: readonly ScheduleGame[];
   gameLink?: GameLink;
   timeZone?: string;
-  onTeam?: (teamId: number) => void;
+  onGame?: (teamId: number, g: ScheduleGame) => void;
 }
 
 interface Column {
@@ -200,8 +200,8 @@ export interface StandingsViewProps {
   /** The game page of the cells' game lists (CK-18); none: plain rows. */
   gameLink?: GameLink;
   timeZone?: string;
-  /** Opens a team's schedule (a click on a square of its row). */
-  onTeam?: (teamId: number) => void;
+  /** Opens a team's calendar on a game (a click on a square of its row). */
+  onGame?: (teamId: number, g: ScheduleGame) => void;
   /** Today (ET date): the newest date the table can show, and what "Today" goes back to. */
   today?: string;
   /** The past date shown; none: today's table. */
@@ -226,7 +226,7 @@ export interface SimControl {
 const CELL_GAMES: Partial<Record<string, CellGamesKey>> = { wl: 'wl', w: 'wl', l: 'wl', left: 'left', leftHome: 'leftHome', leftRoad: 'leftRoad', leftB2b: 'leftB2b', b2b1: 'b2b1', b2b2: 'b2b2' };
 
 /** West and East side by side, one column set for both, one sort for both (each within its own conference). */
-export default function StandingsView({ data, set, team, gameLink, timeZone, onTeam, today, date, onDate, playoff, race }: StandingsViewProps) {
+export default function StandingsView({ data, set, team, gameLink, timeZone, onGame, today, date, onDate, playoff, race }: StandingsViewProps) {
   // a past date is worked out when it is opened (cached per date), never ahead of it
   const dated = date ? standingsOn(data, date) : undefined;
   const games = dated?.games ?? data.games;
@@ -279,7 +279,7 @@ export default function StandingsView({ data, set, team, gameLink, timeZone, onT
     if (last && last.group === groupOf(c)) last.span++;
     else groups.push({ group: groupOf(c), span: 1, start: i });
   });
-  const cellCtx: CellContext = { games, gameLink, timeZone, onTeam };
+  const cellCtx: CellContext = { games, gameLink, timeZone, onGame };
   // CK-157: a short set's columns stay beside the team; an empty column takes the rest of the width
   const fill = !COLUMN_SETS[set].wide;
   const gstart = (i: number) => i > 0 && (cols[i]!.key === 'squares' || groupOf(cols[i - 1]!) !== groupOf(cols[i]!));

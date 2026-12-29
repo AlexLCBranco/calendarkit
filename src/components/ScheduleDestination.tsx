@@ -51,6 +51,9 @@ import { conferencePositions } from '../data/standings';
 import { PLACE_LINK_TIP, TeamLink } from '../slate/teamLink';
 import { fmtMonth, fmtRange, fmtWeek, HEAD_ROOM, isCompact, LEAGUE_MAP_GAP, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, teamMapFits, type WidgetSize } from './widget';
 
+/** How long a game's box stays ringed (CK-198): it is looked for in a whole month, so longer than a list's row (FLASH_MS). */
+export const RING_MS = 3000;
+
 const NO_GAMES: readonly ScheduleGame[] = [];
 /** The Slate section's pages (CK-100). */
 const SLATE_PAGES: ['slate' | 'spots' | 'notes', string][] = [
@@ -88,6 +91,8 @@ export interface ScheduleApi extends DestinationApi {
   restore(snap: ViewSnapshot): void;
   /** A team link: the Team view's month, week and List row for `date` (the shell sets the mode and team). */
   showTeam(teamId: number, layout: TeamLayout, date: string, s: CalendarState): void;
+  /** Rings this day's box in the Team month about to open, and scrolls to it (CK-198). */
+  ringDay(date: string): void;
   /** The Team page's stretch on show, and a way to open one (a run: CK-167). */
   stretch?: ZoomSpan;
   openStretch(span: ZoomSpan): void;
@@ -471,6 +476,22 @@ export function ScheduleDestination(p: ScheduleProps) {
   useEffect(() => teamTop.subscribe(() => onTop(teamTop.get())), [teamTop, onTop]);
   useEffect(() => p.rendered());
 
+  // CK-198: the day asked for, ringed once its month is on the page (an attribute on the box, no re-render)
+  const ringAsked = useRef('');
+  const ringTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    if (!ringAsked.current || !active) return;
+    const cell = root.current?.querySelector<HTMLElement>(`.ck-team-grid .ck-day-cell[data-date="${ringAsked.current}"]`);
+    if (!cell) return;
+    ringAsked.current = '';
+    clearTimeout(ringTimer.current);
+    root.current!.querySelectorAll('.ck-day-cell[data-flash]').forEach((c) => c.removeAttribute('data-flash'));
+    cell.setAttribute('data-flash', '');
+    cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    ringTimer.current = setTimeout(() => cell.removeAttribute('data-flash'), RING_MS);
+  });
+  useEffect(() => () => clearTimeout(ringTimer.current), []);
+
   // CK-83: zoom from the List remembers its top row; Back (zoomBack) puts that row at the top again
   const zoomTo = (span: ZoomSpan) => {
     if (teamListShown) zoomListTop.current = teamTop.get();
@@ -508,6 +529,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       setPicking(false);
       setZoom(undefined);
     },
+    ringDay: (date) => void (ringAsked.current = date),
     lookingAt,
     label: () => {
       if (team) {

@@ -454,3 +454,20 @@
 .ck-map-label .ck-wx.ck-wx-heat {
   color: #ffa25c;
 }
+
+/* CK-195: a trip pointed at, on the map or in the words beside it: the others fade */
+.ck-route-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: calc(16px * var(--u) / var(--k));
+  pointer-events: stroke;
+}
+.ck-map-label.ck-route-point {
+  pointer-events: auto;
+}
+.ck-tv-line.ck-route-lit {
+  stroke-width: calc(6px * var(--u) / var(--k));
+}
+.ck-route-dim {
+  opacity: 0.25;
+}

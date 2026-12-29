@@ -5,6 +5,10 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-29
+- CK-198 — A Standings square opens the schedule on that game (v1.232.0)
+  A click on a game's square in the Standings opens that team's month with the game ringed for about three seconds; ← goes back to the Standings where you were. On both sites.
+- CK-195 — The trip in words, beside the team's map (v1.231.0)
+  A team's 1 week, 2 weeks and picked days say each trip and home stand in words at the map's left, with dates and miles; pointing at a line lights its trip on the map, and the other way round. On both sites.
 - CK-197 — The Grid page: eight fixes (v1.230.0)
   Nothing is cut in the Grid's head any more; played games show "W 112–104 vs CLE" in green or red, cells have the Slate's TV, stretch and long-rest marks, "Games" sorts, and pointing at a game lights both teams' rows. On both sites.
 - Slate card: the "↗" beside "G1/2" is as easy to hit as before (v1.229.1)

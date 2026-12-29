@@ -13,7 +13,7 @@ import { copyElement } from './copyAsImage';
 import { onPartLoadError } from '../lazyPart';
 import { createValueStore } from './valueStore';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
-import { nbaToday, type CalendarData } from '../data/model';
+import { hasNationalTv, nbaToday, type CalendarData } from '../data/model';
 import { TEAMS, TEAM_BY_ID } from '../data/teams';
 import type { SlateOdds } from '../slate/odds';
 import { LiveScores } from '../slate/live';
@@ -309,6 +309,17 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const openTeamRef = useRef(openTeam);
   openTeamRef.current = openTeam;
   const openTeamStable = useCallback((teamId: number, view?: TeamLayout) => openTeamRef.current(teamId, view), []);
+  /** A game's square in the Standings (CK-198): the team's month with the game ringed (the TV filter goes off when it would hide it). */
+  const openTeamGame = (teamId: number, g: ScheduleGame) => {
+    const s = stateRef.current;
+    const tvOnly = s.tvOnly && hasNationalTv(g);
+    update({ mode: 'team', teamId, layout: 'calendar', teamSpan: 'month', tvOnly });
+    scheduleApi.current!.showTeam(teamId, 'calendar', g.dateEt, { ...s, tvOnly });
+    scheduleApi.current!.ringDay(g.dateEt);
+  };
+  const openTeamGameRef = useRef(openTeamGame);
+  openTeamGameRef.current = openTeamGame;
+  const openTeamGameStable = useCallback((teamId: number, g: ScheduleGame) => openTeamGameRef.current(teamId, g), []);
   /** A main section's button (CK-48): the Slate on the day being looked at; Schedule as it was left; the Cup and Standings as they were. */
   const goSection = (to: Section) => {
     if (to === 'slate') {
@@ -510,12 +521,22 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     const want = pendingScroll.current;
     if (!want) return;
     pendingScroll.current = undefined;
+    if (want.id === PAGE_SCROLL) return void restorePageScroll(want.top);
     const id = requestAnimationFrame(() => {
       const el = root.current?.querySelector<HTMLElement>(`[data-testid="${want.id}"]`);
       if (el) el.scrollTop = want.top;
     });
     return () => cancelAnimationFrame(id);
   });
+  // the Standings have no scroller of their own: in a low window the page itself scrolls, and a shorter page (a team's
+  // month) would cut the browser's own memory of it (CK-198)
+  useEffect(() => {
+    const onScroll = () => {
+      if (destRef.current === 'standings') scrollAt.current = { id: PAGE_SCROLL, top: window.scrollY };
+    };
+    document.addEventListener('scroll', onScroll, { passive: true });
+    return () => document.removeEventListener('scroll', onScroll);
+  }, []);
   const restore = (snap: ViewSnapshot) => {
     restoring.current = true;
     const s = snap.state;
@@ -764,7 +785,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         <ScheduleDestination {...shared} openStandings={openPlace} size={scheduleSize} active={destination === 'schedule'} odds={odds} cold={cold} teamDate={initial?.teamDate} initialSnap={initial?.snap} initialZoom={initial?.zm} initialSpots={initial?.sf} openTeam={openTeamStable} onTop={onTop} api={scheduleApi} />
         <CupDestination {...shared} active={cup} initial={initial?.cup} api={cupApi} />
         <MatchupDestination {...shared} active={matchup} initial={initial?.snap?.mu ?? initial?.mu} api={matchupApi} />
-        <StandingsDestination {...shared} openTeam={openTeamStable} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} initialTeam={initial?.hl ?? initial?.snap?.hl} api={standingsApi} />
+        <StandingsDestination {...shared} openGame={openTeamGameStable} active={standings} initial={initial?.st ?? initial?.snap?.st} initialSeason={initial?.sy ?? initial?.snap?.sy} initialSeries={initial?.ss} initialTeam={initial?.hl ?? initial?.snap?.hl} api={standingsApi} />
         {tooltip.node}
         {series.node}
         {streakPop.node}
@@ -787,6 +808,18 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     </GameShareContext.Provider>
     </ShareContext.Provider>
   );
+}
+
+/** The id a page's own scroll position is kept under, beside the scrollers' test ids. */
+const PAGE_SCROLL = 'page';
+
+/** Scrolls the page back to `top` once it is tall enough again, and after the browser's own try; at most a second. */
+function restorePageScroll(top: number, frames = 60, held = 0) {
+  requestAnimationFrame(() => {
+    const there = Math.abs(window.scrollY - top) < 1;
+    if (!there) window.scrollTo({ top, behavior: 'instant' });
+    if (frames > 0 && held < 3) restorePageScroll(top, frames - 1, there ? held + 1 : 0);
+  });
 }
 
 /** "Show it on the map" (CK-167): the stretch's route map, brought into view and outlined for a moment, once it is drawn. */

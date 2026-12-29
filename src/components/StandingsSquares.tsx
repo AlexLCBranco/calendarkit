@@ -1,6 +1,6 @@
 // Standings › Games (CK-156): a team's last five games and next three as small squares, footykit's league table on the
-// NBA's: the opponent over the score (green won, red lost) or over the date (grey, to come). One click opens the schedule
-// of the row's team, a double click the game's page. The same games as the table counts (no Cup Championship), as the
+// NBA's: the opponent over the score (green won, red lost) or over the date (grey, to come). One click opens the row's
+// team's calendar with the game ringed (CK-198), a double click the game's page. The same games as the table counts (no Cup Championship), as the
 // Playoff race's "Last 5" and "Next 3".
 
 import { memo, useEffect, useRef, type MouseEvent } from 'react';
@@ -32,7 +32,7 @@ export function squareTip(g: ScheduleGame, teamId: number, timeZone?: string): s
   const first = r
     ? `${longDay(g.dateEt)} · ${teamLabel(me)} ${r.score}, ${teamLabel(opp)} ${r.oppScore} · ${g.isNeutral ? 'neutral court' : home ? 'home' : 'away'}`
     : `${longDay(g.dateEt)}${t.dayOffset ? ` (${t.full})` : `, ${t.time}`} · ${matchupText(g)}`;
-  return `${first}\nClick: ${owns(TEAM_BY_ID.get(teamId)?.name ?? '')} schedule · double click: ${PRIVATE_SITE /* @site game-link */ ? 'game page' : 'search on Google'}`;
+  return `${first}\nClick: this game in the ${owns(TEAM_BY_ID.get(teamId)?.name ?? '')} calendar · double click: ${PRIVATE_SITE /* @site game-link */ ? 'game page' : 'search on Google'}`;
 }
 
 interface SquareProps {
@@ -40,11 +40,11 @@ interface SquareProps {
   teamId: number;
   gameLink?: GameLink;
   timeZone?: string;
-  /** Opens the row team's schedule. */
-  onTeam?: (teamId: number) => void;
+  /** Opens the row team's calendar on the game. */
+  onGame?: (teamId: number, g: ScheduleGame) => void;
 }
 
-function Square({ g, teamId, gameLink, timeZone, onTeam }: SquareProps) {
+function Square({ g, teamId, gameLink, timeZone, onGame }: SquareProps) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const r = finalScore(g, teamId);
@@ -54,11 +54,11 @@ function Square({ g, teamId, gameLink, timeZone, onTeam }: SquareProps) {
   const tip = squareTip(g, teamId, timeZone);
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // ctrl / middle click: the browser's own (the game's page in a new tab)
-    if (!onTeam || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (!onGame || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     clearTimeout(timer.current);
-    if (e.detail === 0) onTeam(teamId); // Enter on the focused square
-    else if (e.detail === 1) timer.current = setTimeout(() => onTeam(teamId), DOUBLE_CLICK_WAIT);
+    if (e.detail === 0) onGame(teamId, g); // Enter on the focused square
+    else if (e.detail === 1) timer.current = setTimeout(() => onGame(teamId, g), DOUBLE_CLICK_WAIT);
     else if (e.detail === 2) window.open(e.currentTarget.href, '_blank', 'noopener,noreferrer');
   };
   const body = (

@@ -77,7 +77,10 @@ test('the route under the cards: a trip per leg, the title\'s miles, readable la
     const [rows, box] = await Promise.all([page.locator('.ck-stretch').boundingBox(), map.boundingBox()]);
     expect(box!.y).toBeGreaterThanOrEqual(rows!.y + rows!.height);
     expect(await badLabels(page), span).toEqual([]);
-    expect(await scroll(page)).toEqual([0, 0]);
+    // a window too narrow for the map and the trip's words has those under it (CK-195): the page then scrolls down to them
+    const under = (await page.locator('.ck-trip').getAttribute('data-place')) === 'under';
+    const [down, side] = await scroll(page);
+    expect([under ? 0 : down, side]).toEqual([0, 0]);
   }
   // days in one arena: the place marked, no trip
   await open(page, 'team=BOS&zoom=2026-12-23..2026-12-28');

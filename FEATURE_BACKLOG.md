@@ -56,32 +56,3 @@ Re-batched in Claude chat (owner's "sure", 2026-12-28, after Batch A took 58 min
 4. The gauntlet's Slate widget gets the same, since it draws this code.
 **Tests:** unit: the header facts for a night with and without TV games and second nights. e2e @size: no extra cell on a 4-game and a 9-game night; the note line saves and shows on the Notes page; the header says the facts.
 **Estimate:** build ~45 min · suite ~27 min
-
-### CK-195 — The trip in words, beside the team's map
-**In short:** Next to a team's travel map there is a short list that says each trip in words, with dates and miles.
-**Batch:** D
-**Sites:** both
-**Why (owner, 2026-12-28, picture of Toronto's two weeks, Dec 27 to Jan 9: the map with Orlando → Toronto 1,050 mi and Toronto ↔ Cleveland 189 mi, empty room at both sides of it):** "the map here is cool but i need actual words here explaining the travel".
-**What:**
-1. Where: the team's Schedule, Calendar view, where the map is drawn. In the empty room at the map's left, a list "The trip", in order, one line per stretch, from the same data the map and the day boxes use:
-   - "Sat 26 Dec: played in Orlando."
-   - "Sun 27 Dec: flies Orlando → Toronto, 1,050 mi."
-   - "Mon 28 Dec to Sun 3 Jan: home, 4 games, no travel."
-   - "Mon 4 Jan: flies Toronto → Cleveland, 189 mi. Plays there Tue 5 Jan."
-   - "Wed 6 Jan: flies Cleveland → Toronto, 189 mi."
-   - "Thu 7 and Fri 8 Jan: home, 2 games on back-to-back nights."
-   - Last line, the total: "3 flights, 1,428 miles in 14 days."
-2. Pointing at a line lights its leg on the map, and pointing at a leg lights its line.
-3. Home stands of several games are one line; a road trip names each city in order. The day a flight is written on is the day the app already gives it in the day boxes ("→ Toronto 1,050 mi").
-4. The map keeps its size; a window too narrow for both puts the list under the map.
-**Tests:** unit: the lines for Toronto's two weeks from a fixture, the total equal to the header's "1,428 miles". e2e @size: hover a line → its leg is lit.
-**Estimate:** build ~60 min · suite ~27 min
-
-### CK-198 — A Standings square opens the schedule on that game
-**In short:** Clicking a game's square in the Standings opens the team's schedule with that very game ringed.
-**Batch:** D
-**Sites:** both
-**Why (owner, 2026-12-28, picture of the West's "Last 5 · next 3" squares):** "clicking a game here should highlight that game on the calendar at least".
-**What:** `src/components/StandingsSquares.tsx`: one click already opens the row's team's schedule. It now opens it on the Calendar view at that game's month, the game scrolled into view and ringed for about three seconds (the soft ring the app uses for a picked day), and ← brings him back to the Standings where he was. The double click (the game's page) stays.
-**Tests:** e2e: a click on a past and on a coming square lands on the Calendar with that game ringed; ← returns to the Standings at the same scroll.
-**Estimate:** build ~25 min · suite ~27 min

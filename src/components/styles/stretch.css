@@ -273,6 +273,64 @@
   justify-content: center;
   margin-top: 12px;
 }
+/* CK-195: "The trip" in words at the map's left; the map in the middle where both sides have the room */
+.ck-trip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 24px;
+  width: 100%;
+}
+.ck-trip[data-place='beside'] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ck-trip[data-place='under'] {
+  grid-template-columns: auto;
+  justify-content: center;
+}
+.ck-trip-words {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--ck-text);
+}
+.ck-trip[data-place='under'] > .ck-trip-words {
+  order: 1;
+  margin-top: 12px;
+}
+.ck-trip-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.ck-trip-words ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ck-trip-words li {
+  padding: 1px 8px;
+  border-left: 3px solid transparent;
+  color: var(--ck-muted);
+}
+.ck-trip-words li > b {
+  color: var(--ck-text);
+  font-weight: 600;
+}
+.ck-trip-words li[data-leg] {
+  border-left-color: rgb(94 200 255 / 0.35);
+  color: var(--ck-text);
+}
+.ck-trip-words li[data-lit] {
+  border-left-color: #5ec8ff;
+  background: rgb(94 200 255 / 0.14);
+}
+.ck-trip-words li.ck-trip-total {
+  margin-top: 4px;
+  color: var(--ck-text);
+  font-weight: 700;
+}
 /* CK-151: a stretch on show is one more entry of the span switch, in the same outline, with its ✕ */
 .ck-span-join {
   display: inline-flex;

@@ -9,6 +9,7 @@ import { fmtDate } from '../components/widget';
 import type { DistanceUnit } from '../data/distance';
 import { teamGames, type CalendarData } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
+import { legKey, placeKey as arenaKey } from '../data/trip';
 import { milesSincePrev, zoomGames, type ZoomSpan } from '../data/zoom';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { MAP_H, MAP_W } from './basemap';
@@ -33,7 +34,7 @@ export interface RouteLeg {
   miles?: number;
 }
 
-const placeKey = (l: Placed) => `${l.arena.arena}|${l.arena.city}`;
+const placeKey = (l: Placed) => arenaKey(l.arena);
 
 /** The stops (a place once, however often played in) and the trips between them, in order; a trip made twice is one line. */
 export function stretchRoute(data: CalendarData, teamId: number, span: ZoomSpan): { stops: RouteStop[]; legs: RouteLeg[] } {
@@ -56,7 +57,7 @@ export function stretchRoute(data: CalendarData, teamId: number, span: ZoomSpan)
     if (placed(to)) {
       stop(to).games.push(g);
       if (at && placed(at) && placeKey(at) !== placeKey(to)) {
-        const key = `${placeKey(at)}→${placeKey(to)}`;
+        const key = legKey(at.arena, to.arena);
         if (!legs.has(key)) legs.set(key, { key, from: at, to, miles: milesSincePrev(data, teamId, g)?.miles });
       }
     }
@@ -156,9 +157,12 @@ export interface StretchMapProps {
   /** The frame (px). */
   width: number;
   height: number;
+  /** The leg lit from the words beside the map (its key), and the one pointed at here (CK-195). */
+  lit?: string;
+  onLit?: (leg: string | undefined) => void;
 }
 
-export default function StretchMap({ data, teamId, span, width, height }: StretchMapProps) {
+export default function StretchMap({ data, teamId, span, width, height, lit, onLit }: StretchMapProps) {
   const unit = useDistanceUnit();
   const cities = useMemo(() => cityDots(data), [data]);
   const route = useMemo(() => stretchRoute(data, teamId, span), [data, teamId, span]);
@@ -170,6 +174,10 @@ export default function StretchMap({ data, teamId, span, width, height }: Stretc
   const zoneY = Math.max(0, px({ x: 0, y: 0 }).y - 10);
   const label = (r: Rect, q: { x: number; y: number }): CSSProperties => ({ left: r.x - q.x, top: r.y - q.y, width: r.w });
   const tri = TEAM_BY_ID.get(teamId)?.tricode ?? 'Team';
+  // a lit leg stands out by the others fading
+  const litLeg = route.legs.some((l) => l.key === lit) ? lit : undefined;
+  const litClass = (l: RouteLeg) => (litLeg === undefined ? '' : l.key === litLeg ? ' ck-route-lit' : ' ck-route-dim');
+  const point = (l: RouteLeg) => (onLit ? { onPointerEnter: () => onLit(l.key), onPointerLeave: () => onLit(undefined) } : undefined);
   return (
     <aside className="ck-map" data-testid="stretch-map" data-legs={route.legs.length} aria-label={`${tri}'s route in these days`} style={{ width }}>
       <div className="ck-map-box ck-map-focused" style={{ height, '--u': (MAP_W / Math.max(1, width)).toFixed(4) } as CSSProperties}>
@@ -200,8 +208,10 @@ export default function StretchMap({ data, teamId, span, width, height }: Stretc
               </marker>
             </defs>
             {route.legs.map((l) => (
-              <path key={l.key} className="ck-tv-line ck-tc-a" d={arc(l.from, l.to, 'away')} markerEnd="url(#ck-route-head)" data-testid="route-leg" data-from={l.from.arena.city} data-to={l.to.arena.city} data-miles={l.miles} />
+              <path key={l.key} className={`ck-tv-line ck-tc-a${litClass(l)}`} d={arc(l.from, l.to, 'away')} markerEnd="url(#ck-route-head)" data-testid="route-leg" data-from={l.from.arena.city} data-to={l.to.arena.city} data-miles={l.miles} data-leg={l.key} data-lit={l.key === litLeg || undefined} />
             ))}
+            {/* wide unseen lines to point at */}
+            {onLit && route.legs.map((l) => <path key={l.key} className="ck-route-hit" d={arc(l.from, l.to, 'away')} data-testid="route-hit" data-leg={l.key} {...point(l)} />)}
           </svg>
           {route.stops.map((st) => {
             const r = labels.get(st.key);
@@ -221,7 +231,7 @@ export default function StretchMap({ data, teamId, span, width, height }: Stretc
             return (
               r && (
                 <div key={l.key} className="ck-map-dot ck-tv-dist-at" style={anchor(l.from)}>
-                  <span className="ck-map-label ck-tv-dist ck-tc-a" data-testid="route-miles" style={label(r, px(l.from))}>
+                  <span className={`ck-map-label ck-tv-dist ck-tc-a${onLit ? ' ck-route-point' : ''}${litClass(l)}`} {...point(l)} data-testid="route-miles" style={label(r, px(l.from))}>
                     {legText(l, unit)}
                   </span>
                 </div>
