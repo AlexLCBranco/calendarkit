@@ -59,6 +59,8 @@ for (const span of [1, 2] as const) {
             // no lines between the cells (B2B bars, road-trip bands): the labels on the cells say it
             connectors: g.querySelectorAll('[data-b2b-bar], .ck-b2b-bar, .ck-run-band').length,
             scroll: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+            // a window too narrow for the map and the trip's words has those under it (CK-195): the page scrolls down to them alone
+            words: document.querySelector('.ck-trip[data-place="under"]') ? Math.ceil(document.querySelector('.ck-trip-words')!.getBoundingClientRect().height) + 12 : 0,
             sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           };
         });
@@ -69,7 +71,7 @@ for (const span of [1, 2] as const) {
         expect(r.clipped, name).toEqual([]);
         expect(r.outside, name).toBe(0);
         expect(r.cut, `${name}: text cut short`).toBe(0);
-        expect(r.scroll, `${name}: page scroll beyond the page rows`).toBeLessThanOrEqual(await scrollAway(page));
+        expect(r.scroll - r.words, `${name}: page scroll beyond the page rows`).toBeLessThanOrEqual(await scrollAway(page));
         expect(r.sideways, name).toBeLessThanOrEqual(0);
         expect(r.connectors, name).toBe(0);
         scales.add(r.scale);
