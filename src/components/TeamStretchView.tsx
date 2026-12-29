@@ -4,7 +4,7 @@
 // the season's fullest cards fit beside three strips; a row that needs more room lowers it.
 
 import { Suspense, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { StretchMap } from '../map/parts';
+import { StretchTrip } from '../map/parts';
 import { addDays, hasNationalTv, isOver, type CalendarData } from '../data/model';
 import { opponentB2BTip, opponentSituation, teamStreak, type OpponentSituation } from '../data/opponent';
 import { teamThreeInFour, type ThreeInFour } from '../data/scheduleTags';
@@ -186,10 +186,10 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
         ))}
       </div>
       {route && mapH > 0 && (
-        <div className="ck-stretch-map" style={{ height: mapH }} data-capture-exclude="true">
+        <div className="ck-stretch-map" style={{ minHeight: mapH }} data-capture-exclude="true">
           <NextFrame>
             <Suspense fallback={null}>
-              <StretchMap data={data} teamId={teamId} span={span} width={Math.min(size.width, Math.round(mapH * ROUTE_SHAPE))} height={mapH} />
+              <StretchTrip data={data} teamId={teamId} span={span} page={size.width} width={Math.min(size.width, Math.round(mapH * ROUTE_SHAPE))} height={mapH} />
             </Suspense>
           </NextFrame>
         </div>

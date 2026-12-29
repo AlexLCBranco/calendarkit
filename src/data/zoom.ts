@@ -151,12 +151,14 @@ export function stretchSummary(data: CalendarData, teamId: number, z: ZoomSpan):
   };
 }
 
+/** "1,428 miles" / "2,298 km": a stretch's total. */
+export const milesText = (miles: number, unit: DistanceUnit) => (unit === 'km' ? distanceText(miles, unit) : `${miles.toLocaleString('en-US')} mile${miles === 1 ? '' : 's'}`);
+
 /** "11 days · 5 games · 4 home, 1 away · 1 back-to-back · 851 miles · 6 days off"; a count of none is left out. */
 export function summaryText(s: StretchSummary, unit: DistanceUnit = 'mi'): string {
   const n = (k: number, one: string) => `${k} ${one}${k === 1 ? '' : 's'}`;
   const where = [s.home && `${s.home} home`, s.away && `${s.away} away`, s.neutral && `${s.neutral} neutral`].filter(Boolean).join(', ');
-  const far = unit === 'km' ? distanceText(s.miles, unit) : `${s.miles.toLocaleString('en-US')} mile${s.miles === 1 ? '' : 's'}`;
-  return [n(s.days, 'day'), s.games ? n(s.games, 'game') : 'no games', where, s.b2b && n(s.b2b, 'back-to-back'), s.games && (s.miles ? far : 'no travel'), s.off && `${n(s.off, 'day')} off`].filter(Boolean).join(' · ');
+  return [n(s.days, 'day'), s.games ? n(s.games, 'game') : 'no games', where, s.b2b && n(s.b2b, 'back-to-back'), s.games && (s.miles ? milesText(s.miles, unit) : 'no travel'), s.off && `${n(s.off, 'day')} off`].filter(Boolean).join(' · ');
 }
 
 /** "BOS · Dec 10 – 22", before the summary. */
