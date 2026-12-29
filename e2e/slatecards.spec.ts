@@ -202,7 +202,7 @@ test('the link is a "↗" after the time: tooltip, no underline (brightens), cli
   });
   expect(pos.gap).toBeGreaterThanOrEqual(0);
   expect(pos.gap).toBeLessThan(8);
-  expect(Math.abs(pos.dx)).toBeLessThan(2);
+  expect(Math.abs(pos.dx)).toBeLessThan(8); // beside the centred series chip (CK-194)
   await page.mouse.move(2, 2);
   const idle = await link.evaluate((a) => [getComputedStyle(a).color, getComputedStyle(a).textDecorationLine]);
   await link.hover();

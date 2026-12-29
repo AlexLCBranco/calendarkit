@@ -40,20 +40,6 @@ A new batch from the owner (2026-12-25, Claude chat).
 
 A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the calendarkit ones are below). His words are in quotes. Pictures are not in the repo.
 
-### CK-194 — The Slate card lines up
-**In short:** On a Slate card the two teams' lines sit on the same columns: logo, name, score, record, streak, chips.
-**Batch:** B
-**Sites:** both
-**Why (owner, 2026-12-28, picture of the card "SAS Spurs 93 · 27-6 W4 · 2d" over "@ NYK Knicks 91 · 15-16 L4 · 2d", with the star, "G1/2", "TV" and the share icon around it):** "everything here looks not aligned".
-**What:**
-1. Where: `src/components/GameCard.tsx` and its styles. The away and the home line use the same columns, so each thing sits exactly under the same thing: the "@" has its own narrow column (empty on the away line), then the logo, the name, the score (right-aligned, so 93 and 104 end together), the record, the streak, then the chips from one left edge.
-2. Left side: the star, the series chip ("G1/2") and "TV" are centred on one vertical line, and as a group centred on the card's height. Right side: the share icon and the note mark sit on the card's top and bottom lines, the same distance from the edge.
-3. Every text of a line shares one baseline; chips are centred on it.
-4. The card's size does not change (the owner's rule for the NBA cards). Show the owner a before and after picture in the report.
-**Chosen in Claude chat, not yet confirmed by the owner:** what "aligned" means here (steps 1 to 3); he gave only the picture.
-**Tests:** e2e @size: on a card, the left edges of the two logos, names, records and first chips are equal, and the scores' right edges are equal.
-**Estimate:** build ~45 min · suite ~27 min
-
 ### CK-195 — The trip in words, beside the team's map
 **In short:** Next to a team's travel map there is a short list that says each trip in words, with dates and miles.
 **Batch:** C

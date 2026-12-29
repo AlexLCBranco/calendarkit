@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-28
+- CK-194 — The Slate card lines up (v1.229.0)
+  On the Slate page both teams' lines share the same columns: scores end together, records, streaks and chips start together, all on one line of text; the star, the time, "G1/2" and "TV" are centred at the left, the small button and the eyes stand over each other at the right. No card changes size. On both sites; the whiteboard's Slate keeps its places.
 - CK-192 — A finished game still shows when it started (v1.228.0)
   After a game ends its Slate card keeps the start time at the left, smaller and grey ("21:30", or "21:30 OT"), where it was empty. No card changes size. On both sites, and in copied pictures.
 - CK-191 — A score never breaks in the middle (v1.227.2)

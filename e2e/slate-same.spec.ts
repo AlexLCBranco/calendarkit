@@ -12,7 +12,7 @@ import { APP } from './app';
 import { serveRef } from './refbuild';
 import { copySlate } from './slatecopy';
 
-const REF = { commit: 'd84c668be10e06b45a8101f3bf31daf52ec13101', version: '1.226.0' }; // moved on purpose: CK-189 no "Final" on a played card (was ebac8f5, v1.187.0: CK-135 no "vs", CK-136 no "(+1)", CK-137 the header line's date (was 7c93a0d, v1.155.0: CK-91 the notes-hidden cards' marks column (the copies and the notes-shown screen were identical to v1.144.0) (was 7caa04d, v1.144.0: CK-85 the weekday in the header line, CK-87 the B2B / rest badges as tall as the stretch pill (was b74d3e6, v1.134.0: CK-80 the eyes' four states and the fainter unset spot (was a55c667, v1.125.0: CK-69 "N" on neutral courts, CK-72 24px eyes above the note box, CK-73 Underdog link in the header line; before that 77322d1, v1.110.0)))
+const REF = { commit: '654e0ae38ce1e03952ee6e333e1e0f0956483761', version: '1.228.0' }; // moved on purpose: CK-192 a played card's start time (was d84c668, v1.226.0: CK-189 no "Final" on a played card (was ebac8f5, v1.187.0: CK-135 no "vs", CK-136 no "(+1)", CK-137 the header line's date (was 7c93a0d, v1.155.0: CK-91 the notes-hidden cards' marks column (the copies and the notes-shown screen were identical to v1.144.0) (was 7caa04d, v1.144.0: CK-85 the weekday in the header line, CK-87 the B2B / rest badges as tall as the stretch pill (was b74d3e6, v1.134.0: CK-80 the eyes' four states and the fainter unset spot (was a55c667, v1.125.0: CK-69 "N" on neutral courts, CK-72 24px eyes above the note box, CK-73 Underdog link in the header line; before that 77322d1, v1.110.0))))
 const NOW = new Date('2026-11-15T15:00:00Z');
 const SIZES = [1, 5, 12, 15];
 
