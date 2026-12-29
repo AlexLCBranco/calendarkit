@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './fixtures';
 import { TEAMS } from '../src/data/teams';
 import { copyViewButton } from './shareMenu';
+import { asOf } from './snapshot';
 
 const OWNER = { width: 1900, height: 870 };
 const START = '2026-12-14';
@@ -16,6 +17,7 @@ const WEEK = feed.leagueSchedule.gameDates.flatMap((d) => d.games).filter((g) =>
 
 async function open(page: Page, date = START, now = '2026-12-14T15:00:00Z') {
   await page.clock.setFixedTime(new Date(now));
+  await asOf(page, now.slice(0, 10)); // the week is still to play: a finished game's cell has its result too (CK-197)
   await page.goto(`/calendar/?view=league&layout=grid&date=${date}`);
   await expect(page.locator('.ck-lgrid [data-team]')).toHaveCount(30);
 }
@@ -25,7 +27,7 @@ const cell = (page: Page, tri: string, date: string) => page.locator(`.ck-lgrid 
 test('CK-154: 30 rows and 7 day columns; every cell is that day’s opponent, "vs XXX" at home, "@ XXX" away, empty on a day off; the last column counts them', async ({ page }) => {
   await open(page);
   await expect(page.locator('.ck-lgrid-head [data-date]')).toHaveCount(7);
-  const rows = await page.locator('.ck-lgrid [data-team]').evaluateAll((els) => els.map((r) => ({ team: (r as HTMLElement).dataset.team!, cells: [...r.querySelectorAll('.ck-lgrid-cell')].map((c) => c.textContent), n: r.querySelector('.ck-lgrid-n')!.textContent })));
+  const rows = await page.locator('.ck-lgrid [data-team]').evaluateAll((els) => els.map((r) => ({ team: (r as HTMLElement).dataset.team!, cells: [...r.querySelectorAll('.ck-lgrid-cell')].map((c) => c.querySelector('.ck-gwords')?.textContent ?? ''), n: r.querySelector('.ck-lgrid-n')!.textContent })));
   expect(WEEK.length).toBeGreaterThan(40);
   const want = [...TEAMS]
     .sort((a, b) => a.tricode.localeCompare(b.tricode))
@@ -41,9 +43,9 @@ test('CK-154: 30 rows and 7 day columns; every cell is that day’s opponent, "v
   expect(rows).toEqual(want);
 });
 
-test('CK-154: a home cell is lighter than an away one; a back-to-back is two cells side by side, outlined then filled yellow; the key under the grid says so', async ({ page }) => {
+test('CK-154: a home cell is lighter than an away one; a back-to-back is two cells side by side, outlined then filled yellow; the key says so', async ({ page }) => {
   await open(page, '2026-12-24', '2026-12-24T15:00:00Z');
-  const look = (tri: string, date: string) => cell(page, tri, date).locator('.ck-gcell').evaluate((e) => ({ text: e.textContent, bg: getComputedStyle(e).backgroundColor, ring: getComputedStyle(e).boxShadow }));
+  const look = (tri: string, date: string) => cell(page, tri, date).locator('.ck-gcell').evaluate((e) => ({ text: e.querySelector('.ck-gwords')!.textContent, bg: getComputedStyle(e).backgroundColor, ring: getComputedStyle(e).boxShadow }));
   const light = (rgb: string) => rgb.match(/\d+/g)!.slice(0, 3).reduce((s, n) => s + Number(n), 0);
   const [home, away] = [await look('BOS', '2026-12-25'), await look('MIA', '2026-12-25')];
   expect([home.text, away.text]).toEqual(['vs MIA', '@ BOS']);
@@ -54,7 +56,7 @@ test('CK-154: a home cell is lighter than an away one; a back-to-back is two cel
   expect(first.bg).toBe(home.bg);
   expect(second.bg).toBe('rgb(245, 224, 66)');
   expect(home.ring + away.ring).toBe('nonenone');
-  await expect(page.getByTestId('grid-legend')).toHaveText('vs BOS home game · @ BOS away game · @ BOS 1st night of a back-to-back · @ BOS 2nd night (played yesterday)');
+  await expect(page.getByTestId('grid-legend')).toHaveText('home gameaway game1st night2nd night');
   await page.getByTestId('key-button').click();
   await expect(page.getByTestId('key-button-pop')).toContainText('2nd night (played yesterday)');
 });
@@ -64,8 +66,8 @@ test('CK-154: all 30 teams on one screen, at the owner’s window without scroll
   await open(page);
   const r = await page.evaluate(() => ({
     scroll: [document.documentElement.scrollHeight - document.documentElement.clientHeight, document.documentElement.scrollWidth - document.documentElement.clientWidth],
-    below: document.querySelector('[data-testid="grid-legend"]')!.getBoundingClientRect().bottom - window.innerHeight,
-    font: parseFloat(getComputedStyle(document.querySelector('.ck-gcell')!).fontSize),
+    below: document.querySelector('.ck-lgrid-table')!.getBoundingClientRect().bottom - window.innerHeight,
+    font: parseFloat(getComputedStyle(document.querySelector('.ck-lgrid-table .ck-gcell')!).fontSize),
     cut: [...document.querySelectorAll<HTMLElement>('.ck-lgrid-table .ck-gcell, .ck-lgrid-table .ck-wday, .ck-lgrid-team')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.outerHTML.slice(0, 120)),
   }));
   expect(r.scroll.every((n) => n <= 0), JSON.stringify(r)).toBe(true);
@@ -99,7 +101,7 @@ test('CK-154: List · Calendar · Grid for All teams, List · Calendar for a tea
   await page.goto('/calendar/?view=league&layout=calendar');
   await expect(tabs(page)).toHaveText(['List', 'Calendar', 'Grid']);
   await tabs(page).nth(2).click();
-  await expect(page.getByTestId('period-title')).toHaveText(/^Dec 14 – 20, 2026/);
+  await expect(page.getByTestId('period-title')).toHaveText('Dec 14 – 20');
   await expect(page).toHaveTitle(/^Grid · Today/); // CK-186
   await page.getByTestId('side-next').click();
   await expect(page.locator('.ck-lgrid-head [data-date]').first()).toHaveAttribute('data-date', '2026-12-21');

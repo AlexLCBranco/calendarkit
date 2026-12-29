@@ -77,6 +77,13 @@ export function fmtRange(from: string, to: string): string {
   return `${md(from)} – ${end}, ${to.slice(0, 4)}`;
 }
 
+/** The Grid's week (CK-197): "Dec 14 – 20", "Nov 30 – Dec 6"; the year only where the week crosses into another: "Dec 28 – Jan 3, 2027". */
+export function fmtWeek(from: string, to: string): string {
+  const md = (d: string) => fmtDate(d, { month: 'short', day: 'numeric' });
+  const end = from.slice(0, 7) === to.slice(0, 7) ? String(Number(to.slice(8))) : md(to);
+  return `${md(from)} – ${end}${from.slice(0, 4) === to.slice(0, 4) ? '' : `, ${to.slice(0, 4)}`}`;
+}
+
 /** The given clock, or a live one ticking every minute. */
 export function useNow(fixed?: number): number {
   const [now, setNow] = useState(() => fixed ?? Date.now());

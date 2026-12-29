@@ -168,7 +168,16 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
     case 'league-week':
       return [...WEEK_MARKS.map(([cls, text]): Row => [<span className={`ck-fm ${cls}`}>BOS</span>, text]), TV, TV_LINE, BIG_DAY];
     case 'league-grid':
-      return [...GRID_MARKS.map(([cls, sample, text]): Row => [<span className={`ck-gcell ${cls}`}>{sample}</span>, text]), NEUTRAL, BIG_DAY];
+      return [
+        ...GRID_MARKS.map(([cls, sample, text]): Row => [<span className={`ck-gcell ${cls}`}>{sample}</span>, text]),
+        [<><span className="ck-gcell ck-gcell-w">W</span> <span className="ck-gcell ck-gcell-l">L</span></>, 'won, lost: the row’s team’s score first'],
+        [<span className="ck-slate-tv-pill">TV</span>, TV[1]],
+        [<span className="ck-fx-chip">4in6</span>, '4 games in 6 days'],
+        [<Rest d={4} />, '4 days since the last game'],
+        [<Rest d={4} before />, '4 days until the next game'],
+        NEUTRAL,
+        BIG_DAY,
+      ];
     case 'team-list':
     case 'team-list+map':
       return [...listRows, ...RUN_CHIPS, ...SERIES, TV, STAR, NEUTRAL, [<b>G30</b>, 'the team’s 30th game of the season'], ...ownMarks];
