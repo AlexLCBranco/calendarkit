@@ -304,3 +304,7 @@
   width: auto;
   overflow: visible;
 }
+/* a week keeps the month names' width, so the arrows stay put; only the week with a year at both its ends takes more */
+.ck-toolbar .ck-date-box > .ck-nav-title.ck-nav-week {
+  min-width: 8.6em;
+}

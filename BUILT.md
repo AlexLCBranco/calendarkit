@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-29
+- CK-197 — The Grid page: eight fixes (v1.230.0)
+  Nothing is cut in the Grid's head any more; played games show "W 112–104 vs CLE" in green or red, cells have the Slate's TV, stretch and long-rest marks, "Games" sorts, and pointing at a game lights both teams' rows. On both sites.
 - Slate card: the "↗" beside "G1/2" is as easy to hit as before (v1.229.1)
   Lining the card up had made its click area a little narrower on some computers. On both sites.
 

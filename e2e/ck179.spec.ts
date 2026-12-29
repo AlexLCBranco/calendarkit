@@ -27,12 +27,11 @@ const spare = (page: Page, sel: string, box = sel) =>
     [sel, box],
   );
 
-test('CK-179: the Grid’s home cells and its key read "vs …", and the longest cell fits @size', async ({ page }, info) => {
+test('CK-179: the Grid’s home cells read "vs …", and the longest cell fits @size', async ({ page }, info) => {
   if (info.project.name === 'desktop-xl') await page.setViewportSize({ width: 1900, height: 870 });
   await open(page, 'view=league&layout=grid&date=2026-12-24');
-  await expect(page.locator('.ck-lgrid-table .ck-gcell-home').first()).toHaveText(/^vs [A-Z]{3}$/);
-  await expect(page.getByTestId('grid-legend')).toHaveText(/^vs BOS home game · @ BOS away game/);
-  const texts = await page.locator('.ck-lgrid-table .ck-gcell').allTextContents();
+  await expect(page.locator('.ck-lgrid-table .ck-gcell-home .ck-gwords').first()).toHaveText(/^vs [A-Z]{3}$/);
+  const texts = await page.locator('.ck-lgrid-table .ck-gwords').allTextContents();
   expect(texts.length).toBeGreaterThan(60);
   expect(texts.filter((t) => !/^(vs|@|N) [A-Z]{3}$/.test(t))).toEqual([]);
   expect(texts.filter((t) => t.startsWith('vs ')).length).toBeGreaterThan(20);

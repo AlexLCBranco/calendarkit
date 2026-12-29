@@ -20,7 +20,7 @@ import { WEEK_MIN_WIDTH } from './dayflow';
 import { DestinationFrame, leagueListWidth, SelectionCopyStage, useSelectionCopy, type DestinationApi, type DestinationProps } from './destination';
 import { usePageKey, type KeyId, type KeyStore } from './PageKey';
 import { FATIGUE_SLOTS_MIN_WIDTH, dayTitle, leagueListStyle, LeagueListView, ListDaySection, listDays, listTitle, nearestDay } from './LeagueListView';
-import { LeagueGridView } from './LeagueGridView';
+import { GRID_KEY_MIN_WIDTH, GridKey, LeagueGridView, type GridSort } from './LeagueGridView';
 import { LeagueWeekView } from './LeagueWeekView';
 import { hoverHandlers, useClearHover, useHoverRow, usePinRow } from './MapHover';
 import { MonthNavigator } from './MonthNavigator';
@@ -49,7 +49,7 @@ import { createValueStore, useValue, type ValueStore } from './valueStore';
 import { WeekPicker } from './WeekPicker';
 import { conferencePositions } from '../data/standings';
 import { PLACE_LINK_TIP, TeamLink } from '../slate/teamLink';
-import { fmtMonth, fmtRange, HEAD_ROOM, isCompact, LEAGUE_MAP_GAP, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, teamMapFits, type WidgetSize } from './widget';
+import { fmtMonth, fmtRange, fmtWeek, HEAD_ROOM, isCompact, LEAGUE_MAP_GAP, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, teamMapFits, type WidgetSize } from './widget';
 
 const NO_GAMES: readonly ScheduleGame[] = [];
 /** The Slate section's pages (CK-100). */
@@ -192,6 +192,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   // All teams, seven days: the Calendar, or the Grid (CK-154) on the same days
   const weekView = !team && !list && !slate && size.width >= WEEK_MIN_WIDTH;
   const grid = weekView && state.layout === 'grid';
+  const [gridSort, setGridSort] = useState<GridSort>();
   // Team → Calendar week views (desktop/tablet; phones keep the month)
   const teamWeeks = team && !list && !compact && state.teamSpan !== 'month' ? state.teamSpan : undefined;
   // a zoomed stretch is on show in the Team Calendar and (CK-83) the Team List (desktop / tablet); Back returns to the
@@ -303,8 +304,9 @@ export function ScheduleDestination(p: ScheduleProps) {
     const start = state.date;
     const span = 7;
     nav = {
-      title: fmtRange(start, addDays(start, span - 1)),
+      title: (grid ? fmtWeek : fmtRange)(start, addDays(start, span - 1)),
       unit: 'week',
+      titleClass: ' ck-nav-range ck-nav-week',
       onPrev: () => update({ date: addDays(start, -span) }),
       onNext: () => update({ date: addDays(start, span) }),
       prevDisabled: start <= (data.dates[0] ?? start),
@@ -639,6 +641,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   // CK-151: a stretch on show is the switch's own entry, lit instead of the range it was cut from; its ✕ goes back there
   const sub = slate ? null : (
     <PageRow label="How">
+      {grid && size.width >= GRID_KEY_MIN_WIDTH && <GridKey />}
       <Segmented label="Layout" value={layoutOn} options={layouts} onChange={setLayout} />
       {team && !compact && (!list || zoomOn) && (
         <span className="ck-span-join">
@@ -778,7 +781,7 @@ export function ScheduleDestination(p: ScheduleProps) {
       </div>
     );
   } else if (list) body = leagueList;
-  else if (grid) body = <LeagueGridView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} onStart={(date) => (jump(), update({ date }))} gameLink={gameLink} />;
+  else if (grid) body = <LeagueGridView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} onStart={(date) => (jump(), update({ date }))} gameLink={gameLink} sort={gridSort} onSort={setGridSort} />;
   else if (weekView) body = <LeagueWeekView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} gameLink={gameLink} />;
   else body = <MonthNavigator today={today} data={data} month={leagueMonth} onMonthChange={setLeagueMonth} selectedDate={state.date} onSelectDate={openDay} tvOnly={state.tvOnly} size={size} nav={false} />;
 
@@ -819,7 +822,7 @@ export function ScheduleDestination(p: ScheduleProps) {
               <div className="ck-llist">{listDay ? <ListDaySection day={listDay} data={data} compact={compact} fatigueSlots={size.width >= LIST_MAX_WIDTH} now={now} timeZone={timeZone} series /> : <p className="ck-empty">No games.</p>}</div>
             </section>
           ) : grid ? (
-            <LeagueGridView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} />
+            <LeagueGridView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} sort={gridSort} />
           ) : weekView ? (
             <LeagueWeekView data={data} start={state.date} tvOnly={state.tvOnly} size={size} today={today} timeZone={timeZone} onSelectDate={openDay} />
           ) : (

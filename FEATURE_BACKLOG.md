@@ -57,25 +57,6 @@ Re-batched in Claude chat (owner's "sure", 2026-12-28, after Batch A took 58 min
 **Tests:** unit: the header facts for a night with and without TV games and second nights. e2e @size: no extra cell on a 4-game and a 9-game night; the note line saves and shows on the Notes page; the header says the facts.
 **Estimate:** build ~45 min · suite ~27 min
 
-### CK-197 — The Grid page: eight fixes
-**In short:** The Grid of all teams' weeks stops cutting its texts, shows results and marks in its cells, can be sorted by games, and lights the opponent's row when you point at a game.
-**Batch:** C
-**Sites:** both
-**Why (owner, 2026-12-28, picture of the Grid, Dec 28 to Jan 3):** "i feel like this page has a lot of no brainer fixes man lets talk it through". He took all eight: "sure all of those are fine".
-**What:**
-1. The date range box is never cut ("c 28, 2026 – Jan 3, 20" today): it reads "Dec 28 – Jan 3" (the year only when the week crosses into another) and has the room it needs.
-2. Day headings are never cut ("6 g…", "New Year's Day · in …"): the day and date on the first line, the number of games under it, a holiday's chip on a line of its own.
-3. A finished game's cell says how it went: "W 112–104 vs CLE" in green, "L 98–110 @ BOS" in red, as the Standings squares colour them.
-4. A game to come keeps "vs CLE" / "@ BOS"; its start time is in the hover.
-5. The Slate's marks in the cell, small, after the opponent: national TV, the 3-in-4 stretch chip, the long-rest chip. Back-to-backs stay the yellow fill and outline of today. Same rules and pop-ups as the Slate's.
-6. The key ("home game · away game · 1st night · 2nd night") moves from the bottom of the page to the top, beside List / Calendar / Grid.
-7. The "Games" heading sorts: one click most games first, a second fewest first, a third back to A to Z. A small arrow says which.
-8. Pointing at a game lights that row and the opponent's row; the rest dims a little. Nothing moves.
-The 30 rows must still fit his window (1900 × 870) with no page scroll bar.
-**Chosen in Claude chat, not yet confirmed by the owner:** the start time in the hover, not in the cell (cell and marks together would crowd one line).
-**Tests:** unit: a cell's words for won, lost, to come; the sort. e2e @size: nothing is cut in the head at 1920; 30 rows without a scroll bar; the hover lights two rows; the marks match the Slate's for one night.
-**Estimate:** build ~90 min · suite ~27 min
-
 ### CK-195 — The trip in words, beside the team's map
 **In short:** Next to a team's travel map there is a short list that says each trip in words, with dates and miles.
 **Batch:** D

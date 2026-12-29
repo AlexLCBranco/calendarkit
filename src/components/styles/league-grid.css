@@ -17,7 +17,7 @@
   white-space: nowrap;
 }
 .ck-lgrid-row.ck-lgrid-head {
-  height: 28px;
+  height: 54px;
   align-items: center;
   font-size: 12px;
   color: var(--ck-muted);
@@ -27,8 +27,13 @@
 .ck-lgrid-alt {
   background: #191d25;
 }
-.ck-lgrid-row:not(.ck-lgrid-head):hover {
+.ck-lgrid-row:not(.ck-lgrid-head):hover,
+.ck-lgrid-row[data-lit] {
   background: #2a303c;
+}
+/* CK-197: a game under the pointer lights its two teams' rows; the others dim a little */
+.ck-lgrid-table[data-lit] > .ck-lgrid-row:not(.ck-lgrid-head, [data-lit]) {
+  opacity: 0.7;
 }
 /* the seven days of a row: one box, so the days can slide inside it (CK-181) */
 .ck-lgrid-days {
@@ -40,7 +45,7 @@
   min-width: 0;
 }
 .ck-lgrid-head .ck-lgrid-days {
-  align-items: center;
+  align-items: start;
 }
 .ck-lgrid-pull {
   cursor: grab;
@@ -75,21 +80,32 @@
 .ck-lgrid-after {
   left: calc(7 * var(--ck-gpitch, 0px));
 }
+/* the day and its date, its number of games under them, a big day's chip on a line of its own */
 .ck-lgrid-day {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
-  height: 26px;
   border-radius: 5px;
 }
 .ck-lgrid-day > .ck-wday {
-  flex: 1 1 auto;
-  width: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 1px 4px;
+  line-height: 16px;
+}
+.ck-lgrid-day .ck-wday-count {
+  margin: 0;
+  line-height: 14px;
+}
+.ck-lgrid-date {
+  font-size: 13px;
 }
 .ck-lgrid-day > .ck-bigday {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin: 0 4px 0 2px;
+  flex: none;
+  margin: 1px 0 0;
+  line-height: 15px;
 }
 .ck-lgrid-team {
   --ck-logo: calc(var(--ck-grow) - 2px);
@@ -128,6 +144,17 @@
 .ck-gcell-home {
   background: #3b4356;
 }
+/* a finished game: the Standings squares' colours */
+.ck-gcell-w {
+  --ck-gres: #1f8f5f;
+  background: #1f8f5f;
+  color: #fff;
+}
+.ck-gcell-l {
+  --ck-gres: #b8403a;
+  background: #b8403a;
+  color: #fff;
+}
 /* the back-to-back's two nights, as on the league week's letters: outlined, then filled */
 .ck-gcell-n1 {
   box-shadow: inset 0 0 0 1.5px var(--ck-b2b);
@@ -136,12 +163,45 @@
   background: var(--ck-b2b);
   color: #1f1a02;
 }
+/* a finished 2nd night keeps its yellow: the result is a green or red box on it */
+.ck-gcell-n2 .ck-gres {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--ck-gres);
+  color: #fff;
+}
+/* the marks after the opponent: the Slate's, on their own dark ground (the cell may be green, red or yellow) */
+.ck-gmarks {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  font-size: 12px;
+  line-height: 1;
+}
+.ck-gmarks .ck-slate-tv-pill,
+.ck-gmarks .ck-fx-rest-before {
+  background: #14171e;
+}
+.ck-gmarks .ck-slate-tv-pill {
+  padding: 0 3px;
+  line-height: 13px;
+}
+.ck-gmarks .ck-fx-rest.ck-fx-rest-c {
+  min-width: 0;
+}
 /* a selected game (Shift + drag) is outlined and keeps its colour: the selection's tint would hide the dark letters on yellow */
 .ck-select-area .ck-lgrid-table .ck-gcell[data-game-id] {
   background-color: var(--ck-surface-2);
 }
 .ck-select-area .ck-lgrid-table .ck-gcell-home[data-game-id] {
   background-color: #3b4356;
+}
+.ck-select-area .ck-lgrid-table .ck-gcell-w[data-game-id] {
+  background-color: #1f8f5f;
+}
+.ck-select-area .ck-lgrid-table .ck-gcell-l[data-game-id] {
+  background-color: #b8403a;
 }
 .ck-select-area .ck-lgrid-table .ck-gcell-n2[data-game-id] {
   background-color: var(--ck-b2b);
@@ -166,13 +226,57 @@ span.ck-gcell:focus-visible {
 .ck-lgrid-head .ck-lgrid-n {
   font-weight: 400;
 }
-/* the key under the grid (WEEK_LEGEND_H: 18 px line + 8 px above) */
-.ck-lgrid > .ck-lgrid-key {
-  height: 18px;
-  margin-top: 8px;
-  padding: 0 2px;
-  font-size: 13px;
-  line-height: 18px;
+/* the arrow has its place before there is one, so the heading stays put */
+.ck-lgrid-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0 2px 11px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ck-lgrid-sort > span {
+  width: 9px;
+  font-size: 8px;
+}
+.ck-lgrid-sort:hover,
+.ck-lgrid-sort[data-sort] {
+  color: var(--ck-text);
+}
+/* a narrow window: "L @ POR" with its three marks still fits its column */
+@media (max-width: 1439px) {
+  .ck-lgrid-cell > .ck-gcell {
+    font-size: 13px;
+  }
+  .ck-gmarks {
+    gap: 2px;
+    margin-left: 4px;
+    font-size: 10.5px;
+  }
+  .ck-gmarks .ck-slate-tv-pill {
+    padding: 0 2px;
+    font-size: 9px;
+  }
+}
+/* the key: beside the layout's switch, or over the grid in a picture */
+.ck-fm-legend.ck-lgrid-key {
+  display: inline-flex;
+  align-self: center;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  flex: none;
+  gap: 4px;
+}
+.ck-fm-legend.ck-lgrid-key > .ck-gcell {
+  flex: none;
+  line-height: 20px;
+}
+.ck-lgrid > .ck-fm-legend.ck-lgrid-key {
+  margin-bottom: 8px;
 }
 .ck-fm-legend .ck-gcell {
   display: inline-block;
@@ -186,4 +290,7 @@ span.ck-gcell:focus-visible {
 }
 .ck-capturing .ck-lgrid-row.ck-lgrid-alt:not(.ck-lgrid-head):hover {
   background: #191d25;
+}
+.ck-capturing .ck-lgrid-table > .ck-lgrid-row:not(.ck-lgrid-head) {
+  opacity: 1;
 }
