@@ -40,18 +40,6 @@ A new batch from the owner (2026-12-25, Claude chat).
 
 A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the calendarkit ones are below). His words are in quotes. Pictures are not in the repo.
 
-### CK-192 — A finished game still shows when it started
-**In short:** After a game ends its card shows the start time again, small, where it is empty today.
-**Batch:** B
-**Sites:** both
-**Why (owner, 2026-12-28, picture of a finished card: "Raptors 84 · 12-19 L3 · 3d" over "@ Magic 94 · 16-14 W1 · B2B · 6in9", an empty stretch, then the odds 2.50 and 1.56 and "PRE"):** "once games end show the start times again it shouldnt be empty like this".
-**What:**
-1. Where: `src/components/GameCard.tsx` (the Slate's card, and the gauntlet's widget that draws the same card). A finished game keeps its start time in the place it had before the game, smaller and grey ("21:30"), beside "Final" if that is written there.
-2. A live game keeps what it shows today.
-3. No card changes size: the time goes in room that is already there.
-**Tests:** e2e: a finished game's card shows its start time; a live one is unchanged; the card's size is the same as before.
-**Estimate:** build ~20 min · suite ~27 min
-
 ### CK-194 — The Slate card lines up
 **In short:** On a Slate card the two teams' lines sit on the same columns: logo, name, score, record, streak, chips.
 **Batch:** B

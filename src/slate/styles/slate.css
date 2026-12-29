@@ -129,6 +129,12 @@
 .ck-slate-final .ck-slate-status {
   color: var(--ck-muted);
 }
+/* a finished game's start time (CK-192): smaller, never taller than the line it is in */
+.ck-slate-began {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
 .ck-slate-teams {
   display: flex;
   flex-direction: column;

@@ -45,7 +45,10 @@
   line-height: 22px;
 }
 .ck-slate-cards .ck-slate-final .ck-slate-status {
-  font-size: 16px;
+  font-size: 14.5px; /* "21:30 2OT" fits the rail */
+}
+.ck-slate-cards .ck-slate-began {
+  font-size: 13px;
 }
 .ck-slate-cards .ck-slate-strip > .ck-bigday-mark {
   top: 4px;

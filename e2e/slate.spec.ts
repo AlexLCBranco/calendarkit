@@ -117,7 +117,7 @@ test('cards: full team names, "@" before the home team, time or final score with
     await expect(rows.nth(1).locator('.ck-slate-score')).toHaveText(String(g.homeTeam.score));
     const m = /^Final\/(?:(\d*)OT|OT(\d+))$/.exec(g.gameStatusText.trim()); // "Final/2OT" or "Final/OT2"
     const ot = m && `${m[1] || m[2] || ''}OT`;
-    await expect(card.getByTestId('slate-status')).toHaveText(ot || '');
+    await expect(card.getByTestId('slate-status')).toHaveText(new RegExp(`^\\d\\d:\\d\\d${ot ? ` ${ot}` : ''}$`));
     const win = g.awayTeam.score > g.homeTeam.score ? 0 : 1;
     await expect(rows.nth(win).locator('.ck-slate-score')).toHaveClass(/ck-score-win/);
   }
@@ -261,7 +261,7 @@ test('a game the snapshot still has upcoming shows ESPN\'s final score, OT inclu
   await expect(rows.nth(0).locator('.ck-slate-score')).toHaveText('118');
   await expect(rows.nth(1).locator('.ck-slate-score')).toHaveText('121');
   await expect(rows.nth(1).locator('.ck-slate-score')).toHaveClass(/ck-score-win/);
-  await expect(card.getByTestId('slate-status')).toHaveText('OT');
+  await expect(card.getByTestId('slate-status')).toHaveText(/^\d\d:\d\d OT$/);
   // a game ESPN doesn't have as over keeps its tip-off time
   const next = page.locator(`.ck-slate-card[data-game-id="${other!.gameId}"]`);
   await expect(next.locator('.ck-slate-score').first()).toHaveText('');
