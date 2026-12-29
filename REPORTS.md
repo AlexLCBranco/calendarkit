@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-29 — Batch B: CK-191, CK-192, CK-194
+Built and live on both sites, v1.229.1: CK-191 (v1.227.2), CK-192 (v1.228.0), CK-194 (v1.229.0, then a small fix, v1.229.1).
+CK-191: a score is one piece in the series line, the pop-ups and the tooltips; a narrow box breaks between the words ("CLE leads" / "2–0"). The exact box of your picture was not found; tooltips near the window's edge get squeezed like that.
+CK-192: a finished game's Slate card keeps its start time at the left, smaller and grey ("21:30", "21:30 OT"). The whiteboard's Slate and copied pictures get it too. Sizes unchanged.
+CK-194: scores end together; records, streaks and chips start together; all on one line of text. Star, time, "G1/2" and "TV" are centred at the left; the small button is on the top line, the eyes on the bottom one. Sizes unchanged. Before: `docs/design/ck194-before.png`, after: `docs/design/ck194-after.png`.
+Not confirmed by you (Claude chat chose): what "aligned" means. Choices made without asking: the lining up is on the two sites' Slate page, not on the whiteboard's Slate or copied pictures (your standing rule for the widget); with notes shown the left group sits in the middle of the whole card and the small button stays before the away team's logo; on a TV night of the Cup "TV" and "Cup" share a line.
+Checks: the full check (34 min) did not pass. Two tests still expected the old text (fixed, both pass now). The map's quick-hover timing test failed too; repeated, it fails as often on the version before (11 of 24, now 5 of 24), so it is not from this batch. The first push then failed one GitHub test (the "↗" was 1 px narrower to click there), so Hoops Calendar waited; v1.229.1 fixed it, GitHub all green, both sites published.
+Left out: CK-196 was moved into Batch B while this was being built; it was not in this session's list. Hoops Calendar's 1-week and 2-week cards still have an empty line where a played game's time was (the item names only the Slate).
+For the gauntlet: the whiteboard gets CK-191 and CK-192 when its calendarkit version is moved up. GitHub still warns that upload-artifact@v4 uses an old Node version.
+Blocked: none. Ideas added: none. Still waiting: Batch B (CK-196), C (CK-197), D (CK-195, CK-198).
+
 ## 2026-12-28 — Batch A: CK-193
 Built and live: CK-193 (v1.227.1). Hoops Calendar opens on today again. Both sites are on v1.227.1. Batch A is closed.
 The cause: the site, its scores and its "today" were all up to date, and a plain visit already opened on today. The day was in the saved address. The bookmark of Hoops Calendar you were making on 25 December was before CK-186, so its address most likely says "date=2026-12-25" for good (your browser itself was not looked at). A second way to the same thing: a tab left open on the 25th and loaded again on the 28th also stayed on the 25th. Both were reproduced.
