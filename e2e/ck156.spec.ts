@@ -57,7 +57,7 @@ test('one click: the row team’s schedule; a double click: the game’s page in
   await page.waitForTimeout(400); // longer than a click waits for its second half
   await expect(page).toHaveURL(/view=standings$/);
   await square.click();
-  await expect(page).toHaveURL(/view=team.*team=SAS/);
+  await expect(page).toHaveURL(/view=team.*team=SAS/); // on the game: ck198.spec.ts
   await expect(page.getByTestId('team-picker')).toContainText('San Antonio Spurs');
 });
 
@@ -72,7 +72,7 @@ test('the hover: the game on one line, what the clicks do on the other', async (
   const [me, opp] = home ? [last.homeTeam, last.awayTeam] : [last.awayTeam, last.homeTeam];
   const squares = page.locator('tr[data-team="SAS"] [data-testid="st-square"]');
   await squares.nth(4).hover();
-  await expect(tip).toHaveText(`${long(last.gameDateEst)} · SAS ${me.score}, ${opp.teamTricode} ${opp.score} · ${home ? 'home' : 'away'}\nClick: Spurs’ schedule · double click: game page`, { useInnerText: true });
+  await expect(tip).toHaveText(`${long(last.gameDateEst)} · SAS ${me.score}, ${opp.teamTricode} ${opp.score} · ${home ? 'home' : 'away'}\nClick: this game in the Spurs’ calendar · double click: game page`, { useInnerText: true });
   await squares.nth(5).hover();
   const text = await tip.innerText();
   expect(text.split('\n')).toHaveLength(2);

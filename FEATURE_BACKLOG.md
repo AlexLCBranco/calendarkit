@@ -56,12 +56,3 @@ Re-batched in Claude chat (owner's "sure", 2026-12-28, after Batch A took 58 min
 4. The gauntlet's Slate widget gets the same, since it draws this code.
 **Tests:** unit: the header facts for a night with and without TV games and second nights. e2e @size: no extra cell on a 4-game and a 9-game night; the note line saves and shows on the Notes page; the header says the facts.
 **Estimate:** build ~45 min · suite ~27 min
-
-### CK-198 — A Standings square opens the schedule on that game
-**In short:** Clicking a game's square in the Standings opens the team's schedule with that very game ringed.
-**Batch:** D
-**Sites:** both
-**Why (owner, 2026-12-28, picture of the West's "Last 5 · next 3" squares):** "clicking a game here should highlight that game on the calendar at least".
-**What:** `src/components/StandingsSquares.tsx`: one click already opens the row's team's schedule. It now opens it on the Calendar view at that game's month, the game scrolled into view and ringed for about three seconds (the soft ring the app uses for a picked day), and ← brings him back to the Standings where he was. The double click (the game's page) stays.
-**Tests:** e2e: a click on a past and on a coming square lands on the Calendar with that game ringed; ← returns to the Standings at the same scroll.
-**Estimate:** build ~25 min · suite ~27 min

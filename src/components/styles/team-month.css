@@ -189,3 +189,11 @@
   flex: none;
   max-width: none;
 }
+/* CK-198: the box of a game opened from its square in the Standings, ringed for a moment (RING_MS); over today's own ring */
+.ck-team-grid .ck-day-cell[data-flash] {
+  z-index: 2;
+  opacity: 1;
+  outline: 3px solid var(--ck-accent);
+  outline-offset: 0;
+  box-shadow: 0 0 16px 4px rgb(78 161 255 / 0.45);
+}

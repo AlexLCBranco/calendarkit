@@ -9,6 +9,7 @@ import { standingsCodec } from '../data/scenarios';
 import { NO_SIM, type SimState } from '../data/standingsSim';
 import { useScenarios } from './ScenarioBar';
 import { PRIVATE_SITE, SeasonMenu } from '../gate';
+import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { seasonDay } from './calendarState';
 import { capturePixelRatio, copyElement, COPY_PIXEL_RATIO } from './copyAsImage';
 import { usePageKey } from './PageKey';
@@ -42,7 +43,7 @@ export const isHistoryYear = (y: unknown): y is number => PRIVATE_SITE /* @site 
 
 export const isStandingsSet = (x: unknown): x is StandingsSet => typeof x === 'string' && Object.hasOwn(COLUMN_SETS, x);
 
-export function StandingsDestination(p: DestinationProps & { initial?: StandingsSet; initialSeason?: number; initialSeries?: string; initialTeam?: number; /** A team's schedule (a click on a square). */ openTeam?: (teamId: number) => void; api: RefObject<StandingsApi | undefined> }) {
+export function StandingsDestination(p: DestinationProps & { initial?: StandingsSet; initialSeason?: number; initialSeries?: string; initialTeam?: number; /** A team's calendar on a game (a click on a square). */ openGame?: (teamId: number, g: ScheduleGame) => void; api: RefObject<StandingsApi | undefined> }) {
   const { active, data, today, root, slots, gameLink, timeZone } = p;
   // The column set both conference tables show — in the address and the page history, never stored
   const [stSet, setStSet] = useState<StandingsSet>(p.initial ?? FIRST_SET);
@@ -125,7 +126,7 @@ export function StandingsDestination(p: DestinationProps & { initial?: Standings
         </Suspense>
       ) : (
         <Suspense fallback={<p className="ck-empty">Loading the standings…</p>}>
-          <StandingsView data={data} set={stSet} onTeam={p.openTeam} team={team} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: (o) => (setPlayoff(o), o && setRace(false)), onPicks: setPlayoffPicks, scenarios: playoffScenarios, sim: { on: simOn, onOn: setSimOn, state: sim, onState: setSim } }} race={{ open: race, onOpen: (o) => (setRace(o), o && setPlayoff(false)) }} />
+          <StandingsView data={data} set={stSet} onGame={p.openGame} team={team} gameLink={gameLink} timeZone={timeZone} today={today} date={date && date < today ? date : undefined} onDate={setDate} playoff={{ open: playoff, picks: playoffPicks, onOpen: (o) => (setPlayoff(o), o && setRace(false)), onPicks: setPlayoffPicks, scenarios: playoffScenarios, sim: { on: simOn, onOn: setSimOn, state: sim, onState: setSim } }} race={{ open: race, onOpen: (o) => (setRace(o), o && setPlayoff(false)) }} />
         </Suspense>
       )}
     </DestinationFrame>
