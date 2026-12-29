@@ -16,6 +16,10 @@
   white-space: pre-line; /* multi-line tips (3-in-4 sets) */
   pointer-events: none;
 }
+/* a score or a record in a tip (CK-191): one piece, also where the tip is squeezed at the window's edge */
+.ck-whole {
+  white-space: nowrap;
+}
 [data-tip] {
   cursor: help;
 }

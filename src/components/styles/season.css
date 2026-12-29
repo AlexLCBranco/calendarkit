@@ -32,6 +32,7 @@
   text-align: right;
 }
 .ck-record {
+  white-space: nowrap;
   min-width: 3em;
   text-align: right;
   color: var(--ck-text);

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-28
+- CK-191 — A score never breaks in the middle (v1.227.2)
+  The series line ("CLE leads 2–0") and every score or record in a pop-up or a tooltip stay in one piece; a narrow box breaks between the words. On both sites.
 - CK-193 — Hoops Calendar opens on today (v1.227.1)
   Your old bookmark of the public site, and a tab left open for days, now open on today's games instead of 25 December.
 

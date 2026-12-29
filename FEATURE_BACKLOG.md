@@ -40,18 +40,6 @@ A new batch from the owner (2026-12-25, Claude chat).
 
 A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the calendarkit ones are below). His words are in quotes. Pictures are not in the repo.
 
-### CK-191 — "CLE leads 2–0" never breaks in the middle
-**In short:** The season series line always stays whole: "2–0" is never split over two lines.
-**Batch:** B
-**Sites:** both
-**Why (owner, 2026-12-28, picture of a small box reading "CLE leads 2–" with "0" on the next line):** "cmon man 2- 0 is crazy".
-**What:**
-1. Where: the series' words (`src/data/series.ts`, `src/slate/series.tsx`, `src/components/GameCard.tsx`, the pop-ups). The score part ("2–0", "1–1", "3–1") can never break: it is one piece. In a place too narrow for the whole sentence the line breaks only between words ("CLE leads" / "2–0"), or the box gets the room.
-2. The same for every score written with a dash in a tight place (records "12-19", "W 112-104").
-3. The owner did not say which screen the picture is from. Look for it at his size (1920 wide) on the Slate, the game card's series chip and its pop-up, the calendar's day boxes and the gauntlet's Slate widget; the fix is in the words themselves, so every place gets it.
-**Tests:** unit: the text holds a non-breaking score. e2e @size: the series chip in its narrowest place has "2–0" on one line.
-**Estimate:** build ~20 min · suite ~27 min
-
 ### CK-192 — A finished game still shows when it started
 **In short:** After a game ends its card shows the start time again, small, where it is empty today.
 **Batch:** B

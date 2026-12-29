@@ -17,7 +17,7 @@ test('pick 2015-16: standings and bracket render, a series hover shows its games
   const h = page.getByTestId('nba-history');
   await expect(h).toHaveAttribute('data-year', '2016');
   await expect(page).toHaveURL(/season=2016/);
-  await expect(page.getByTestId('hist-champion')).toHaveText('Champions: Cleveland Cavaliers (4–3 over Golden State Warriors)');
+  await expect(page.getByTestId('hist-champion')).toHaveText('Champions: Cleveland Cavaliers (4–\u20603 over Golden State Warriors)');
   await expect(h.locator('[data-conference="West"] tbody tr').first()).toContainText('Golden State Warriors');
   await expect(h.locator('[data-conference="West"] tbody tr').first()).toContainText('73');
   await expect(page.getByTestId('hist-series')).toHaveCount(15);
@@ -25,7 +25,7 @@ test('pick 2015-16: standings and bracket render, a series hover shows its games
   // the Finals' hover: its seven games, each a link
   await page.locator('[data-testid="hist-series"][data-round="4"]').hover();
   const pop = page.getByTestId('hist-series-popup');
-  await expect(pop).toContainText('NBA Finals: Cleveland Cavaliers 4–3');
+  await expect(pop).toContainText('NBA Finals: Cleveland Cavaliers 4–\u20603');
   await expect(pop.getByTestId('hist-game')).toHaveCount(7);
   await expect(pop.getByTestId('hist-game').last()).toHaveAttribute('href', 'https://www.nba.com/games?date=2016-06-19');
   // the champions table opens another season; a reload keeps it

@@ -184,7 +184,7 @@ test('CK-31: a past season\'s playoff games in the season-series popup, apart fr
   }));
   const s = files.hist.series.find((x) => [x.a, x.b].sort().join() === 'DET,ORL')!;
   const regular = files.past.seasons['2025-26']!.filter((x) => [x[1], x[2]].sort().join() === 'DET,ORL').length;
-  await expect(pop.getByTestId('series-po-line')).toHaveText(`Playoffs · East 1st round · ${s.winner} won ${Math.max(...s.wins)}-${Math.min(...s.wins)}`);
+  await expect(pop.getByTestId('series-po-line')).toHaveText(`Playoffs · East 1st round · ${s.winner} won ${Math.max(...s.wins)}-\u2060${Math.min(...s.wins)}`);
   await expect(pop.getByTestId('series-po-square')).toHaveCount(s.games.length);
   // the regular-season squares and count don't include them
   await expect(pop.getByTestId('series-square')).toHaveCount(regular);

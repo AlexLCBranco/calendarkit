@@ -118,7 +118,7 @@ describe('CK-31: a past season\'s playoff games between two teams', () => {
     expect(po.series).toBeDefined();
     expect(po.series!.round).toBe(1);
     expect(po.series!.games).toHaveLength(po.series!.wins[0] + po.series!.wins[1]);
-    expect(playoffLine(po.series!)).toBe(`Playoffs · East 1st round · ${po.series!.winner} won ${Math.max(...po.series!.wins)}-${Math.min(...po.series!.wins)}`);
+    expect(playoffLine(po.series!)).toBe(`Playoffs · East 1st round · ${po.series!.winner} won ${Math.max(...po.series!.wins)}-\u2060${Math.min(...po.series!.wins)}`);
     expect(seriesKey(po.series!)).toBe(`1|${po.series!.a}|${po.series!.b}`);
     // the regular-season count never includes them
     expect(regular.length).toBeGreaterThan(0);
@@ -135,6 +135,6 @@ describe('CK-31: a past season\'s playoff games between two teams', () => {
   });
   it('the Finals line has no conference', () => {
     const f = season.series.find((s) => s.round === 4)!;
-    expect(playoffLine(f)).toBe(`Playoffs · NBA Finals · ${f.winner} won ${Math.max(...f.wins)}-${Math.min(...f.wins)}`);
+    expect(playoffLine(f)).toBe(`Playoffs · NBA Finals · ${f.winner} won ${Math.max(...f.wins)}-\u2060${Math.min(...f.wins)}`);
   });
 });

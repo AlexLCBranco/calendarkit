@@ -2,6 +2,7 @@
 // scripts/make-nba-history.ts from ESPN's free feeds). Loaded only when a past season is opened.
 
 import { CALENDARKIT_BASE } from './address';
+import { dashScore } from './whole';
 
 /** The seasons kept, by the year they end (2002 = 2001-02 … 2026 = 2025-26). Written out so the season menu needs
  * no request; a unit test keeps them equal to index.json. */
@@ -75,5 +76,5 @@ const ROUND_SHORT: Record<number, string> = { 1: '1st round', 2: 'semis', 3: 'fi
 /** "Playoffs · West semis · DEN won 4-2" / "Playoffs · NBA Finals · BOS won 4-1": never mixed up with the regular season's count. */
 export function playoffLine(s: HistSeries): string {
   const round = s.round === 4 ? 'NBA Finals' : `${s.conf ?? ''} ${ROUND_SHORT[s.round]}`.trim();
-  return `Playoffs · ${round} · ${s.winner} won ${Math.max(...s.wins)}-${Math.min(...s.wins)}`;
+  return `Playoffs · ${round} · ${s.winner} won ${dashScore(Math.max(...s.wins), Math.min(...s.wins), '-')}`;
 }

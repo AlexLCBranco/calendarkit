@@ -4,6 +4,7 @@ import { neutralProps, oppMark } from './matchupLink';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { GAME_LINK_TIP, LogoImg, triBadge } from '../gate';
 import { TEAM_BY_ID } from '../data/teams';
+import { SCORE } from '../data/whole';
 import { claimPopup, holdPopup, onLink, pinPopup, POPUP_GRACE_MS, releasePopup } from './popupGate';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useLive } from './live';
@@ -363,7 +364,7 @@ export function useTooltip(games?: StripGames, under?: TipUnder) {
     handlers: { onMouseOver: show, onFocus: show, onMouseLeave: leave, onBlur: () => (pinned.current ? undefined : hide()), onClick: click },
     node: tip && (
       <div ref={ref} className={`ck-tooltip${tip.days ? ' ck-tooltip-days' : ''}`} role="tooltip" data-testid="tooltip" data-pinned={isPinned || undefined} data-capture-exclude="true" onMouseEnter={keep} onMouseLeave={leave}>
-        {tip.text}
+        {tip.text.split(SCORE).map((t, i) => (i % 2 ? <span key={i} className="ck-whole">{t}</span> : t))}
         {tip.days && <DayStrip key={`${tip.days} ${tip.ids}`} days={tip.days} games={strip} onPin={pinShown} />}
         {tip.under && (
           <div key={`under ${tip.ids}`} className="ck-tip-under" data-testid="tip-under">
