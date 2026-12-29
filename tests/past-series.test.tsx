@@ -37,8 +37,8 @@ describe('picking a season\'s meetings', () => {
     expect(pastMeetings(f, '2024-25', 'DEN', 'BOS')).toEqual([]);
   });
   it('the finished series in words', () => {
-    expect(pastStatus(pastMeetings(f, '2025-26', 'BOS', 'DEN'), 'BOS', 'DEN')).toBe('Series split 1–1');
-    expect(pastStatus([['2025-11-01', 'BOS', 'DEN', 110, 100, '', '401']], 'BOS', 'DEN')).toBe('BOS won 1–0');
+    expect(pastStatus(pastMeetings(f, '2025-26', 'BOS', 'DEN'), 'BOS', 'DEN')).toBe('Series split 1–\u20601');
+    expect(pastStatus([['2025-11-01', 'BOS', 'DEN', 110, 100, '', '401']], 'BOS', 'DEN')).toBe('BOS won 1–\u20600');
     expect(pastStatus([], 'BOS', 'DEN')).toBe('No meetings');
   });
   it('seasons back', () => {

@@ -322,12 +322,20 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
     // A national TV game's card is outlined and tinted in the TV badge's green (nothing else uses it)
     <article className={`ck-slate-card${result ? ' ck-slate-final' : ''}${live ? ' ck-slate-live' : ''}${tv.length ? ' ck-slate-tv' : ''}${notes ? ' ck-with-note' : ''}${markCol ? ' ck-with-markcol' : ''}`} data-game-id={game.gameId} aria-label={label}>
       <div className="ck-slate-info">
-        {/* The strip — tip-off time (once over: "OT", or an empty line of the same height: the score says it is over) on top, then the ↗ link, the TV pill and the
+        {/* The strip — tip-off time (once over: the same, small and grey, then "OT") on top, then the ↗ link, the TV pill and the
             Cup / play-off tags, wrapping inside the strip; beside the two team rows instead of a line of its own */}
         <div className="ck-slate-strip">
           {result ? (
             <span className="ck-slate-status" data-testid="slate-status">
-              {ot || '\u00a0'}
+              {/* when it started (CK-192), small, inside the line's own height; a game without a time keeps the empty line */}
+              {tip.tbd ? ot || '\u00a0' : (
+                <>
+                  <span className="ck-slate-began" data-testid="slate-began">
+                    <TipTime tip={tip} />
+                  </span>
+                  {ot && ` ${ot}`}
+                </>
+              )}
             </span>
           ) : live ? (
             <span className="ck-slate-status ck-slate-livestatus" data-testid="slate-status">

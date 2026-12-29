@@ -6,6 +6,7 @@
 
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { finalScore, teamGames, type CalendarData } from './model';
+import { dashScore } from './whole';
 
 export interface Series {
   /** The meetings in date / tip-off order. */
@@ -70,9 +71,9 @@ export function seriesStatus(s: Series, tricode: (teamId: number) => string): st
   const wb = w.get(b)!;
   if (wa + wb === 0) return s.games.length === 1 ? 'Only meeting' : 'No games played yet';
   const done = wa + wb === s.games.length;
-  if (wa === wb) return `Series ${done ? 'split' : 'tied'} ${wa}–${wb}`;
+  if (wa === wb) return `Series ${done ? 'split' : 'tied'} ${dashScore(wa, wb)}`;
   const [lead, hi, lo] = wa > wb ? [a, wa, wb] : [b, wb, wa];
-  return `${tricode(lead)} ${done ? 'won' : 'leads'} ${hi}–${lo}`;
+  return `${tricode(lead)} ${done ? 'won' : 'leads'} ${dashScore(hi, lo)}`;
 }
 
 /**

@@ -821,6 +821,7 @@
   font-size: 10px;
 }
 .ck-sim-rec {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }

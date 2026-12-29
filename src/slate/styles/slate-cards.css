@@ -32,9 +32,10 @@
 .ck-slate-cards .ck-slate-strip {
   grid-area: 1 / 1 / -1 / 2;
   align-items: center;
-  gap: 5px;
+  justify-content: center; /* the star, the time and the chips: one group on the card's middle (CK-194) */
+  gap: 4px;
   width: auto;
-  padding: 10px 2px 8px;
+  padding: 3px 2px;
   border-right: 1px solid var(--ck-border);
   border-radius: 9px 0 0 9px;
   background: rgb(0 0 0 / 0.22);
@@ -45,18 +46,38 @@
   line-height: 22px;
 }
 .ck-slate-cards .ck-slate-final .ck-slate-status {
-  font-size: 16px;
+  font-size: 14.5px; /* "21:30 2OT" fits the rail */
+}
+.ck-slate-cards .ck-slate-began {
+  font-size: 13px;
 }
 .ck-slate-cards .ck-slate-strip > .ck-bigday-mark {
-  top: 4px;
-  right: 4px;
+  position: static;
+  order: -1;
 }
 .ck-slate-cards .ck-slate-chips {
   align-self: stretch;
   justify-content: center;
 }
+/* CK-194: the series chip alone in the middle of its line, over the TV pill: the ↗ (and the public ❄) hang beside it, taking
+   no width, and its margins leave no room for another chip on that line */
+.ck-slate-cards .ck-slate-chips > .ck-series {
+  order: -1;
+  margin-inline: 16px;
+}
+.ck-slate-cards .ck-slate-chips:has(> .ck-series) > .ck-slate-link {
+  order: -2;
+  box-sizing: border-box;
+  width: 16px;
+  margin: 0 -20px 0 0; /* its width and the gap after it */
+  padding: 0;
+  text-align: center;
+}
+.ck-slate-cards .ck-slate-chips:has(> .ck-series) > .ck-cold-mark {
+  margin: 0 3px 0 -20px; /* back over the chip's margin */
+}
 /* the public site's ❄ (CK-122) beside the ↗ and the series chip: closer together, so it adds no line to the rail */
-.ck-slate-cards .ck-slate-chips:has(.ck-cold-mark) {
+.ck-slate-cards .ck-slate-chips:has(.ck-cold-mark):not(:has(> .ck-series)) {
   column-gap: 1px;
 }
 .ck-slate-cards .ck-slate-chips .ck-cold-mark {
@@ -81,11 +102,49 @@
   gap: 6px;
   padding-block: 12px;
 }
+/* CK-194: the two rows line up part by part. Every text of a row stands on the name's baseline (its line is as tall as the
+   logo; the others' are shorter, so the row stays the logo's height). */
 .ck-slate-cards .ck-slate-row {
+  align-items: baseline;
   font-size: 18px;
+  line-height: 20px;
+}
+.ck-slate-cards .ck-slate-row > :is(.ck-logo-backing, .ck-logo-empty, .ck-slate-cup, .ck-slate-at:has(> .ck-game-menu)) {
+  align-self: center;
+}
+.ck-slate-cards .ck-slate-name {
+  flex: 1 1 auto;
+  line-height: 32px;
+}
+/* the scores end at one x, with a little air before the record: it gives way first in a narrow window */
+.ck-slate-cards .ck-slate-namecell::after {
+  content: '';
+  flex: 0 1000 3px;
 }
 .ck-slate-cards .ck-slate-score {
   font-size: 20px;
+  line-height: 24px;
+}
+.ck-slate-cards .ck-slate-rec {
+  text-align: left;
+}
+/* the chips from one left edge, whichever a team has */
+.ck-slate-cards .ck-slate-row > .ck-fx {
+  display: flex;
+  gap: 0.2em;
+  align-self: center;
+  margin-top: 4px; /* 2 px under the row's middle: the badges' text on its baseline (their leg dot has none to align by) */
+}
+.ck-slate-cards .ck-fx > :is(.ck-fx-b2b, .ck-fx-rest-b) {
+  order: -1;
+  flex: none;
+  width: 2.6em;
+}
+.ck-slate-cards .ck-fx > .ck-fx-b2b[data-night-badge] {
+  width: 4.25em; /* the public site's "B2B 1/2" */
+}
+.ck-slate-cards .ck-fx > :is(.ck-fx-icon, .ck-fx-chip, .ck-fx-rest-c) {
+  flex: none;
 }
 .ck-slate-cards .ck-slate-rec,
 .ck-slate-cards .ck-slate-streak,
@@ -100,7 +159,25 @@
 }
 .ck-slate-cards .ck-slate-markcol {
   grid-area: 1 / 3 / 2 / 4;
-  margin: 9px var(--ck-slate-pad) 9px var(--ck-slate-strip-gap);
+  margin: 0 var(--ck-slate-pad) 0 var(--ck-slate-strip-gap);
+  align-self: center;
+  gap: 4px; /* the rows' */
+}
+/* CK-194: the game button on the away row's middle, the eyes on the home row's, both ending at one x; stay away / one bet
+   stand before the button */
+.ck-slate-cards[data-cols='3']:not(.ck-slate-wide) .ck-slate-markcol {
+  gap: 6px;
+}
+.ck-slate-cards .ck-markcol-top {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  height: 32px;
+}
+.ck-slate-cards .ck-markcol-top > :is(.ck-game-menu, .ck-cold-mark) {
+  margin-right: 0;
+}
+.ck-slate-cards .ck-marks.ck-marks-col {
+  margin: 2px -3px 2px 0; /* 28 px in the row's 32; the eyes themselves end where the button does */
 }
 /* the cards are apart: a TV game's green is its own border, not a line inside a shared one */
 .ck-slate-cards > .ck-slate-card.ck-slate-tv {

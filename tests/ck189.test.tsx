@@ -28,16 +28,21 @@ describe('a finished game on the Slate', () => {
     render(<SlateDay data={dataOf([g])} date="2026-11-10" width={1840} timeZone="UTC" />);
     return screen.getByTestId('slate-status').textContent;
   };
-  it('an empty line in the time\'s place', () => expect(status(mk('Final'))).toBe(' '));
+  it('no status word, only when it started (CK-192)', () => expect(status(mk('Final'))).toBe('00:00'));
+  it('no start time known: an empty line in its place', () => {
+    expect(status(mk('Final', { startTimeUtc: undefined }))).toBe('\u00a0');
+    cleanup();
+    expect(status(mk('Final/OT', { startTimeUtc: undefined }))).toBe('OT');
+  });
   it('overtime: "OT", "2OT", however the feed writes it', () => {
-    for (const [text, want] of [['Final/OT', 'OT'], ['Final/2OT', '2OT'], ['Final/OT2', '2OT']] as const) {
+    for (const [text, want] of [['Final/OT', '00:00 OT'], ['Final/2OT', '00:00 2OT'], ['Final/OT2', '00:00 2OT']] as const) {
       expect(status(mk(text)), text).toBe(want);
       cleanup();
     }
   });
   it('the Cup Final says "Final" only in its tag', () => {
     const g = mk('Final', { gameType: 'cup-final' });
-    expect(status(g)).toBe(' ');
+    expect(status(g)).toBe('00:00');
     const said = (document.querySelector('.ck-slate-card')!.textContent!.match(/final/gi) ?? []).length;
     expect(said).toBe(1);
     expect(document.querySelector('.ck-cup-final')!.textContent).toMatch(/final/i);
@@ -46,6 +51,7 @@ describe('a finished game on the Slate', () => {
     const g = mk('Final');
     const { container } = render(<SlateCopy data={dataOf([g])} games={[g]} cols={1} cardWidth={600} timeZone="UTC" />);
     expect(container.textContent).not.toMatch(/final/i);
+    expect(screen.getByTestId('slate-began').textContent).toBe('00:00');
   });
 });
 

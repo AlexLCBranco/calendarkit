@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { bracketOf, loadIndex, loadSeason, pastGameUrl, playInLabel, ROUND_NAMES, seasonLabel, type HistGame, type HistIndexRow, type HistRow, type HistSeason, type HistSeries } from '../data/nbaHistory';
 import { finalsMvp } from '../data/finalsMvp';
 import { TEAMS, type Team } from '../data/teams';
+import { dashScore } from '../data/whole';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { useHoverPopup } from '../slate/hoverPopup';
 import { TeamLogo } from './GameCard';
@@ -149,7 +150,7 @@ export default function NbaHistory({ year, onSeason, focus }: { year: number; on
         <div className="ck-nh-pop">
           <div className="ck-nh-pop-head">
             {ROUND_NAMES[x.round]}
-            {x.conf ? ` · ${x.conf}` : ''}: {s.names[x.winner]} {Math.max(...x.wins)}–{Math.min(...x.wins)}
+            {x.conf ? ` · ${x.conf}` : ''}: {s.names[x.winner]} {dashScore(Math.max(...x.wins), Math.min(...x.wins))}
           </div>
           {x.games.map((g, i) => (
             <GameLine key={g.id} g={g} label={`G${i + 1} · ${fmtDay(g.date)}`} />
@@ -172,7 +173,7 @@ export default function NbaHistory({ year, onSeason, focus }: { year: number; on
       <header className="ck-st-head">
         <h2 className="ck-st-title">{s.label}</h2>
         <span className="ck-st-through" data-testid="hist-champion">
-          Champions: {s.names[finals.winner]} ({Math.max(...finals.wins)}–{Math.min(...finals.wins)} over {s.names[finals.winner === finals.a ? finals.b : finals.a]})
+          Champions: {s.names[finals.winner]} ({dashScore(Math.max(...finals.wins), Math.min(...finals.wins))} over {s.names[finals.winner === finals.a ? finals.b : finals.a]})
         </span>
       </header>
       <div className="ck-st-pair">
@@ -251,7 +252,7 @@ export default function NbaHistory({ year, onSeason, focus }: { year: number; on
                     </button>
                   </td>
                   <td className="ck-nh-win">{r.champion}</td>
-                  <td>{r.finals.join('–')}</td>
+                  <td>{dashScore(r.finals[0], r.finals[1])}</td>
                   <td data-testid="hist-summary-mvp">{finalsMvp(r.year)?.player ?? ''}</td>
                   <td>{r.runnerUp}</td>
                   <td>{r.west}</td>

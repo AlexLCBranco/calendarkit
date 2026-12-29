@@ -40,47 +40,45 @@ A new batch from the owner (2026-12-25, Claude chat).
 
 A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pictures of his live apps; the calendarkit ones are below). His words are in quotes. Pictures are not in the repo.
 
-### CK-191 — "CLE leads 2–0" never breaks in the middle
-**In short:** The season series line always stays whole: "2–0" is never split over two lines.
-**Batch:** B
-**Sites:** both
-**Why (owner, 2026-12-28, picture of a small box reading "CLE leads 2–" with "0" on the next line):** "cmon man 2- 0 is crazy".
-**What:**
-1. Where: the series' words (`src/data/series.ts`, `src/slate/series.tsx`, `src/components/GameCard.tsx`, the pop-ups). The score part ("2–0", "1–1", "3–1") can never break: it is one piece. In a place too narrow for the whole sentence the line breaks only between words ("CLE leads" / "2–0"), or the box gets the room.
-2. The same for every score written with a dash in a tight place (records "12-19", "W 112-104").
-3. The owner did not say which screen the picture is from. Look for it at his size (1920 wide) on the Slate, the game card's series chip and its pop-up, the calendar's day boxes and the gauntlet's Slate widget; the fix is in the words themselves, so every place gets it.
-**Tests:** unit: the text holds a non-breaking score. e2e @size: the series chip in its narrowest place has "2–0" on one line.
-**Estimate:** build ~20 min · suite ~27 min
+From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
 
-### CK-192 — A finished game still shows when it started
-**In short:** After a game ends its card shows the start time again, small, where it is empty today.
-**Batch:** B
-**Sites:** both
-**Why (owner, 2026-12-28, picture of a finished card: "Raptors 84 · 12-19 L3 · 3d" over "@ Magic 94 · 16-14 W1 · B2B · 6in9", an empty stretch, then the odds 2.50 and 1.56 and "PRE"):** "once games end show the start times again it shouldnt be empty like this".
-**What:**
-1. Where: `src/components/GameCard.tsx` (the Slate's card, and the gauntlet's widget that draws the same card). A finished game keeps its start time in the place it had before the game, smaller and grey ("21:30"), beside "Final" if that is written there.
-2. A live game keeps what it shows today.
-3. No card changes size: the time goes in room that is already there.
-**Tests:** e2e: a finished game's card shows its start time; a live one is unchanged; the card's size is the same as before.
-**Estimate:** build ~20 min · suite ~27 min
+Re-batched in Claude chat (owner's "sure", 2026-12-28, after Batch A took 58 min for one item: about 50 of them are the full check, GitHub's run and the publish, paid once per batch). Fewer, fuller batches: B is CK-191, CK-192, CK-194 and CK-196 (all on the Slate card and the Slate); C is CK-197 alone (eight fixes); D is CK-195 (from the owner's first batch of the day, moved down here) and CK-198. The old letters E and F are gone. From now on a small item joins a batch; only a large item or a live bug is a batch of its own.
 
-### CK-194 — The Slate card lines up
-**In short:** On a Slate card the two teams' lines sit on the same columns: logo, name, score, record, streak, chips.
+### CK-196 — The Slate without its two extra boxes
+**In short:** The Slate loses the "Note for the night" box and the "Tonight" box: the note becomes a thin line over the games and the night's facts go in the header line.
 **Batch:** B
-**Sites:** both
-**Why (owner, 2026-12-28, picture of the card "SAS Spurs 93 · 27-6 W4 · 2d" over "@ NYK Knicks 91 · 15-16 L4 · 2d", with the star, "G1/2", "TV" and the share icon around it):** "everything here looks not aligned".
+**Sites:** both (each part only on the site that has it today)
+**Why (owner, 2026-12-28, picture of a four-game Slate with the two boxes in the last row):** "these 2 extra cells here aint it i think the note thing should be over the slate as like a small line and the dead space is better than this thing". On the header facts: "yeah valuable information there like that". "im starting to think that we just gonna have to have some dead space sometimes".
 **What:**
-1. Where: `src/components/GameCard.tsx` and its styles. The away and the home line use the same columns, so each thing sits exactly under the same thing: the "@" has its own narrow column (empty on the away line), then the logo, the name, the score (right-aligned, so 93 and 104 end together), the record, the streak, then the chips from one left edge.
-2. Left side: the star, the series chip ("G1/2") and "TV" are centred on one vertical line, and as a group centred on the card's height. Right side: the share icon and the note mark sit on the card's top and bottom lines, the same distance from the edge.
-3. Every text of a line shares one baseline; chips are centred on it.
-4. The card's size does not change (the owner's rule for the NBA cards). Show the owner a before and after picture in the report.
-**Chosen in Claude chat, not yet confirmed by the owner:** what "aligned" means here (steps 1 to 3); he gave only the picture.
-**Tests:** e2e @size: on a card, the left edges of the two logos, names, records and first chips are equal, and the scores' right edges are equal.
+1. The two cells go from the grid (`src/slate/DayNote.tsx`, `src/slate/TonightCard.tsx`). The last row's free cells stay empty.
+2. The note of the night is one thin line over the first row of games, the grid's full width: greyed "Note for the night…" while empty, his text when written. It grows downward only while he types in it and goes back to one line (the rest in its hover) when he leaves it. Same store, same text as today (CK-182), so the Notes page and the gauntlet's Slate keep it.
+3. The header line that says "SLATE · Tue, Dec 29 · NBA" goes on with the night's facts: "9 games · 2 on TV · 2nd night: CLE DEN GSW MIN". The "Not playing" teams are the hover of "9 games".
+4. The gauntlet's Slate widget gets the same, since it draws this code.
+**Tests:** unit: the header facts for a night with and without TV games and second nights. e2e @size: no extra cell on a 4-game and a 9-game night; the note line saves and shows on the Notes page; the header says the facts.
 **Estimate:** build ~45 min · suite ~27 min
+
+### CK-197 — The Grid page: eight fixes
+**In short:** The Grid of all teams' weeks stops cutting its texts, shows results and marks in its cells, can be sorted by games, and lights the opponent's row when you point at a game.
+**Batch:** C
+**Sites:** both
+**Why (owner, 2026-12-28, picture of the Grid, Dec 28 to Jan 3):** "i feel like this page has a lot of no brainer fixes man lets talk it through". He took all eight: "sure all of those are fine".
+**What:**
+1. The date range box is never cut ("c 28, 2026 – Jan 3, 20" today): it reads "Dec 28 – Jan 3" (the year only when the week crosses into another) and has the room it needs.
+2. Day headings are never cut ("6 g…", "New Year's Day · in …"): the day and date on the first line, the number of games under it, a holiday's chip on a line of its own.
+3. A finished game's cell says how it went: "W 112–104 vs CLE" in green, "L 98–110 @ BOS" in red, as the Standings squares colour them.
+4. A game to come keeps "vs CLE" / "@ BOS"; its start time is in the hover.
+5. The Slate's marks in the cell, small, after the opponent: national TV, the 3-in-4 stretch chip, the long-rest chip. Back-to-backs stay the yellow fill and outline of today. Same rules and pop-ups as the Slate's.
+6. The key ("home game · away game · 1st night · 2nd night") moves from the bottom of the page to the top, beside List / Calendar / Grid.
+7. The "Games" heading sorts: one click most games first, a second fewest first, a third back to A to Z. A small arrow says which.
+8. Pointing at a game lights that row and the opponent's row; the rest dims a little. Nothing moves.
+The 30 rows must still fit his window (1900 × 870) with no page scroll bar.
+**Chosen in Claude chat, not yet confirmed by the owner:** the start time in the hover, not in the cell (cell and marks together would crowd one line).
+**Tests:** unit: a cell's words for won, lost, to come; the sort. e2e @size: nothing is cut in the head at 1920; 30 rows without a scroll bar; the hover lights two rows; the marks match the Slate's for one night.
+**Estimate:** build ~90 min · suite ~27 min
 
 ### CK-195 — The trip in words, beside the team's map
 **In short:** Next to a team's travel map there is a short list that says each trip in words, with dates and miles.
-**Batch:** C
+**Batch:** D
 **Sites:** both
 **Why (owner, 2026-12-28, picture of Toronto's two weeks, Dec 27 to Jan 9: the map with Orlando → Toronto 1,050 mi and Toronto ↔ Cleveland 189 mi, empty room at both sides of it):** "the map here is cool but i need actual words here explaining the travel".
 **What:**
@@ -98,43 +96,9 @@ A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pict
 **Tests:** unit: the lines for Toronto's two weeks from a fixture, the total equal to the header's "1,428 miles". e2e @size: hover a line → its leg is lit.
 **Estimate:** build ~60 min · suite ~27 min
 
-From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
-
-### CK-196 — The Slate without its two extra boxes
-**In short:** The Slate loses the "Note for the night" box and the "Tonight" box: the note becomes a thin line over the games and the night's facts go in the header line.
-**Batch:** D
-**Sites:** both (each part only on the site that has it today)
-**Why (owner, 2026-12-28, picture of a four-game Slate with the two boxes in the last row):** "these 2 extra cells here aint it i think the note thing should be over the slate as like a small line and the dead space is better than this thing". On the header facts: "yeah valuable information there like that". "im starting to think that we just gonna have to have some dead space sometimes".
-**What:**
-1. The two cells go from the grid (`src/slate/DayNote.tsx`, `src/slate/TonightCard.tsx`). The last row's free cells stay empty.
-2. The note of the night is one thin line over the first row of games, the grid's full width: greyed "Note for the night…" while empty, his text when written. It grows downward only while he types in it and goes back to one line (the rest in its hover) when he leaves it. Same store, same text as today (CK-182), so the Notes page and the gauntlet's Slate keep it.
-3. The header line that says "SLATE · Tue, Dec 29 · NBA" goes on with the night's facts: "9 games · 2 on TV · 2nd night: CLE DEN GSW MIN". The "Not playing" teams are the hover of "9 games".
-4. The gauntlet's Slate widget gets the same, since it draws this code.
-**Tests:** unit: the header facts for a night with and without TV games and second nights. e2e @size: no extra cell on a 4-game and a 9-game night; the note line saves and shows on the Notes page; the header says the facts.
-**Estimate:** build ~45 min · suite ~27 min
-
-### CK-197 — The Grid page: eight fixes
-**In short:** The Grid of all teams' weeks stops cutting its texts, shows results and marks in its cells, can be sorted by games, and lights the opponent's row when you point at a game.
-**Batch:** E
-**Sites:** both
-**Why (owner, 2026-12-28, picture of the Grid, Dec 28 to Jan 3):** "i feel like this page has a lot of no brainer fixes man lets talk it through". He took all eight: "sure all of those are fine".
-**What:**
-1. The date range box is never cut ("c 28, 2026 – Jan 3, 20" today): it reads "Dec 28 – Jan 3" (the year only when the week crosses into another) and has the room it needs.
-2. Day headings are never cut ("6 g…", "New Year's Day · in …"): the day and date on the first line, the number of games under it, a holiday's chip on a line of its own.
-3. A finished game's cell says how it went: "W 112–104 vs CLE" in green, "L 98–110 @ BOS" in red, as the Standings squares colour them.
-4. A game to come keeps "vs CLE" / "@ BOS"; its start time is in the hover.
-5. The Slate's marks in the cell, small, after the opponent: national TV, the 3-in-4 stretch chip, the long-rest chip. Back-to-backs stay the yellow fill and outline of today. Same rules and pop-ups as the Slate's.
-6. The key ("home game · away game · 1st night · 2nd night") moves from the bottom of the page to the top, beside List / Calendar / Grid.
-7. The "Games" heading sorts: one click most games first, a second fewest first, a third back to A to Z. A small arrow says which.
-8. Pointing at a game lights that row and the opponent's row; the rest dims a little. Nothing moves.
-The 30 rows must still fit his window (1900 × 870) with no page scroll bar.
-**Chosen in Claude chat, not yet confirmed by the owner:** the start time in the hover, not in the cell (cell and marks together would crowd one line).
-**Tests:** unit: a cell's words for won, lost, to come; the sort. e2e @size: nothing is cut in the head at 1920; 30 rows without a scroll bar; the hover lights two rows; the marks match the Slate's for one night.
-**Estimate:** build ~90 min · suite ~27 min
-
 ### CK-198 — A Standings square opens the schedule on that game
 **In short:** Clicking a game's square in the Standings opens the team's schedule with that very game ringed.
-**Batch:** F
+**Batch:** D
 **Sites:** both
 **Why (owner, 2026-12-28, picture of the West's "Last 5 · next 3" squares):** "clicking a game here should highlight that game on the calendar at least".
 **What:** `src/components/StandingsSquares.tsx`: one click already opens the row's team's schedule. It now opens it on the Calendar view at that game's month, the game scrolled into view and ringed for about three seconds (the soft ring the app uses for a picked day), and ← brings him back to the Standings where he was. The double click (the game's page) stays.

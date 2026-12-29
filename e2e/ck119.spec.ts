@@ -101,8 +101,9 @@ test('with stay away and one bet beside it, the button still covers nothing @siz
   await expect(card.getByTestId('markcol-bet')).toBeVisible();
   expect((await measure(page))[0]).toEqual({ w: 22, h: 20, inside: true, covers: [] });
   const [b, away, odds] = await Promise.all([card.getByTestId('game-menu').boundingBox(), card.getByTestId('markcol-away').boundingBox(), card.getByTestId('slate-odds').first().boundingBox()]);
-  expect(b!.x + b!.width).toBeLessThanOrEqual(away!.x + 0.5);
-  expect(b!.x).toBeGreaterThanOrEqual(odds!.x + odds!.width);
+  // the button ends the column, over the eyes; the marks stand before it (CK-194)
+  expect(away!.x + away!.width).toBeLessThanOrEqual(b!.x + 0.5);
+  expect(away!.x).toBeGreaterThanOrEqual(odds!.x + odds!.width);
 });
 
 test('a cold game: "❄" in the same box @size', async ({ page }) => {

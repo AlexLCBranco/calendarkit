@@ -1,5 +1,5 @@
 // CK-189: a finished game no longer says "Final" beside its score, on any page; overtime says "OT" there. The Slate's rail
-// keeps the line, empty, so the chips under it are where an unplayed game's are. "Final" stays where it names the game.
+// keeps the line (since CK-192 with the start time), so the chips under it are where an unplayed game's are. "Final" stays where it names the game.
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
 import { asOf, rawGames } from './snapshot';
@@ -45,7 +45,7 @@ for (const [name, url] of [['the Slate page', `${APP}?view=league&layout=slate&d
     await page.goto(url);
     await expect(page.getByTestId('slate-status')).toHaveCount(15);
     const ot = new Set(rawGames.filter((g) => /OT/.test((g as unknown as { gameStatusText: string }).gameStatusText)).map((g) => g.gameId));
-    for (const c of await page.locator('.ck-slate-card').all()) await expect(c.getByTestId('slate-status')).toHaveText(ot.has((await c.getAttribute('data-game-id'))!) ? /^\d?OT$/ : '');
+    for (const c of await page.locator('.ck-slate-card').all()) await expect(c.getByTestId('slate-status')).toHaveText(ot.has((await c.getAttribute('data-game-id'))!) ? /^\d\d:\d\d \d?OT$/ : /^\d\d:\d\d$/);
     const after = await chips(page);
     await asOf(page, PLAYED);
     await page.reload();

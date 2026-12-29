@@ -107,7 +107,7 @@ test('no status word on the Slate, in the 2 weeks of a team, or on the Cup Final
   for (const s of await played.getByTestId('tipoff').allTextContents()) expect(s.trim()).toMatch(/^(\d?OT)?$/);
   await page.goto('/calendar/?view=league&layout=slate&on=2026-11-02');
   await expect(page.getByTestId('slate-status')).toHaveCount(15);
-  for (const s of await page.getByTestId('slate-status').allTextContents()) expect(s.trim()).toMatch(/^(\d?OT)?$/);
+  for (const s of await page.getByTestId('slate-status').allTextContents()) expect(s).toMatch(/^\d\d:\d\d( \d?OT)?$/); // when it started (CK-192)
   const final = rawGames.find((g) => g.gameId.startsWith('006') && g.gameStatus === 3);
   if (final) {
     await page.clock.setFixedTime(new Date('2026-12-26T15:00:00Z'));

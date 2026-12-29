@@ -134,7 +134,7 @@ test('fatigue tooltips on hover and focus (round 5: on the Fatigue components): 
   const text = (await own.getAttribute('data-tip'))!;
   // the text, then the stretch's day strip
   await expect(tip).toContainText(text.replace(/\n/g, ' ')); // collapses whitespace
-  expect(await tip.evaluate((t) => t.firstChild!.textContent)).toBe(text);
+  expect(await tip.evaluate((t) => [...t.childNodes].filter((n) => !(n as Element).matches?.('div')).map((n) => n.textContent).join(''))).toBe(text); // a record is a piece of its own (CK-191)
   // the leg, both games, the merged 3-in-4 stretch, the record: one per line, the strip under them
   const strip = tip.getByTestId('tip-days');
   await expect(strip).toBeVisible();

@@ -65,17 +65,17 @@ describe('the model', () => {
     expect(all.filter((g) => s.has(g.gameId)).map((g) => seriesChip(s.get(g.gameId)!))).toEqual(['G1/3', 'G2/3', 'G3/3']);
   });
 
-  it('status: none played, a lead, tied, split, won', () => {
+  it('status: none played, a lead, tied, split, won; the score never breaks after its dash (CK-191)', () => {
     const mk = (finals: ([number, number] | undefined)[]) => {
       const d = dataOf(finals.map((f, i) => game({ date: `2026-11-0${i + 1}`, utc: `2026-11-0${i + 1}T23:00:00Z`, home: TEAM.BOS, away: TEAM.NYK, final: f })));
       return seriesStatus(leagueSeries(d).values().next().value!.series, tri);
     };
     expect(mk([undefined, undefined])).toBe('No games played yet');
     expect(mk([undefined])).toBe('Only meeting');
-    expect(mk([[100, 110], undefined, undefined])).toBe('BOS leads 1–0'); // away NYK 100, home BOS 110
-    expect(mk([[100, 110], [120, 101], undefined])).toBe('Series tied 1–1');
-    expect(mk([[100, 110], [120, 101]])).toBe('Series split 1–1');
-    expect(mk([[100, 110], [99, 101], [90, 91]])).toBe('BOS won 3–0');
+    expect(mk([[100, 110], undefined, undefined])).toBe('BOS leads 1–\u20600'); // away NYK 100, home BOS 110
+    expect(mk([[100, 110], [120, 101], undefined])).toBe('Series tied 1–\u20601');
+    expect(mk([[100, 110], [120, 101]])).toBe('Series split 1–\u20601');
+    expect(mk([[100, 110], [99, 101], [90, 91]])).toBe('BOS won 3–\u20600');
   });
 });
 
@@ -157,7 +157,7 @@ describe('the popup', () => {
     expect(chip.textContent).toBe('G1/3');
     fireEvent.mouseOver(chip);
     const pop = screen.getByTestId('series-popup');
-    expect(screen.getByTestId('series-status').textContent).toBe('BOS leads 1–0');
+    expect(screen.getByTestId('series-status').textContent).toBe('BOS leads 1–\u20600');
     const sq = [...pop.querySelectorAll<HTMLElement>('[data-testid="series-square"]')];
     expect(sq.map((s) => s.dataset.gameId)).toEqual(d.games.map((g) => g.gameId));
     expect(sq[0]!.classList.contains('ck-series-current')).toBe(true);

@@ -86,7 +86,7 @@ test('Slate: LIVE Q3 4:12 in the status, the scores by the names; then OT', asyn
   await expect(card.locator('.ck-slate-score')).toHaveText(['58', '61']);
   m.finish();
   await page.clock.runFor(61_000);
-  await expect(card.getByTestId('slate-status')).toHaveText('OT');
+  await expect(card.getByTestId('slate-status')).toHaveText(/^\d\d:\d\d OT$/);
   await expect(card.locator('.ck-slate-score')).toHaveText(['101', '99']);
 });
 

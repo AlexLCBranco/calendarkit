@@ -2,6 +2,15 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-28 — Batch A: CK-193
+Built and live: CK-193 (v1.227.1). Hoops Calendar opens on today again. Both sites are on v1.227.1. Batch A is closed.
+The cause: the site, its scores and its "today" were all up to date, and a plain visit already opened on today. The day was in the saved address. The bookmark of Hoops Calendar you were making on 25 December was before CK-186, so its address most likely says "date=2026-12-25" for good (your browser itself was not looked at). A second way to the same thing: a tab left open on the 25th and loaded again on the 28th also stayed on the 25th. Both were reproduced.
+The fix, Hoops Calendar only: it ignores that old "date=" and opens on today; another day's address now says "on=" and still opens that day. A tab left on today moves to the new today when it is loaded again. Nothing to do on your side: the old bookmark works as it is.
+What you may notice: an address of another day copied from Hoops Calendar's address bar before today opens on today. Links from Share still open their day.
+Checks: new public browser tests (clock three days after the build, the old bookmark, the tab left open); the last two fail on the old version. Full check 35 min, passed. GitHub all green. On the live site the 25 December address opened on Mon, Dec 28. The data-freshness check already watches the public site, so nothing was added there.
+Seen, not touched (the item is public only): CalendarKit does the same with a bookmark saved before 27 December and with a tab loaded again days later.
+Blocked: none. Ideas added: none. Still waiting: Batch B (CK-191, CK-192, CK-194), C (CK-195), D (CK-196), E (CK-197), F (CK-198).
+
 ## 2026-12-27 — Batch AG: CK-189, CK-190
 Built and live: CK-189 (v1.226.0, both sites), CK-190 (v1.227.0, CalendarKit only). Both sites are on v1.227.0. Batch AG is closed and the backlog is empty.
 CK-189: a finished game no longer says "Final" beside its score, on the Slate, in Hoops Calendar's team calendar and in the Cup's brackets. Overtime says "OT". The word stays where it names the game ("Cup Final"), and in tooltips and copied text.

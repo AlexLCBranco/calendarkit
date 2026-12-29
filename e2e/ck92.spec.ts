@@ -36,7 +36,7 @@ test('GSW December: the Nov 29 box shows G2/4, its hover opens the series popup,
   await chip.hover();
   const pop = page.getByTestId('series-popup');
   await expect(pop).toBeVisible();
-  await expect(pop).toContainText('GSW leads 2–0');
+  await expect(pop).toContainText('GSW leads 2–\u20600');
   if (test.info().project.name === 'desktop-xl') await page.locator('.ck-team-grid').screenshot({ path: 'test-output/ck92/gsw-december.png' });
 });
 

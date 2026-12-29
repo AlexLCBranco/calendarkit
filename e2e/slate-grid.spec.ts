@@ -41,7 +41,7 @@ const partsOf = (page: Page) =>
       const box = c.getBoundingClientRect();
       const out: string[] = [];
       const parts = [...c.querySelectorAll<HTMLElement>('*')]
-        .filter((e) => (!e.closest('.ck-gnote') || e.classList.contains('ck-gnote')) && !e.closest('.ck-marks, .ck-marks-anchor, .ck-slate-markcol, .ck-game-menu > *') && !e.matches('.ck-slate-info, .ck-slate-teams'))
+        .filter((e) => (!e.closest('.ck-gnote') || e.classList.contains('ck-gnote')) && !e.closest('.ck-marks, .ck-marks-anchor, .ck-slate-markcol, .ck-game-menu > *, .ck-slate-began') && !e.matches('.ck-slate-info, .ck-slate-teams'))
         .map((e) => {
           const r = e.getBoundingClientRect();
           const cls = `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').trim().replace(/\s+/g, '.')}`;
@@ -57,13 +57,13 @@ const partsOf = (page: Page) =>
 /**
  * Parts in a fixed order, with what changed on purpose since BEFORE left out: CK-12 put the score right after the name
  * (one wrapper, the score's place in the order), CK-8 marks some series chips (a class), CK-13 shortened two names, CK-15 put the game button in the away row's empty "@" cell,
- * CK-135 took "vs" out of the Cup squares (a home game is the opponent alone, so that text is narrower), CK-189 took "Final" out of a played game's status (its "OT" is the status itself now).
+ * CK-135 took "vs" out of the Cup squares (a home game is the opponent alone, so that text is narrower), CK-189 took "Final" out of a played game's status (its "OT" is the status itself now), CK-192 put the start time there.
  */
 type Part = [string, string, number, number];
 const same = (parts: Part[]) =>
   parts
     .filter((p) => p[0] !== 'span.ck-slate-namecell' && p[0] !== 'button.ck-game-menu' && !(p[0] === 'span.ck-cup-slot-at' && p[1] === 'vs') && p[0] !== 'span.ck-ot')
-    .map((p): Part => (p[0] === 'span.ck-slate-status' && /^(Final|\d?OT)$/.test(p[1]) ? [p[0], '', p[2], p[3]] : p))
+    .map((p): Part => (p[0] === 'span.ck-slate-status' && /^(Final|\d?OT)?$/.test(p[1]) ? [p[0], '', p[2], p[3]] : p))
     // the record and the Cup label became links (CK-28, CK-26): the same parts, as an <a>
     .map((p): Part => [p[0] === 'a.ck-slate-rec.ck-tlink' ? 'span.ck-slate-rec' : p[0] === 'a.ck-tag.ck-cup.ck-cuplink' ? 'span.ck-tag.ck-cup' : p[0], p[1], p[2], p[3]])
     .map((p): Part => [p[0].replace('.ck-series-rematch', ''), p[1] === 'Timberwolves' ? 'Wolves' : p[1] === 'Trail Blazers' ? 'Blazers' : p[1], p[2], p[3]])

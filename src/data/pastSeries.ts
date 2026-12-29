@@ -3,6 +3,7 @@
 // in series.ts). Loaded only when the popup is switched to an earlier season (once per page); never at rest.
 
 import { CALENDARKIT_BASE } from './address';
+import { dashScore } from './whole';
 
 export const PAST_SEASONS_URL = `${CALENDARKIT_BASE}data/past-seasons.json`;
 /** How many seasons back the popup goes (older ones matter little: rosters change). */
@@ -35,8 +36,8 @@ export function pastStatus(games: PastGame[], a: string, b: string): string {
     if (winner === a) wa++;
     else if (winner === b) wb++;
   }
-  if (wa === wb) return `Series split ${wa}–${wb}`;
-  return wa > wb ? `${a} won ${wa}–${wb}` : `${b} won ${wb}–${wa}`;
+  if (wa === wb) return `Series split ${dashScore(wa, wb)}`;
+  return wa > wb ? `${a} won ${dashScore(wa, wb)}` : `${b} won ${dashScore(wb, wa)}`;
 }
 
 let loading: Promise<PastSeasons> | undefined;
