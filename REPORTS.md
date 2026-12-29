@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-29 — Batch D: CK-195, CK-198
+Built and live on both sites, v1.232.0: CK-195 (v1.231.0), CK-198 (v1.232.0). Batch D is closed.
+CK-195: a team's 1 week, 2 weeks and picked days have "The trip" at the map's left, a line per trip or home stand and the total. Pointing at a line lights its trip on the map, and the other way round. Your Toronto two weeks read as in the item, 3 flights and 1,428 miles.
+CK-198: a click on a Standings square opens that team's month with the game ringed in blue for 3 seconds; ← goes back to the same place in the Standings.
+Choices made without asking: dates read "Sun, Dec 27" (your site-wide rule; the item's examples had "Sun 27 Dec"); a move under 100 miles "goes" instead of "flies", and the total then says "trips"; days off at the end that already lead to a next city get a line marked "(not in the total)"; a square always opens the month, and turns "TV games only" off when that would hide the game. In a window about 1280 px wide, 1 week has the words under the map and the page scrolls down to them; at your size nothing scrolls.
+Checks: the full check (33 min) did not pass, two parts. The 1- and 2-week test at 1280 px did not know the words under the map: fixed, passes now. Two unit tests ran out of time loading a page; in a second full run two others did, while another repo's tests ran on the PC. All four pass alone. The full check was not run again; GitHub ran everything on the pushed version, all green.
+Seen, not fixed: a team's 2 weeks across New Year have their date box cut ("c 27, 2026 – Jan 9, 20"). It was there before.
+GitHub still warns that upload-artifact@v4 uses an old Node version.
+Blocked: none. Ideas added: none. Nothing to test by hand. Still waiting: Batch B (CK-196).
+
 ## 2026-12-29 — Batch C: CK-197
 Built and live on both sites: CK-197 (v1.230.0), all eight fixes of the Grid page. Batch C is closed.
 What you see: the date box and the day headings are whole; a played game says "W 112–104 vs CLE" on green or red; TV, stretch ("4in6") and long-rest ("3d") marks after the opponent, with the Slate's pop-ups; the key beside List / Calendar / Grid; "Games" sorts; pointing at a game lights both teams' rows. The 30 rows still fit your window.
