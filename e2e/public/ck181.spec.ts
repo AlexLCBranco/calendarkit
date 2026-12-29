@@ -15,7 +15,7 @@ test('the Grid: every second row a band; dragged left by one column it starts a 
   await page.mouse.down();
   await page.mouse.move(a.x + 40, a.y + 10, { steps: 8 });
   await page.mouse.up();
-  await expect(page).toHaveURL(/layout=grid&date=2026-12-15/);
+  await expect(page).toHaveURL(/layout=grid&on=2026-12-15/);
   await expect(page.locator('.ck-lgrid-head [data-date]').first()).toHaveAttribute('data-date', '2026-12-15');
   await page.getByTestId('share-button').click();
   await expect(page.getByTestId('share-hint')).toHaveText('To share some games: Shift + drag over them');

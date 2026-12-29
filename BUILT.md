@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-28
+- CK-193 — Hoops Calendar opens on today (v1.227.1)
+  Your old bookmark of the public site, and a tab left open for days, now open on today's games instead of 25 December.
+
 ## 2026-12-27
 - CK-190 — Game menu: each team's last 10 games on the statmuse builder (v1.227.0)
   On CalendarKit, the small menu on a Slate card has two more links, like "Celtics last 10": they open the StatMuse builder with that team's last 10 games already filled in.

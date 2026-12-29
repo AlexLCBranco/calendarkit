@@ -9,7 +9,7 @@ test('a bookmark of the landing page opens on the day it is opened', async ({ pa
   expect(new URL(saved).searchParams.has('date')).toBe(false);
   await page.getByLabel('Next day').click();
   await expect(page).toHaveTitle('League · Dec 27 — Hoops Calendar');
-  expect(new URL(page.url()).searchParams.get('date')).toBe('2026-12-27');
+  expect(new URL(page.url()).searchParams.get('on')).toBe('2026-12-27');
   const next = await context.newPage();
   await next.clock.setFixedTime(new Date('2026-12-28T15:00:00Z'));
   await next.goto(saved);

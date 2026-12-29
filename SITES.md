@@ -31,6 +31,7 @@ Public: https://hoops-calendar.vercel.app
 ## Different on each site
 - Back-to-backs: "B2B" with a dot on the Slate and "1/2", "2/2" on the calendars on the private site, "B2B 1/2" and "B2B 2/2" everywhere on the public one
 - Pictures made with Share: always with the site's name and address on the public site, only when you switch it on on the private one
+- A bookmark saved before 27 December, or a tab opened again days later: the public site shows today, the private one the day it had
 - A game's "↗" opens it on Hoops Junkie on the private site, and searches it on Google on the public one
 - The name: CalendarKit on the private site, Hoops Calendar on the public one
 - The ❄ of a very cold night: on the card's small button on the private site, beside the time on the public one

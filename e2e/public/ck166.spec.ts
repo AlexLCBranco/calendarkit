@@ -10,7 +10,7 @@ test('a team\'s month: "23" opens All teams › List on Dec 23, ← returns', as
   const n = page.locator('.ck-team-grid [data-day-link="2026-12-23"]');
   await expect(n).toHaveAttribute('title', 'All games on Wed, Dec 23');
   await n.click();
-  await expect(page).toHaveURL(/view=league&layout=list&date=2026-12-23/);
+  await expect(page).toHaveURL(/view=league&layout=list&on=2026-12-23/);
   await expect(page.locator('[data-day="2026-12-23"]').first()).toBeInViewport();
   await page.getByTestId('page-back').click();
   await expect(page.getByTestId('team-month-head')).toContainText('December 2026');

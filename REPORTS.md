@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-27 — Batch AG: CK-189, CK-190
+Built and live: CK-189 (v1.226.0, both sites), CK-190 (v1.227.0, CalendarKit only). Both sites are on v1.227.0. Batch AG is closed and the backlog is empty.
+CK-189: a finished game no longer says "Final" beside its score, on the Slate, in Hoops Calendar's team calendar and in the Cup's brackets. Overtime says "OT". The word stays where it names the game ("Cup Final"), and in tooltips and copied text.
+CK-190: the small menu on a Slate card also has "Celtics last 10 ↗" and the same for the other team. Each opens the StatMuse builder with "Celtics stats last 10 games" filled in; all 30 teams were checked with the builder's own code.
+Choices made without asking: the new links are not in the right-click menu. On Hoops Calendar the tip-off time of a played game no longer shows on hover in the month (it hung on the word "Final"); the lists still show it.
+My mistake: the full check (31 min) did not pass, and I pushed before reading that. The two failures: a test still expected "Final" (fixed, test only), and the map's quick-hover timing test (82 ms, limit 80). Repeated, that one fails now and then on this version (6 of 24) and on the one before (4 of 24), so it is not from this batch. On GitHub the first push failed on the "Final" test, so Hoops Calendar did not publish it; the second passed everything and published.
+For the gauntlet: the whiteboard gets both changes only when its calendarkit version is moved up; its right-click menu, which uses the same list, will then show the two new links too.
+Blocked: none. Ideas added: none. Still waiting: nothing.
+To judge by eye: the empty line above the chips at the left of a played Slate card.
+
 ## 2026-12-26 — Batch AF: CK-187, CK-188
 Built, both sites: CK-187 (v1.225.1), CK-188 (v1.225.2), live. Batch AF is closed. Hoops Calendar is on v1.225.2 too: it published itself after this push.
 CK-187: the switch AUTO_PUBLISH is on. Every code change that passes all of GitHub's checks now goes live on hoops-calendar.vercel.app by itself, about 13 minutes after the push. A failed check publishes nothing. A push of only lists or only scores publishes nothing. `GO_PUBLIC.md` has the launch-day step "turn AUTO_PUBLISH off".

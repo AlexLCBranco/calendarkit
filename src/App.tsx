@@ -107,11 +107,14 @@ export const cupLinkUrl = (focus: CupFocus, pathname = window.location.pathname)
 /**
  * The league views' day a link names: `on=` (a big-day label's link, `dayLinkUrl`; Share's link) or the address's own
  * `date=` (CK-128: a copied address opens the day it showed). A visit with neither opens on today.
+ * The public site reads `on=` alone and its addresses name a day with it (CK-193): a bookmark of its landing page saved
+ * before CK-186 has that day's `date=` for good, and nothing in it says it was meant as "today".
+ * @site day-saved different: A bookmark saved before 27 December, or a tab opened again days later: the public site shows today, the private one the day it had
  */
 const linkedDay = () => {
   const u = readUrlState();
   if (u.mode !== 'league') return undefined;
-  return u.teamDate ?? (u.date && /^\d{4}-\d{2}-\d{2}$/.test(u.date) ? u.date : undefined);
+  return u.teamDate ?? (PRIVATE_SITE /* @site day-saved */ && u.date && /^\d{4}-\d{2}-\d{2}$/.test(u.date) ? u.date : undefined);
 };
 
 const e2eOpenDate = () => (window as { __ckOpenDate?: unknown }).__ckOpenDate as string | undefined;
@@ -129,7 +132,7 @@ export function urlOf(snap: ViewSnapshot, pathname = window.location.pathname): 
   if (s.mode === 'team') p.set('team', TEAM_BY_ID.get(s.teamId)?.tricode ?? '');
   // the league's seven days start on any day (CK-59, CK-181), so their address has the first one, also while today is in them
   const day = schedule && addressDay(snap);
-  if (day) p.set('date', day);
+  if (day) p.set(!PRIVATE_SITE /* @site day-saved */ && s.mode === 'league' ? 'on' : 'date', day);
   if (s.tvOnly) p.set('tv', '1');
   if (s.teamSpan !== 'month') p.set('span', `${s.teamSpan}w`);
   if (s.mode === 'team' && (s.layout === 'calendar' || s.layout === 'list') && snap.zm) p.set('zoom', zoomParam(snap.zm));
@@ -311,7 +314,7 @@ export function App() {
   const appRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
   const size = useContentSize(appRef, widgetRef, !!data);
-  // A fresh visit opens on the league day its address names (`date=` or `on=`, CK-128: the owner chose that a bookmark
+  // A fresh visit opens on the league day its address names (`linkedDay`: `date=` or `on=`, CK-128: the owner chose that a bookmark
   // opens on its day too), else on today; view, layout, team, weeks and the toggles come from it as well. A reload of the same
   // tab keeps the page it showed — its day, month or week — from the tab's own history entry (history.state, which a
   // reload keeps and a new visit doesn't have), never from the address.
