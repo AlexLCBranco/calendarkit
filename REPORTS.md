@@ -2,6 +2,11 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — SITES.md says which part of the site each line is about
+Done, v1.233.1, asked for from backlogkit (BL-88). Nothing changes on either site. Each of the 33 lines of `SITES.md` ends with its id (`[id: slate-live]`), written by `npm run sites`, and BacklogKit's "Public vs private" page puts the line under the id's first word ("Slate"). The test's copy of BacklogKit's reader is the new one.
+Checks: the full check (34 min) did not pass, one part: the speed check had "Next day" at 1.27 times its reference, the limit is 1.25. No app code changed. Run again alone it was 0.96 and all 7 passed; GitHub's last three runs were 1.01 to 1.08. The rest of the full check was not run again.
+Blocked: none. Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-30 — Batch B: CK-196
 Built and live on both sites, v1.233.0: CK-196. Batch B is closed and the backlog is empty.
 What you see: the two boxes are gone from the Slate and the last row's free places stay empty. The note of the night is one thin line over the games: it grows while you type, and when you leave it goes back to one line, with the whole text in its hover. The header line goes on with "9 games · 2 on TV · 2nd night: …"; pointing at "9 games" names the teams not playing.
