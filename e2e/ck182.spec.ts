@@ -1,12 +1,12 @@
-// CK-182: a note for the whole night, in a strip between the Slate's header line and the first row of cards: one line when
-// empty, up to three with text, then it scrolls inside; per NBA day, back after a reload, hidden with the other notes,
-// in the copied picture only with them and only with text; the cards keep their size.
+// CK-182, CK-196: a note for the whole night, one thin line between the Slate's header line and the first row of cards: it
+// grows only while it is typed in, and left it is one line again with the rest in its hover; per NBA day, back after a
+// reload, there with the games' notes shown or hidden, in the copied picture only with them; the cards keep their size.
 import { expect, test, type Page } from './fixtures';
 import { APP } from './app';
 import { setNotes } from './nav';
 import { copySlate } from './slatecopy';
 
-const DAY = '2026-11-18'; // 12 games: no free place in the last row, notes shown or hidden (else the note sits there: ck184.spec.ts)
+const DAY = '2026-11-18'; // 12 games
 const KEY = 'ck:notes:days:v1';
 const strip = (page: Page) => page.getByTestId('day-note');
 const field = (page: Page) => page.getByTestId('day-note-text');
@@ -22,20 +22,15 @@ async function open(page: Page, date = DAY) {
   await expect(page.getByTestId('slate')).toBeVisible();
 }
 
-test('typed, saved, back after a reload; another day has none; "Hide all notes" hides it', async ({ page }) => {
+test('typed, saved, back after a reload; another day has none; "Hide all notes" leaves it', async ({ page }) => {
   await open(page);
-  await expect(strip(page)).toHaveCount(0); // the Slate opens with notes hidden
-  await setNotes(page, true);
   await expect(strip(page)).toHaveAttribute('data-empty', '');
   await field(page).click();
   await page.keyboard.type('Big night: twelve games');
   await expect.poll(async () => (await saved(page))[DAY]?.text).toBe('Big night: twelve games');
   await page.reload();
-  await setNotes(page, true);
   await expect(field(page)).toHaveText('Big night: twelve games');
-  await page.getByTestId('notes-hide').click();
-  await expect(strip(page)).toHaveCount(0);
-  await page.getByTestId('notes-hide').click();
+  await page.getByTestId('notes-hide').click(); // the games' notes, shown
   await expect(field(page)).toHaveText('Big night: twelve games');
   await page.locator('.ck-slate-header').click();
   await page.keyboard.press('ArrowRight');
@@ -43,7 +38,7 @@ test('typed, saved, back after a reload; another day has none; "Hide all notes" 
   await expect(field(page)).toHaveText('');
 });
 
-test('the strip: full width between the header line and the cards, one line to three, then scrolling; the cards keep their size @size', async ({ page }) => {
+test('the line: full width between the header line and the cards; it grows while typed in, then is one line again with the rest in its hover; the cards keep their size @size', async ({ page }) => {
   await open(page);
   await setNotes(page, true);
   await page.evaluate(() => document.fonts.ready);
@@ -52,22 +47,37 @@ test('the strip: full width between the header line and the cards, one line to t
   expect(Math.abs(note.width - head.width)).toBeLessThan(1);
   expect(note.y).toBeGreaterThanOrEqual(head.y + head.height);
   expect(card.y).toBeGreaterThanOrEqual(note.y + note.height);
-  expect(note.height).toBeLessThan(38);
+  expect(note.height).toBeLessThanOrEqual(30);
   const hint = await strip(page).locator('.ck-daynote-grow').evaluate((e) => getComputedStyle(e, '::before').content);
   expect(hint).toBe('"Note for the night…"');
   await field(page).click();
   const heights: number[] = [];
-  for (let line = 1; line <= 5; line++) {
+  for (let line = 1; line <= 14; line++) {
     await page.keyboard.type(`line ${line}`);
     heights.push(Math.round((await rect(page, '.ck-daynote')).height));
-    await page.keyboard.press('Enter');
+    if (line < 14) await page.keyboard.press('Enter');
   }
   expect(heights[0]).toBe(Math.round(note.height));
-  expect(heights[1]).toBeGreaterThan(heights[0]!);
-  expect(heights[2]).toBeGreaterThan(heights[1]!);
-  expect(heights.slice(3)).toEqual([heights[2], heights[2]]);
-  expect(await field(page).evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(20);
-  // the strip only pushes the cards down; without it they have the same size and column
+  for (let i = 1; i < 12; i++) expect(heights[i]).toBeGreaterThan(heights[i - 1]!);
+  expect(heights.slice(12)).toEqual([heights[11], heights[11]]); // then it scrolls inside
+  await field(page).blur();
+  expect((await rect(page, '.ck-daynote')).height).toBe(note.height);
+  expect(await field(page).evaluate((e) => e.scrollTop)).toBe(0);
+  await page.mouse.move(5, 5);
+  await field(page).hover();
+  await expect(page.getByTestId('tooltip')).toContainText('line 14');
+  await field(page).click({ position: { x: 30, y: 12 } });
+  await expect(page.getByTestId('tooltip')).toHaveCount(0);
+  expect((await rect(page, '.ck-daynote')).height).toBe(heights[11]);
+  // a text that fits has no hover
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('short');
+  await field(page).blur();
+  await page.mouse.move(5, 5);
+  await field(page).hover();
+  await page.waitForTimeout(300);
+  await expect(page.getByTestId('tooltip')).toHaveCount(0);
+  // the line only pushes the cards down; without it they have the same size and column
   const pushed = await rect(page, '.ck-slate-card');
   await page.addStyleTag({ content: '.ck-daynote { display: none !important; }' });
   const bare = await rect(page, '.ck-slate-card');

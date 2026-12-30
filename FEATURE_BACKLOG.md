@@ -43,16 +43,3 @@ A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pict
 From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
 
 Re-batched in Claude chat (owner's "sure", 2026-12-28, after Batch A took 58 min for one item: about 50 of them are the full check, GitHub's run and the publish, paid once per batch). Fewer, fuller batches: B is CK-191, CK-192, CK-194 and CK-196 (all on the Slate card and the Slate); C is CK-197 alone (eight fixes); D is CK-195 (from the owner's first batch of the day, moved down here) and CK-198. The old letters E and F are gone. From now on a small item joins a batch; only a large item or a live bug is a batch of its own.
-
-### CK-196 — The Slate without its two extra boxes
-**In short:** The Slate loses the "Note for the night" box and the "Tonight" box: the note becomes a thin line over the games and the night's facts go in the header line.
-**Batch:** B
-**Sites:** both (each part only on the site that has it today)
-**Why (owner, 2026-12-28, picture of a four-game Slate with the two boxes in the last row):** "these 2 extra cells here aint it i think the note thing should be over the slate as like a small line and the dead space is better than this thing". On the header facts: "yeah valuable information there like that". "im starting to think that we just gonna have to have some dead space sometimes".
-**What:**
-1. The two cells go from the grid (`src/slate/DayNote.tsx`, `src/slate/TonightCard.tsx`). The last row's free cells stay empty.
-2. The note of the night is one thin line over the first row of games, the grid's full width: greyed "Note for the night…" while empty, his text when written. It grows downward only while he types in it and goes back to one line (the rest in its hover) when he leaves it. Same store, same text as today (CK-182), so the Notes page and the gauntlet's Slate keep it.
-3. The header line that says "SLATE · Tue, Dec 29 · NBA" goes on with the night's facts: "9 games · 2 on TV · 2nd night: CLE DEN GSW MIN". The "Not playing" teams are the hover of "9 games".
-4. The gauntlet's Slate widget gets the same, since it draws this code.
-**Tests:** unit: the header facts for a night with and without TV games and second nights. e2e @size: no extra cell on a 4-game and a 9-game night; the note line saves and shows on the Notes page; the header says the facts.
-**Estimate:** build ~45 min · suite ~27 min

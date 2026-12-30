@@ -14,7 +14,7 @@ import { dateFormat, finalScore, hasNationalTv, leagueSeasonLines, markers, nati
 import { TEAM_BY_ID } from '../data/teams';
 import { PRIVATE_SITE } from '../gate';
 import { Fatigue } from './Fatigue';
-import { slateCardWidth, slateColumns, slateCopyZoom, slateImageSize, slateInfoColumns, slateInfoWidth, SLATE_CARD_PAD, SLATE_COPY_MARGIN, cupExtra, SLATE_CUP_TRACK, type CupTrackKind, SLATE_ROW_GAP, SLATE_ROW_TRACKS, SLATE_STRIP, SLATE_STRIP_GAP, slateCardsColumns, slateFreeCells, SLATE_CARDS_GAP, SLATE_CARDS_PAD, SLATE_CARDS_RAIL, SLATE_CARDS_ROW_GAP, SLATE_CARDS_TRACKS } from './layout';
+import { slateCardWidth, slateColumns, slateCopyZoom, slateImageSize, slateInfoColumns, slateInfoWidth, SLATE_CARD_PAD, SLATE_COPY_MARGIN, cupExtra, SLATE_CUP_TRACK, type CupTrackKind, SLATE_ROW_GAP, SLATE_ROW_TRACKS, SLATE_STRIP, SLATE_STRIP_GAP, slateCardsColumns, SLATE_CARDS_GAP, SLATE_CARDS_PAD, SLATE_CARDS_RAIL, SLATE_CARDS_ROW_GAP, SLATE_CARDS_TRACKS } from './layout';
 import { cupStandingsOf } from '../data/cup';
 import { useCupFates, useCupStakes } from './cupFates';
 import { cupStakesNow, type StakeChip } from '../data/cupStakes';
@@ -37,13 +37,13 @@ import { BigDayLabel, BigDayMark } from './bigDay';
 import { StreakChip } from './streakPopup';
 import { teamAroundProps } from './teamAround';
 import { slateHeaderLabel } from './header';
+import { nightFacts, tonightOf } from '../data/tonight';
 import { isCold } from '../data/cold';
 import { ColdMark, GameMenuButton } from './gameLinks';
 import type { NightCold, SlateCold } from './weather';
 import { UnderdogLink } from './UnderdogLink';
 import { MarksSpot, SideMarks } from './MarksSpot';
 import { DayNote, DayNoteCopy } from './DayNote';
-import { TonightCard } from './TonightCard';
 
 /** The day's games (TV games only when filtered), in tip-off order; [] on a day without games. */
 export const slateGames = (data: CalendarData, date: string, tvOnly = false) => {
@@ -79,12 +79,9 @@ export interface SlateDayProps {
   /** CK-139: each game a separate rounded card with a time rail, everything a step bigger (styles/slate-cards.css). Off by
    *  default: the site's own Slate page turns it on; a host's widget and the copied images keep the tight grid. */
   cards?: boolean;
-  /** CK-182: the day's own note, in a strip under the header line, read from and saved to this store. None: no strip (a
-   *  host's widget, for now). */
+  /** CK-182, CK-196: the day's own note, one thin line under the header line, read from and saved to this store, whether
+   *  `notes` is given or not. None: no line. */
   dayNote?: SlateNotes;
-  /** CK-184: the last row's free places are used: the day's own note (this store) in the first, its strip then not drawn,
-   *  and the "Tonight" card in the second. None: they stay empty (a host's widget). */
-  fillRow?: SlateNotes;
 }
 
 /**
@@ -123,13 +120,12 @@ function useNight(data: CalendarData, date: string, tvOnly: boolean, odds?: Slat
   return { nightCold, day, games, fates, chips, cup: cupKind(games, fates, chips) };
 }
 
-export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn, cards = false, dayNote, fillRow }: SlateDayProps) {
+export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = false, gameLink, odds, gameMenu = false, cold, only, marksColumn, cards = false, dayNote }: SlateDayProps) {
   const night = useNight(data, date, tvOnly, odds, cold);
   const { nightCold, day, fates, chips, cup } = night;
   const games = only ? night.games.filter((g) => only(g.gameId)) : night.games;
   const markCol = notes ? undefined : marksColumn;
   const cols = cards ? slateCardsColumns(width, cup, !!notes) : notes ? slateColumns(width, cup) : slateInfoColumns(width, cup, !!markCol);
-  const free = fillRow ? slateFreeCells(games.length, cols) : 0;
   useEffect(() => (notes ?? markCol)?.listen?.(), [notes, markCol]);
   return (
     <>
@@ -141,13 +137,11 @@ export function SlateDay({ data, date, timeZone, notes, width = 1840, tvOnly = f
         </p>
       )}
       <div className={`ck-slate-grid${notes ? ' ck-slate-wide' : ''}${cards ? ' ck-slate-cards' : ''}`} data-cols={cols} data-cup={cup || undefined} data-markcol={markCol ? '' : undefined} style={cards ? cardsVars(cols, cup) : slateVars(cols, cup, !!markCol)}>
-        {night.games.length > 0 && <SlateHeader date={date} data={data} controls />}
-        {night.games.length > 0 && dayNote && !free && <DayNote store={dayNote} date={date} />}
+        {night.games.length > 0 && <SlateHeader date={date} data={data} controls facts />}
+        {night.games.length > 0 && dayNote && <DayNote store={dayNote} date={date} />}
         {games.map((g) => (
           <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(day, g)} live={gameLive(g, day)} cupNight={cup} fates={fates} chips={chips} gameMenu={gameMenu} cold={nightCold?.get(g.gameId)} markCol={markCol} />
         ))}
-        {fillRow && free > 0 && <DayNote store={fillRow} date={date} cell />}
-        {free > 1 && <TonightCard data={data} date={date} />}
       </div>
     </>
   );
@@ -213,11 +207,17 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
   const cup = slateCopyCup(data, games);
   // The info drawn larger inside the card (its info column widened to match), the note box narrower
   const zoom = slateCopyZoom(cardWidth, cup, !!notes);
+  // the night's facts and its note belong to the whole night, not to a selection of its games (CK-196)
+  const night = games[0] && data.byDate.get(games[0].dateEt)?.length === games.length;
+  // a host's Slate shown live (the whiteboard's) has the note's line, typed in there too; one game alone is a card of
+  // its own (a game board's bar), never a night
+  const liveNote = editNotes && night && games.length > 1 ? notes : undefined;
   return (
     <div className="ck-slate-copy" style={{ ...varsOf(cup), ...(zoom > 1 ? { '--ck-slate-info': `${slateInfoWidth(cup) * zoom}px`, '--ck-copy-zoom': zoom } : {}), width: slateImageSize(games.length, cols, { width: cardWidth, height: 0 }).width, '--ck-slate-cols': cols, '--ck-slate-card': `${cardWidth}px`, '--ck-slate-margin': `${SLATE_COPY_MARGIN}px` } as CSSProperties} data-zoom={zoom}>
       {/* the header's controls only where the copy layout is shown live (a host's widget), never in an image */}
-      {games[0] && <SlateHeader date={games[0].dateEt} data={data} controls={!!(gameLink || editNotes)} />}
-      {games[0] && dayNote && <DayNoteCopy store={dayNote} date={games[0].dateEt} />}
+      {games[0] && <SlateHeader date={games[0].dateEt} data={data} controls={!!(gameLink || editNotes)} facts={night} />}
+      {liveNote && <DayNote key={games[0]!.dateEt} store={liveNote} date={games[0]!.dateEt} live />}
+      {games[0] && dayNote && !liveNote && <DayNoteCopy store={dayNote} date={games[0].dateEt} />}
       {games.map((g) => (
         <SlateCard key={g.gameId} data={data} game={g} timeZone={timeZone} gameLink={gameLink} notes={notes} odds={gameOdds(odds, g)} live={gameLive(g, odds)} cupNight={cupKind(games, cupFatesNow(data), games[0] && cupStakesNow(data, games[0].dateEt))} fates={cupFatesNow(data)} chips={games[0] && cupStakesNow(data, games[0].dateEt)} copy editNotes={editNotes} gameMenu={gameMenu} cold={cold?.get(g.gameId)} />
       ))}
@@ -225,12 +225,23 @@ export function SlateCopy({ data, games: raw, cols, cardWidth, timeZone, notes, 
   );
 }
 
-/** The header line across the top of the grid ("SLATE · Wed, Nov 18 · NBA"), on screen, in copies and in host widgets; its
-    controls (Underdog) only where it is shown live. */
-function SlateHeader({ date, data, controls }: { date: string; data: CalendarData; /** The header's controls (shown live); none in images */ controls?: boolean }) {
+/** The header line across the top of the grid ("SLATE · Wed, Nov 18 · NBA"), on screen, in copies and in host widgets,
+    going on with the night's facts (CK-196: "9 games · 2 on TV · 2nd night: CLE DEN"; the whole night's, whatever filter
+    the cards are under); its controls (Underdog) only where it is shown live. */
+function SlateHeader({ date, data, controls, facts }: { date: string; data: CalendarData; /** The header's controls (shown live); none in images */ controls?: boolean; /** The night's facts; not over a selection of its games */ facts?: boolean }) {
+  const f = useMemo(() => (facts ? nightFacts(tonightOf(data, date)) : undefined), [facts, data, date]);
   return (
     <div className="ck-slate-header" data-testid="slate-header">
       <span data-testid="slate-header-label">{slateHeaderLabel(date)}</span>
+      {f && (
+        <span className="ck-slate-facts" data-testid="slate-facts">
+          {' · '}
+          <span className={f.off ? 'ck-slate-facts-games' : undefined} data-testid="slate-facts-games" data-tip={f.off}>
+            {f.games}
+          </span>
+          {f.more.map((t) => ` · ${t}`)}
+        </span>
+      )}
       <BigDayLabel data={data} date={date} className=" ck-bigday-slate" plain />
       {/* @site slate-underdog private: The link to Underdog NBA on X in the Slate's header */}
       {/* Underdog NBA on X (CK-73): wherever the header has its controls, never in an image; private only (CK-122) */}
