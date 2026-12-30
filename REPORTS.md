@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — Batch B: CK-196
+Built and live on both sites, v1.233.0: CK-196. Batch B is closed and the backlog is empty.
+What you see: the two boxes are gone from the Slate and the last row's free places stay empty. The note of the night is one thin line over the games: it grows while you type, and when you leave it goes back to one line, with the whole text in its hover. The header line goes on with "9 games · 2 on TV · 2nd night: …"; pointing at "9 games" names the teams not playing.
+Choices made without asking: the note's line is there with "Hide all notes" on too; a part with nothing to say is left out (no "0 on TV"); under a filter the facts stay the whole night's; copied pictures of a whole night have the facts, a picture of selected games does not; the "Tonight" box's 1st-night teams and its team links are gone (your item names only the 2nd night). While you type the line grows to 12 lines, then scrolls.
+In a window about 1600 px wide with notes hidden, a 15-game night now scrolls about 27 px. At your size the fullest nights still fit.
+For the gauntlet: the whiteboard's Slate gets both lines when its calendarkit version is moved up; typing there was tested on this repo's test page, not on the whiteboard. Two gaps there: a Combined Slate draws its own header line, so it gets neither, and a night's note typed in a Slate opened from an archive file would be lost on reload (the archive keeps only the games' notes). A Slate of one game has no note line.
+Checks: the full check (31 min) did not pass, one part: a new test had no "@size" tag. Fixed, it passes; the full check was not run again. GitHub ran everything on the pushed version, all green.
+GitHub still warns that upload-artifact@v4 uses an old Node version.
+Blocked: none. Ideas added: none. Nothing to test by hand.
+
 ## 2026-12-29 — Batch D: CK-195, CK-198
 Built and live on both sites, v1.232.0: CK-195 (v1.231.0), CK-198 (v1.232.0). Batch D is closed.
 CK-195: a team's 1 week, 2 weeks and picked days have "The trip" at the map's left, a line per trip or home stand and the total. Pointing at a line lights its trip on the map, and the other way round. Your Toronto two weeks read as in the item, 3 flights and 1,428 miles.
