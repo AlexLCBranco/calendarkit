@@ -33,7 +33,7 @@ export {
   type Slot,
   type SlateNotes,
 } from './notes';
-// The day's own note (CK-182): a strip for a host that wants it (SlateDay / SlateCopy `dayNote`), or on its own
+// The day's own note (CK-182): a line for a host that wants it (SlateDay `dayNote`; SlateCopy with `editNotes` has it), or on its own
 export { DayNote } from './DayNote';
 // Styled notes (CK-56): a slot's styled words, and the six colours
 export { NOTE_COLORS, segsFor, type NoteFmt, type Seg, type SegStyle } from './richNote';

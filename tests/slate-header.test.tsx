@@ -28,7 +28,7 @@ describe('where it shows', () => {
   });
   it('in the copy (images and the gauntlet widget)', () => {
     render(<SlateCopy data={data} games={data.byDate.get(date)!} cols={2} cardWidth={500} timeZone="UTC" />);
-    expect(screen.getByTestId('slate-header').textContent).toBe(slateHeaderLabel(date));
+    expect(screen.getByTestId('slate-header-label').textContent).toBe(slateHeaderLabel(date));
   });
   it('not on a day without games', () => {
     render(<SlateDay data={data} date="2026-07-01" width={1840} timeZone="UTC" />);

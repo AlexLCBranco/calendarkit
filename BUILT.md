@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30
+- CK-196 — The Slate without its two extra boxes (v1.233.0)
+  The "Note for the night" and "Tonight" boxes are gone from the Slate's last row: the note is one thin line over the games, and the header line goes on with the night's facts ("9 games · 2 on TV · 2nd night: …"). On both sites; the whiteboard's Slate gets the same with its next calendarkit version.
+
 ## 2026-12-29
 - CK-198 — A Standings square opens the schedule on that game (v1.232.0)
   A click on a game's square in the Standings opens that team's month with the game ringed for about three seconds; ← goes back to the Standings where you were. On both sites.

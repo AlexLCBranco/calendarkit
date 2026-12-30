@@ -37,7 +37,20 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 18px;
+}
+/* the header's parts each stay whole; in a narrow Slate the line breaks between them */
+.ck-slate-header > * {
   white-space: nowrap;
+}
+/* The night's facts after the label (CK-196) */
+.ck-slate-header > .ck-slate-facts {
+  color: var(--ck-muted);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: normal;
+}
+.ck-slate-facts-games {
+  cursor: help;
 }
 /* One card on its own (SlateGame): the card's box and nothing else — no neighbour to share a border with */
 .ck-slate-one > .ck-slate-card {

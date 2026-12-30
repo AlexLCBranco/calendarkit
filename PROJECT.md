@@ -389,11 +389,10 @@ measurement; open it only when a question needs the backstory.
   CK-186 pin their day with it), and a tab left on "today" and reloaded or restored on a later day moves to the new today.
 - Defaults are never stored (rest days on, Hide all notes **on** — the Slate opens with notes hidden —, TV filter) until a settings page exists; the exception is "Fatigue info" (CK-42 asked for it to be remembered). Slate notes are
   stored (content): localStorage `ck:notes:v1`, per game, three slots (pre / live / post), the slot switched only by the
-  person — format and rules in docs/slate-in-gauntlet.md. A day has one note of its own (CK-182, `src/slate/DayNote.tsx`, the strip under the
-  Slate's header line): the same store under its date, on disk in `ck:notes:days:v1` (never in the games' key, whose older readers
+  person — format and rules in docs/slate-in-gauntlet.md. A day has one note of its own (CK-182, `src/slate/DayNote.tsx`, the thin line under the
+  Slate's header line, notes shown or hidden; it grows only while typed in, CK-196): the same store under its date, on disk in `ck:notes:days:v1` (never in the games' key, whose older readers
   drop everything at an id that is no game), `days` in the export file, a card on the Notes page; in the whole night's picture only, not a selection's.
-  Where the last row of cards has a free place the note sits there instead of in the strip, also with notes hidden, and a second free place
-  has the "Tonight" card (CK-184, `fillRow`, `src/data/tonight.ts`); neither box is in a picture.
+  The last row's free places stay empty (CK-196 took CK-184's two boxes away): the night's facts are in the header line (`src/data/tonight.ts`).
 - A pop-up that lists games writes each one with `GameLine` (`src/slate/GameLine.tsx`, CK-185: "POR 104 @ 107 BOS", the winner bold, fixed places),
   then the day and `resultText` ("W +3"): the streak pop-up, the games behind a Standings cell and the Playoff race.
 - No countdown on game rows (no minute tick in the widget clock; it moves at midnight and on waking). The one countdown
@@ -401,7 +400,7 @@ measurement; open it only when a question needs the backstory.
   never in the Slate part or a copy.
 - Slate cards (v1.80–1.85): the season-series chip is drawn inverted for a back-to-back meeting (`leagueRematches`);
   the score follows the name (one track); a header line "SLATE · Wed, Nov 18 · NBA" (`slateHeaderLabel`, shared pattern
-  with footykit); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (CK-165, private only: that
+  with footykit), going on with the whole night's facts "9 games · 2 on TV · 2nd night: CLE DEN" (`nightFacts`, CK-196; not over a selection); a game button (a small down arrow in a box, CK-119) in the away row's empty "@" cell (CK-165, private only: that
   game on Hoop Rotations once it is over, and on NBA.com, then each team's last 10 games on the StatMuse builder, CK-190, `lastTenUrl`; no StatsHub, whose game pages need its own number), "❄" instead when the arena city feels ≤ −10 °C at tip-off (Open-Meteo through `liveColdStore()`,
   like the odds; e2e and unit tests never call it). Temperatures are kept and compared in °C and written in the unit of
   Options → Temperature (CK-183, `src/slate/tempUnit.ts`: this mark and the maps' weather). The gauntlet gets the button and the flag only once it passes
