@@ -8,6 +8,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - CK-196 — The Slate without its two extra boxes (v1.233.0)
   The "Note for the night" and "Tonight" boxes are gone from the Slate's last row: the note is one thin line over the games, and the header line goes on with the night's facts ("9 games · 2 on TV · 2nd night: …"). On both sites; the whiteboard's Slate gets the same with its next calendarkit version.
 
+### Internal
+- `SITES.md` says for each line which part of the site it is about (`[id: slate-live]`), so BacklogKit's “Public vs private” page can put it under that heading (v1.233.1, backlogkit BL-88)
+
 ## 2026-12-29
 - CK-198 — A Standings square opens the schedule on that game (v1.232.0)
   A click on a game's square in the Standings opens that team's month with the game ringed for about three seconds; ← goes back to the Standings where you were. On both sites.
