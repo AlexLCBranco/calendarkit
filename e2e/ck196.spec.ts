@@ -48,7 +48,7 @@ for (const n of [4, 9])
     await expect(page.getByTestId('notes-text')).toHaveText('Dead space is better');
   });
 
-test('the gauntlet’s Slate: the facts and the note’s line, opened by a click, one line again when left', async ({ page }) => {
+test('the gauntlet’s Slate: the facts and the note’s line, opened by a click, one line again when left @size', async ({ page }) => {
   const date = night(4);
   await page.goto(`${APP}slate.html?date=${date}&copy=1`);
   await expect(page.getByTestId('slate-facts')).toContainText('4 games');
