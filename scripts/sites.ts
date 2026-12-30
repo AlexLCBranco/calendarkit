@@ -3,7 +3,8 @@
 //   @site <id> <private|public|different>: <the line>     only on the private site / only on the public one / different on each
 // and every name src/gate.ts hands out, and every place that asks which site it is, has a comment naming what it is about,
 // right after the question (PRIVATE_SITE /* @site <id>, <id> */) or at the end of the gate name's line.
-// The list is in the ids' order, so an id starts with the part of the site it is about. A place without its comment, an id
+// The list is in the ids' order, and each line ends with its id: backlogkit puts it under the id's first word ("Slate"), so
+// an id starts with the part of the site it is about. A place without its comment, an id
 // without a line, or a SITES.md that is not what this writes fails the check: fix those, never the check.
 // The lines name private things: they are comments, so no build has them, and the public build's scan looks for them.
 // Usage: npx tsx scripts/sites.ts (writes SITES.md) · --check (inside `npm run check-version`, so in the full check and CI)
@@ -90,7 +91,7 @@ export function siteProblems(files: Files): string[] {
 
 /** SITES.md, in the format backlogkit reads. */
 export function sitesMd(lines: Line[]): string {
-  const list = (kind: Kind) => lines.filter((l) => l.kind === kind).sort((a, b) => (a.id < b.id ? -1 : 1)).map((l) => `- ${l.text}`);
+  const list = (kind: Kind) => lines.filter((l) => l.kind === kind).sort((a, b) => (a.id < b.id ? -1 : 1)).map((l) => `- ${l.text} [id: ${l.id}]`);
   return [
     ...Object.entries(ADDRESSES).map(([name, url]) => `${name}: ${url}`),
     ...(Object.keys(HEADINGS) as Kind[]).flatMap((kind) => ['', `## ${HEADINGS[kind]}`, ...(list(kind).length ? list(kind) : ['- nothing'])]),

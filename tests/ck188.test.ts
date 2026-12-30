@@ -57,7 +57,7 @@ describe('the file', () => {
   });
 
   it('backlogkit reads it, with an empty list as "nothing"', () => {
-    expect(parseSites(sitesMd(linesOf(files())))).toEqual({ private: 'https://gauntlet-home.vercel.app/calendar', public: 'https://hoops-calendar.vercel.app', privateOnly: ['A menu'], publicOnly: [], different: ['Round here, square there'], error: null });
+    expect(parseSites(sitesMd(linesOf(files())))).toEqual({ private: 'https://gauntlet-home.vercel.app/calendar', public: 'https://hoops-calendar.vercel.app', privateOnly: ['A menu'], publicOnly: [], different: ['Round here, square there'], ids: { 'A menu': 'menu', 'Round here, square there': 'look' }, error: null });
   });
 
   it("the repo's own is complete and up to date, and backlogkit reads every line", () => {
@@ -65,6 +65,7 @@ describe('the file', () => {
     const read = parseSites(readFileSync('SITES.md', 'utf8'));
     expect(read.error).toBeNull();
     expect(read.privateOnly.length + read.publicOnly.length + read.different.length).toBe(linesOf(readFiles()).length);
+    expect(Object.entries(read.ids).sort()).toEqual(linesOf(readFiles()).map((l) => [l.text, l.id]).sort());
     expect(read.different.join('\n')).toMatch(/calendar by month: .*one above the other/);
   });
 });
