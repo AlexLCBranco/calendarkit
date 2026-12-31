@@ -370,7 +370,9 @@
   gap: 6px;
 }
 .ck-w-half .ck-nh-block .ck-nh-col > .ck-nh-sub {
+  min-height: 26px;
   font-size: 10px;
+  white-space: normal; /* "Conference semifinals" in two lines: Linux's letters are too wide for one */
 }
 .ck-w-slim .ck-nh-bracket .ck-nh-side {
   gap: 2px;
@@ -635,10 +637,6 @@
 }
 .ck-w-slim .ck-team-grid .ck-mcell .ck-matchup {
   font-size: 1em;
-}
-.ck-w-slim .ck-nh-block .ck-nh-col > .ck-nh-sub {
-  min-height: 26px;
-  white-space: normal;
 }
 .ck-w-slim .ck-sim-tbtag {
   display: none;

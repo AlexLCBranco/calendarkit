@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-31
+- Past season bracket: the round names no longer touch in half a screen (v1.235.1)
 - CK-201 — Smaller screens and split screen on your own site (v1.235.0)
   Every page of the private CalendarKit fits your 1280 x 1024 monitor and half a screen: nothing sideways, nothing over anything, the header two lines, fewer columns as the window gets narrower. The rules for the other sites are in `docs/NARROW.md`.
 - CK-199 — Stretch chips say which game of the stretch it is (v1.234.0)
