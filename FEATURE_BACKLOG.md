@@ -46,23 +46,10 @@ Re-batched in Claude chat (owner's "sure", 2026-12-28, after Batch A took 58 min
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the calendarkit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### CK-199 — Stretch chips: the number of the game in the corner, on the Slate and on both sites
-**In short:** A 3in4 / 4in6 / 6in9 / 7in11 chip carries, in its top-right corner, which game of the stretch this one is.
-**Batch:** A
-**Sites:** both
-**Why (owner, 2026-12-31, note 20, "i want these numbers indicating the current game thats on the top right cornner on the slate and for both versions of calendarkit for those too"):** the picture was one chip, "7in11", with a small round mark holding a number at its top-right corner. On the Slate the same chips carry a plain dot there.
-**What:**
-1. Find where a stretch chip already draws that numbered corner mark (the picture is from one of the owner's screens; if no view of this repo draws it, say so in the report and build it from this spec).
-2. Every place a stretch chip is drawn gets the same mark: Slate cards, the lists, the calendars, the two-schedules view, the pop-ups' headers. The number is the game's place in the stretch (the 3rd game of a 4in6 shows 3). The gauntlet's Slate widget gets it with the next pin.
-3. The chip's size, its pop-up and its hover do not change; the mark replaces the plain dot where there is one.
-4. Both sites.
-**Chosen in Claude chat, not yet confirmed by the owner:** the reading of the note (a number in the corner mark, everywhere the chip shows); the picture alone does not say which screen it came from.
-**Tests:** unit: the game's number inside its stretch. e2e: a Slate card's chip shows the number on the private and the public build.
-**Estimate:** build ~30 min · suite as the repo's full check
-
 ### CK-200 — Hoops Calendar: the B2B badge at the private site's size
 **In short:** The public site's "B2B 1/2" / "B2B 2/2" badge takes the size of the private site's badge.
 **Batch:** A
+Blocked: what should make the public badge smaller? It already has the private badge's text size (11 px), padding and height (in the same cell of the month: 18.8 px, the private one 19.3); it only looks bigger because it is wider, 97 px against 74, and that is the word "B2B" (picture: `docs/design/ck200-now.png`). Pick one: (a) drop "B2B" in the calendar cells, so it says "2/2 · AH ✈" exactly like the private site; (b) keep the words and drop "· AH" there (it stays in the hover); (c) keep all the words in smaller text, about 8.5 px instead of 11, to be as wide as the private one?
 **Sites:** public only
 **Why (owner, 2026-12-31, note 23, "these public hoops calendar b2b labels are way too big make them like on the private version lets see how they look"):** the picture showed a Hoops Calendar cell with a large yellow pill "B2B 2/2 · AA ✈" beside small chips ("4d", "+1").
 **What:**

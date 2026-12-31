@@ -94,6 +94,9 @@ export const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 't
 /** The merged stretch's label: "4in6" (games in days, first to last game inclusive). */
 export const mergedLabel = (m: MergedThreeInFour) => `${m.ids.length}in${m.days}`;
 
+/** A stretch chip's corner mark (CK-199, fatigue.css): this game's number inside its stretch, "3" on the 3rd game of a "4in6". */
+export const stretchMark = (m: Pick<MergedThreeInFour, 'position'>) => ({ 'data-nth': m.position });
+
 /** The Fatigue component's chip: "4in6 · 2nd" — the stretch, then tonight's place in it. */
 export const mergedChip = (m: MergedThreeInFour) => `${mergedLabel(m)} · ${ordinal(m.position)}`;
 

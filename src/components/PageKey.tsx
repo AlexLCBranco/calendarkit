@@ -86,17 +86,16 @@ const fatigueRows = (stretch: string): Row[] => [
   [<B2BBadge leg={1} />, 'back-to-back, 1st night (again tomorrow)'],
   [<B2BBadge leg={2} />, 'back-to-back, 2nd night (played yesterday)'],
   [<><NightIcon home={false} tonight={false} /> <NightIcon home tonight /></>, 'the two nights: a plane is away, a house is home; tonight is the bright one'],
-  [<span className="ck-fx-chip">{stretch}</span>, stretch.includes('·') ? '4 games in 6 days, tonight the 2nd' : '4 games in 6 days'],
+  [<span className="ck-fx-chip" data-nth={2}>{stretch}</span>, '4 games in 6 days, tonight the 2nd'],
   [<Rest d={4} />, '4 days since the last game'],
   [<Rest d={4} before />, '4 days until the next game'],
   [<Rest d={2} />, '2 days: the same, fainter'],
-  [<span className="ck-key-tick" />, 'days off too, with no room for the number (point at it)'],
 ];
 /** The calendars' marks, one line per team. */
 const calendarRows: Row[] = [
   [<span className="ck-b2b-label">{PRIVATE_SITE /* @site back-to-back-badge */ ? '' : 'B2B '}1/2 · HA</span>, 'back-to-back, 1st night; HA: home, then away'],
   [<span className="ck-b2b-label ck-b2b-n2">{PRIVATE_SITE /* @site back-to-back-badge */ ? '' : 'B2B '}2/2 <PlaneIcon /></span>, 'back-to-back, 2nd night; the plane: they change cities between the two'],
-  [<span className="ck-tif">4in6 · 2nd</span>, '4 games in 6 days, this one the 2nd'],
+  [<span className="ck-tif" data-nth={2}>4in6 · 2nd</span>, '4 games in 6 days, this one the 2nd'],
   [<span className="ck-opp-rest">4d</span>, '4 days off before this game (2 days: fainter)'],
 ];
 const RUNS: Row[] = [
@@ -172,7 +171,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
         ...GRID_MARKS.map(([cls, sample, text]): Row => [<span className={`ck-gcell ${cls}`}>{sample}</span>, text]),
         [<><span className="ck-gcell ck-gcell-w">W</span> <span className="ck-gcell ck-gcell-l">L</span></>, 'won, lost: the row’s team’s score first'],
         [<span className="ck-slate-tv-pill">TV</span>, TV[1]],
-        [<span className="ck-fx-chip">4in6</span>, '4 games in 6 days'],
+        [<span className="ck-fx-chip" data-nth={2}>4in6</span>, '4 games in 6 days, this one the 2nd'],
         [<Rest d={4} />, '4 days since the last game'],
         [<Rest d={4} before />, '4 days until the next game'],
         NEUTRAL,

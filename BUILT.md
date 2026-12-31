@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-31
+- CK-199 — Stretch chips say which game of the stretch it is (v1.234.0)
+  Every "3in4" / "4in6" / "6in9" / "7in11" chip has a small round mark on its top-right corner with the game's number in the stretch, on the Slate, the lists, the calendars, the Grid, Spots, the two schedules and the maps; it replaces the plain dot. On both sites; the whiteboard's Slate gets it with its next calendarkit version.
+
 ## 2026-12-30
 - CK-196 — The Slate without its two extra boxes (v1.233.0)
   The "Note for the night" and "Tonight" boxes are gone from the Slate's last row: the note is one thin line over the games, and the header line goes on with the night's facts ("9 games · 2 on TV · 2nd night: …"). On both sites; the whiteboard's Slate gets the same with its next calendarkit version.

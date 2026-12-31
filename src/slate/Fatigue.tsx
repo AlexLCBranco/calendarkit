@@ -5,16 +5,16 @@
 // details: which leg, the 3-in-4 stretch, the days around tonight as squares (data-tip-days, a strip).
 // A dot in the badge says which leg tonight is — beside the first B on the 1st night (they play again
 // tomorrow), beside the second B on the 2nd night (they played yesterday); it never flips with the column. The chip is
-// the merged 3-in-4 stretch: "4in6 · 2nd".
+// the merged 3-in-4 stretch: "4in6 · 2nd", the game's number in it also in a round mark on the chip's corner (CK-199).
 // Few elements on purpose (every list row has two): a grid of at most 5 children, the icons drawn by CSS (fatigue.css).
 // A break (2+ days between game dates, rest.ts) — a teal badge with the days ("4d"): filled
 // when this game comes off the break, outlined when the break follows it; 2 days in a much quieter teal, so 3+ (abnormal
 // rest) still stands out; its own tooltip gives the exact count ("4 days since the last game") over the same squares. It takes no width: it sits in the B2B badge's
-// track when tonight isn't a back-to-back night, else in the 3-in-4 chip's; with both taken, a teal corner tick.
+// track when tonight isn't a back-to-back night, else in the 3-in-4 chip's; with both taken it is only in the pop-up's squares.
 
 import { PRIVATE_SITE } from '../gate';
 import { markTipProps, type TeamFatigue } from '../data/fatigue';
-import { mergedChip, mergedLabel, ordinal } from '../data/scheduleTags';
+import { mergedChip, mergedLabel, ordinal, stretchMark } from '../data/scheduleTags';
 import { restTier, restWords, shownGap } from '../data/rest';
 
 /** House (home) or plane (away) for one night; solid on tonight's game, faded on the other. Drawn in CSS. */
@@ -67,8 +67,7 @@ export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip 
   // track is narrower (the Slate's tight cards); tonight's place stays in the tooltip
   const pair = f?.pairs[0];
   const night = f?.nights[0];
-  const tick = !!f?.rest && !!pair && !!f.tif;
-  const cls = `ck-fx ck-fx-full${badge === 'right' ? ' ck-fx-mirror' : ''}${shortChip ? ' ck-fx-short' : ''}${tick ? ' ck-fx-has-tick' : ''}`;
+  const cls = `ck-fx ck-fx-full${badge === 'right' ? ' ck-fx-mirror' : ''}${shortChip ? ' ck-fx-short' : ''}`;
   if (!f || (!pair && !f.tif && !f.rest)) return <span className={`${cls} ck-fx-empty`} data-testid="fatigue" aria-hidden="true" />;
   const m = f.tif?.merged;
   return (
@@ -91,8 +90,8 @@ export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip 
           <NightIcon home={pair.code[1] === 'H'} tonight={night === 2} />
         </>
       )}
-      {m && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, m.position)}`}>{shortChip ? mergedLabel(m) : mergedChip(m)}</span>}
-      {f.rest && <RestChip f={f} slot={!pair ? 'b' : !m ? 'c' : 'tick'} tips={tips} />}
+      {m && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, m.position)}`} {...stretchMark(m)}>{shortChip ? mergedLabel(m) : mergedChip(m)}</span>}
+      {f.rest && !(pair && m) && <RestChip f={f} slot={!pair ? 'b' : 'c'} tips={tips} />}
     </span>
   );
 }
@@ -103,7 +102,7 @@ export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip 
  * the one after it is 3+ days, which then shows — and has both lines in its tooltip. 2 days: the quiet tier
  * (`data-tier="short"`). Its own data-tip (the floating tooltip takes the nearest one).
  */
-export function RestChip({ f, slot, tips = true }: { f: TeamFatigue; slot: 'b' | 'c' | 'tick'; tips?: boolean }) {
+export function RestChip({ f, slot, tips = true }: { f: TeamFatigue; slot: 'b' | 'c'; tips?: boolean }) {
   const rest = f.rest!;
   const { side, gap } = shownGap(rest);
   const days = gap.days;

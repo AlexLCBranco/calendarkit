@@ -18,6 +18,7 @@ test('CK-197: the date box, the day headings and the cells are whole, the 30 row
   // the week across New Year; a busy week all played
   for (const [date, now] of [['2026-12-28', '2026-12-28'], ['2026-12-14', '2026-12-28']] as const) {
     await open(page, date, now);
+    await page.addStyleTag({ content: '[data-nth]::after { display: none !important }' }); // a stretch chip's corner mark stands outside it on purpose (CK-199): only text is measured here
     const r = await page.evaluate(() => ({
       cut: [...document.querySelectorAll<HTMLElement>('.ck-date-box *, .ck-lgrid-table *')].filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.className}: ${e.textContent}`),
       scroll: document.documentElement.scrollHeight - document.documentElement.clientHeight,

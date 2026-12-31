@@ -183,13 +183,6 @@
 .ck-key-plane {
   color: var(--ck-b2b);
 }
-/* the corner dot of a row with a back-to-back and a stretch */
-.ck-key-tick {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ck-rest);
-}
 .ck-key-green {
   width: 22px;
   height: 14px;

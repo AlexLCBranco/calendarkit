@@ -573,9 +573,6 @@ a.ck-around-pick:hover {
   width: auto;
   font-size: 10px;
 }
-.ck-around .ck-fx-has-tick {
-  padding-right: 0.7em;
-}
 
 /* The Cup track — 4 mini squares (two lines: "@MEM" over "W +12"), then the group record over the
    differential; the card's height is unchanged (the squares are 22 px, inside the team row) */

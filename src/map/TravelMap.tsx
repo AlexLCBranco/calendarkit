@@ -11,6 +11,7 @@ import { rowDate } from '../components/TeamListView';
 import { parseHover } from '../components/MapHover';
 import { useValue, type ValueStore } from '../components/valueStore';
 import { teamLabel, tipoff, type CalendarData } from '../data/model';
+import { stretchMark } from '../data/scheduleTags';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { TipTime } from '../slate/parts';
 import { TeamLink } from '../slate/teamLink';
@@ -763,7 +764,7 @@ function TravelPanel({ tv, colorOf, first, pinned, timeZone, today, idle, unit, 
             <LegRow kind="prev" t={t} timeZone={timeZone} unit={unit} wx={wx} />
             <div className="ck-tv-row" data-leg="this">
               <span className="ck-tv-k">this</span> <Opp g={g} teamId={t.teamId} /> · <When g={g} timeZone={timeZone} /> · {placeText(tv.loc)}
-              {t.tif && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, t.tif.position)} ck-tv-chip`}>{t.tif.label}</span>}
+              {t.tif && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, t.tif.position)} ck-tv-chip`} {...stretchMark(t.tif)}>{t.tif.label}</span>}
               <WxEnd wx={wx?.get(g.gameId)} />
             </div>
             <LegRow kind="next" t={t} timeZone={timeZone} unit={unit} wx={wx} />

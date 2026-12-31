@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { teamB2BPairs, teamGames } from '../src/data/model';
-import { mergedChip, mergedDays, mergedLabel, mergedTip, ordinal, teamThreeInFour, threeInFour, threeInFourLabel, threeInFourTip } from '../src/data/scheduleTags';
+import { mergedChip, mergedDays, mergedLabel, mergedTip, ordinal, stretchMark, teamThreeInFour, threeInFour, threeInFourLabel, threeInFourTip } from '../src/data/scheduleTags';
 import { TEAMS } from '../src/data/teams';
 import { data, feed } from './feed';
 import { dataOf, game, TEAM } from './synthetic';
@@ -128,6 +128,8 @@ describe('merged 3-in-4 stretches', () => {
     expect(mergedTip(m)).toBe('4 games in 6 days (Oct 28 – Nov 2), tonight the 2nd');
     // every game of the stretch shares it, each with its own place
     expect(m.ids.map((id) => mergedChip(t.get(id)!.merged))).toEqual(['4in6 · 1st', '4in6 · 2nd', '4in6 · 3rd', '4in6 · 4th']);
+    // the number on the chip's corner (CK-199)
+    expect(m.ids.map((id) => stretchMark(t.get(id)!.merged)['data-nth'])).toEqual([1, 2, 3, 4]);
   });
 
   it('a single set: "3in4" with its place ("3in4 · 3rd")', () => {

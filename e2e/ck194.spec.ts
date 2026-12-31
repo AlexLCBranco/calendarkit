@@ -45,7 +45,7 @@ const measure = (page: Page) =>
           rec: text(r.querySelector('.ck-slate-rec'))?.l,
           streak: text(r.querySelector('.ck-slate-streak'))?.l,
           chip: (() => {
-            const ls = [...r.querySelectorAll('.ck-fx > :not(.ck-fx-rest-tick)')].map((e) => e.getBoundingClientRect());
+            const ls = [...r.querySelectorAll('.ck-fx > *')].map((e) => e.getBoundingClientRect());
             return ls.length ? { l: Math.min(...ls.map((b) => b.left)), ys: ls.map((b) => (b.top + b.bottom) / 2) } : undefined;
           })(),
           baselines: ['.ck-slate-name', '.ck-slate-score', '.ck-slate-rec', '.ck-slate-streak'].map((s) => baseline(r.querySelector(s))).filter((y) => y !== undefined),

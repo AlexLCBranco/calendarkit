@@ -16,7 +16,7 @@ async function open(page: Page, search: string) {
 /** Every rest badge on the page: its tier, days, side and how strong it looks. */
 const badges = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('.ck-fx-rest:not(.ck-fx-rest-tick)')].map((b) => {
+    [...document.querySelectorAll<HTMLElement>('.ck-fx-rest')].map((b) => {
       const cs = getComputedStyle(b);
       const alpha = (c: string) => {
         const m = c.match(/rgba?\(([^)]+)\)/);

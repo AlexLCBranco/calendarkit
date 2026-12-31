@@ -104,6 +104,35 @@
   color: #e9d5ff;
   border-color: #7c4dcc;
 }
+/* CK-199: a stretch chip's corner mark, here and on the calendars' chips (team.css): the game's number in its stretch. Drawn
+   by CSS, over the corner and mostly outside it: the chip keeps its size and its text stays clear. */
+.ck-fx-chip[data-nth],
+.ck-tif[data-nth],
+.ck-opp-tif[data-nth],
+.ck-spot-stretch[data-nth] {
+  position: relative;
+}
+.ck-fx-chip[data-nth]::after,
+.ck-tif[data-nth]::after,
+.ck-opp-tif[data-nth]::after,
+.ck-spot-stretch[data-nth]::after {
+  content: attr(data-nth);
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c4b5fd;
+  color: #1d1530;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 10px;
+  letter-spacing: 0;
+  text-align: center;
+  pointer-events: none;
+}
 .ck-fx:focus-visible {
   outline: 2px solid var(--ck-accent);
   outline-offset: 1px;
@@ -141,11 +170,7 @@
 /* The break badge — teal, unlike the B2B yellow and the 3-in-4 purple, the days in it ("4"). Filled:
    the game comes off a break of 2+ days; outlined: the break follows the game (2 days: the quiet tier below). It takes no width of its own: it sits in
    the B2B badge's track when the game isn't a back-to-back night (a teal badge where the yellow one would be), else in
-   the 3-in-4 chip's track; with both there, a small teal corner tick marks it (the count is in its tooltip). */
-/* only a component with the corner tick is a positioned box */
-.ck-fx.ck-fx-has-tick {
-  position: relative;
-}
+   the 3-in-4 chip's track; with both there it is only in the pop-up's squares. */
 .ck-fx-rest {
   box-sizing: border-box;
   text-align: center;
@@ -192,27 +217,6 @@
 }
 .ck-fx-rest-short.ck-fx-rest-before {
   background: transparent;
-}
-.ck-fx-rest-short.ck-fx-rest-tick {
-  background: rgb(63 200 216 / 0.35);
-  color: transparent;
-}
-/* both tracks taken: a corner tick at the outer end (top right; mirrored: top left), the tooltip still on it */
-.ck-fx-rest.ck-fx-rest-tick {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 0.6em;
-  height: 0.6em;
-  padding: 0;
-  border-radius: 50%;
-  font-size: inherit;
-  color: transparent;
-  overflow: hidden;
-}
-.ck-fx-mirror > .ck-fx-rest-tick {
-  right: auto;
-  left: 0;
 }
 .ck-fm-legend .ck-fx-rest {
   display: inline-block;

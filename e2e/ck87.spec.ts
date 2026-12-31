@@ -25,7 +25,7 @@ const measure = (page: Page) =>
       const chip = fx.querySelector('.ck-fx-chip');
       if (!chip || !chip.getBoundingClientRect().height) continue;
       const c = chip.getBoundingClientRect();
-      for (const badge of fx.querySelectorAll('.ck-fx-rest:not(.ck-fx-rest-tick), .ck-fx-b2b')) {
+      for (const badge of fx.querySelectorAll('.ck-fx-rest, .ck-fx-b2b')) {
         const b = badge.getBoundingClientRect();
         if (!b.height) continue;
         out.push({ kind: badge.className.toString(), top: b.top - c.top, bottom: b.bottom - c.bottom, text: textC(badge) - textC(chip) });
