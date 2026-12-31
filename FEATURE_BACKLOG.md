@@ -43,3 +43,49 @@ A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pict
 From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
 
 Re-batched in Claude chat (owner's "sure", 2026-12-28, after Batch A took 58 min for one item: about 50 of them are the full check, GitHub's run and the publish, paid once per batch). Fewer, fuller batches: B is CK-191, CK-192, CK-194 and CK-196 (all on the Slate card and the Slate); C is CK-197 alone (eight fixes); D is CK-195 (from the owner's first batch of the day, moved down here) and CK-198. The old letters E and F are gone. From now on a small item joins a batch; only a large item or a live bug is a batch of its own.
+
+A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the calendarkit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### CK-199 — Stretch chips: the number of the game in the corner, on the Slate and on both sites
+**In short:** A 3in4 / 4in6 / 6in9 / 7in11 chip carries, in its top-right corner, which game of the stretch this one is.
+**Batch:** A
+**Sites:** both
+**Why (owner, 2026-12-31, note 20, "i want these numbers indicating the current game thats on the top right cornner on the slate and for both versions of calendarkit for those too"):** the picture was one chip, "7in11", with a small round mark holding a number at its top-right corner. On the Slate the same chips carry a plain dot there.
+**What:**
+1. Find where a stretch chip already draws that numbered corner mark (the picture is from one of the owner's screens; if no view of this repo draws it, say so in the report and build it from this spec).
+2. Every place a stretch chip is drawn gets the same mark: Slate cards, the lists, the calendars, the two-schedules view, the pop-ups' headers. The number is the game's place in the stretch (the 3rd game of a 4in6 shows 3). The gauntlet's Slate widget gets it with the next pin.
+3. The chip's size, its pop-up and its hover do not change; the mark replaces the plain dot where there is one.
+4. Both sites.
+**Chosen in Claude chat, not yet confirmed by the owner:** the reading of the note (a number in the corner mark, everywhere the chip shows); the picture alone does not say which screen it came from.
+**Tests:** unit: the game's number inside its stretch. e2e: a Slate card's chip shows the number on the private and the public build.
+**Estimate:** build ~30 min · suite as the repo's full check
+
+### CK-200 — Hoops Calendar: the B2B badge at the private site's size
+**In short:** The public site's "B2B 1/2" / "B2B 2/2" badge takes the size of the private site's badge.
+**Batch:** A
+**Sites:** public only
+**Why (owner, 2026-12-31, note 23, "these public hoops calendar b2b labels are way too big make them like on the private version lets see how they look"):** the picture showed a Hoops Calendar cell with a large yellow pill "B2B 2/2 · AA ✈" beside small chips ("4d", "+1").
+**What:**
+1. Where: the public badge of CK-131.
+2. It gets the private badge's height, text size and padding. The words stay the public ones ("B2B 1/2" outlined, "B2B 2/2" filled) and "· AA ✈" stays.
+3. If the words do not fit the private badge's box in a calendar cell, the badge may be wider, never taller.
+4. The private site and the gauntlet do not change. The report shows a before and after picture, since he wants to "see how they look".
+**Tests:** e2e (public config): the badge's height equals the private badge's height on the same cell.
+**Estimate:** build ~15 min · suite as the repo's full check
+
+### CK-201 — Narrow windows and split screen: the whole site, and the rules for the other sites
+**In short:** Every tab of CalendarKit and Hoops Calendar stays usable in a half-screen window, and the rules used are written down for the owner's other sites.
+**Batch:** B
+**Sites:** both
+**Why (owner, 2026-12-31, notes 21 and 22, "we gotta fix the view of all our websites on smaller screens and split screens man its fucking terrible", "focus on calendarkit for those cause smaller screens really fuck with it we gotta find the right balance"):** the site was drawn for his full window (about 1900 × 870); he now uses it beside other windows. This is not the phone version (a step of `GO_PUBLIC.md`): it is a desktop window made narrow.
+**What:**
+1. Widths to hold: 1280, 960 (half of his screen) and 720 px, at 870 and at 600 px high.
+2. At each: no sideways scroll of the page, no text over other text, the header never more than two lines, every control reachable.
+3. The balance, in this order: first the page loses empty space; then secondary things go behind their hover or a "more" button (records, streaks, the second chip of a team); then columns drop (three Slate columns → two → one; the two-schedules view stacks). A team's name, the time, the score and the B2B mark never go.
+4. Tab by tab: Slate, Schedule (list, calendar, zoomed days, two schedules), Standings, Cup, Spots, Notes.
+5. A Playwright walk opens every tab at the widths above and fails on sideways overflow or overlapping boxes, in the full check, so he does not test it by hand.
+6. Write `docs/NARROW.md`: the widths, the order above, and what each tab drops at each width. The other repos' narrow-window items read it.
+7. The report shows one picture per tab at 960 px.
+**Chosen in Claude chat, not yet confirmed by the owner:** the three widths, the two heights and the order in which things give way ("the right balance" is his to correct from the pictures).
+**Tests:** e2e: the overflow walk, private and public configs.
+**Estimate:** build ~150 min · suite as the repo's full check
