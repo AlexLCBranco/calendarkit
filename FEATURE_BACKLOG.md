@@ -43,3 +43,51 @@ A new batch from the owner (2026-12-28, Claude chat, 24 numbered notes with pict
 From the owner's batch of 2026-12-28, evening (Claude chat, 18 items with pictures).
 
 Re-batched in Claude chat (owner's "sure", 2026-12-28, after Batch A took 58 min for one item: about 50 of them are the full check, GitHub's run and the publish, paid once per batch). Fewer, fuller batches: B is CK-191, CK-192, CK-194 and CK-196 (all on the Slate card and the Slate); C is CK-197 alone (eight fixes); D is CK-195 (from the owner's first batch of the day, moved down here) and CK-198. The old letters E and F are gone. From now on a small item joins a batch; only a large item or a live bug is a batch of its own.
+
+A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the calendarkit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### CK-200 — Hoops Calendar: the B2B badge at the private site's size
+**In short:** The public site's "B2B 1/2" / "B2B 2/2" badge takes the size of the private site's badge.
+**Batch:** A
+Blocked: what should make the public badge smaller? It already has the private badge's text size (11 px), padding and height (in the same cell of the month: 18.8 px, the private one 19.3); it only looks bigger because it is wider, 97 px against 74, and that is the word "B2B" (picture: `docs/design/ck200-now.png`). Pick one: (a) drop "B2B" in the calendar cells, so it says "2/2 · AH ✈" exactly like the private site; (b) keep the words and drop "· AH" there (it stays in the hover); (c) keep all the words in smaller text, about 8.5 px instead of 11, to be as wide as the private one?
+**Sites:** public only
+**Why (owner, 2026-12-31, note 23, "these public hoops calendar b2b labels are way too big make them like on the private version lets see how they look"):** the picture showed a Hoops Calendar cell with a large yellow pill "B2B 2/2 · AA ✈" beside small chips ("4d", "+1").
+**What:**
+1. Where: the public badge of CK-131.
+2. It gets the private badge's height, text size and padding. The words stay the public ones ("B2B 1/2" outlined, "B2B 2/2" filled) and "· AA ✈" stays.
+3. If the words do not fit the private badge's box in a calendar cell, the badge may be wider, never taller.
+4. The private site and the gauntlet do not change. The report shows a before and after picture, since he wants to "see how they look".
+**Tests:** e2e (public config): the badge's height equals the private badge's height on the same cell.
+**Estimate:** build ~15 min · suite as the repo's full check
+
+### CK-201 — Smaller screens and split screen on the owner's own site, and the rules for his other sites
+**In short:** Every tab of the private CalendarKit stays usable on a smaller monitor and in a half-screen window, and the rules used are written down for the owner's other sites.
+**Batch:** B
+**Why (owner, 2026-12-31, notes 21 and 22, "we gotta fix the view of all our websites on smaller screens and split screens man its fucking terrible", "focus on calendarkit for those cause smaller screens really fuck with it we gotta find the right balance", then "i started using a smaller monitor and our fucking shit loses a lot of value" and "for private stuff its just for me i had to use a smaller one and it sucks"):** the site was drawn for his full window (about 1900 x 870). He now also works on a smaller monitor, and beside other windows. A private site only has to fit the screens he uses; the public site has its own item (CK-202).
+**What:**
+1. Window sizes to hold. His smaller monitor (owner, 2026-12-31, a picture of Windows' display settings): 1280 x 1024 at 100% scale, so a full browser window there is about 1280 wide and 890 high (measure the real inner size with the taskbar and the browser's bars; do not trust this estimate). That size comes first and must look right, not only pass: it is narrower than his big window (about 1900 x 870) but a little taller, so use the height. The walk also covers 1536 and 1366 wide, half of the big screen (960) and half of the small one (640), at heights 890, 870 and 650.
+2. At each: no sideways scroll of the page, no text over other text, the header never more than two lines, every control reachable. At 650 high, a page that fits his big window without scrolling may scroll down, never sideways.
+3. The balance, in this order: first the page loses empty space; then secondary things go behind their hover or a "more" button (records, streaks, the second chip of a team); then columns drop (three Slate columns, then two, then one; the two-schedules view stacks). A team's name, the time, the score and the B2B mark never go.
+4. Tab by tab: Slate, Schedule (list, calendar, zoomed days, two schedules), Standings, Cup, Spots, Notes.
+5. A Playwright walk opens every tab at the sizes above and fails on sideways overflow or overlapping boxes, in the full check, so he does not test it by hand.
+6. Write `docs/NARROW.md`: the sizes, the order above, what each tab drops at each width, and the owner's standing rule of 2026-12-31, word for word: "a public version of any of his sites must work on every screen size, because it is public; a private site only has to fit the screens he uses". The other repos' items read this file.
+7. The report shows one picture per tab at 1280 x 890 and one at 960 wide.
+**Chosen in Claude chat, not yet confirmed by the owner:** the extra sizes in step 1 beyond his 1280 x 1024 monitor, and the order in which things give way ("the right balance" is his to correct from the pictures).
+**Tests:** e2e: the overflow walk, private config.
+**Estimate:** build ~150 min · suite as the repo's full check
+
+### CK-202 — Hoops Calendar works on every screen size
+**In short:** The public site is usable at any window size, from a phone to a wide monitor.
+**Batch:** C
+**Sites:** public only
+**Why (owner, 2026-12-31, "calendarkit public version should target all screens cause its public and that should be a standing rule for public versions of our websites"):** until now the public site followed the private one's layout, drawn for one big window.
+**What:**
+1. After CK-201 (its `docs/NARROW.md` and its walk are the base).
+2. Every public tab holds from 360 px wide up to 2560, with no fixed breakpoints left untested: the walk runs at 360, 390, 430, 600, 768, 1024, 1280, 1366, 1536, 1920 and 2560 wide, at heights 640 and 870.
+3. Same bar as CK-201: no sideways scroll, no text over other text, every control reachable; plus, under 768 wide, anything that only shows on hover also opens on a tap (pop-ups pin on tap, CK-88) and every tap target is at least 40 px.
+4. This is the "phone version" step of `GO_PUBLIC.md` brought forward for layout only: the reduced phone feature set written there still decides what a phone shows; this item makes whatever is shown fit. Tick or reword that step in `GO_PUBLIC.md` to say so.
+5. Nothing changes on the private site.
+6. The report shows each tab at 390, 768 and 1366 wide.
+**Chosen in Claude chat, not yet confirmed by the owner:** "all screens" read as 360 px to 2560 px, phones included; the list of widths; the 40 px tap target.
+**Tests:** e2e (public config): the overflow walk at every width above.
+**Estimate:** build ~180 min · suite as the repo's full check

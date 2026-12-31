@@ -152,17 +152,16 @@ describe('the break chip', () => {
     expect(none.querySelector('.ck-fx-rest')).toBeNull();
   });
 
-  it('B2B night and 3-in-4 both shown: the break is a corner tick (count in its tooltip); the component keeps its width', () => {
+  it('B2B night and 3-in-4 both shown: no break badge and no plain dot, the number is on the corner of the chip (CK-199); the break is said in the label', () => {
     // DET: Nov 1, Nov 3, Nov 4 (a 3-in-4 and Nov 3 → 4 a back-to-back), then Nov 8: Nov 4 has all three
     const last = g('2026-11-04', DET, LAL);
     const d = dataOf([g('2026-11-01', DET, PHI), g('2026-11-03', NYK, DET), last, g('2026-11-08', MIA, DET)]);
     const f = leagueFatigue(d).get(last.gameId)!.get(DET)!;
     expect([f.nights.length > 0, !!f.tif, f.rest?.before?.days]).toEqual([true, true, 4]);
     const { container } = render(<Fatigue f={f} team="DET" />);
-    const t = container.querySelector<HTMLElement>('.ck-fx-rest')!;
-    expect(t.classList).toContain('ck-fx-rest-tick');
-    expect(t.dataset.tip).toBe('4 days until the next game');
+    expect(container.querySelector('.ck-fx-rest')).toBeNull();
+    expect(container.querySelector('[data-testid="fatigue"]')!.getAttribute('aria-label')).toContain('4 days until the next game');
     expect(container.querySelector('.ck-fx-b2b')).not.toBeNull();
-    expect(container.querySelector('.ck-fx-chip')).not.toBeNull();
+    expect(container.querySelector<HTMLElement>('.ck-fx-chip')!.dataset.nth).toBe('3');
   });
 });

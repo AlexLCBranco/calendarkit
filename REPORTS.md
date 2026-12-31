@@ -2,6 +2,14 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-31 — Batch A: CK-199
+Built, v1.234.0, on both sites: CK-199. CK-200 is not built: it waits for your answer.
+CK-199: every "3in4" / "4in6" / "6in9" / "7in11" chip has a small round mark on its top-right corner with the game's number in the stretch: Slate, lists, calendars, Grid, Spots, two schedules, the maps' panel, copied pictures and the Key. The chips keep their size. Your picture is most likely bettracker's chip (BT-325); no view here drew it. The whiteboard's Slate gets it when its calendarkit version is moved up.
+Two things to know. The plain dot meant "days off too": a team with a back-to-back, a stretch and days off now shows the days off only in the pop-up's day squares. And where the chip already says "4in6 · 2nd" the number is there twice, because your item says the chip's size must not change.
+CK-200, blocked with a question: the public badge already has the private one's text size, padding and height (18.8 px against 19.3 in the same cell). It looks bigger because it is wider, 97 px against 74, and that is the word "B2B" (picture: `docs/design/ck200-now.png`). Pick: (a) drop "B2B" in the calendar cells, like the private site; (b) keep it and drop "· AH"; (c) keep all the words in smaller text.
+Checks: the full check (30 min) did not pass, one part: an older Slate test still expected the plain dot. Fixed, it passes; the full check was not run again. The notes test with two tabs failed once before that and passed in the full check (it has done this before).
+Blocked: CK-200. Ideas added: none. Nothing to test by hand. Still waiting: Batch B (CK-201), Batch C (CK-202).
+
 ## 2026-12-30 — SITES.md says which part of the site each line is about
 Done, v1.233.1, asked for from backlogkit (BL-88). Nothing changes on either site. Each of the 33 lines of `SITES.md` ends with its id (`[id: slate-live]`), written by `npm run sites`, and BacklogKit's "Public vs private" page puts the line under the id's first word ("Slate"). The test's copy of BacklogKit's reader is the new one.
 Checks: the full check (34 min) did not pass, one part: the speed check had "Next day" at 1.27 times its reference, the limit is 1.25. No app code changed. Run again alone it was 0.96 and all 7 passed; GitHub's last three runs were 1.01 to 1.08. The rest of the full check was not run again.

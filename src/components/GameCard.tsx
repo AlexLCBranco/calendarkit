@@ -8,7 +8,7 @@ import type { Rematch, SeriesGame } from '../data/series';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import type { ConfPosition } from '../data/standings';
 import { finalScore, isOver, markers, nationalTv, slateMarkerText, overtime, perspective, teamLabel, tipoff, type B2BPair, type SeasonLine, type TeamRecord } from '../data/model';
-import { mergedChip, mergedDays, mergedLabel, mergedTip, type ThreeInFour } from '../data/scheduleTags';
+import { mergedChip, mergedDays, mergedLabel, mergedTip, stretchMark, type ThreeInFour } from '../data/scheduleTags';
 import type { OpponentSituation } from '../data/opponent';
 import { MATCHUP_TIP, PRIVATE_SITE, StackedTeams, triBadge } from '../gate';
 import { GameLinkIcon, seasonTip, TeamLogo, TipTime } from '../slate/parts';
@@ -280,6 +280,7 @@ export function TifChip({ tif }: { tif: ThreeInFour }) {
     <span
       className={`ck-tif ck-tif-pos-${Math.min(3, m.position)}`}
       data-testid="tif"
+      {...stretchMark(m)}
       data-position={m.position}
       data-sets={tif.sets.length}
       data-tip={tip}
@@ -328,7 +329,7 @@ export function OpponentLine({ o, gameId, final, short }: { o: OpponentSituation
         </span>
       )}
       {o.tif && (
-        <span className={`ck-opp-tif${o.tif.merged.position >= 3 ? ' ck-opp-tif-3' : ''}`} data-testid="opp-tif" data-tip={`${o.tricode}: ${mergedChip(o.tif.merged)}: ${mergedTip(o.tif.merged)}`} data-tip-days={mergedDays(o.tif.merged)} data-tip-games={o.tif.merged.ids.join(' ')}>
+        <span className={`ck-opp-tif${o.tif.merged.position >= 3 ? ' ck-opp-tif-3' : ''}`} data-testid="opp-tif" {...stretchMark(o.tif.merged)} data-tip={`${o.tricode}: ${mergedChip(o.tif.merged)}: ${mergedTip(o.tif.merged)}`} data-tip-days={mergedDays(o.tif.merged)} data-tip-games={o.tif.merged.ids.join(' ')}>
           {short ? mergedLabel(o.tif.merged) : mergedChip(o.tif.merged)}
         </span>
       )}
@@ -568,7 +569,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
       </span>
     );
     const oppTif = o?.tif && (
-      <span className={`ck-opp-tif${o.tif.merged.position >= 3 ? ' ck-opp-tif-3' : ''}`} data-testid="opp-tif" data-tip={`${o.tricode}: ${mergedChip(o.tif.merged)}: ${mergedTip(o.tif.merged)}`} data-tip-days={mergedDays(o.tif.merged)} data-tip-games={o.tif.merged.ids.join(' ')}>
+      <span className={`ck-opp-tif${o.tif.merged.position >= 3 ? ' ck-opp-tif-3' : ''}`} data-testid="opp-tif" {...stretchMark(o.tif.merged)} data-tip={`${o.tricode}: ${mergedChip(o.tif.merged)}: ${mergedTip(o.tif.merged)}`} data-tip-days={mergedDays(o.tif.merged)} data-tip-games={o.tif.merged.ids.join(' ')}>
         {mergedLabel(o.tif.merged)}
       </span>
     );

@@ -206,6 +206,15 @@
   color: #c4b5fd;
   border: 1px solid #4c3d75;
 }
+/* the corner mark (fatigue.css), as big for this page's text as on the smaller chips */
+.ck-spots-table .ck-spot-stretch[data-nth]::after {
+  top: -6px;
+  right: -7px;
+  width: 14px;
+  height: 14px;
+  font-size: 11px;
+  line-height: 14px;
+}
 .ck-spot-stretch-long {
   background: #3a2160;
   color: #e9d5ff;

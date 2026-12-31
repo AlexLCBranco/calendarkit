@@ -115,7 +115,8 @@ function checkFatigue(fx: Element, teamId: number, g: ScheduleGame, label: strin
   expect(!!want.pos, `${label} in a 3-in-4 set iff in a stretch`).toBe(!!want.chip);
   expect(got.chip, `${label} merged 3in4 chip`).toBe(want.chip);
   if (want.chip) expect(got.chipPos).toBe(String(Math.min(3, want.place)));
-  expect(got.rest, `${label} break chip`).toBe(want.rest);
+  // no room beside a back-to-back and a stretch: the break is only in the pop-up's days there (CK-199)
+  expect(got.rest, `${label} break chip`).toBe(want.night && want.chip ? '' : want.rest);
   expect(got.empty, `${label} empty slot`).toBe(!want.night && !want.pos && !want.rest);
   return want;
 }

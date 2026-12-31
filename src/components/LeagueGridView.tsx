@@ -8,7 +8,7 @@ import { leagueFatigue, markTipProps, type TeamFatigue } from '../data/fatigue';
 import { addDays, daysBetween, finalScore, hasNationalTv, markers, matchupText, nationalTv, opponentSecondNight, oppLabel, overtime, perspective, teamLabel, tipoff, type CalendarData } from '../data/model';
 import { liveDetail, type GameLive } from '../data/odds';
 import { restTier, shownGap } from '../data/rest';
-import { mergedLabel } from '../data/scheduleTags';
+import { mergedLabel, stretchMark } from '../data/scheduleTags';
 import { TEAMS } from '../data/teams';
 import { triBadge } from '../gate';
 import { BigDayLabel } from '../slate/bigDay';
@@ -77,7 +77,7 @@ function GridMarks({ game, f }: { game: ScheduleGame; f?: TeamFatigue }) {
         </span>
       )}
       {m && (
-        <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, m.position)}`} {...markTipProps(f)} data-testid="grid-stretch">
+        <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, m.position)}`} {...stretchMark(m)} {...markTipProps(f)} data-testid="grid-stretch">
           {mergedLabel(m)}
         </span>
       )}

@@ -253,6 +253,7 @@ for (const size of SIZES) {
     await expect(page.locator('[data-testid="league-list"] .ck-lday[data-day="2027-02-04"] .ck-fx-chip', { hasText: '7in11 · 2nd' })).not.toHaveCount(0);
     // the Team List: BOS's own column holds it
     await open(page, size, '?view=team&layout=list&team=BOS');
+    await page.addStyleTag({ content: '[data-nth]::after { display: none !important }' }); // a stretch chip's corner mark stands outside it on purpose (CK-199): only text is measured here
     const chips = (await eachTeamMonth(page, 'BOS', () => fit('[data-testid="team-list"] .ck-card'))).flat();
     expect(chips.map((c) => c.chip)).toContain('7in11 · 2nd');
     for (const c of chips) expect(c.inside, c.chip).toBe(true);

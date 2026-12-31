@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { addDays, dateFormat, tipoff, type CalendarData } from '../data/model';
-import { mergedChip, mergedDays, mergedTip, ordinal } from '../data/scheduleTags';
+import { mergedChip, mergedDays, mergedTip, ordinal, stretchMark } from '../data/scheduleTags';
 import { markTipProps } from '../data/fatigue';
 import { restWords } from '../data/rest';
 import { runName, runTip, runTipDays, runTipGames } from '../data/runs';
@@ -237,7 +237,7 @@ function SpotLine({ data, r, first, byGame, timeZone, url }: { data: CalendarDat
       </td>
       <td className="ck-spots-stretch">
         {r.stretch && m && (
-          <span className={`ck-spot-val ck-spot-stretch${r.stretch.games >= SPOT_STRETCH_GAMES ? ' ck-spot-stretch-long' : ''}`} data-tip={`${mergedChip(m)}: ${mergedTip(m)}`} data-tip-days={mergedDays(m)} data-tip-games={m.ids.join(' ')}>
+          <span className={`ck-spot-val ck-spot-stretch${r.stretch.games >= SPOT_STRETCH_GAMES ? ' ck-spot-stretch-long' : ''}`} {...stretchMark(m)} data-tip={`${mergedChip(m)}: ${mergedTip(m)}`} data-tip-days={mergedDays(m)} data-tip-games={m.ids.join(' ')}>
             {r.stretch.games}in{r.stretch.days} · {ordinal(r.stretch.position)}
           </span>
         )}
