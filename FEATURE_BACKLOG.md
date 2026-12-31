@@ -78,14 +78,14 @@ A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures
 **Batch:** B
 **Why (owner, 2026-12-31, notes 21 and 22, "we gotta fix the view of all our websites on smaller screens and split screens man its fucking terrible", "focus on calendarkit for those cause smaller screens really fuck with it we gotta find the right balance", then "i started using a smaller monitor and our fucking shit loses a lot of value" and "for private stuff its just for me i had to use a smaller one and it sucks"):** the site was drawn for his full window (about 1900 x 870). He now also works on a smaller monitor, and beside other windows. A private site only has to fit the screens he uses; the public site has its own item (CK-202).
 **What:**
-1. Window sizes to hold. He has not given the smaller monitor's size yet, so the walk covers the usual ones: widths 1536, 1366, 1280, 960 and 720 px; heights 870, 650 (a 768-high screen with the browser's bars) and 600. If a later line in this item gives his real sizes, those come first and must look right, not only pass.
+1. Window sizes to hold. His smaller monitor (owner, 2026-12-31, a picture of Windows' display settings): 1280 x 1024 at 100% scale, so a full browser window there is about 1280 wide and 890 high (measure the real inner size with the taskbar and the browser's bars; do not trust this estimate). That size comes first and must look right, not only pass: it is narrower than his big window (about 1900 x 870) but a little taller, so use the height. The walk also covers 1536 and 1366 wide, half of the big screen (960) and half of the small one (640), at heights 890, 870 and 650.
 2. At each: no sideways scroll of the page, no text over other text, the header never more than two lines, every control reachable. At 650 high, a page that fits his big window without scrolling may scroll down, never sideways.
 3. The balance, in this order: first the page loses empty space; then secondary things go behind their hover or a "more" button (records, streaks, the second chip of a team); then columns drop (three Slate columns, then two, then one; the two-schedules view stacks). A team's name, the time, the score and the B2B mark never go.
 4. Tab by tab: Slate, Schedule (list, calendar, zoomed days, two schedules), Standings, Cup, Spots, Notes.
 5. A Playwright walk opens every tab at the sizes above and fails on sideways overflow or overlapping boxes, in the full check, so he does not test it by hand.
 6. Write `docs/NARROW.md`: the sizes, the order above, what each tab drops at each width, and the owner's standing rule of 2026-12-31, word for word: "a public version of any of his sites must work on every screen size, because it is public; a private site only has to fit the screens he uses". The other repos' items read this file.
-7. The report shows one picture per tab at 1366 x 650 and one at 960 wide.
-**Chosen in Claude chat, not yet confirmed by the owner:** the sizes in step 1 (until he gives his own) and the order in which things give way ("the right balance" is his to correct from the pictures).
+7. The report shows one picture per tab at 1280 x 890 and one at 960 wide.
+**Chosen in Claude chat, not yet confirmed by the owner:** the extra sizes in step 1 beyond his 1280 x 1024 monitor, and the order in which things give way ("the right balance" is his to correct from the pictures).
 **Tests:** e2e: the overflow walk, private config.
 **Estimate:** build ~150 min · suite as the repo's full check
 
