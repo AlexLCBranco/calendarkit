@@ -15,7 +15,7 @@ import { SlateDay, slateGames } from '../slate/SlateCard';
 import { markCounts, MARK_FILTERS, passes, type MarkFilter } from '../slate/marks';
 import type { SlateOdds } from '../slate/odds';
 import type { SlateCold } from '../slate/weather';
-import { LIST_MAX_WIDTH } from './widget';
+import { COMPACT_WIDTH, FITS_SMALL, LIST_MAX_WIDTH } from './widget';
 import { firstTipText, useMinuteTick } from './clock';
 import { useDistanceUnit } from './distance';
 import { spotFlags, spotRows, type SpotFlag } from '../data/spots';
@@ -57,8 +57,8 @@ export interface SlateViewProps {
   onSpots?: (flag: SpotFlag) => void;
 }
 
-/** Slate on desktop only: from the lists' column width (960 px; the grid is that wide), so not on tablets or phones. */
-export const SLATE_MIN_WIDTH = LIST_MAX_WIDTH;
+/** The desktop pages (Slate, Cup, Standings): from the lists' column width (960 px), so not on tablets or phones; from half a small monitor where the site fits it (CK-201). */
+export const SLATE_MIN_WIDTH = FITS_SMALL ? COMPACT_WIDTH : LIST_MAX_WIDTH;
 
 export function SlateView({ data, date, tvOnly, timeZone, gameLink, width = 1840, notes, odds, cold, hideNotes = false, onHideNotes, focusTeam, today, onSpots }: SlateViewProps) {
   const games = useMemo(() => slateGames(data, date, tvOnly), [data, date, tvOnly]);

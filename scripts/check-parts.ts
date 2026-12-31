@@ -32,7 +32,7 @@ export const SLOWEST_S: Record<string, number> = {
   'unit tests': 219,
   'private build': 23,
   'public build': 19,
-  [groupName(GROUPS[0]!)]: 269,
+  [groupName(GROUPS[0]!)]: 382, // one run with CK-201's walk of the small windows in it (2026-12-31); 269 before
   [groupName(GROUPS[1]!)]: 571,
   [groupName(GROUPS[2]!)]: 426,
   'speed check': 131,

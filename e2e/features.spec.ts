@@ -360,14 +360,14 @@ test('CK-58: the league calendar has no 1 week / 2 weeks switch; a team\'s calen
   expect(errors).toEqual([]);
 });
 
-test('week view width cutoff: full-size lines at the cutoff, count grid one pixel below @size', async ({ page }, info) => {
+test('week view width cutoff: full-size lines at the cutoff, four days in a row one pixel below (CK-201) @size', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one width sweep is enough');
   await page.setViewportSize({ width: 1300, height: 900 });
   await open(page, '?view=league&layout=calendar&date=2026-11-02');
   // window width − widget width = page padding + scrollbar gutter (innerWidth − clientWidth reads 0 here even
   // though scrollbar-gutter: stable reserves the gutter, so it is measured from the widget)
   const sb = 1300 - 32 - (await page.locator('.ck-root').evaluate((e) => e.getBoundingClientRect().width));
-  const cutoff = 1179 + 32 + sb; // widget width 1179 (WEEK_MIN_WIDTH) + page padding + scrollbar gutter
+  const cutoff = 1179 + 32 + sb; // widget width 1179 (WEEK_ROW_WIDTH) + page padding + scrollbar gutter
   await page.setViewportSize({ width: cutoff, height: 900 });
   await open(page, '?view=league&layout=calendar&date=2026-11-02');
   await expect(page.getByRole('region', { name: 'League week' })).toBeVisible();
@@ -390,7 +390,8 @@ test('week view width cutoff: full-size lines at the cutoff, count grid one pixe
   expect(parseFloat(r.font)).toBeGreaterThanOrEqual(10);
   expect(r.clipped).toBe(0);
   await page.setViewportSize({ width: cutoff - 1, height: 900 });
-  await expect(page.getByRole('region', { name: 'Month navigator' })).toBeVisible();
+  const inFirstRow = () => page.locator('.ck-week-grid > .ck-month-cell').evaluateAll((cs) => cs.filter((c) => c.getBoundingClientRect().top === cs[0]!.getBoundingClientRect().top).length);
+  await expect.poll(inFirstRow).toBe(4);
   expect(await sideways(page)).toBeLessThanOrEqual(0);
 });
 

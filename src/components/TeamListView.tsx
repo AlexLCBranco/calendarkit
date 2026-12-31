@@ -11,7 +11,7 @@ import { TEAM_BY_ID } from '../data/teams';
 import { GameCard, type GameLink, type RunMark } from './GameCard';
 import { runChip, runLabel, runOn, runTip, runTipDays, runTipGames, teamRuns, type Run } from '../data/runs';
 import type { ValueStore } from './valueStore';
-import { fmtDate, fmtMonth as fmtMonthLong, isCompact, TEAM_LIST_MAX_WIDTH, useTeamB2B, type WidgetSize } from './widget';
+import { FITS_SMALL, fmtDate, fmtMonth as fmtMonthLong, isCompact, TEAM_LIST_MAX_WIDTH, useTeamB2B, type WidgetSize } from './widget';
 import { PRIVATE_SITE } from '../gate';
 
 export interface TeamListViewProps {
@@ -86,7 +86,7 @@ export const FLASH_MS = 1600;
 export const FOLLOW_MS = 120;
 
 /** Team list rows get the fatigue columns where the whole TEAM_LIST_MAX_WIDTH column fits (desktop). */
-export const FATIGUE_COLUMNS_MIN_WIDTH = TEAM_LIST_MAX_WIDTH;
+export const FATIGUE_COLUMNS_MIN_WIDTH = FITS_SMALL ? 900 : TEAM_LIST_MAX_WIDTH;
 
 /** "Sun, Nov 15" (CK-137) */
 export const rowDate = (date: string) => fmtDate(date, { weekday: 'short', month: 'short', day: 'numeric' });

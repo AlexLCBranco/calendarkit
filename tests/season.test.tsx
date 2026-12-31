@@ -14,7 +14,7 @@ import { dataOf, game, TEAM } from './synthetic';
 afterEach(cleanup);
 
 const NOW = Date.parse('2026-10-23T15:00:00Z');
-const WIDE = { width: 1000, height: 800 };
+const WIDE = { width: 880, height: 800 }; // under 900: no fatigue columns (CK-201)
 
 describe('teamSeason (model)', () => {
   const d = dataOf([

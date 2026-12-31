@@ -14,7 +14,7 @@ import { clearScope, goTo, pickScope, scopeTeam } from './nav';
 
 afterEach(cleanup);
 
-const WIDE = { width: 1000, height: 800 };
+const WIDE = { width: 880, height: 800 }; // under 900: no fatigue columns (CK-201)
 const WEEK = { width: 1248, height: 800 }; // the week view needs ≥ 1179 px (1280 px window)
 const PHONE = { width: 360, height: 700 };
 const NOW = Date.parse('2026-10-23T15:00:00Z');
@@ -33,11 +33,11 @@ function view(): string {
 }
 
 describe('List | Calendar switch', () => {
-  it('shows the same options for All teams and for a team (CK-48: the Slate is a section, not a view; CK-154: a window under 1179 px has no Grid), current one highlighted', () => {
+  it('All teams and a team have List and Calendar, All teams the Grid too, also in a small window (CK-48: the Slate is a section, not a view; CK-154, CK-201), current one highlighted', () => {
     render(<CalendarView data={data} size={WIDE} now={NOW} timeZone="UTC" />);
     for (const scope of ['All teams', 'Atlanta Hawks']) {
       if (scope !== 'All teams') pickScope(scope);
-      expect(within(screen.getByRole('tablist', { name: 'Layout' })).getAllByRole('tab').map((t) => t.textContent)).toEqual(['List', 'Calendar']);
+      expect(within(screen.getByRole('tablist', { name: 'Layout' })).getAllByRole('tab').map((t) => t.textContent)).toEqual(scope === 'All teams' ? ['List', 'Calendar', 'Grid'] : ['List', 'Calendar']);
       expect(selected('List')).toBe(true);
       expect(selected('Calendar')).toBe(false);
     }

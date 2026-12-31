@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-31
+- CK-201 — Smaller screens and split screen on your own site (v1.235.0)
+  Every page of the private CalendarKit fits your 1280 x 1024 monitor and half a screen: nothing sideways, nothing over anything, the header two lines, fewer columns as the window gets narrower. The rules for the other sites are in `docs/NARROW.md`.
 - CK-199 — Stretch chips say which game of the stretch it is (v1.234.0)
   Every "3in4" / "4in6" / "6in9" / "7in11" chip has a small round mark on its top-right corner with the game's number in the stretch, on the Slate, the lists, the calendars, the Grid, Spots, the two schedules and the maps; it replaces the plain dot. On both sites; the whiteboard's Slate gets it with its next calendarkit version.
 

@@ -1,19 +1,33 @@
 // Shared pieces of the calendar widgets: widget size, date formatting, the clock, back-to-back lookups.
 
-import { useEffect, useMemo, useState } from 'react';
+import { createContext, useEffect, useMemo, useState } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { dateFormat, teamB2BPairs, type CalendarData } from '../data/model';
 import type { Team } from '../data/teams';
 import { leagueFatigue } from '../data/fatigue';
 import type { B2BNight } from './GameCard';
+import { PRIVATE_SITE } from '../gate';
 
 export interface WidgetSize {
   width: number;
   height: number;
 }
 
+// @site window-sizes private: In a smaller window (a small monitor, half a screen) every page is laid out again to fit: fewer columns, icons without words
+/** CK-201: the desktop pages in windows down to half of a 1280 px monitor (docs/NARROW.md). */
+export const FITS_SMALL = PRIVATE_SITE /* @site window-sizes */;
+/** The widths (px, the view's) those pages give way at: a small monitor, half a big screen, half a small one. */
+export const SMALL_WIDTH = 1540;
+export const HALF_WIDTH = 1200;
+export const SLIM_WIDTH = 760;
+/** The root's classes at this width (narrow.css); none on the public site, and on phones. */
+export const sizeClasses = (width: number) => (!FITS_SMALL || width < COMPACT_WIDTH || width >= SMALL_WIDTH ? '' : ` ck-w-small${width < HALF_WIDTH ? ' ck-w-half' : ''}${width < SLIM_WIDTH ? ' ck-w-slim' : ''}`);
+
+/** The same classes for a picture of the view, drawn off the page (CaptureStage): a picture looks like its window. */
+export const SizeClassContext = createContext('');
+
 /** Below this width the widgets switch to their compact layout (phones, small board widgets). */
-export const COMPACT_WIDTH = 640;
+export const COMPACT_WIDTH = FITS_SMALL ? 560 : 640;
 export const isCompact = (size: WidgetSize) => size.width < COMPACT_WIDTH;
 
 /** List layouts: content column width cap (centered); calendars use the full width. */
@@ -83,6 +97,9 @@ export function fmtWeek(from: string, to: string): string {
   const end = from.slice(0, 7) === to.slice(0, 7) ? String(Number(to.slice(8))) : md(to);
   return `${md(from)} – ${end}${from.slice(0, 4) === to.slice(0, 4) ? '' : `, ${to.slice(0, 4)}`}`;
 }
+
+/** A range's title for the page's room: the short one in half a screen (CK-201). */
+export const fmtSpan = (width: number) => (FITS_SMALL && width < HALF_WIDTH ? fmtWeek : fmtRange);
 
 /** The given clock, or a live one ticking every minute. */
 export function useNow(fixed?: number): number {

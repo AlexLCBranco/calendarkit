@@ -1,0 +1,741 @@
+/* CK-201: the desktop pages in smaller windows (docs/NARROW.md; the widths and their classes: widget.ts). Private site only:
+   the public one never has the classes. ck-w-small: under 1540 px (a small monitor), ck-w-half: under 1200 (half the big
+   screen), ck-w-slim: under 760 (half the small one). First the empty space goes, then words behind a hover or the "View"
+   button, then columns. */
+
+/* ---------- the header: two lines at every width ---------- */
+.ck-w-half .ck-header {
+  --ck-header-h: 92px;
+}
+.ck-w-half .ck-head-row {
+  flex-wrap: nowrap;
+  height: 36px;
+  gap: 10px;
+}
+.ck-w-half .ck-head-row2 {
+  height: 38px;
+}
+/* the buttons keep their icons; their names are in the hover */
+.ck-w-half .ck-go-btn {
+  min-width: 0;
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.ck-w-half :is(.ck-go-text, .ck-go-kbd),
+.ck-w-half .ck-head-end .ck-btn-text {
+  display: none;
+}
+.ck-w-half .ck-head-end .ck-text-button {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.ck-w-half .ck-sections {
+  order: 0;
+  flex: 1 1 auto;
+}
+.ck-w-half .ck-section {
+  flex: none;
+  flex-direction: row;
+  height: 32px;
+  gap: 7px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+.ck-w-half .ck-team-pos {
+  display: none;
+}
+.ck-w-slim .ck-head-row {
+  gap: 6px;
+}
+.ck-w-slim .ck-head-end {
+  gap: 4px;
+}
+.ck-w-slim .ck-app-name,
+.ck-w-slim .ck-section > svg {
+  display: none;
+}
+.ck-w-slim .ck-sections {
+  gap: 0;
+}
+.ck-w-slim .ck-section {
+  padding: 0 9px;
+  font-size: 14px;
+}
+.ck-w-slim .ck-toolbar.ck-hrow {
+  column-gap: 6px;
+}
+.ck-w-slim .ck-hrow .ck-parts .ck-tab {
+  padding: 0 6px;
+  font-size: 13px;
+}
+.ck-w-slim .ck-zones .ck-prow-what {
+  gap: 6px;
+}
+.ck-w-slim .ck-picker-scope,
+.ck-w-slim .ck-picker-scope:has(.ck-picker-none) {
+  width: 98px;
+}
+.ck-w-slim .ck-picker-scope .ck-picker-button {
+  padding: 0 6px;
+  gap: 5px;
+  font-size: 13px;
+}
+.ck-w-slim .ck-zones .ck-scope-join .ck-all-teams {
+  padding: 0 8px;
+  font-size: 12px;
+}
+.ck-w-slim .ck-zones .ck-today {
+  width: 50px;
+  font-size: 12px;
+}
+.ck-w-slim .ck-zones[data-centre='on'] .ck-date-block > .ck-nav:has(> .ck-today)::before {
+  width: 50px;
+}
+.ck-w-slim .ck-bar1 .ck-nav {
+  gap: 5px;
+}
+.ck-w-slim .ck-bar1 :is(.ck-arrow, .ck-date-pick) {
+  width: 26px;
+}
+.ck-w-slim .ck-bar1 .ck-nav-title {
+  font-size: 13px;
+}
+.ck-w-slim .ck-bar1 .ck-nav-title:not(.ck-nav-range) {
+  width: 7.6em;
+}
+/* "View": the page's own switches, one under the other */
+.ck-bar-view {
+  order: 2;
+  margin-left: auto;
+}
+.ck-bar-view:not(:has(.ck-bar-sub :is(button, a))) {
+  display: none;
+}
+.ck-bar-view .ck-pop {
+  min-width: 0;
+}
+.ck-bar-view .ck-bar-sub,
+.ck-bar-view .ck-bar-sub .ck-prow {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+}
+.ck-bar-view .ck-bar-sub .ck-prow-label {
+  display: none;
+}
+.ck-w-slim .ck-picker-list {
+  grid-template-columns: repeat(3, max-content);
+  gap: 10px 6px;
+  font-size: 13px;
+}
+
+/* ---------- Schedule ---------- */
+/* the Grid: the teams' letters without their names; then the marks go to the cell's hover */
+.ck-w-half .ck-lgrid-name {
+  display: none;
+}
+.ck-w-half .ck-lgrid-table {
+  column-gap: 3px;
+}
+.ck-w-half .ck-lgrid-n {
+  min-width: 0;
+  padding: 0 2px;
+}
+.ck-w-half .ck-lgrid-sort {
+  padding-left: 0;
+}
+.ck-w-half .ck-lgrid-cell > .ck-gcell {
+  font-size: 12px;
+}
+.ck-w-half .ck-gmarks > :not(.ck-slate-tv-pill):not(.ck-fx-chip) {
+  display: none;
+}
+.ck-w-slim .ck-gmarks {
+  display: none;
+}
+.ck-w-slim .ck-lgrid-team {
+  gap: 4px;
+  padding: 0 4px 0 2px;
+}
+.ck-w-slim .ck-lgrid-cell > .ck-gcell {
+  font-size: 11.5px;
+}
+/* the week's columns: a big day's chip before the count of games */
+.ck-w-small .ck-wday-row:has(.ck-bigday-wday) .ck-wday-count {
+  display: none;
+}
+.ck-w-slim .ck-lgrid-day {
+  font-size: 11px;
+  letter-spacing: -0.4px;
+}
+/* a stretch: its counts go on a second line */
+.ck-w-half .ck-zoom-head {
+  white-space: normal;
+}
+.ck-w-half .ck-zoom-title {
+  text-align: center;
+}
+/* a team's month in half a screen: the packed stretches and the days off are in the hover, so the letters are larger */
+.ck-w-half .ck-team-grid .ck-mcell :is(.ck-tif, .ck-opp-tif, .ck-opp-rest, .ck-streak),
+.ck-w-half .ck-team-grid .ck-mcell .ck-mc-line:not(:has([class*='b2b'])) {
+  display: none;
+}
+.ck-w-half .ck-team-grid .ck-mcell :is(.ck-mc-top, .ck-matchup, .ck-teams) {
+  flex-wrap: wrap;
+  row-gap: 0;
+  max-width: calc(100% - 4px);
+}
+.ck-w-half .ck-team-month[data-span='month'] .ck-day-cell {
+  min-height: 136px;
+}
+/* one size, not the fullest possible cell's: these lines wrap and the page scrolls */
+.ck-w-half .ck-team-month[data-span='month'] .ck-day-cell > .ck-mcell {
+  zoom: 0.95 !important;
+}
+.ck-w-half .ck-team-grid .ck-mcell :is(.ck-slate-link, .ck-series) {
+  display: none;
+}
+/* and in half a small screen: the time, the teams, the score and the back-to-back; the rest is in the hover */
+.ck-w-slim .ck-tmh {
+  grid-template-columns: 1fr auto;
+}
+.ck-w-slim .ck-tmh-left {
+  gap: 0;
+}
+.ck-w-slim .ck-tmh-name {
+  font-size: 18px;
+}
+.ck-w-slim .ck-tmh-rec {
+  font-size: 15px;
+}
+.ck-w-slim .ck-tmh-month {
+  font-size: 16px;
+}
+.ck-w-slim .ck-team-grid .ck-mcell .ck-matchup .ck-logo-backing {
+  display: none;
+}
+.ck-w-slim .ck-team-grid .ck-mcell :is(.ck-matchup, .ck-teams, .ck-side) {
+  gap: 3px;
+}
+
+/* the two schedules: one team's list under the other's, each with its dates; the calendars two weeks */
+.ck-w-half .ck-mlists[data-stacked] {
+  display: grid;
+  flex: none;
+  grid-template-columns: 82px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  row-gap: 14px;
+}
+.ck-w-half .ck-mlists[data-stacked] > .ck-mlist-side {
+  grid-column: 2;
+}
+.ck-w-half .ck-mlists[data-stacked] > .ck-mlist-dates {
+  grid-column: 1;
+}
+.ck-w-half .ck-mlists[data-stacked] > :is(.ck-mlist-away, .ck-mlist-away + .ck-mlist-dates) {
+  grid-row: 2;
+}
+.ck-w-half .ck-mlists[data-stacked] > :is(.ck-mlist-home, .ck-mlist-home + .ck-mlist-dates) {
+  grid-row: 3;
+}
+.ck-w-half .ck-mlists[data-stacked] .ck-mlist-head {
+  justify-content: flex-start;
+}
+.ck-w-half .ck-mlists[data-stacked] .ck-mlist-rows {
+  flex: none;
+  grid-template-rows: repeat(14, 34px);
+  row-gap: 5px;
+}
+.ck-w-half .ck-matchup-summary {
+  text-wrap: balance;
+}
+.ck-w-slim .ck-mlists[data-stacked] {
+  grid-template-columns: 74px minmax(0, 1fr);
+  column-gap: 4px;
+}
+.ck-w-half .ck-week-legend {
+  height: auto;
+  white-space: normal;
+}
+.ck-w-half .ck-lanes[data-stacked] {
+  grid-template-columns: 84px repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto minmax(150px, 1fr) minmax(150px, 1fr) auto minmax(150px, 1fr) minmax(150px, 1fr);
+}
+.ck-w-slim .ck-lanes[data-stacked] {
+  grid-template-columns: 64px repeat(7, minmax(0, 1fr));
+}
+.ck-w-half .ck-lanes[data-stacked] {
+  flex: 1 0 auto;
+}
+.ck-w-slim .ck-lanes[data-stacked] .ck-lane-side {
+  padding: 2px 0;
+}
+.ck-w-slim .ck-lane-day {
+  font-size: 12px;
+}
+
+/* ---------- Standings ---------- */
+.ck-w-small .ck-st-capture {
+  width: 100%;
+}
+.ck-w-small .ck-st-city {
+  display: none;
+}
+.ck-w-small .ck-st-head {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.ck-w-small .ck-st-pair[data-set] {
+  gap: 10px;
+}
+.ck-w-small .ck-st-table :is(th, td) {
+  padding: 0 4px;
+}
+.ck-w-half .ck-st-table :is(th, td) {
+  padding: 0 7px;
+}
+/* one table under the other */
+.ck-w-half .ck-st-pair.ck-st-pair {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.ck-w-slim .ck-st-table :is(th, td) {
+  padding: 0 3px;
+}
+/* a small monitor is taller for its width than the big screen: the rows take it */
+@media (min-height: 845px) {
+  .ck-w-small:not(.ck-w-half) .ck-st-pair[data-set] .ck-st-table td {
+    height: 40px;
+  }
+  .ck-w-small:not(.ck-w-half) .ck-sq {
+    height: 34px;
+  }
+}
+.ck-w-slim .ck-st-pair .ck-st-movecol {
+  display: none;
+}
+/* Games: what the squares and W, L already say goes first (Main has them) */
+@media (max-width: 1500px) {
+  .ck-w-small:not(.ck-w-half) .ck-st-pair[data-set='games'] :is(td[data-col='pct'], td[data-col='l10'], th:has([data-col='pct']), th:has([data-col='l10'])),
+  .ck-w-small:not(.ck-w-half) .ck-st-pair[data-set='games'] .ck-st-groups > :not(.ck-st-conf) {
+    display: none;
+  }
+}
+.ck-w-slim .ck-st-pair[data-set='games'] :is(td[data-col='pct'], td[data-col='l10'], th:has([data-col='pct']), th:has([data-col='l10'])),
+.ck-w-slim .ck-st-pair[data-set='games'] .ck-st-groups > :not(.ck-st-conf) {
+  display: none;
+}
+/* if the season ended today: the bracket over the two tables */
+.ck-w-half .ck-po {
+  grid-template-columns: 1fr 1fr;
+}
+.ck-w-half .ck-po-mid {
+  grid-area: 1 / 1 / 2 / 3;
+}
+.ck-w-half .ck-po > .ck-st-mini {
+  width: 100%;
+}
+.ck-w-half .ck-po-top {
+  flex-wrap: wrap;
+}
+.ck-w-slim .ck-po-grid {
+  gap: 4px;
+  padding: 6px 4px;
+}
+.ck-w-slim .ck-po-team {
+  gap: 2px;
+  padding: 0 2px;
+  font-size: 12px;
+}
+.ck-w-slim :is(.ck-po-home, .ck-po-label) {
+  display: none;
+}
+.ck-w-slim .ck-po-round {
+  font-size: 9.5px;
+  letter-spacing: 0;
+}
+/* a past season */
+.ck-w-half .ck-nh-playin {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.ck-w-half .ck-nh-sub {
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.ck-w-half .ck-nh-bracket {
+  gap: 6px;
+}
+.ck-w-half .ck-nh-block .ck-nh-col > .ck-nh-sub {
+  font-size: 10px;
+}
+.ck-w-slim .ck-nh-bracket .ck-nh-side {
+  gap: 2px;
+  padding: 4px 3px;
+  font-size: 12px;
+}
+.ck-w-slim .ck-nh-bracket .ck-nh-side :is(.ck-logo-backing, .ck-logo-empty),
+.ck-w-slim .ck-nh-bracket .ck-nh-team > :first-child:not(:only-child) {
+  display: none;
+}
+.ck-w-slim .ck-nh-bracket .ck-nh-seed {
+  width: 1.2em;
+}
+.ck-w-slim .ck-nh-trophy {
+  padding: 6px 2px;
+}
+
+/* ---------- Cup ---------- */
+.ck-w-small .ck-cup-city {
+  display: none;
+}
+.ck-w-small .ck-cup-head,
+.ck-w-small .ck-sim-head {
+  flex-wrap: wrap;
+}
+.ck-w-small .ck-cup-marks {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+/* West's groups down the left, East's down the right */
+.ck-w-half .ck-cup-grid {
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+}
+.ck-w-half .ck-cup-panels {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ck-w-half .ck-cup-board {
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+}
+.ck-w-half .ck-cup-nights {
+  columns: 3;
+}
+.ck-w-slim .ck-cup-grid {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+}
+.ck-w-slim .ck-cup-nights {
+  columns: 2;
+}
+.ck-w-half .ck-cup-strip .ck-strip-day {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.ck-w-half .ck-cup-strip .ck-strip-sub::before {
+  content: '';
+}
+.ck-w-slim .ck-cup-races {
+  grid-template-columns: 1fr;
+}
+/* the simulator: the bracket the whole width, under the wild cards */
+@media (max-width: 1400px) {
+  .ck-w-small .ck-sim-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ck-w-small .ck-sim-races {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+}
+.ck-w-slim .ck-sim-games {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ck-w-half .ck-sim-note {
+  display: none;
+}
+.ck-w-slim .ck-sim-conf {
+  gap: 4px;
+}
+.ck-w-slim .ck-sim-race-row {
+  grid-template-columns: 26px 18px 34px 0 30px 40px minmax(0, 1fr);
+}
+.ck-w-slim .ck-sim-race-row .ck-sim-sub {
+  visibility: hidden;
+}
+.ck-w-half .ck-kb {
+  gap: 8px;
+}
+.ck-w-half .ck-kb-team {
+  --ck-logo: 18px;
+  gap: 4px;
+  padding: 0 5px;
+}
+.ck-w-half .ck-kb-team .ck-ko-prep {
+  display: none;
+}
+.ck-w-half .ck-kb-meta {
+  flex-wrap: wrap;
+}
+/* the big bracket: smaller cards, the teams' group record in the hover; the time on a line of its own */
+@media (max-width: 1599px) {
+  .ck-w-small .ck-lb-grid.ck-lb-grid {
+    gap: 22px;
+  }
+  .ck-w-small .ck-lb-game .ck-lb-team {
+    --ck-logo: 28px;
+    padding-right: 5px;
+  }
+  .ck-w-small .ck-lb-row {
+    gap: 4px;
+  }
+  .ck-w-small .ck-lb-tri {
+    font-size: 19px;
+  }
+  .ck-w-small .ck-lb-score.ck-lb-score {
+    font-size: 21px;
+  }
+  .ck-w-small .ck-lb-line {
+    display: none;
+  }
+  .ck-w-small .ck-lb-ghead,
+  .ck-w-small .ck-lb-venue,
+  .ck-w-small .ck-hb-foot {
+    white-space: normal;
+  }
+  .ck-w-small .ck-hb-foot {
+    padding-left: 22px;
+  }
+}
+.ck-w-half .ck-lb-grid.ck-lb-grid {
+  gap: 12px;
+}
+.ck-w-half .ck-lb-game {
+  padding: 6px;
+}
+.ck-w-half .ck-lb-game .ck-lb-team {
+  --ck-logo: 22px;
+  padding: 3px 4px 3px 2px;
+}
+.ck-w-half .ck-lb-tri {
+  font-size: 16px;
+}
+.ck-w-half .ck-lb-score.ck-lb-score {
+  font-size: 18px;
+}
+.ck-w-half .ck-lb-champ {
+  padding: 10px 8px;
+}
+.ck-w-half .ck-lb-row .ck-venue-host {
+  display: none;
+}
+/* half a small screen: West | East, a round under the other, no lines between them */
+.ck-w-slim .ck-lb-lines {
+  display: none;
+}
+.ck-w-slim :is(.ck-lb-page, .ck-hb-page) {
+  height: auto !important;
+}
+.ck-w-slim :is(.ck-lb-page, .ck-lb-grid, .ck-lb-col, .ck-lb-games) {
+  min-height: max-content;
+}
+.ck-w-slim .ck-lb-grid.ck-lb-grid,
+.ck-w-slim .ck-kb {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ck-w-slim :is(.ck-lb-col:nth-of-type(1), .ck-kb-col:nth-of-type(1), .ck-hb-mcol:nth-of-type(1)) {
+  grid-area: 1 / 1;
+}
+.ck-w-slim :is(.ck-lb-col:nth-of-type(5), .ck-kb-col:nth-of-type(5), .ck-hb-mcol:nth-of-type(5)) {
+  grid-area: 1 / 2;
+}
+.ck-w-slim :is(.ck-lb-col:nth-of-type(2), .ck-kb-col:nth-of-type(2), .ck-hb-mcol:nth-of-type(2)) {
+  grid-area: 2 / 1;
+}
+.ck-w-slim :is(.ck-lb-col:nth-of-type(4), .ck-kb-col:nth-of-type(4), .ck-hb-mcol:nth-of-type(4)) {
+  grid-area: 2 / 2;
+}
+.ck-w-slim :is(.ck-lb-col:nth-of-type(3), .ck-kb-col:nth-of-type(3), .ck-hb-mcol:nth-of-type(3)) {
+  grid-area: 3 / 1 / 4 / 3;
+}
+.ck-w-slim .ck-lb-center {
+  justify-self: center;
+  width: 320px;
+}
+.ck-w-slim .ck-kb-match.ck-kb-match::after {
+  display: none;
+}
+/* a low window: the bracket is as tall as its cards and the page scrolls */
+@media (max-height: 760px) {
+  .ck-w-small :is(.ck-lb-page, .ck-hb-page) {
+    height: auto !important;
+  }
+  .ck-w-small :is(.ck-lb-page, .ck-lb-grid, .ck-lb-col, .ck-lb-games) {
+    min-height: max-content;
+  }
+}
+/* a team's rows (its list, its Cup games): its record then is the last thing in the row */
+.ck-w-half .ck-team-rows .ck-season {
+  display: none;
+}
+/* a past Cup */
+.ck-w-small .ck-hb-mbody {
+  flex-wrap: wrap;
+}
+.ck-w-slim .ck-hb-mgrid {
+  grid-template-columns: repeat(2, max-content);
+  gap: 10px 24px;
+}
+.ck-w-half .ck-hist-confs {
+  gap: 24px;
+}
+.ck-w-half .ck-hist-summary .ck-hist-table :is(th, td) {
+  padding: 0 6px;
+}
+.ck-w-slim .ck-hist-confs {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Slate ---------- */
+.ck-w-slim .ck-spots-table th:last-child .ck-spots-sort {
+  padding-right: 0;
+  letter-spacing: -0.3px;
+}
+.ck-w-slim .ck-spots-table td,
+.ck-w-slim .ck-spots-sort {
+  padding-inline: 4px;
+}
+.ck-w-slim .ck-spots-table {
+  --ck-logo: 20px;
+  font-size: 13px;
+}
+.ck-w-slim .ck-spots-table td.ck-spots-time {
+  width: 70px;
+  font-size: 16px;
+}
+.ck-w-slim :is(.ck-spots-tz, .ck-spots-teamcell .ck-streak) {
+  display: none;
+}
+/* a Cup night: the four Cup games and the back-to-backs stay, the records, streaks and odds give the names their room */
+.ck-w-slim .ck-slate-cards .ck-slate-row:has(> .ck-slate-cup) {
+  grid-template-columns: 14px 30px minmax(0, 1fr) auto 50px;
+}
+.ck-w-slim .ck-slate-cards .ck-slate-row:has(> .ck-slate-cup) > :is(.ck-slate-rec, .ck-slate-streak, .ck-slate-odds),
+.ck-w-slim .ck-slate-cards .ck-slate-row > .ck-slate-cup > :not(.ck-slate-cup-squares),
+.ck-w-slim .ck-slate-cards .ck-slate-row:has(> .ck-slate-cup) > .ck-fx > :not(.ck-fx-b2b, .ck-fx-rest-b) {
+  display: none;
+}
+.ck-w-slim .ck-spots-run {
+  display: none;
+}
+.ck-w-small .ck-wday-row:has(.ck-bigday-wday) .ck-wday {
+  flex: none;
+}
+.ck-w-slim .ck-lgrid-day :is(.ck-wday-name, .ck-wday-num) {
+  font-size: 10.5px;
+}
+.ck-w-slim .ck-team-grid .ck-mcell .ck-matchup {
+  font-size: 1em;
+}
+.ck-w-slim .ck-nh-block .ck-nh-col > .ck-nh-sub {
+  min-height: 26px;
+  white-space: normal;
+}
+.ck-w-slim .ck-sim-tbtag {
+  display: none;
+}
+/* the two lists side by side on a small monitor: the records then and streaks go, so the letters are larger */
+.ck-w-small .ck-mlists .ck-season {
+  display: none;
+}
+.ck-w-small .ck-mlists .ck-mlist-game > .ck-card {
+  grid-template-columns: 74px 66px 123px 244px 123px minmax(14px, 1fr);
+}
+@container (width < 675px) {
+  .ck-w-small .ck-mlist-game > .ck-card {
+    --ck-row-zoom: 0.77;
+  }
+}
+@container (width < 560px) {
+  .ck-w-small .ck-mlist-game > .ck-card {
+    --ck-row-zoom: 0.72;
+  }
+}
+/* the travel panel beside a team's list: its lines wrap */
+.ck-w-small.ck-team-side :is(.ck-tv-row, .ck-tv-head) {
+  white-space: normal;
+}
+.ck-w-small.ck-team-side .ck-tv-panel,
+.ck-w-small.ck-team-side .ck-map-legend {
+  height: auto !important;
+}
+.ck-w-small.ck-team-side .ck-map-legend {
+  flex-wrap: wrap;
+}
+@media (max-height: 760px) {
+  .ck-w-small .ck-team-grid .ck-mcell :is(.ck-opp-tif, .ck-opp-rest) {
+    display: none;
+  }
+}
+.ck-w-small.ck-team-side .ck-map-zone {
+  display: none;
+}
+/* the playoff race: the next games go first (the row's team opens its schedule), then the games left */
+.ck-w-small:not(.ck-w-half) .ck-race-table :is(th:nth-child(8), td[data-col='next']),
+.ck-w-slim .ck-race-table :is(th:nth-child(8), td[data-col='next']) {
+  display: none;
+}
+@media (max-width: 1340px) {
+  .ck-w-small:not(.ck-w-half) .ck-race-table :is(th:nth-child(6), td[data-col='left']) {
+    display: none;
+  }
+}
+.ck-w-slim .ck-race-table .ck-race-teamcell {
+  gap: 4px;
+}
+.ck-w-slim .ck-race-table .ck-race-playin {
+  padding: 0 3px;
+}
+.ck-w-slim.ck-w-half .ck-team-month[data-span='month'] .ck-day-cell > .ck-mcell {
+  zoom: 0.85 !important;
+}
+.ck-w-slim .ck-team-grid .ck-mcell .ck-mc-line > .ck-logo-backing {
+  --ck-logo: 13px;
+}
+.ck-w-slim .ck-team-grid .ck-mcell .ck-mc-line {
+  gap: 2px;
+}
+/* a few pixels of air: Linux draws some letters wider */
+.ck-w-small .ck-po-round {
+  letter-spacing: 0;
+}
+.ck-w-small:not(.ck-w-half) .ck-st-pair[data-set='games'] .ck-st-table :is(th, td):not(.ck-st-conf) {
+  padding: 0 2px;
+}
+.ck-w-slim .ck-spots-table td:not(.ck-spots-time),
+.ck-w-slim .ck-spots-table .ck-spots-sort {
+  padding-inline: 3px;
+}
+@media (max-width: 1500px) {
+  .ck-w-small .ck-cup-bygroup .ck-cg {
+    --ck-logo: 14px;
+  }
+  .ck-w-small .ck-cup-bygroup .ck-cg-list {
+    column-gap: 4px;
+  }
+}
+/* the Notes page: the filters over the notes */
+.ck-w-slim .ck-notes-page.ck-notes-split {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ck-w-slim .ck-notes-filters {
+  position: static;
+}
+.ck-w-slim .ck-notes-team {
+  flex-direction: row;
+}
+.ck-w-slim .ck-notes-team > * {
+  flex: 1 1 0;
+}
+.ck-w-slim .ck-notes-team .ck-picker-button {
+  max-width: none;
+}
