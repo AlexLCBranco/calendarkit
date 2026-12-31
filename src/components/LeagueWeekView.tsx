@@ -9,7 +9,7 @@ import { isCupGame } from '../data/cupSchedule';
 import { finalScore, hasNationalTv, nationalTv, overtime, teamLabel, type CalendarData } from '../data/model';
 import { leagueWeek } from './calendarState';
 import { CopyButton } from './CopyButton';
-import { busiestDayHeight, lineWidth, monthCellInner, ROOMY_WIDTH, scaleLine, scoreFontFor, timeGroups, weekScale } from './dayflow';
+import { busiestDayHeight, lineWidth, monthCellInner, ROOMY_WIDTH, scaleLine, scoreFontFor, timeGroups, weekColumns, weekScale } from './dayflow';
 import { leagueFatigue, type TeamFatigue } from '../data/fatigue';
 import { FatigueMark, WEEK_LEGEND_H, WeekLegend } from './FatigueMark';
 import { PRIVATE_SITE, triBadge } from '../gate';
@@ -150,14 +150,16 @@ export function LeagueWeekView({ data, start, tvOnly, size, today, timeZone, onS
   }, [size.width, size.height]);
   const measured = gridTop !== undefined;
   const pad = size.width < ROOMY_WIDTH ? 2 : 4;
-  const cellH = size.height - (gridTop ?? 0) - 2 * pad - 2 - WEEK_LEGEND_H;
-  const scale = weekScale(monthCellInner(size.width), cellH, busiest);
+  // fewer days in a row (CK-201): the page scrolls down, so the width alone sets the lines
+  const days = weekColumns(size.width);
+  const cellH = days < 7 ? Infinity : size.height - (gridTop ?? 0) - 2 * pad - 2 - WEEK_LEGEND_H;
+  const scale = weekScale(monthCellInner(size.width, days), cellH, busiest);
   const vars = weekLineVars(scale);
   const dates = leagueWeek(start);
 
   return (
     <section className={`ck-week-view${size.width < ROOMY_WIDTH ? ' ck-month-tight' : ''}`} aria-label="League week" data-scale={scale} style={vars}>
-      <div ref={grid} className="ck-grid ck-week-grid" role="grid">
+      <div ref={grid} className="ck-grid ck-week-grid" role="grid" style={days < 7 ? { gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` } : undefined}>
         {dates.map((date) => {
           const all = data.byDate.get(date) ?? [];
           const games = tvOnly ? all.filter(hasNationalTv) : all;

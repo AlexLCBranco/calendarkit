@@ -4,9 +4,11 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
+import { CaptureStage } from '../src/components/CaptureStage';
+import { SizeClassContext } from '../src/components/widget';
 import { TeamStretchView } from '../src/components/TeamStretchView';
 import { CalendarView, LeagueWeekView, TeamMonthGrid, TEAM_SCALE_MAX } from '../src/components/CalendarView';
-import { SCORE3_EM, busiestDayHeight, columnHeight, WEEK_LINE, monthCellInner, scaleLine, scoreFontFor, timeGroups, WEEK_HEAD_H, WEEK_MIN_WIDTH, WEEK_SCALE_MAX, WEEK_SCALE_MIN, weekScale, lineWidth, TRI_ROUNDING_ROOM, WIDEST_TRI_PX } from '../src/components/dayflow';
+import { weekColumns, WEEK_ROW_WIDTH, SCORE3_EM, busiestDayHeight, columnHeight, WEEK_LINE, monthCellInner, scaleLine, scoreFontFor, timeGroups, WEEK_HEAD_H, WEEK_MIN_WIDTH, WEEK_SCALE_MAX, WEEK_SCALE_MIN, weekScale, lineWidth, TRI_ROUNDING_ROOM, WIDEST_TRI_PX } from '../src/components/dayflow';
 import { WEEK_LEGEND_H } from '../src/components/FatigueMark';
 import { data } from './feed';
 import { hasNationalTv, nationalTv, teamGames } from '../src/data/model';
@@ -45,7 +47,12 @@ describe('weekScale (CK-153: the league week)', () => {
     const narrow = weekScale(monthCellInner(1248), 2000, busiest); // a 1280 px window
     expect(narrow * WEEK_LINE.font).toBeGreaterThan(10.5);
     expect(lineWidth(scaleLine(narrow + 0.01))).toBeGreaterThan(monthCellInner(1248) - 1);
-    expect(weekScale(monthCellInner(WEEK_MIN_WIDTH), 2000, busiest) * WEEK_LINE.font).toBeGreaterThanOrEqual(10); // the narrowest week view
+    expect(weekScale(monthCellInner(WEEK_ROW_WIDTH), 2000, busiest) * WEEK_LINE.font).toBeGreaterThanOrEqual(10); // the narrowest seven days in one row
+  });
+
+  it('CK-201: fewer days in a row where seven would not fit, and the letters stay as large', () => {
+    expect([1248, WEEK_ROW_WIDTH, 1178, 928, 608, WEEK_MIN_WIDTH].map(weekColumns)).toEqual([7, 7, 4, 4, 3, 3]);
+    for (const width of [1178, 928, 700, 608, WEEK_MIN_WIDTH]) expect(weekScale(monthCellInner(width, weekColumns(width)), Infinity, busiest) * WEEK_LINE.font, `${width}`).toBeGreaterThanOrEqual(10);
   });
 
   it('scaleLine multiplies every length; a day without scores drops the score slots', () => {
@@ -57,7 +64,7 @@ describe('weekScale (CK-153: the league week)', () => {
   });
 
   it('the widest tricode (MEM) keeps room for Linux Chrome rounding each glyph to a whole px', () => {
-    expect((WEEK_LINE.tri - WIDEST_TRI_PX) * weekScale(monthCellInner(WEEK_MIN_WIDTH), 2000, busiest)).toBeGreaterThanOrEqual(TRI_ROUNDING_ROOM);
+    expect((WEEK_LINE.tri - WIDEST_TRI_PX) * weekScale(monthCellInner(WEEK_ROW_WIDTH), 2000, busiest)).toBeGreaterThanOrEqual(TRI_ROUNDING_ROOM);
   });
 
   it('1920 px: the view uses that scale, every length of WEEK_LINE scaled', () => {
@@ -127,4 +134,15 @@ describe('score font per slot (fits with exact and with whole-pixel digit widths
       expect(fits(Math.round((f + 0.1) * 10) / 10, slot), `${slot}: largest`).toBe(false);
     }
   });
+});
+
+it('a copied picture carries the size steps of the window it was copied from (CK-201)', () => {
+  render(
+    <SizeClassContext.Provider value=" ck-w-small ck-w-half">
+      <CaptureStage onReady={() => {}} width={900} className=" ck-x">
+        <p>view</p>
+      </CaptureStage>
+    </SizeClassContext.Provider>,
+  );
+  expect(document.querySelector('.ck-capture')?.className).toBe('ck-root ck-capture ck-w-small ck-w-half ck-x');
 });

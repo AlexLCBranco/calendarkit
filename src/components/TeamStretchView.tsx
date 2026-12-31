@@ -21,7 +21,7 @@ import { distanceText, useDistanceUnit } from './distance';
 import { GameCard, RunLabel, type B2BNight, type GameLink } from './GameCard';
 import { probeCard } from './TeamMonthGrid';
 import { NextFrame } from './NextFrame';
-import { fmtDate, HEAD_ROOM, useTeamB2B, type WidgetSize } from './widget';
+import { FITS_SMALL, fmtDate, HALF_WIDTH, HEAD_ROOM, SLIM_WIDTH, useTeamB2B, type WidgetSize } from './widget';
 
 /** The cards' text: the largest scale (CSS zoom, 0.05 steps) at which every card fits, between these. */
 export const STRETCH_SCALE_MAX = 1.6;
@@ -31,6 +31,10 @@ export const STRETCH_ROOM = 0.55;
 /** The probe row: a week's usual most games, and the runs of days off between them. */
 const PROBE_CARDS = 4;
 const PROBE_STRIPS = 3;
+/** CK-201: in half a screen a row takes this many half-cards (a card is two, a strip one), a longer one goes on below; its text stays under this scale. */
+const HALF_ROW = 10;
+const SLIM_ROW = 6;
+const HALF_SCALE_MAX = 1.2;
 
 /** The route map (CK-151): the least height (px) worth drawing, the most, how wide for its height, and what stays free under it. */
 const ROUTE_MIN = 150;
@@ -45,10 +49,10 @@ const tri = (id: number) => TEAM_BY_ID.get(id)?.tricode ?? '?';
  * row's too) and the rows are no taller than `room` (px), and returns it. Where the rail beside the text leaves no room at size 1
  * (a 1280 px window), the rail goes on top of the text instead (data-rail) if that lets the text be larger.
  */
-export function fitStretch(el: HTMLElement, room: number): number {
+export function fitStretch(el: HTMLElement, room: number, max = STRETCH_SCALE_MAX): number {
   const cards = [...el.querySelectorAll<HTMLElement>('.ck-scard, .ck-srail, .ck-sbody, .ck-sstrip')];
   const fits = () => cards.every((c) => c.scrollWidth <= c.clientWidth + 0.5) && el.getBoundingClientRect().height <= room;
-  const steps = Math.round((STRETCH_SCALE_MAX - STRETCH_SCALE_MIN) / 0.05);
+  const steps = Math.round((max - STRETCH_SCALE_MIN) / 0.05);
   const at = (i: number) => Math.round((STRETCH_SCALE_MIN + i * 0.05) * 100) / 100;
   const best = (rail: 'side' | 'top') => {
     el.dataset.rail = rail;
@@ -74,6 +78,24 @@ export function fitStretch(el: HTMLElement, room: number): number {
   return s;
 }
 
+/** A row that holds more than `most` half-cards, cut into as few rows as hold it, about as full as each other. */
+export function cutRow<T extends { game?: unknown }>(items: T[], most: number): T[][] {
+  const weight = items.reduce((n, it) => n + (it.game ? 2 : 1), 0);
+  const each = weight / Math.ceil(weight / most);
+  const out: T[][] = [];
+  let used = Infinity;
+  for (const it of items) {
+    const w = it.game ? 2 : 1;
+    if (used + w > most || used + w / 2 > each) {
+      out.push([]);
+      used = 0;
+    }
+    out[out.length - 1]!.push(it);
+    used += w;
+  }
+  return out;
+}
+
 export interface TeamStretchViewProps {
   data: CalendarData;
   teamId: number;
@@ -96,8 +118,10 @@ export interface TeamStretchViewProps {
 export function TeamStretchView({ data, teamId, span, weeks, size, now, today, timeZone, gameLink, tvOnly = false, route = false, onBack, backLabel = 'Back to month' }: TeamStretchViewProps) {
   const days = useMemo(() => zoomDays(span), [span]);
   const keep = (g: ScheduleGame) => !tvOnly || hasNationalTv(g);
+  const half = FITS_SMALL && size.width < HALF_WIDTH;
+  const slim = half && size.width < SLIM_WIDTH;
   const [first] = weeks ? [7] : zoomRows(days.length);
-  const rows = [days.slice(0, first), days.slice(first)].filter((r) => r.length).map((r) => stretchItems(data, teamId, r, keep));
+  const rows = [days.slice(0, first), days.slice(first)].filter((r) => r.length).map((r) => stretchItems(data, teamId, r, keep)).flatMap((r) => (half ? cutRow(r, slim ? SLIM_ROW : HALF_ROW) : [r]));
   const { byGame: b2b } = useTeamB2B(data, teamId);
   const tif = teamThreeInFour(data, teamId);
   const runs = teamRuns(data, teamId).byGame;
@@ -111,7 +135,7 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
   useLayoutEffect(() => {
     const el = box.current;
     if (!el || scale.key === key) return;
-    const s = fitStretch(el, size.height * STRETCH_ROOM);
+    const s = half ? fitStretch(el, Infinity, HALF_SCALE_MAX) : fitStretch(el, size.height * STRETCH_ROOM);
     setScale({ key, s, rail: el.dataset.rail ?? 'side' });
   });
 
@@ -152,7 +176,7 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
       <div ref={box} className="ck-team-grid ck-stretch" role="grid" data-scale={scale.s} data-rail={scale.rail} style={{ '--ck-zoom-scale': scale.s, '--ck-team-scale': 1 } as CSSProperties}>
         {measuring && probe && (
           <div className="ck-srow ck-team-probe ck-srow-probe" aria-hidden="true">
-            {Array.from({ length: PROBE_CARDS }, (_, i) => (
+            {Array.from({ length: slim ? 2 : PROBE_CARDS }, (_, i) => (
               <div key={i} className="ck-cell ck-scell">
                 {i === 0 && (
                   <div className="ck-zoom-in">
@@ -161,7 +185,7 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
                 )}
               </div>
             ))}
-            {Array.from({ length: PROBE_STRIPS }, (_, i) => (
+            {Array.from({ length: half ? 2 : PROBE_STRIPS }, (_, i) => (
               <div key={i} className="ck-sstrip" />
             ))}
           </div>

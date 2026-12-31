@@ -13,7 +13,7 @@ import { PeriodNav } from './PeriodNav';
 import { WeekStrip } from './WeekStrip';
 import { FatigueLegend } from './FatigueMark';
 import { conferencePositions } from '../data/standings';
-import { fmtDate, isCompact, LEAGUE_LIST_COLUMN, LEAGUE_ROW_HEIGHT, leagueSideBySide, leagueZoom, LIST_MAX_WIDTH, plural, type WidgetSize } from './widget';
+import { FITS_SMALL, fmtDate, isCompact, LEAGUE_LIST_COLUMN, LEAGUE_ROW_HEIGHT, leagueSideBySide, leagueZoom, LIST_MAX_WIDTH, plural, type WidgetSize } from './widget';
 
 export interface LeagueListViewProps {
   data: CalendarData;
@@ -37,7 +37,7 @@ export interface LeagueListViewProps {
 }
 
 /** League List rows get both teams' Fatigue components where the whole LIST_MAX_WIDTH column fits (desktop). */
-export const FATIGUE_SLOTS_MIN_WIDTH = LIST_MAX_WIDTH;
+export const FATIGUE_SLOTS_MIN_WIDTH = FITS_SMALL ? 900 : LIST_MAX_WIDTH;
 
 export type ListDay = { date: string; games: ScheduleGame[] };
 

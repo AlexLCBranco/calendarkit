@@ -51,7 +51,7 @@ import type { ZoomSpan } from '../data/zoom';
 import { SelectionStyle } from './SelectionBar';
 import { SLATE_MIN_WIDTH } from './SlateView';
 import { StandingsDestination, type StandingsApi } from './StandingsDestination';
-import { GoAnywhere, OptionsIcon, Sections } from './Header';
+import { GoAnywhere, OptionsIcon, Sections, StandingsIcon } from './Header';
 import { PopoverButton } from './Popover';
 import { NotesBackup } from './NotesBackup';
 import { sectionsShown, setHideCupTab, useHideCupTab } from './cupTab';
@@ -63,7 +63,7 @@ import { createKeyStore, KeyButton } from './PageKey';
 import { PageArrows } from './TopBar';
 import { DistanceSwitch } from './DistanceSwitch';
 import { TemperatureSwitch } from './TemperatureSwitch';
-import { fullName, isCompact, type WidgetSize } from './widget';
+import { FITS_SMALL, fullName, HALF_WIDTH, isCompact, SizeClassContext, sizeClasses, SLIM_WIDTH, type WidgetSize } from './widget';
 import './calendar.css';
 
 // The widgets live in their own files; re-exported here so hosts and tests keep one entry point.
@@ -221,7 +221,9 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const today = useSyncExternalStore(clock.subscribe, () => nbaToday(clock.get(), timeZone));
   // Below BAR_SHORT_BELOW px the one-row bar takes the short date ("Fri, Nov 6, 2026") and "TV only"
   const barShort = !compact && size.width < BAR_SHORT_BELOW;
-  const headRow = !compact && size.width >= HEAD_ROW_MIN_WIDTH;
+  const headRow = !compact && (FITS_SMALL || size.width >= HEAD_ROW_MIN_WIDTH);
+  // CK-201: half a small monitor has no room for the page's views in the row: they are in its "View" button
+  const slim = FITS_SMALL && headRow && size.width < SLIM_WIDTH;
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   // The bar's slots, filled by the active destination (through portals) once they are in the page. They stay the same
@@ -230,7 +232,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   useLayoutEffect(() => {
     const q = (sel: string) => root.current!.querySelector<HTMLElement>(sel)!;
     setSlots({ what: q('.ck-bar-what'), sub: q('.ck-bar-sub'), date: q('.ck-bar-date'), options: q('.ck-bar-options') });
-  }, [headRow]);
+  }, [headRow, slim]);
   // which key the Key button holds: the destination on show says it
   const [pageKey] = useState(createKeyStore);
 
@@ -583,7 +585,8 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // Standings grows with its content (a past season's page is long, and the pinned header sticks only inside the page's
   // own box); the other pages as before
   // (the Notes page is one long column: the page scrolls, CK-107)
-  const fill = destination !== 'standings' && (list || slate) && !notesPage;
+  // (nor the two schedules stacked in half a screen, CK-201)
+  const fill = destination !== 'standings' && (list || slate) && !notesPage && !(FITS_SMALL && matchup && size.width < HALF_WIDTH);
   // A narrow window's page rows scroll away under the pinned header. A Schedule calendar fills the window under the
   // header once they have: its height grows by what scrolls away (the page's top padding and the rows). With the
   // controls in the header nothing scrolls away: the calendars fit the window as it is.
@@ -625,7 +628,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     const today = row.querySelector('.ck-date-block .ck-today')?.getBoundingClientRect();
     const link = row.querySelector('.ck-date-block .ck-date-link')?.getBoundingClientRect(); // after Today (CK-177)
     const what = row.querySelector('.ck-bar-what')?.getBoundingClientRect();
-    const end = row.querySelector('.ck-bar-sub')?.getBoundingClientRect();
+    const end = row.querySelector('.ck-bar-view, .ck-bar-sub')?.getBoundingClientRect();
     const half = (box?.width ?? 0) / 2;
     const note = row.querySelector('.ck-next-bigday')?.getBoundingClientRect(); // the next big day, right after the team's zone
     const left = Math.max(what?.right ?? b.left, note?.right ?? b.left) - b.left;
@@ -697,7 +700,13 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     <div className={`ck-toolbar ck-bar1 ${headRow ? 'ck-hrow' : 'ck-prows'}${zones ? ' ck-zones' : ''}`} data-testid={headRow ? 'head-controls' : 'page-rows'} ref={bar}>
       <div className="ck-bar-what" data-testid="what-row" />
       <div className="ck-bar-local" data-testid="bar-local" data-destination={destination}>
-        <div className="ck-bar-sub" />
+        {slim ? (
+          <PopoverButton label="View" text testId="view-button" className=" ck-bar-view" title="This page's views" icon={<StandingsIcon />}>
+            <div className="ck-bar-sub" />
+          </PopoverButton>
+        ) : (
+          <div className="ck-bar-sub" />
+        )}
         <div className="ck-bar-date" />
       </div>
     </div>
@@ -712,6 +721,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     {/* the Slate needs a desktop window: narrower, the big-day labels stay plain */}
     <BigDayLinkContext.Provider value={dayHref && slateFits ? dayLinks : undefined}>
     <DayListContext.Provider value={dayListHref}>
+    <SizeClassContext.Provider value={sizeClasses(size.width)}>
     {/* the matchup page is a desktop page: narrower, the "@" stays plain */}
     <MatchupLinkContext.Provider value={slateFits}>
     {/* live scores (CK-21) from the odds store: every view reads them through useLive */}
@@ -721,7 +731,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
         ref={root}
         onPointerDownCapture={teamHref ? teamPress : undefined}
         onClickCapture={teamClick}
-        className={`ck-root ck-select-area${compact ? ' ck-compact' : ''}${barShort ? ' ck-bar-short' : ''}${compact || size.width < 1200 ? ' ck-bar-wrap' : ''}${teamMap ? ' ck-team-side' : ''}${fill ? ' ck-root-fill' : ' ck-root-grow'}`}
+        className={`ck-root ck-select-area${compact ? ' ck-compact' : ''}${barShort ? ' ck-bar-short' : ''}${compact || (!headRow && size.width < 1200) ? ' ck-bar-wrap' : ''}${sizeClasses(size.width)}${teamMap ? ' ck-team-side' : ''}${fill ? ' ck-root-fill' : ' ck-root-grow'}`}
         onPointerDown={(e) => {
           const api = apiOf();
           if (api.selKind) onMarquee(e, undefined, api.selShift);
@@ -801,6 +811,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
     </ClockProvider>
     </LiveScores.Provider>
     </MatchupLinkContext.Provider>
+    </SizeClassContext.Provider>
     </DayListContext.Provider>
     </BigDayLinkContext.Provider>
     </CupLinkContext.Provider>

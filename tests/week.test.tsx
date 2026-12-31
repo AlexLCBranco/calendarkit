@@ -300,11 +300,11 @@ describe('TV pill and fatigue marks (league)', () => {
 });
 
 describe('narrow widths: count grid', () => {
-  it('the cutoff is 1179 px', () => {
-    expect(WEEK_MIN_WIDTH).toBe(1179);
+  it('the cutoff: half of a 1280 px screen (CK-201)', () => {
+    expect(WEEK_MIN_WIDTH).toBe(560);
   });
 
-  for (const width of [360, 700, 1178]) {
+  for (const width of [360, 559]) {
     it(`${width} px: count-per-day grid (month), no game lines; a day opens the list`, () => {
       const el = openWeek(realData, '2026-11-02', { width, height: 800 });
       expect(screen.getByRole('region', { name: 'Month navigator' })).toBeTruthy();

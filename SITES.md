@@ -22,6 +22,7 @@ Public: https://hoops-calendar.vercel.app
 - Past seasons in Standings, back to 2001-02: the "Season" menu, and the search box finds them [id: standings-seasons]
 - "Injuries ↗", a team's injury report on ESPN: beside the team's name on its pages, and in a streak's pop-up [id: team-injuries]
 - The Slate for the whiteboard: the site offers its files [id: whiteboard-slate]
+- In a smaller window (a small monitor, half a screen) every page is laid out again to fit: fewer columns, icons without words [id: window-sizes]
 
 ## Only on the public site
 - "Add to my calendar" in a game's menu: Google Calendar, or a file for any other calendar [id: game-add-to-calendar]

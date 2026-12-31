@@ -21,7 +21,7 @@ import { PRIVATE_SITE, triBadge } from '../gate';
 import { GameLinkIcon, ScoreLink, TeamLogo, TipTime } from '../slate/parts';
 import { FatigueMark, WeekLegend } from './FatigueMark';
 import { GameCard, type GameLink } from './GameCard';
-import { fmtDate, useTeamB2B, type WidgetSize } from './widget';
+import { FITS_SMALL, fmtDate, HALF_WIDTH, useTeamB2B, type WidgetSize } from './widget';
 import { cardPlaces, NoteMark } from '../slate/NoteMark';
 
 /** The lanes' text: the largest scale (CSS zoom, 0.05 steps) at which every cell on show fits, up to this. */
@@ -151,6 +151,9 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink }: { data: Calendar
   );
 }
 
+/** CK-201: in half a screen the lanes are two weeks, one under the other, and the lists one team under the other. */
+const stacks = (size: WidgetSize) => FITS_SMALL && size.width < HALF_WIDTH;
+
 /** One team's lane: its head, then a cell per day. */
 function Lane({ data, teamId, days, focus, meet, now, today, timeZone, gameLink, row }: { data: CalendarData; teamId: number; days: string[]; focus: string; meet: ReadonlyMap<string, ScheduleGame>; now: number; today: string; timeZone?: string; gameLink?: GameLink; row: number }) {
   const byDate = useMemo(() => new Map(teamGames(data, teamId).map((g) => [g.dateEt, g])), [data, teamId]);
@@ -196,6 +199,8 @@ export function MatchupLanes({ data, game, days, size, now, today, timeZone, gam
   // the largest scale at which every cell's game fits inside its cell (width and height), measured before paint
   const [scale, setScale] = useState({ key: '', s: 1 });
   const key = `${size.width}x${size.height}|${days[0]}|${game.gameId}`;
+  const stacked = stacks(size);
+  const weeks = stacked ? [days.slice(0, 7), days.slice(7)] : [days];
   // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render on purpose: the key guard ends it once measured
   useLayoutEffect(() => {
     const el = grid.current;
@@ -217,15 +222,19 @@ export function MatchupLanes({ data, game, days, size, now, today, timeZone, gam
   return (
     <section className="ck-matchup-view" aria-label={`${teamLabel(game.awayTeam)} and ${teamLabel(game.homeTeam)} schedules`} data-testid="matchup-lanes">
       <MatchupSummary data={data} game={game} />
-      <div ref={grid} className="ck-lanes" data-scale={scale.s} style={{ '--ck-lane-scale': scale.s } as CSSProperties}>
-        <div className="ck-lane-corner" style={{ gridRow: 1, gridColumn: 1 }} />
+      <div ref={grid} className="ck-lanes" data-scale={scale.s} data-stacked={stacked || undefined} style={{ '--ck-lane-scale': scale.s } as CSSProperties}>
+        {weeks.map((days, w) => (
+        <Fragment key={days[0]}>
+        <div className="ck-lane-corner" style={{ gridRow: w * 3 + 1, gridColumn: 1 }} />
         {days.map((d, i) => (
-          <div key={d} className={`ck-lane-day${d === game.dateEt ? ' ck-lane-focus' : ''}${d !== game.dateEt && meet.has(d) ? ' ck-lane-meet' : ''}${d === today ? ' ck-lane-today' : ''}`} style={{ gridRow: 1, gridColumn: i + 2 }} data-date={d} data-testid="lane-day" role="columnheader">
+          <div key={d} className={`ck-lane-day${d === game.dateEt ? ' ck-lane-focus' : ''}${d !== game.dateEt && meet.has(d) ? ' ck-lane-meet' : ''}${d === today ? ' ck-lane-today' : ''}`} style={{ gridRow: w * 3 + 1, gridColumn: i + 2 }} data-date={d} data-testid="lane-day" role="columnheader">
             <span className="ck-lane-wd">{fmtDate(d, { weekday: 'short' })},</span> {fmtDate(d, { month: 'short', day: 'numeric' })}
           </div>
         ))}
-        <Lane data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={2} />
-        <Lane data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={3} />
+        <Lane data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={w * 3 + 2} />
+        <Lane data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={w * 3 + 3} />
+        </Fragment>
+        ))}
       </div>
       <WeekLegend lead="On the opponent’s letters:" />
     </section>
@@ -310,13 +319,11 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
 }
 
 /** CK-63: the two teams' lists side by side, the dates once in the middle, one row per day across both. */
-export function MatchupLists({ data, game, days, now, today, timeZone, gameLink }: MatchupViewProps) {
+export function MatchupLists({ data, game, days, size, now, today, timeZone, gameLink }: MatchupViewProps) {
   const [away, home] = [game.awayTeam.teamId, game.homeTeam.teamId];
   const meet = useMemo(() => meetings(data, away, home, days), [data, away, home, days]);
-  return (
-    <section className="ck-matchup-view ck-mlists" aria-label={`${teamLabel(game.awayTeam)} and ${teamLabel(game.homeTeam)} lists`} data-testid="matchup-lists">
-      <MatchupSummary data={data} game={game} />
-      <ListSide data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="away" />
+  const stacked = stacks(size);
+  const dates = (
       <div className="ck-mlist-dates">
         <div className="ck-mlist-head" />
         <div className="ck-mlist-rows">
@@ -327,7 +334,14 @@ export function MatchupLists({ data, game, days, now, today, timeZone, gameLink 
           ))}
         </div>
       </div>
+  );
+  return (
+    <section data-stacked={stacked || undefined} className="ck-matchup-view ck-mlists" aria-label={`${teamLabel(game.awayTeam)} and ${teamLabel(game.homeTeam)} lists`} data-testid="matchup-lists">
+      <MatchupSummary data={data} game={game} />
+      <ListSide data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="away" />
+      {dates}
       <ListSide data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="home" />
+      {stacked && dates}
     </section>
   );
 }

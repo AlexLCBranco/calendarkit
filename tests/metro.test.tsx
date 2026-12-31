@@ -18,7 +18,7 @@ const LAC = 1610612746;
 const BKN = 1610612751;
 const at = (date: string, home: number, away: number, city: string) => game({ date, utc: `${date}T23:30:00Z`, home, away, raw: { arenaCity: city } });
 const labels = (d: ReturnType<typeof dataOf>, teamId: number) => {
-  const el = render(<TeamListView data={d} teamId={teamId} tvOnly={false} size={{ width: 1000, height: 800 }} now={NOW} timeZone="UTC" />);
+  const el = render(<TeamListView data={d} teamId={teamId} tvOnly={false} size={{ width: 880, height: 800 }} now={NOW} timeZone="UTC" />);
   return [...el.container.querySelectorAll('.ck-b2b-label')].map((l) => ({ text: l.textContent, plane: !!l.querySelector('[data-testid="plane"]'), tip: l.getAttribute('data-tip') }));
 };
 

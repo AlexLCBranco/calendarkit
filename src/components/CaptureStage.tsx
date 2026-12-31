@@ -1,11 +1,12 @@
 // Off-screen render of the whole view for "Copy view as image".
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { TeamLinkContext } from '../slate/teamLink';
 import { CupLinkContext } from '../slate/cupLink';
 import { BigDayLinkContext } from '../slate/bigDay';
 import { DayListContext } from './dayLink';
+import { SizeClassContext } from './widget';
 
 /** Padding around the view in a whole-view image (.ck-capture); the stage is this much wider so the view keeps its width. */
 export const CAPTURE_PAD = 12;
@@ -19,6 +20,7 @@ export const CAPTURE_PAD = 12;
 export function CaptureStage({ onReady, width, minHeight, className, children }: { onReady: (node: HTMLElement) => void; width: number; minHeight?: number; className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const started = useRef(false);
+  const sizes = useContext(SizeClassContext);
   useEffect(() => {
     if (started.current) return; // StrictMode runs effects twice in development
     started.current = true;
@@ -35,7 +37,7 @@ export function CaptureStage({ onReady, width, minHeight, className, children }:
   }, []);
   return createPortal(
     <div className="ck-capture-stage" aria-hidden="true">
-      <div ref={ref} className={`ck-root ck-capture${className}`} style={{ width, minHeight }}>
+      <div ref={ref} className={`ck-root ck-capture${sizes}${className}`} style={{ width, minHeight }}>
         {/* An image has no links — the team names render as the plain text they were */}
         <TeamLinkContext.Provider value={undefined}>
           <CupLinkContext.Provider value={undefined}>

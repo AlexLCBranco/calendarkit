@@ -200,9 +200,9 @@ test.describe('Standings view', () => {
       await openStandings(page, set);
       const node = page.getByTestId('standings-capture');
       const size = await node.evaluate((e) => ({ w: e.scrollWidth, h: e.scrollHeight, top: e.getBoundingClientRect().top, left: e.getBoundingClientRect().left }));
-      // probes (CSS px from the node's top-left): the bottom edge of the playoff-line row, in the middle of each table
+      // probes (CSS px from the node's top-left): the playoff line's middle, the row's bottom edge, in the middle of each table
       const probes = await page.locator('[data-testid="standings-table"] tbody tr.ck-st-line-playoffs').evaluateAll(
-        (els, o) => els.map((r) => { const b = r.getBoundingClientRect(); return { x: b.left - o.left + b.width / 2, y: b.bottom - o.top - 1 }; }),
+        (els, o) => els.map((r) => { const b = r.getBoundingClientRect(); return { x: b.left - o.left + b.width / 2, y: b.bottom - o.top }; }),
         size,
       );
       expect(probes).toHaveLength(2);

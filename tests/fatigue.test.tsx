@@ -15,7 +15,7 @@ import { acrossMonths, eachTeamMonth } from './teamMonths';
 afterEach(cleanup);
 
 const DESKTOP = { width: 1200, height: 800 };
-const NARROW = { width: 1000, height: 800 }; // tablet-ish: below the 1080 px Team List column
+const NARROW = { width: 880, height: 800 }; // under 900: no fatigue columns (CK-201)
 const NOW = Date.parse('2026-10-23T15:00:00Z');
 const day = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
 
@@ -196,7 +196,7 @@ describe('Team List fatigue columns (desktop, round 5: the Fatigue component)', 
     for (const [id, text] of tv) expect(text).toBe(all.get(id));
   });
 
-  it('narrower than the 1080 px column (tablet, phone): no columns, B2B labels among the tags as before, no chips', () => {
+  it('narrower than 900 px (tablet, phone): no columns, B2B labels among the tags as before, no chips', () => {
     for (const size of [NARROW, { width: 390, height: 800 }]) {
       render(<CalendarView data={data} size={size} now={NOW} timeZone="UTC" initial={{ mode: 'team', layout: 'list', teamId: TEAM.BOS }} />);
       // one walk of the season per size, counting all three (was three walks per size)

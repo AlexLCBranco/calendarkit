@@ -17,13 +17,13 @@ const cards = () => [...document.querySelectorAll<HTMLElement>('[data-testid="sl
 const dayGames = (d: string) => feed.games.filter((g) => g.dateEt === d && /^00[2456]/.test(g.gameId)).map((g) => g.gameId).sort();
 
 describe('Slate view', () => {
-  it('desktop only: the Slate section from 960 px (CK-48), not on tablets or phones (they show the List)', () => {
+  it('desktop only: the Slate section from 560 px (CK-48, CK-201), not on tablets or phones (they show the List)', () => {
     open();
     expect(screen.getByTestId('where-slate').getAttribute('aria-current')).toBe('page');
     expect(screen.queryByRole('tablist', { name: 'Layout' })).toBeNull(); // no List / Calendar switch on the Slate
     expect(cards().sort()).toEqual(dayGames('2026-11-15'));
     cleanup();
-    for (const size of [{ width: 736, height: 900 }, { width: 390, height: 800 }]) {
+    for (const size of [{ width: 540, height: 900 }, { width: 390, height: 800 }]) {
       open(size);
       expect(screen.queryByTestId('where-slate')).toBeNull();
       expect(document.querySelector('[data-testid="slate"]')).toBeNull();

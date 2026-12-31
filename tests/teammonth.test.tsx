@@ -21,7 +21,7 @@ afterEach(() => {
 
 const NOW = Date.parse('2026-11-15T15:00:00Z');
 const XL = { width: 1840, height: 1000 };
-const WIDE = { width: 1000, height: 800 };
+const WIDE = { width: 880, height: 800 }; // under 900: no fatigue columns (CK-201)
 const PHONE = { width: 390, height: 800 };
 const LAL = TEAM.LAL;
 const list = () => screen.getByTestId('team-list');

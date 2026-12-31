@@ -2,6 +2,7 @@
 
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { tipoff } from '../data/model';
+import { COMPACT_WIDTH, FITS_SMALL } from './widget';
 
 /** The widest tricode at the line's 11 px (MEM, semibold, the bundled Inter). */
 export const WIDEST_TRI_PX = 26.95;
@@ -43,16 +44,19 @@ export function scoreFontFor(slot: number): number {
 export const ROOMY_WIDTH = 1000;
 
 /** Inner width of one day cell for a given widget width (matches the grid gap, cell padding and border in CSS). */
-export function monthCellInner(width: number): number {
+export function monthCellInner(width: number, days = 7): number {
   const roomy = width >= ROOMY_WIDTH;
   const gridGap = roomy ? 4 : 2;
   const pad = roomy ? 4 : 2;
-  return (width - 6 * gridGap) / 7 - 2 * pad - 2;
+  return (width - (days - 1) * gridGap) / days - 2 * pad - 2;
 }
 
-/** Smallest widget width with the week view (a day cell of 155 px inside: letters of 10 px); below it, League → Calendar
- * shows the count grid. */
-export const WEEK_MIN_WIDTH = 1179;
+/** Smallest widget width with the week view's seven days side by side (a day cell of 155 px inside: letters of 10 px). */
+export const WEEK_ROW_WIDTH = 1179;
+/** Smallest widget width with the week view; below it, League → Calendar shows the count grid. */
+export const WEEK_MIN_WIDTH = FITS_SMALL ? COMPACT_WIDTH : WEEK_ROW_WIDTH;
+/** The days in one row of the week (CK-201): all seven, or fewer where their lines would not fit. */
+export const weekColumns = (width: number) => (width >= WEEK_ROW_WIDTH ? 7 : width >= 700 ? 4 : 3);
 
 export type TimeGroup = { label: string; /** the label's hover: the full local date and time */ full?: string; games: ScheduleGame[] };
 

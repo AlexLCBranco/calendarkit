@@ -17,7 +17,7 @@ import { eachTeamMonth, showTeamMonth } from './teamMonths';
 
 afterEach(cleanup);
 
-const WIDE = { width: 1000, height: 800 };
+const WIDE = { width: 880, height: 800 }; // under 900: no fatigue columns (CK-201)
 const PHONE = { width: 360, height: 700 };
 const NOW = Date.parse('2026-10-23T15:00:00Z');
 const ORL = 1610612753;

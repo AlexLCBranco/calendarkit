@@ -29,7 +29,18 @@ function Team({ s, tri, short = false }: { s: HistSeason; tri: string; short?: b
   return (
     <span className="ck-nh-team" title={name}>
       {t ? <TeamLogo team={{ teamId: t.id, teamTricode: tri } as ScheduleGame['homeTeam']} link={false} /> : <span className="ck-logo-empty" aria-hidden="true" />}
-      <span>{short ? tri : name}</span>
+      <span>
+        {short ? (
+          tri
+        ) : t ? (
+          <>
+            <span className="ck-st-city">{name.slice(0, name.length - t.name.length)}</span>
+            {t.name}
+          </>
+        ) : (
+          name
+        )}
+      </span>
     </span>
   );
 }

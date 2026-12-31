@@ -74,7 +74,14 @@ export function TeamPill({ t, slots, why, done }: { t: PillLine; slots: ReactNod
       <span className="ck-cup-main">
         <span className="ck-cup-namebox">
           <TeamLink teamId={t.teamId} className="ck-cup-name">
-            {team ? `${team.city} ${team.name}` : t.tricode}
+            {team ? (
+              <>
+                <span className="ck-cup-city">{`${team.city} `}</span>
+                {team.name}
+              </>
+            ) : (
+              t.tricode
+            )}
           </TeamLink>
         </span>
         <span className="ck-cup-slots" data-testid="cup-slots">

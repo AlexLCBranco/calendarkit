@@ -10,7 +10,7 @@ measurement; open it only when a question needs the backstory.
 ## Rules for working here
 - **Comments explain why the code is the way it is. History goes in commit messages and docs/HISTORY.md, never in
   comments.** (No "round N", "item M" or "since vX.Y.Z" in comments.)
-- Desktop, full-size window only. **Phone and tablet are parked, not abandoned**: the narrow-layout code and its specs
+- Desktop. The private site also fits smaller windows, down to half of a 1280 px screen (`docs/NARROW.md`, CK-201). **Phone and tablet are parked, not abandoned**: the narrow-layout code and its specs
   stay and must keep compiling, but the `tablet` / `phone` Playwright projects don't run by default, in `e2e:all` or in
   CI. Run them on purpose with `E2E_NARROW=1` (see Tests).
 - Every app change bumps the version in package.json (patch fix / minor feature / major big change); CI enforces it.

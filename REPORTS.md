@@ -2,6 +2,17 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-31 — Batch B: CK-201
+Built, v1.235.1, on your private site only: CK-201. Batch B is closed.
+What you see: every page fits your 1280 x 1024 monitor (Chrome's page there is 1280 x 889) and half of either screen. Nothing scrolls sideways or lies over anything, and the header is two lines at most. As the window narrows, empty space goes first, then records, streaks and cities, then columns: at 960 wide the Slate is one column and West stands over East in Standings. Team names, times, scores and the B2B mark never go. At 640 wide the page switches are behind a "View" button.
+Pictures, one per page at each size: `docs/design/ck201-<page>-1280.png` and `docs/design/ck201-<page>-960.png`, where <page> is slate, schedule, spots, notes, standings or cup.
+The rules for your other sites, and what each page drops at each width, are in `docs/NARROW.md`.
+Yours to correct from the pictures: the extra sizes (1366, 1536, 960 and 640 wide) and the order in which things go. Both came from the Claude chat and you have not confirmed them.
+Choices made without asking: below about 1200 px wide the lists lose their map; Standings lose the cities on the small monitor; in half a screen the team month scrolls down; copied pictures of the calendars and lists follow the window's size. Windows from about 1600 px wide and the whiteboard's Slate are as before.
+Checks: the first full check (32 min) failed 7 browser tests and about 20 unit tests. The browser ones were a real fault (a 1600 px window got the small layout), now fixed; the unit tests expected the old widths and were updated. The second (32 min) failed one part, the version check, because the fix was a second commit with the same version. I joined the two unpushed commits and that check passes; the code is the same, so the rest was not run again. The new test of the small windows makes the full check about 2 minutes longer.
+GitHub's check failed on v1.235.0: with its wider letters two round names in a past season's bracket touched at 960 wide. They now take two lines (v1.235.1); the small-window and history tests pass here, the full check was not run again. Until GitHub is green the public site stays at 1.234.0.
+Blocked: CK-200 waits for your answer. Ideas added: none. Nothing to test by hand. Still waiting: Batch C (CK-202).
+
 ## 2026-12-31 — Batch A: CK-199
 Built, v1.234.0, on both sites: CK-199. CK-200 is not built: it waits for your answer.
 CK-199: every "3in4" / "4in6" / "6in9" / "7in11" chip has a small round mark on its top-right corner with the game's number in the stretch: Slate, lists, calendars, Grid, Spots, two schedules, the maps' panel, copied pictures and the Key. The chips keep their size. Your picture is most likely bettracker's chip (BT-325); no view here drew it. The whiteboard's Slate gets it when its calendarkit version is moved up.
