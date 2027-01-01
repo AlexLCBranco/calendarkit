@@ -59,3 +59,74 @@ Blocked: what should make the public badge smaller? It already has the private b
 4. The private site and the gauntlet do not change. The report shows a before and after picture, since he wants to "see how they look".
 **Tests:** e2e (public config): the badge's height equals the private badge's height on the same cell.
 **Estimate:** build ~15 min · suite as the repo's full check
+
+A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures of his live apps; the calendarkit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### CK-203 — The daily data arrives in the morning
+**In short:** Yesterday's results and the standings are on the site by about 09:00 in São Paulo, not in the afternoon.
+**Batch:** B
+**Sites:** both
+**Why (owner, 2027-01-01, 16:00, note 15, "bro its almost 4pm why can i get updated team standings by now"):** the picture showed the day's list for Jan 1 with no record and no streak beside SAS, ORL, LAC and MIL, the teams that had played the night before. Read on 2027-01-01 in the runs of `schedule-update.yml`: its timer is 11:00 UTC, but GitHub started it at 18:40 UTC that day and between 17:14 and 21:18 UTC on the five days before. A team's record is left empty from its first game that is not final in the snapshot (`teamSeason`), which is why those four were blank.
+**What:**
+1. GitHub's own timer is not to be trusted alone. The workflow keeps it, moved off the full hour (GitHub delays runs at :00 most), and set three times, about 09:07, 10:37 and 12:07 UTC. A run that finds nothing new commits nothing, as today, so it costs no deployment.
+2. A second start that does not depend on GitHub's timer: something free that calls the workflow's `workflow_dispatch` at about 09:30 UTC. Look at what the owner already has before adding a service (a Vercel cron inside the free plan, or the Cloudflare Workers free plan he uses for SelfChat). The token it needs is the owner's to make: if one is needed, stop and write what to make and where it goes in this item's `Blocked:` line.
+3. `data-freshness.yml` goes red when the newest snapshot is older than 12:00 UTC of the day.
+4. The report says when each of the three timers really started over the following days, if it can be read by then.
+**Chosen in Claude chat, not yet confirmed by the owner:** the three times, and the second start.
+**Tests:** the workflow's dry run on a push still passes; unit test of the freshness rule.
+**Estimate:** build ~40 min · suite ~10 min
+
+### CK-204 — Slate: road trips and homestands
+**In short:** The plane and the house on a game's line carry "3/5" when the team is on game 3 of a 5-game road trip or homestand, and hovering shows the whole trip.
+**Batch:** B
+**Sites:** both
+**Why (owner, 2027-01-01, note 14, "i gotta know about homestands and rodatrips on the slate gimme some options"; of four drawn options he took Claude chat's pick, the count on the icons plus the popup: "yeah ur suggestion makes sense"):** the picture showed the day's list with the 4in6 chips, the planes, the houses and B2B. The Team Calendar already has "Road trip · 3/5" and "Homestand · 2/3" chips (CK-37's family): use its counting.
+**What:**
+1. Where: the Slate cards and the League List rows, which draw the same plane and house.
+2. A team on a road trip of two games or more shows "✈ 3/5" in the road trip's colour of the Team Calendar; on a homestand of two or more, "⌂ 2/3" in the homestand's colour. A single away or home game shows the icon as today, with no numbers.
+3. No new chip: the numbers are part of the icon that is already there, so a card does not grow.
+4. Hover (by CK-205's rule): one line, "SAS · road trip, game 3 of 5", and a square for each game of the trip with the opponent, the result on the ones played, today outlined. A square opens that game, as the squares of the other popups do.
+5. The Slate widget in the gauntlet and the Games list of bettracker get it through the package, with no work of their own.
+**Chosen in Claude chat, not yet confirmed by the owner:** the League List rows get it too.
+**Tests:** unit: the count on the first, a middle and the last game of a trip. e2e: a card of a team on game 3 of 5 reads "3/5"; the popup has five squares.
+**Estimate:** build ~60 min · suite ~10 min
+
+### CK-205 — Popups open beside the Slate, after a pause
+**In short:** A hover popup never covers the card or row under the mouse, opens only after the mouse rests, and only from the chip that owns it.
+**Batch:** B
+**Sites:** both
+**Why (owner, 2027-01-01, note 17, "i like that the popup appears away from the slate so i can hover around stuff freely theres a lot of situations where the poop up covers everything and i get popups that im not interested in being on the way of stuff theres a lot of cases where this happens on a bunch of these websites"; he said "record" to the three rules below):** the picture showed bettracker's Games list with the series popup opening to the left of it, clear of the list.
+**What:**
+1. First read every hover popup of the site (`src/slate/hoverPopup.tsx`, `popupGate.ts`, the tooltips) and list, in the report, which already follow each rule. Build only what is missing.
+2. Place: a popup opens beside the Slate or list it belongs to, in free space. It never covers the card or row under the mouse or the ones next to it.
+3. Pause: a popup opens after the mouse has rested on its chip for about 300 ms. Crossing a card opens nothing.
+4. Trigger: only the chip opens its popup, never the card's empty space, a team's name or a score.
+5. The same rule is in bettracker BT-371, footykit FK-165 and gauntlet GT-172: use the same numbers.
+**Tests:** e2e: moving the mouse across a row of cards in under a second opens no popup; resting on a chip opens one that does not meet the hovered card's box.
+**Estimate:** build ~60 min · suite ~10 min
+
+### CK-206 — The Slate's eyes and bettracker's watched games are one thing
+**In short:** A game marked watched in bettracker shows as watched on the Slate, and a watched mark on the Slate reaches bettracker.
+**Batch:** B
+Blocked: waits for bettracker BT-372
+**Sites:** private only
+**Why (owner, 2027-01-01, note 22, "if i click the watch button here is that information getting displayed on the slate on the gauntlet and vice versa"):** read on 2027-01-01: they are not shared. The Slate's marks are saved in the browser with the game's note (`src/slate/marks.ts`, `notes.ts`); bettracker's eye saves to its own database.
+**What:**
+1. Where: the marks of the Slate, private site only (`PRIVATE_SITE`).
+2. Loading a day asks bettracker (BT-372's door) which of its games are watched or not watched. A game bettracker calls watched shows the Slate's "watched" eyes, unless the Slate already has a finer watched mark (recorded, a half), which stays.
+3. Setting or taking off a watched mark on the Slate tells bettracker. Planned, stay away and the one bet stay on the Slate alone.
+4. bettracker not answering changes nothing on screen and never slows the Slate: the marks of the browser show at once and the answer is laid over them when it comes.
+**Tests:** unit: how bettracker's answer and the Slate's own marks are merged. e2e with a made-up answer: the eyes show watched.
+**Estimate:** build ~45 min · suite ~10 min
+
+### CK-207 — Slate: a link to databallr's matchups
+**In short:** A game's links on the Slate gain one to databallr's Matchup Matrix, who guarded whom.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2027-01-01, note 11, "incorporate databallr to everything thats relevant lets talk about it really cool website"; in the chat he said "im fine with ur suggestions": links first, its data later as an idea):** databallr (https://databallr.com, free) has tools the owner wants one click away. Read on 2027-01-01: its home page and llms.txt list only tool addresses (`/wowy`, `/StatLineShift`, `/last-games`, `/matchups`, `/dashboard`, `/live`), no address that opens a tool on one player, pair or game. So step 1 of this item is to find out, in a browser, whether a tool's address changes when a player (or pair, or game) is picked. Where it does, the link opens the tool already on him; where it does not, the link opens the tool and its hover text says "pick the player there". Never guess an address pattern.
+**What:**
+1. Where: the game's links on a Slate card (`src/slate/gameLinks.tsx`).
+2. One more link, "databallr", to the Matchup Matrix for the two teams.
+3. It reaches the gauntlet's Slate widget through the package.
+**Tests:** unit: the link of a game. e2e: the card has it.
+**Estimate:** build ~20 min · suite ~10 min
