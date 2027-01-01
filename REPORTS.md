@@ -3,12 +3,13 @@
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2027-01-01 — Batch C: CK-202
-Built, v1.236.0, on Hoops Calendar only: CK-202. Batch C is closed. CK-200 is still blocked on its question to you (left out, as asked).
+Built, v1.236.1, on Hoops Calendar only: CK-202. Batch C is closed. CK-200 is still blocked on its question to you (left out, as asked).
 What you see: every page of the public site fits every window from 360 to 2560 px wide, phones included. Nothing scrolls sideways or lies over anything. On a tablet or phone everything you tap is at least 40 px, and what a mouse shows on hover opens with a tap. Your private site looks the same: its stylesheet is the same file as before, byte for byte.
 Pictures: `docs/design/ck202-<page>-390.png`, `-768.png` and `-1366.png`, where <page> is slate, spots, notes, schedule-list, schedule-week, schedule-grid, a-team-list, a-team-month, a-team-2-weeks, two-schedules-list, standings, standings-playoff-race, cup-groups, cup-bracket, cup-schedule-by-date or cup-simulator.
 Not confirmed by you yet (chosen in the Claude chat): 360 to 2560 wide including phones, the list of widths tested, and the 40 px.
 Choice made without asking: a phone keeps every feature, fitted to one column; a shorter phone version stays a later step in `GO_PUBLIC.md`.
 Checks: full check 34 min, every part passed but one. The speed check failed: 20 clicks on "Next day" took 1.46 times the old version's time (limit 1.25). First I found the phone styles were also loading on your private site, and took them out. Then I timed the private site without and with CK-202 in turn: without it 1.11 to 1.36 (2 of 5 rounds over the limit), with it 1.09 to 1.20 (0 of 4). So CK-202 is not slower; that test is unsteady and was before. The timing run was stopped at its 10 minute limit, so it is 9 rounds, not the 12 planned. After the change the speed check, lint, types, unit tests, all public browser tests and the private small-window tests passed; the other private browser tests were not run again on this PC.
+After the push: the private site went live at v1.236.0, but the public browser tests failed on GitHub and held the public site back. With Linux's letters, three short scores in the two-schedules calendar were 39 px wide to tap, not 40. Fixed in v1.236.1, a second push.
 By hand, one thing: open the public site on a real phone and say whether it feels right (only a person can judge that).
 
 ## 2026-12-31 — Batch B: CK-201

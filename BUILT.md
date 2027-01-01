@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2027-01-01
+- Hoops Calendar, two schedules as a calendar on a phone: a short score is a full 40 px to tap with every font (v1.236.1)
 - CK-202 — Hoops Calendar works on every screen size (v1.236.0)
   The public site fits any window from a phone (360 px) to a 2560 px monitor: one column on a phone, things to tap at least 40 px, and a tap opens what a mouse shows on hover. Your own site is unchanged.
 

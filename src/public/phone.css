@@ -902,6 +902,10 @@
   min-height: var(--ck-tap);
   letter-spacing: -0.3px;
 }
+/* a short score is narrower than a finger in Linux's letters */
+.ck-w-touch .ck-lanes .ck-lane-card .ck-score-link {
+  min-width: var(--ck-tap);
+}
 .ck-w-touch .ck-lanes .ck-lane-card .ck-opp {
   padding: 9px 1px;
   background-clip: content-box;
