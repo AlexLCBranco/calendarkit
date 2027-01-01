@@ -10,7 +10,7 @@ measurement; open it only when a question needs the backstory.
 ## Rules for working here
 - **Comments explain why the code is the way it is. History goes in commit messages and docs/HISTORY.md, never in
   comments.** (No "round N", "item M" or "since vX.Y.Z" in comments.)
-- Desktop. The private site also fits smaller windows, down to half of a 1280 px screen (`docs/NARROW.md`, CK-201). **Phone and tablet are parked, not abandoned**: the narrow-layout code and its specs
+- Desktop. The private site also fits smaller windows, down to half of a 1280 px screen (CK-201); the public one every window from 360 to 2560 px, phones and touch included (CK-202; both: `docs/NARROW.md`). **On the private site phone and tablet are parked, not abandoned**: the narrow-layout code and its specs
   stay and must keep compiling, but the `tablet` / `phone` Playwright projects don't run by default, in `e2e:all` or in
   CI. Run them on purpose with `E2E_NARROW=1` (see Tests).
 - Every app change bumps the version in package.json (patch fix / minor feature / major big change); CI enforces it.
@@ -200,7 +200,7 @@ measurement; open it only when a question needs the backstory.
 - **Bottom line** (`SiteFooter` + `PageFacts.tsx`, on every page): time zone, "Data updated" (orange past 36 h, with an
   orange strip in the line), the public site's credits, the version at its right end. On the private site it is 16 px, in
   the page's own bottom margin.
-- **Narrow windows** (content under `HEAD_ROW_MIN_WIDTH` 1200 px; tablets and phones, parked): the same controls in
+- **Narrow widgets** (the private site's compact layout, under 560 px, parked): the same controls in
   **page rows** under the header (`.ck-prows`, test id `page-rows`), which wrap and scroll away.
 - **Quick standings popup**: drag the header to move, the edges / corners to resize (min 360 × 200), kept in the
   window; place and size in localStorage `ck:stpop:v1`; "↺" resets. It never starts a selection marquee

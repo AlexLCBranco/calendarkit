@@ -55,7 +55,7 @@ the minutes from its last line ("full check 27 min").
 Slowest of three rounds alone on a quiet PC (2026-12-23; the numbers behind the limits are `SLOWEST_S` in
 `scripts/check-parts.ts`, change both together): lists and version 15 s, lint 12, types 19, unit tests 219, private build 23,
 public build with its scan 19, browser tests desktop-xl 1/2 382 (one run, with CK-201 in it), desktop-xl 2/2 571, desktop 426, speed check 131, public
-browser tests 40. Together about 30 min.
+browser tests 180 (one run, with CK-202 in it). Together about 32 min.
 
 ## Browser tests: the @size tag (CK-174)
 

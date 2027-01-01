@@ -22,10 +22,10 @@ Public: https://hoops-calendar.vercel.app
 - Past seasons in Standings, back to 2001-02: the "Season" menu, and the search box finds them [id: standings-seasons]
 - "Injuries ↗", a team's injury report on ESPN: beside the team's name on its pages, and in a streak's pop-up [id: team-injuries]
 - The Slate for the whiteboard: the site offers its files [id: whiteboard-slate]
-- In a smaller window (a small monitor, half a screen) every page is laid out again to fit: fewer columns, icons without words [id: window-sizes]
 
 ## Only on the public site
 - "Add to my calendar" in a game's menu: Google Calendar, or a file for any other calendar [id: game-add-to-calendar]
+- The site also works on a phone and a tablet (from 360 px wide): one column, bigger things to tap, and a tap opens what a mouse shows on hover [id: phone-sizes]
 - In the line at the bottom of every page: where the data comes from, and that the site has nothing to do with the NBA [id: site-bottom-line]
 - Search engines are asked not to list the site (until launch day) [id: site-search-engines]
 

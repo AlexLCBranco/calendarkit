@@ -2,7 +2,7 @@
 
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { tipoff } from '../data/model';
-import { COMPACT_WIDTH, FITS_SMALL } from './widget';
+import { COMPACT_WIDTH, isTouch, PHONE_WIDTH } from './widget';
 
 /** The widest tricode at the line's 11 px (MEM, semibold, the bundled Inter). */
 export const WIDEST_TRI_PX = 26.95;
@@ -54,9 +54,9 @@ export function monthCellInner(width: number, days = 7): number {
 /** Smallest widget width with the week view's seven days side by side (a day cell of 155 px inside: letters of 10 px). */
 export const WEEK_ROW_WIDTH = 1179;
 /** Smallest widget width with the week view; below it, League → Calendar shows the count grid. */
-export const WEEK_MIN_WIDTH = FITS_SMALL ? COMPACT_WIDTH : WEEK_ROW_WIDTH;
-/** The days in one row of the week (CK-201): all seven, or fewer where their lines would not fit. */
-export const weekColumns = (width: number) => (width >= WEEK_ROW_WIDTH ? 7 : width >= 700 ? 4 : 3);
+export const WEEK_MIN_WIDTH = COMPACT_WIDTH;
+/** The days in one row of the week (CK-201): all seven, or fewer where their lines would not fit; two, then one where they are tapped (CK-202). */
+export const weekColumns = (width: number) => (width >= WEEK_ROW_WIDTH ? 7 : isTouch(width) ? (width < PHONE_WIDTH ? 1 : 2) : width >= 700 ? 4 : 3);
 
 export type TimeGroup = { label: string; /** the label's hover: the full local date and time */ full?: string; games: ScheduleGame[] };
 

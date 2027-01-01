@@ -1,4 +1,4 @@
-# Smaller windows: the rules, and what each page gives up (CK-201)
+# Smaller windows: the rules, and what each page gives up (CK-201, CK-202)
 
 The owner's standing rule (2026-12-31), word for word: "a public version of any of his sites must work on every screen
 size, because it is public; a private site only has to fit the screens he uses".
@@ -34,8 +34,8 @@ control can be reached. A page may scroll down.
 | `ck-w-half` | 1200 px | half of a big screen |
 | `ck-w-slim` | 760 px | half of a small screen |
 
-The styles are in one file, `src/components/styles/narrow.css`. `FITS_SMALL` (`widget.ts`) turns all of it on; it is the
-private site's only, until the public site gets its own item (CK-202). Under 560 px the phone layout takes over.
+The styles are in one file, `src/components/styles/narrow.css`, for both sites. Under 560 px the private site's old compact
+layout takes over; the public site goes on with the steps below.
 
 ## What each page drops
 
@@ -62,7 +62,40 @@ private site's only, until the public site gets its own item (CK-202). Under 560
 | Cup, Schedule | nothing | by group two columns, by date three | two columns |
 | Cup, Simulator | the bracket goes under the wild cards | the same | the nights in rows of four |
 
+## The public site: every window from 360 to 2560 px (CK-202)
+
+Walked at 360, 390, 430, 600, 768, 1024, 1280, 1366, 1536, 1920 and 2560 wide, 640 and 870 high. Two more steps, in
+`src/public/phone.css` (`FITS_PHONE`, `isTouch`, `PHONE_WIDTH` in `widget.ts`; the private site never has them):
+
+| Class on the root | Under | What it means |
+|---|---|---|
+| `ck-w-touch` | 760 px | everything tapped is at least 40 px each way |
+| `ck-w-phone` | 620 px | one column; the header is up to four rows; 8 px at the page's sides |
+
+- **A tap** (`src/components/tap.ts`, at every width, fingers only): the first tap on something with a pop-up opens it and it
+  stays; the second does what a click does (follows the link). Buttons act at once. A tap just beside a small mark is the mark's.
+- **A small mark keeps its look**: the 40 px around it are an invisible `::before` / `::after` or padding.
+- **A low window** (under about 760 px high): the maps keep a readable height; their side, or the page, scrolls.
+
+| Page | On a phone |
+|---|---|
+| Header | name and buttons, sections, the page's tabs or team, the dates; no ← → (the browser has its own) |
+| Slate | a line per team, its marks under it; no plain "2d", no Spots line over the cards |
+| Spots | a card per game, two lines per team; the sort buttons wrap over them |
+| Schedule, list and a team, list | the time and the tags over the matchup; no place or streak in the league's list |
+| Schedule, week | one day under the other |
+| Schedule, Grid | the opponent and the colours; no "W" / "L" letter, no count of games |
+| A team, month | the opponent and the score; a tap on a day opens its game under the month |
+| A team, weeks | one game or two breaks in a row, no map |
+| Two schedules, list | each row has its own date; the chips under the game, no night icons |
+| Two schedules, calendar | the team's name over its days; a week is as wide as the page |
+| Standings | the badge names the team; Games has each team's squares on a second line; Main leaves Pct, L10, Strk and Diff to the other sets, Splits leaves out OT |
+| Season ended today, Cup bracket and simulator | West and East beside each other, a round under the other |
+| Playoff race | place, record, top 6, top 10 and the last five (not links there) |
+| Cup, Groups | the four games under the team's name |
+| Cup, Schedule | one column |
+
 ## The check
 
 `e2e/ck201.spec.ts` opens every page at every size above and lists what does not fit (`e2e/fit.ts`). A new page or tab
-goes on its list.
+goes on its list. The public site's walk is `e2e/public/ck202.spec.ts` (pages: `e2e/public/pages.ts`), with the taps and the 40 px too.

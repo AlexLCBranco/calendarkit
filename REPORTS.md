@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-01 — Batch C: CK-202
+Built, v1.236.1, on Hoops Calendar only: CK-202. Batch C is closed. CK-200 is still blocked on its question to you (left out, as asked).
+What you see: every page of the public site fits every window from 360 to 2560 px wide, phones included. Nothing scrolls sideways or lies over anything. On a tablet or phone everything you tap is at least 40 px, and what a mouse shows on hover opens with a tap. Your private site looks the same: its stylesheet is the same file as before, byte for byte.
+Pictures: `docs/design/ck202-<page>-390.png`, `-768.png` and `-1366.png`, where <page> is slate, spots, notes, schedule-list, schedule-week, schedule-grid, a-team-list, a-team-month, a-team-2-weeks, two-schedules-list, standings, standings-playoff-race, cup-groups, cup-bracket, cup-schedule-by-date or cup-simulator.
+Not confirmed by you yet (chosen in the Claude chat): 360 to 2560 wide including phones, the list of widths tested, and the 40 px.
+Choice made without asking: a phone keeps every feature, fitted to one column; a shorter phone version stays a later step in `GO_PUBLIC.md`.
+Checks: full check 34 min, every part passed but one. The speed check failed: 20 clicks on "Next day" took 1.46 times the old version's time (limit 1.25). First I found the phone styles were also loading on your private site, and took them out. Then I timed the private site without and with CK-202 in turn: without it 1.11 to 1.36 (2 of 5 rounds over the limit), with it 1.09 to 1.20 (0 of 4). So CK-202 is not slower; that test is unsteady and was before. The timing run was stopped at its 10 minute limit, so it is 9 rounds, not the 12 planned. After the change the speed check, lint, types, unit tests, all public browser tests and the private small-window tests passed; the other private browser tests were not run again on this PC.
+After the push: the private site went live at v1.236.0, but the public browser tests failed on GitHub and held the public site back. With Linux's letters, three short scores in the two-schedules calendar were 39 px wide to tap, not 40. Fixed in v1.236.1, a second push.
+By hand, one thing: open the public site on a real phone and say whether it feels right (only a person can judge that).
+
 ## 2026-12-31 — Batch B: CK-201
 Built, v1.235.1, on your private site only: CK-201. Batch B is closed.
 What you see: every page fits your 1280 x 1024 monitor (Chrome's page there is 1280 x 889) and half of either screen. Nothing scrolls sideways or lies over anything, and the header is two lines at most. As the window narrows, empty space goes first, then records, streaks and cities, then columns: at 960 wide the Slate is one column and West stands over East in Standings. Team names, times, scores and the B2B mark never go. At 640 wide the page switches are behind a "View" button.
@@ -10,7 +20,7 @@ The rules for your other sites, and what each page drops at each width, are in `
 Yours to correct from the pictures: the extra sizes (1366, 1536, 960 and 640 wide) and the order in which things go. Both came from the Claude chat and you have not confirmed them.
 Choices made without asking: below about 1200 px wide the lists lose their map; Standings lose the cities on the small monitor; in half a screen the team month scrolls down; copied pictures of the calendars and lists follow the window's size. Windows from about 1600 px wide and the whiteboard's Slate are as before.
 Checks: the first full check (32 min) failed 7 browser tests and about 20 unit tests. The browser ones were a real fault (a 1600 px window got the small layout), now fixed; the unit tests expected the old widths and were updated. The second (32 min) failed one part, the version check, because the fix was a second commit with the same version. I joined the two unpushed commits and that check passes; the code is the same, so the rest was not run again. The new test of the small windows makes the full check about 2 minutes longer.
-GitHub's check failed on v1.235.0: with its wider letters two round names in a past season's bracket touched at 960 wide. They now take two lines (v1.235.1); the small-window and history tests pass here, the full check was not run again. Until GitHub is green the public site stays at 1.234.0.
+GitHub's check failed on v1.235.0: with its wider letters two round names in a past season's bracket touched at 960 wide. They now take two lines (v1.235.1); the small-window and history tests pass here, the full check was not run again. GitHub is green on it, and both sites show 1.235.1 (nothing changes on the public one).
 Blocked: CK-200 waits for your answer. Ideas added: none. Nothing to test by hand. Still waiting: Batch C (CK-202).
 
 ## 2026-12-31 — Batch A: CK-199

@@ -49,11 +49,13 @@ import { createValueStore, useValue, type ValueStore } from './valueStore';
 import { WeekPicker } from './WeekPicker';
 import { conferencePositions } from '../data/standings';
 import { PLACE_LINK_TIP, TeamLink } from '../slate/teamLink';
-import { FITS_SMALL, fmtMonth, fmtRange, fmtSpan, fmtWeek, HALF_WIDTH, HEAD_ROOM, isCompact, LEAGUE_MAP_GAP, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, teamMapFits, type WidgetSize } from './widget';
+import { FITS_PHONE, fmtMonth, fmtRange, fmtSpan, fmtWeek, HALF_WIDTH, HEAD_ROOM, isCompact, LEAGUE_MAP_GAP, leagueSideBySide, LIST_MAX_WIDTH, TEAM_LIST_MAX_WIDTH, teamMapFits, type WidgetSize } from './widget';
 
 /** How long a game's box stays ringed (CK-198): it is looked for in a whole month, so longer than a list's row (FLASH_MS). */
 export const RING_MS = 3000;
 
+/** In a low window the public site's map keeps this much height (px) and its side of the page scrolls (CK-202). */
+const MAP_LOW = FITS_PHONE ? 620 : 0;
 const NO_GAMES: readonly ScheduleGame[] = [];
 /** The Slate section's pages (CK-100). */
 const SLATE_PAGES: ['slate' | 'spots' | 'notes', string][] = [
@@ -283,7 +285,7 @@ export function ScheduleDestination(p: ScheduleProps) {
     const span = 7 * teamWeeks;
     nav = {
       title: fmtSpan(size.width)(teamWeek, addDays(teamWeek, span - 1)),
-      ...(FITS_SMALL && barShort && { titleClass: ' ck-nav-range' }),
+      ...(barShort && { titleClass: ' ck-nav-range' }),
       unit: teamWeeks === 1 ? 'week' : '2 weeks',
       onPrev: () => setTeamWeek(addDays(teamWeek, -span)),
       onNext: () => setTeamWeek(addDays(teamWeek, span)),
@@ -637,7 +639,7 @@ export function ScheduleDestination(p: ScheduleProps) {
   // CK-64: All teams and the team box are one control; then the team's Injuries link and its place in its conference
   // (the Team List's rows have no room for it), plain text
   // CK-201: half a screen has no room for the link beside the team: it is after the views
-  const injuriesLast = FITS_SMALL && size.width < HALF_WIDTH;
+  const injuriesLast = size.width < HALF_WIDTH;
   const what = (
     <PageRow label="What" className=" ck-prow-what">
       {slate && <Segmented label="Slate page" className=" ck-parts" value={spots ? 'spots' : notesPage ? 'notes' : 'slate'} options={SLATE_PAGES} onChange={(layout) => update({ layout })} />}
@@ -774,7 +776,7 @@ export function ScheduleDestination(p: ScheduleProps) {
         <div className="ck-map-slot">
           <NextFrame>
             <Suspense fallback={null}>
-              <TeamMap data={data} teamId={state.teamId} today={today} timeZone={timeZone} room={{ width: size.width - TEAM_LIST_MAX_WIDTH - LEAGUE_MAP_GAP, height: size.height - 120 }} hover={mapHover} pin={mapPin} />
+              <TeamMap data={data} teamId={state.teamId} today={today} timeZone={timeZone} room={{ width: size.width - TEAM_LIST_MAX_WIDTH - LEAGUE_MAP_GAP, height: Math.max(size.height - 120, MAP_LOW) }} hover={mapHover} pin={mapPin} />
             </Suspense>
           </NextFrame>
         </div>

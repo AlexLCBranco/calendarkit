@@ -59,19 +59,3 @@ Blocked: what should make the public badge smaller? It already has the private b
 4. The private site and the gauntlet do not change. The report shows a before and after picture, since he wants to "see how they look".
 **Tests:** e2e (public config): the badge's height equals the private badge's height on the same cell.
 **Estimate:** build ~15 min · suite as the repo's full check
-
-### CK-202 — Hoops Calendar works on every screen size
-**In short:** The public site is usable at any window size, from a phone to a wide monitor.
-**Batch:** C
-**Sites:** public only
-**Why (owner, 2026-12-31, "calendarkit public version should target all screens cause its public and that should be a standing rule for public versions of our websites"):** until now the public site followed the private one's layout, drawn for one big window.
-**What:**
-1. After CK-201 (its `docs/NARROW.md` and its walk are the base).
-2. Every public tab holds from 360 px wide up to 2560, with no fixed breakpoints left untested: the walk runs at 360, 390, 430, 600, 768, 1024, 1280, 1366, 1536, 1920 and 2560 wide, at heights 640 and 870.
-3. Same bar as CK-201: no sideways scroll, no text over other text, every control reachable; plus, under 768 wide, anything that only shows on hover also opens on a tap (pop-ups pin on tap, CK-88) and every tap target is at least 40 px.
-4. This is the "phone version" step of `GO_PUBLIC.md` brought forward for layout only: the reduced phone feature set written there still decides what a phone shows; this item makes whatever is shown fit. Tick or reword that step in `GO_PUBLIC.md` to say so.
-5. Nothing changes on the private site.
-6. The report shows each tab at 390, 768 and 1366 wide.
-**Chosen in Claude chat, not yet confirmed by the owner:** "all screens" read as 360 px to 2560 px, phones included; the list of widths; the 40 px tap target.
-**Tests:** e2e (public config): the overflow walk at every width above.
-**Estimate:** build ~180 min · suite as the repo's full check

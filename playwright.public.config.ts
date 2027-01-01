@@ -10,7 +10,7 @@ const baseURL = `http://localhost:${process.env.E2E_PUBLIC_PORT}`;
 export default defineConfig({
   testDir: 'e2e/public',
   timeout: 60_000,
-  globalTimeout: 10 * 60_000,
+  globalTimeout: 25 * 60_000,
   workers: 2,
   reporter: [['list']],
   use: { baseURL, trace: 'off', timezoneId: 'America/Sao_Paulo' },

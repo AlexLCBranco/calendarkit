@@ -1,5 +1,5 @@
-/* CK-201: the desktop pages in smaller windows (docs/NARROW.md; the widths and their classes: widget.ts). Private site only:
-   the public one never has the classes. ck-w-small: under 1540 px (a small monitor), ck-w-half: under 1200 (half the big
+/* CK-201: the desktop pages in smaller windows (docs/NARROW.md; the widths and their classes: widget.ts). Both sites;
+   the public one goes on to tablets and phones in src/public/phone.css (CK-202). ck-w-small: under 1540 px (a small monitor), ck-w-half: under 1200 (half the big
    screen), ck-w-slim: under 760 (half the small one). First the empty space goes, then words behind a hover or the "View"
    button, then columns. */
 

@@ -44,7 +44,7 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     if (pinned.current) return;
     if (isOpen.current) closer.current = setTimeout(close, POPUP_GRACE_MS);
   };
-  const over = (e: SyntheticEvent) => {
+  const over = (e: { target: EventTarget }) => {
     const t = e.target as Element;
     if (ref.current?.contains(t)) return keep();
     const el = t.closest?.(`[${attr}]`);
@@ -97,13 +97,23 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     const el = t.closest?.(`[${attr}]`);
     if (!el || ref.current?.contains(t) || onLink(t)) return;
     if (pinned.current && open?.value === el.getAttribute(attr)) return close();
+    pin(el);
+  };
+  const pin = (el: Element) => {
     pinned.current = false;
     // the pin takes the gate from any other popup, pinned or not
     claimPopup(close, true);
-    over(e);
+    over({ target: el });
     pinned.current = true;
     setPinned(true);
     pinPopup(close, true);
+  };
+  /** CK-202: a finger has no hover: pins the popup of what was tapped, a link's too; false when there is none, or it is open already. */
+  const tap = (t: Element) => {
+    const el = ref.current?.contains(t) ? null : t.closest(`[${attr}]`);
+    if (!el || (pinned.current && open?.value === el.getAttribute(attr))) return false;
+    pin(el);
+    return true;
   };
   const pinHere = () => {
     keep();
@@ -115,6 +125,7 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
   const content = open ? render(open.value, close) : null;
   return {
     close,
+    tap,
     handlers: {
       onMouseOver: over,
       onFocus: (e: SyntheticEvent) => ((e.target as Element).closest?.(`[${attr}]`) || ref.current?.contains(e.target as Node) ? over(e) : undefined),

@@ -3,8 +3,8 @@
 // window's side, a header taller than its two lines or with two of its controls on each other. Each problem is one line.
 import type { Page } from '@playwright/test';
 
-export const misfits = (page: Page) =>
-  page.evaluate(() => {
+export const misfits = (page: Page, headMax = 93) =>
+  page.evaluate((headMax) => {
     const out = new Set<string>();
     const W = document.documentElement.clientWidth;
     const SLACK = 2;
@@ -37,7 +37,7 @@ export const misfits = (page: Page) =>
         if (r.width < 1) continue;
         const box = { el, l: Math.max(r.left, c.l), t: Math.max(r.top, c.t), r: Math.min(r.right, c.r), b: Math.min(r.bottom, c.b), head: !!el.closest('.ck-header') };
         if (box.r - box.l < 1 || box.b - box.t < 1) {
-          if (r.right > c.r && r.top < c.b && r.bottom > c.t) out.add(`pushed out of sight: ${name(el)}`);
+          if (r.right > c.r && box.r - box.l < 1 && r.top < c.b && r.bottom > c.t) out.add(`pushed out of sight: ${name(el)}`);
           continue;
         }
         if ((r.right > c.r + SLACK || r.left < c.l - SLACK) && getComputedStyle(el).textOverflow !== 'ellipsis') out.add(`cut: ${name(el)}`);
@@ -65,7 +65,7 @@ export const misfits = (page: Page) =>
     }
     const header = document.querySelector('.ck-header')!;
     const height = header.getBoundingClientRect().height;
-    if (height > 93) out.add(`the header is ${height}px high, more than two lines`);
+    if (height > headMax) out.add(`the header is ${height}px high, more than two lines`);
     const controls = [...header.querySelectorAll('button, a')].filter((e) => !hidden(e) && !e.closest('.ck-pop')).map((e) => ({ e, r: e.getBoundingClientRect() }));
     controls.forEach((a, i) => {
       for (const b of controls.slice(i + 1)) {
@@ -74,4 +74,24 @@ export const misfits = (page: Page) =>
       }
     });
     return [...out];
+  }, headMax);
+
+/** What is tapped and is under 40 px one way (CK-202): links, buttons, tabs, fields; a checkbox is its whole label. Each is one line. */
+export const smallTargets = (page: Page) =>
+  page.evaluate(() => {
+    const out = new Map<string, number>();
+    for (const el of document.querySelectorAll('.app :is(a[href], button, input, select, textarea, [role="button"], [role="tab"], [role="option"])')) {
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('svg, [hidden], .ck-sr')) continue;
+      if (getComputedStyle(el).pointerEvents === 'none' || (el as HTMLButtonElement).disabled) continue;
+      const r = (el.matches('input[type="checkbox"], input[type="radio"]') ? el.closest('label') ?? el : el).getBoundingClientRect();
+      // a small mark may reach past its own box (an "::after" with a negative inset)
+      const more = getComputedStyle(el, '::after');
+      const past = (a: string, b: string) => (more.content !== 'none' && more.position === 'absolute' ? Math.max(0, -parseFloat(a)) + Math.max(0, -parseFloat(b)) || 0 : 0);
+      const [w, h] = [r.width + past(more.left, more.right), r.height + past(more.top, more.bottom)];
+      // an empty link has nothing to tap
+      if (!r.width || !r.height || (w >= 39.5 && h >= 39.5)) continue;
+      const name = `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ').slice(0, 2).join('.')} ${Math.round(r.width)} x ${Math.round(r.height)}`;
+      out.set(name, (out.get(name) ?? 0) + 1);
+    }
+    return [...out].map(([name, n]) => `${name}${n > 1 ? ` (${n} of them)` : ''}`);
   });

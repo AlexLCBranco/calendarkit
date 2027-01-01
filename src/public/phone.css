@@ -1,0 +1,1595 @@
+/* CK-202: the public site on a tablet and a phone (docs/NARROW.md; the classes: widget.ts). The private site never has
+   them. ck-w-touch: under 760 px (a window under 792), everything tapped is at least 40 px each way; ck-w-phone: under
+   620, one column. They come on top of narrow.css's ck-w-slim, which both have too. Only the
+   public build loads this file, right after calendar.css (vite.config.ts). */
+
+/* ---------- what is tapped ---------- */
+.ck-w-touch {
+  --ck-tap: 40px;
+}
+.ck-w-touch :is(.ck-button, .ck-tool, .ck-tab, .ck-today, .ck-arrow, .ck-date-pick, .ck-chip-btn, .ck-hist-btn, .ck-section, .ck-go-btn, .ck-picker-button, .ck-all-teams, .ck-title-button),
+.ck-w-touch :is(input:not([type='checkbox'], [type='radio']), select) {
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+.ck-w-touch :is(.ck-tabs, .ck-date-box, .ck-scope-join, .ck-hist) {
+  height: auto;
+  min-height: calc(var(--ck-tap) + 2px);
+}
+.ck-w-touch .ck-slate-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+  font-size: 16px;
+}
+.ck-w-touch .ck-check {
+  min-height: var(--ck-tap);
+}
+
+/* ---------- the header: two rows on a tablet, up to four on a phone ---------- */
+.ck-w-touch .ck-header {
+  --ck-header-h: 102px;
+  height: auto;
+  min-height: 50px;
+  gap: 4px;
+}
+.ck-w-touch .ck-head-row,
+.ck-w-touch .ck-head-row2 {
+  height: auto;
+}
+.ck-w-touch .ck-head-row .ck-hist {
+  height: 42px;
+}
+.ck-w-touch :is(.ck-go-btn, .ck-hist-btn, .ck-head-end .ck-text-button) {
+  width: var(--ck-tap);
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-section {
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-toolbar.ck-hrow {
+  height: auto;
+  margin-bottom: 4px;
+}
+.ck-w-touch .ck-hrow .ck-parts {
+  height: 42px;
+}
+.ck-w-touch .ck-bar1 :is(.ck-arrow, .ck-date-pick) {
+  width: var(--ck-tap);
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-zones .ck-today {
+  width: 54px;
+}
+.ck-w-touch .ck-head-row2:not(:has(:is(button, a, h2, h3))) {
+  display: none;
+}
+/* pop-ups of the header's buttons: under the button, never past the window's side */
+.ck-w-touch .ck-header .ck-pop {
+  position: fixed;
+  top: auto;
+  right: 8px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+}
+.ck-w-touch .ck-key-pop {
+  width: auto;
+}
+.ck-w-touch .ck-picker-list {
+  left: 8px !important;
+  right: 8px;
+  max-height: calc(100dvh - 120px);
+}
+.ck-w-touch .ck-picker-option {
+  min-height: var(--ck-tap);
+  box-sizing: border-box;
+}
+.ck-w-touch .ck-go-shade {
+  padding-top: 8px;
+}
+.ck-w-touch .ck-go-item {
+  min-height: var(--ck-tap);
+  align-items: center;
+}
+
+.ck-w-phone .ck-head-row {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ck-w-phone .ck-app-name {
+  display: flex;
+  align-items: center;
+  min-height: var(--ck-tap);
+  font-size: 15px;
+}
+/* the browser has its own ← on a phone */
+.ck-w-phone .ck-head-row > .ck-hist {
+  display: none;
+}
+.ck-w-phone .ck-sections {
+  order: 3;
+  flex: 1 0 100%;
+}
+.ck-w-phone .ck-section {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 0 4px;
+}
+/* the team or the page's tabs and "View" on one line, the dates on the next */
+.ck-w-phone .ck-toolbar.ck-hrow {
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.ck-w-phone .ck-toolbar.ck-hrow .ck-bar-what {
+  order: 0;
+  flex: 1 1 auto;
+}
+.ck-w-phone .ck-toolbar.ck-hrow .ck-bar-view {
+  order: 1;
+}
+.ck-w-phone .ck-toolbar.ck-hrow .ck-bar-date {
+  order: 2;
+  flex: 1 0 100%;
+  justify-content: center;
+}
+.ck-w-phone .ck-zones[data-centre] .ck-date-block {
+  position: static;
+  width: auto;
+}
+.ck-w-phone .ck-zones[data-centre='on'] .ck-date-block > .ck-nav:has(> .ck-today)::before {
+  display: none;
+}
+.ck-w-phone .ck-picker-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ---------- Slate ---------- */
+/* nothing to switch while the notes are hidden */
+.ck-w-touch .ck-slate-switch-all:has(:disabled) {
+  display: none;
+}
+.ck-w-touch .ck-slate-spot {
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+/* the Spots page says the same, one tap away */
+.ck-w-phone .ck-slate-spots {
+  display: none;
+}
+/* a card: the time and its chips along the top with the game's buttons, then a line per team, its marks under it where
+   they do not fit beside it */
+.ck-w-touch .ck-slate-cards > .ck-slate-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-strip {
+  grid-area: 1 / 1 / 2 / 2;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  min-height: 42px;
+  padding: 0 0 0 10px;
+  gap: 2px 8px;
+  border: 0;
+  border-radius: 9px 0 0;
+  background: none;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-strip .ck-slate-status {
+  width: auto;
+  font-size: 18px;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-strip .ck-slate-began {
+  font-size: 15px;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-chips {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-self: center;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: auto;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-chips > .ck-series {
+  margin-inline: 0;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-chips > .ck-slate-link.ck-slate-link {
+  order: 9;
+  width: var(--ck-tap);
+  margin: 0;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-chips > .ck-cold-mark {
+  margin: 0;
+}
+.ck-w-touch .ck-slate-chips a.ck-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+  box-sizing: border-box;
+  background-clip: content-box;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-markcol {
+  grid-area: 1 / 2 / 2 / 3;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  margin: 0 4px 0 0;
+}
+.ck-w-touch .ck-slate-cards .ck-markcol-top {
+  height: auto;
+}
+.ck-w-touch .ck-game-menu {
+  width: var(--ck-tap);
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-slate-cards .ck-marks.ck-marks-col {
+  width: 48px;
+  height: var(--ck-tap);
+  margin: 0;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-teams.ck-slate-teams {
+  grid-area: 2 / 1 / 3 / -1;
+  gap: 0;
+  padding: 0 10px 4px;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-row.ck-slate-row {
+  display: flex;
+  align-items: center;
+  gap: 0 8px;
+  min-height: var(--ck-tap);
+  font-size: 17px;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-at {
+  flex: none;
+  width: 14px;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-at[data-matchup] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ck-tap);
+  height: var(--ck-tap);
+  margin: 0 -13px;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-row > .ck-logo-backing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--ck-tap);
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-slate-cards .ck-slate-namecell {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-name {
+  min-width: var(--ck-tap);
+  line-height: var(--ck-tap);
+}
+.ck-w-touch .ck-slate-cards .ck-slate-score {
+  min-width: var(--ck-tap);
+  line-height: var(--ck-tap);
+  text-align: right;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-rec {
+  flex: none;
+  width: 44px;
+  line-height: var(--ck-tap);
+  text-align: center;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-streak {
+  flex: none;
+  width: 30px;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-row > .ck-fx {
+  flex: none;
+  align-items: center;
+  width: 150px;
+  height: auto;
+  margin: 0;
+}
+.ck-w-phone .ck-slate-cards .ck-slate-row.ck-slate-row {
+  flex-wrap: wrap;
+}
+/* on a phone: the marks on a line of their own, and none for a plain day off ("2d") */
+.ck-w-phone .ck-slate-cards .ck-slate-row > .ck-fx {
+  flex: 0 0 100%;
+  min-height: 30px;
+  padding: 0 0 8px 70px;
+}
+.ck-w-phone .ck-slate-cards .ck-slate-row > .ck-fx:not(:has(.ck-fx-b2b, .ck-fx-chip, .ck-fx-rest:not(.ck-fx-rest-short))) {
+  display: none;
+}
+/* a Cup night: the team's four Cup games under its name */
+.ck-w-touch .ck-slate-cards .ck-slate-row > .ck-slate-cup:empty {
+  display: none;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-row > .ck-slate-cup:not(:empty) {
+  width: auto;
+}
+.ck-w-phone .ck-slate-cards .ck-slate-row > .ck-slate-cup:not(:empty) {
+  flex: 0 0 100%;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-cup-squares {
+  display: flex;
+  gap: 4px;
+}
+.ck-w-touch .ck-slate-cards .ck-cup-slot {
+  width: 44px;
+  height: var(--ck-tap);
+}
+.ck-w-phone .ck-slate-cards .ck-cup-slot {
+  flex: 1 1 0;
+  width: auto;
+}
+.ck-w-touch .ck-slate-cards .ck-slate-row:has(> .ck-slate-cup:not(:empty)) > :is(.ck-slate-rec, .ck-slate-streak),
+.ck-w-touch .ck-slate-cards .ck-slate-cup > :not(.ck-slate-cup-squares) {
+  display: none;
+}
+.ck-w-touch .ck-slate-cards > .ck-slate-card {
+  min-width: 0;
+}
+
+/* a link drawn as a small tag: the whole 40 px is tapped, the tag keeps its look */
+.ck-w-touch a.ck-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+  border-color: transparent;
+  background: none;
+}
+.ck-w-touch a.ck-tag::before {
+  content: '';
+  position: absolute;
+  inset: 9px 0;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+/* ---------- lists ---------- */
+.ck-w-touch .ck-strip {
+  gap: 0;
+}
+.ck-w-touch .ck-strip-arrow {
+  width: var(--ck-tap);
+  height: 48px;
+}
+.ck-w-touch .ck-strip-days {
+  gap: 0;
+}
+.ck-w-touch .ck-strip-day {
+  min-width: var(--ck-tap);
+  min-height: 48px;
+  padding-inline: 0;
+}
+/* on a phone the seven days take the whole line; the arrows over them move a day */
+.ck-w-phone .ck-strip-arrow {
+  display: none;
+}
+.ck-w-phone .ck-strip-day {
+  flex-direction: column;
+  align-items: center;
+}
+.ck-w-phone .ck-strip-mon {
+  overflow: hidden;
+  width: 2.1em;
+  height: 1.3em;
+  white-space: normal;
+  word-break: break-all;
+}
+/* a game: when, its tags and its buttons, then the two teams */
+.ck-w-touch :is(.ck-llist, .ck-team-rows) .ck-card {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 8px;
+  height: auto;
+  min-height: 0;
+  padding: 0 4px 2px 10px;
+  zoom: 1;
+}
+.ck-w-touch .ck-card > .ck-rail {
+  display: flex;
+  grid-area: 1 / 1 / 2 / 4;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  width: auto;
+  min-height: var(--ck-tap);
+  border: 0;
+  background: none;
+}
+.ck-w-touch .ck-card .ck-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+.ck-w-touch .ck-card .ck-rail .ck-bigday-mark {
+  position: static;
+}
+/* what a mouse finds on hover is always there */
+.ck-w-touch .ck-copy-hover.ck-share-game {
+  position: static;
+  display: grid;
+  grid-area: 1 / 4 / 2 / 5;
+  place-items: center;
+  width: var(--ck-tap);
+  height: var(--ck-tap);
+  transform: none;
+  opacity: 1;
+  border: 0;
+  background: none;
+}
+.ck-w-touch .ck-card > .ck-matchup {
+  display: flex;
+  grid-area: 2 / 1 / 3 / -1;
+  justify-content: center;
+  gap: 0 4px;
+  width: 100%;
+  min-height: var(--ck-tap);
+  font-size: 16px;
+}
+.ck-w-touch .ck-card .ck-teams,
+.ck-w-touch .ck-card .ck-side {
+  display: flex;
+  align-items: center;
+  width: auto;
+  gap: 0 2px;
+}
+.ck-w-touch .ck-card > .ck-matchup :is(a.ck-team, a.ck-score, a.ck-rec, .ck-at-link) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: var(--ck-tap);
+  height: var(--ck-tap);
+  text-align: center;
+}
+/* a badge keeps its height, the 40 px around it are its link's too */
+.ck-w-touch .ck-card > .ck-matchup a.ck-team {
+  box-sizing: border-box;
+  padding-block: 8px;
+  background-clip: content-box;
+  box-shadow: none;
+}
+.ck-w-touch .ck-card > .ck-matchup :is(.ck-pos, .ck-lstreak) {
+  display: none;
+}
+/* a team's list: the date first */
+.ck-w-touch .ck-team-rows .ck-card > .ck-date {
+  grid-area: 1 / 1;
+  width: auto;
+  min-width: 0;
+}
+.ck-w-touch .ck-team-rows .ck-card > .ck-time {
+  grid-area: 1 / 2;
+  width: auto;
+  min-width: 0;
+}
+.ck-w-touch .ck-team-rows .ck-card > .ck-tags {
+  grid-area: 3 / 1 / 4 / -1;
+  justify-content: center;
+  min-height: var(--ck-tap);
+}
+
+/* ---------- Spots: a team's row is two lines, the sort buttons wrap over them ---------- */
+.ck-w-touch .ck-spots-table {
+  display: block;
+}
+.ck-w-touch .ck-spots-table thead tr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ck-w-touch .ck-spots-table th {
+  display: block;
+  width: auto;
+  padding: 0;
+}
+.ck-w-touch .ck-spots-table .ck-spots-sort.ck-spots-sort {
+  min-width: 44px;
+  min-height: var(--ck-tap);
+  padding: 0 8px;
+  border: 1px solid var(--ck-border);
+  border-radius: 8px;
+}
+.ck-w-touch .ck-spots-table .ck-spots-game {
+  display: block;
+  margin-top: 8px;
+  border: 1px solid var(--ck-border);
+  border-radius: 10px;
+  background: var(--ck-surface);
+}
+.ck-w-touch .ck-spots-table .ck-spots-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  padding: 0 10px 6px;
+}
+.ck-w-touch .ck-spots-table .ck-spots-row td {
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ck-w-touch .ck-spots-table .ck-spots-row td:empty {
+  display: none;
+}
+.ck-w-touch .ck-spots-table .ck-spots-row td.ck-spots-time {
+  flex: 0 0 100%;
+  flex-direction: row;
+  gap: 8px;
+  min-height: var(--ck-tap);
+}
+.ck-w-touch .ck-spots-table .ck-slate-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: auto;
+  gap: 8px;
+}
+.ck-w-touch .ck-spots-table .ck-slate-chips > .ck-slate-link {
+  order: 9;
+}
+.ck-w-touch .ck-spots-table .ck-spots-row td.ck-spots-team {
+  flex: 0 0 100%;
+}
+.ck-w-touch .ck-spots-teamcell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ck-w-touch .ck-spots-teamcell a:not(:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-spots-teamcell .ck-spots-tri {
+  background-clip: content-box;
+  padding-block: 9px;
+  box-shadow: none;
+}
+.ck-w-touch .ck-spots-table .ck-spots-row td:is(.ck-spots-rest, .ck-spots-b2b, .ck-spots-stretch, .ck-spots-run, .ck-spots-miles, .ck-spots-edge) {
+  min-height: 30px;
+}
+
+/* ---------- Notes ---------- */
+.ck-w-touch .ck-notes-page a:not(:empty) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+.ck-w-touch .ck-notes-text {
+  min-height: var(--ck-tap);
+}
+
+/* ---------- Schedule, week: a day under the other ---------- */
+.ck-w-touch .ck-week-view.ck-week-view {
+  --ck-logo-w: 0px;
+  --ck-tri: 44px !important;
+  --ck-sep: 40px !important;
+  --ck-gap: 0px !important;
+  --ck-font: 15px !important;
+  --ck-at-font: 13px !important;
+  --ck-label-font: 13px !important;
+  --ck-sgap: 8px !important;
+  --ck-score: 34px !important;
+  --ck-dash: 10px !important;
+  --ck-score-font: 15px !important;
+  --ck-pill-gap: 4px !important;
+  --ck-pill: 28px !important;
+  --ck-line: 246px !important;
+  --ck-row-gap: 0px !important;
+}
+.ck-w-touch .ck-week-view :is(.ck-month-game, .ck-mline) {
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-week-view .ck-mline > :is(a, .ck-at) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-week-view .ck-mline > .ck-mtri {
+  background-clip: content-box;
+  padding: 9px 2px !important;
+  box-shadow: none;
+}
+.ck-w-touch .ck-week-view .ck-mtri-text {
+  line-height: 22px;
+}
+.ck-w-touch .ck-week-view .ck-tv-pill {
+  height: 18px;
+  line-height: 16px;
+  font-size: 11px;
+}
+.ck-w-touch .ck-week-view .ck-month-cell {
+  min-height: 48px;
+}
+.ck-w-touch .ck-week-view .ck-wday {
+  min-height: var(--ck-tap);
+  align-items: center;
+  font-size: 15px;
+}
+.ck-w-phone .ck-week-view .ck-tgroup {
+  display: flex;
+  gap: 8px;
+}
+.ck-w-phone .ck-week-view .ck-tlabel {
+  flex: 0 0 44px;
+  line-height: var(--ck-tap);
+}
+.ck-w-phone .ck-week-view .ck-month-day {
+  grid-template-columns: max-content !important;
+}
+.ck-w-touch .ck-side-arrow {
+  display: none;
+}
+
+/* ---------- Schedule, Grid: a game is its colour and its opponent ---------- */
+.ck-w-touch .ck-lgrid-cell > .ck-gcell {
+  min-width: var(--ck-tap);
+  border: 1px solid var(--ck-bg);
+  border-radius: 6px;
+  text-align: center;
+}
+.ck-w-touch .ck-lgrid-team {
+  padding: 0;
+}
+.ck-w-touch .ck-lgrid-team .ck-lgrid-tri {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+.ck-w-touch .ck-lgrid-team :is(.ck-lgrid-name, .ck-logo-backing),
+.ck-w-phone .ck-lgrid-n,
+.ck-w-phone .ck-lgrid-corner,
+.ck-w-phone .ck-gcell .ck-gres,
+.ck-w-phone .ck-lgrid-day :is(.ck-wday-count, .ck-bigday) {
+  display: none;
+}
+.ck-w-phone .ck-lgrid-table {
+  grid-template-columns: 42px repeat(7, minmax(0, 1fr));
+  column-gap: 0;
+}
+.ck-w-phone .ck-lgrid-head .ck-lgrid-days {
+  grid-column: 2 / span 7;
+}
+.ck-w-phone .ck-gcell .ck-gwords {
+  width: min-content;
+  line-height: 13px;
+  white-space: normal;
+}
+.ck-w-touch .ck-lgrid-sort {
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+.ck-w-touch .ck-lgrid-day > .ck-wday {
+  width: 100%;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+  padding: 1px 0;
+}
+.ck-w-touch .ck-lgrid-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 14px;
+}
+
+/* ---------- a team's month: a day is one tap, its game opens under the month ---------- */
+.ck-w-touch .ck-tmh {
+  align-items: center;
+  column-gap: 4px;
+  padding: 0;
+}
+.ck-w-touch .ck-tmh-part {
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+  padding: 0 4px;
+}
+.ck-w-phone .ck-tmh-left {
+  flex-wrap: wrap;
+}
+.ck-w-phone .ck-tmh {
+  grid-template-columns: 1fr;
+}
+/* the dates over it say the month */
+.ck-w-phone .ck-tmh-month {
+  display: none;
+}
+.ck-w-touch .ck-team-month[data-span='month'] .ck-day-cell {
+  min-height: 84px;
+  cursor: pointer;
+}
+.ck-w-touch .ck-team-month[data-span='month'] .ck-day-cell * {
+  pointer-events: none;
+}
+.ck-w-touch.ck-w-half .ck-team-month[data-span='month'] .ck-day-cell > .ck-mcell {
+  zoom: 1 !important;
+}
+.ck-w-touch .ck-team-month[data-span='month'] .ck-mcell :is(.ck-two-side, .ck-mc-line),
+.ck-w-touch .ck-team-month[data-span='month'] :is(.ck-run-tag, .ck-mc-top .ck-slate-link) {
+  display: none;
+}
+/* on a phone: the opponent and the score, what the open team's own half says is known */
+.ck-w-phone .ck-team-month[data-span='month'] .ck-day-cell {
+  min-height: 76px;
+  padding: 3px 0;
+}
+.ck-w-phone .ck-team-month[data-span='month'] .ck-daynum {
+  padding-left: 3px;
+}
+.ck-w-phone .ck-team-month[data-span='month'] :is(.ck-mc-top, .ck-bigday-cell),
+.ck-w-phone .ck-team-month[data-span='month'] .ck-two-teams > .ck-self,
+.ck-w-phone .ck-team-month[data-span='month'] .ck-two-teams > .ck-self + .ck-two-score:not(:has(+ .ck-two-at)) > :not(.ck-score) {
+  display: none;
+}
+.ck-w-phone .ck-root .ck-team-month .ck-two-teams,
+.ck-w-phone .ck-team-month[data-span='month'] .ck-two-teams.ck-two-teams {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px 3px;
+  width: 44px;
+}
+.ck-w-phone .ck-team-month[data-span='month'] .ck-two {
+  justify-content: center;
+}
+.ck-w-phone .ck-team-month[data-span='month'] .ck-two-teams > .ck-opp {
+  flex: 0 0 auto;
+  order: -1;
+}
+.ck-w-phone .ck-team-month[data-span='month'] .ck-two-teams > .ck-two-at {
+  display: none;
+}
+.ck-w-phone .ck-team-month[data-span='month'] .ck-two-score {
+  font-size: 11px;
+}
+.ck-w-touch .ck-detail {
+  margin: 12px 0;
+  padding: 8px;
+  border: 1px solid var(--ck-accent);
+  border-radius: 10px;
+}
+.ck-w-touch .ck-detail-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--ck-text);
+  font-size: 15px;
+}
+.ck-w-touch .ck-detail-date a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ck-tap);
+}
+
+/* ---------- the two schedules ---------- */
+.ck-w-touch .ck-matchup-view :is(.ck-lane-name, .ck-lane-rec, .ck-mlist-head .ck-logo-backing, .ck-lane-side .ck-logo-backing) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+/* a list: a day is its date and time, the game and its "↗", then the chips */
+.ck-w-touch .ck-mlists.ck-mlists[data-stacked] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ck-w-touch .ck-mlists.ck-mlists[data-stacked] > .ck-mlist-side {
+  grid-column: 1;
+}
+.ck-w-touch .ck-mlists.ck-mlists[data-stacked] .ck-mlist-head {
+  height: 42px;
+}
+.ck-w-touch .ck-mlists.ck-mlists[data-stacked] .ck-mlist-rows {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.ck-w-touch .ck-mlists :is(.ck-mlist-game, .ck-rest-row) {
+  position: relative;
+  flex: none;
+  min-height: 42px;
+}
+.ck-w-touch .ck-mlists .ck-rest-row {
+  justify-content: center;
+}
+.ck-w-touch .ck-mlist-day {
+  position: absolute;
+  top: 4px;
+  left: 10px;
+  z-index: 1;
+  color: var(--ck-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.ck-w-touch .ck-rest-row .ck-mlist-day {
+  top: 13px;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game > .ck-card.ck-card {
+  grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr) var(--ck-tap);
+  grid-template-rows: auto auto;
+  gap: 0;
+  padding: 0 2px 0 10px;
+  zoom: 1;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game > .ck-card.ck-card > .ck-time {
+  grid-area: 1 / 1;
+  width: auto;
+  padding-top: 18px;
+  font-size: 14px;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game > .ck-card.ck-card > .ck-matchup {
+  grid-area: 1 / 2 / 2 / 4;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game > .ck-card.ck-card > .ck-tags {
+  grid-area: 1 / 4;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game > .ck-card.ck-card > .ck-run-label {
+  grid-area: 2 / 1;
+  margin-bottom: 6px;
+}
+/* the calendars: a team's name over its days, a week as wide as the page */
+.ck-w-touch .ck-lanes.ck-lanes[data-stacked] {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto;
+  gap: 2px;
+}
+.ck-w-touch .ck-lanes[data-stacked] .ck-lane-side {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  border: 0;
+  background: none;
+}
+.ck-w-touch .ck-lanes .ck-lane-head {
+  --ck-logo: 26px;
+  flex-direction: row;
+}
+.ck-w-touch .ck-lane-day {
+  overflow: hidden;
+  white-space: normal;
+  line-height: 15px;
+}
+.ck-w-touch .ck-lanes .ck-lane-cell {
+  min-height: 104px;
+  padding: 0;
+}
+.ck-w-touch .ck-lanes .ck-lane-empty {
+  min-height: 24px;
+}
+.ck-w-touch .ck-lanes .ck-lane-card.ck-card {
+  zoom: 1;
+  gap: 0;
+  font-size: 12px;
+}
+.ck-w-touch .ck-lanes .ck-lane-card :is(.ck-lane-top, .ck-lane-match) {
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+.ck-w-touch .ck-lanes .ck-lane-card :is(.ck-score-link, .ck-opp) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ck-tap);
+  letter-spacing: -0.3px;
+}
+/* a short score is narrower than a finger in Linux's letters */
+.ck-w-touch .ck-lanes .ck-lane-card .ck-score-link {
+  min-width: var(--ck-tap);
+}
+.ck-w-touch .ck-lanes .ck-lane-card .ck-opp {
+  padding: 9px 1px;
+  background-clip: content-box;
+  box-shadow: none;
+}
+.ck-w-touch .ck-lanes .ck-card-final .ck-slate-link {
+  display: none;
+}
+.ck-w-touch .ck-lanes .ck-lane-match .ck-vsat {
+  pointer-events: none;
+  line-height: 14px;
+}
+
+/* ---------- Standings ---------- */
+.ck-w-touch .ck-st-head :is(.ck-arrow, .ck-date-pick, .ck-today) {
+  width: var(--ck-tap);
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-st-head .ck-today {
+  width: auto;
+}
+.ck-w-touch .ck-st-table.ck-st-table :is(th, td) {
+  padding: 0 1px;
+}
+.ck-w-touch .ck-st-table.ck-st-table td,
+.ck-w-touch .ck-st-mini.ck-st-mini td {
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-st-table.ck-st-table th.ck-st-conf {
+  padding-left: 10px;
+}
+.ck-w-touch .ck-st-table th button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  height: var(--ck-tap);
+  padding: 0;
+  letter-spacing: 0;
+}
+.ck-w-touch .ck-st-games {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  height: var(--ck-tap);
+  border: 0;
+  text-decoration: underline dotted var(--ck-muted);
+  text-underline-offset: 3px;
+}
+.ck-w-touch .ck-st-teamcell {
+  gap: 4px;
+}
+.ck-w-touch .ck-st-teamcell > a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  height: var(--ck-tap);
+}
+.ck-w-phone .ck-st-seed {
+  width: 20px;
+}
+/* a phone: the badge names the team */
+.ck-w-phone :is(.ck-st-table, .ck-st-mini) .ck-st-name {
+  display: none;
+}
+/* a column left out keeps its place in the rows, empty: the headings over the columns count it */
+.ck-w-touch .ck-st-table.ck-st-table .ck-st-movecol,
+.ck-w-phone .ck-st-pair:is([data-set='splits'], [data-set='extended'], [data-set='schedule']) :is(td[data-col='wl'], th:has([data-col='wl'])),
+.ck-w-phone .ck-st-pair[data-set='splits'] :is(td[data-col='ot'], th:has([data-col='ot'])),
+.ck-w-phone .ck-st-pair[data-set='main'] :is(td:is([data-col='pct'], [data-col='l10'], [data-col='streak'], [data-col='diff']), th:has(:is([data-col='pct'], [data-col='l10'], [data-col='streak'], [data-col='diff']))) {
+  display: table-cell;
+  width: 0;
+  max-width: 0;
+  padding: 0 !important;
+  border-left: 0;
+  font-size: 0;
+}
+.ck-w-touch .ck-st-table .ck-st-movecol > *,
+.ck-w-phone .ck-st-pair:is([data-set='splits'], [data-set='extended'], [data-set='schedule']) :is(td, th) > [data-col='wl'],
+.ck-w-phone .ck-st-pair:is([data-set='splits'], [data-set='extended'], [data-set='schedule']) td[data-col='wl'] > *,
+.ck-w-phone .ck-st-pair[data-set='splits'] th > [data-col='ot'],
+.ck-w-phone .ck-st-pair[data-set='main'] th > :is([data-col='pct'], [data-col='l10'], [data-col='streak'], [data-col='diff']),
+.ck-w-phone .ck-st-pair[data-set='main'] td:is([data-col='streak'], [data-col='diff']) > * {
+  display: none;
+}
+/* Games: a team is two lines, its last and next games under its numbers */
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table :is(tbody, thead) {
+  display: block;
+}
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table .ck-st-row,
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table .ck-st-cols {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0 4px;
+}
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table .ck-st-row {
+  border-top: 1px solid var(--ck-border);
+}
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table :is(.ck-st-row td, .ck-st-cols th):not(.ck-st-movecol) {
+  display: flex;
+  flex: 1 1 var(--ck-tap);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--ck-tap);
+  border: 0;
+}
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table :is(.ck-st-movecol, td[data-col='pct'], td[data-col='l10'], th:has([data-col='pct']), th:has([data-col='l10'])).ck-st-movecol,
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table.ck-st-table :is(td[data-col='pct'], td[data-col='l10'], th:has([data-col='pct']), th:has([data-col='l10']), th:last-child):not(.ck-st-movecol, .ck-st-conf) {
+  display: none;
+}
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table :is(td, th).ck-st-seed {
+  flex: 0 0 24px;
+}
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table :is(td, th).ck-st-team {
+  flex: 0 0 150px;
+  justify-content: flex-start;
+}
+.ck-w-phone .ck-st-pair[data-set='games'] .ck-st-table :is(td, th).ck-st-team {
+  flex-basis: 48px;
+}
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-st-table .ck-st-row > td:last-child {
+  flex: 0 0 100%;
+  height: auto;
+  padding-bottom: 6px;
+}
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-sqs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(var(--ck-tap), 1fr)) 0 repeat(3, minmax(var(--ck-tap), 1fr));
+  width: 100%;
+  gap: 0;
+}
+.ck-w-touch .ck-st-pair[data-set='games'] .ck-sq {
+  width: auto;
+  min-width: 0;
+  height: 44px;
+  border: 1px solid var(--ck-surface);
+}
+/* if the season ended today: West | East, a round under the other, the champion last */
+.ck-w-touch .ck-po-top {
+  justify-content: flex-start;
+  min-height: 0;
+}
+.ck-w-touch .ck-po-top :is(.ck-po-simtoggle, .ck-po-reset, .ck-scen-btn),
+.ck-w-touch .ck-scen-btn {
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-po-top .ck-po-hint {
+  flex: 1 0 200px;
+}
+.ck-w-touch .ck-po-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: auto;
+  gap: 14px 12px;
+  padding: 8px;
+}
+.ck-w-touch .ck-po-cell:nth-child(5) {
+  grid-area: 5 / 1 / 6 / 3;
+}
+.ck-w-touch .ck-po-cell:nth-child(9) {
+  grid-area: 1 / 2;
+}
+.ck-w-touch .ck-po-cell:nth-child(8) {
+  grid-area: 2 / 2;
+}
+.ck-w-touch .ck-po-cell:nth-child(7) {
+  grid-area: 3 / 2;
+}
+.ck-w-touch .ck-po-cell:nth-child(6) {
+  grid-area: 4 / 2;
+}
+.ck-w-touch .ck-po-cell:nth-child(1) {
+  grid-area: 1 / 1;
+}
+.ck-w-touch .ck-po-cell:nth-child(2) {
+  grid-area: 2 / 1;
+}
+.ck-w-touch .ck-po-cell:nth-child(3) {
+  grid-area: 3 / 1;
+}
+.ck-w-touch .ck-po-cell:nth-child(4) {
+  grid-area: 4 / 1;
+}
+.ck-w-touch .ck-po-team {
+  height: var(--ck-tap);
+  padding: 0 8px;
+  font-size: 14px;
+}
+.ck-w-touch .ck-po-round {
+  font-size: 11px;
+}
+.ck-w-phone .ck-po {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ck-w-phone .ck-po-mid {
+  grid-area: auto;
+}
+.ck-w-touch .ck-sim-head {
+  flex-wrap: wrap;
+}
+.ck-w-touch .ck-sim-head .ck-arrow,
+.ck-w-touch .ck-sim-menu .ck-sim-fill,
+.ck-w-touch .ck-sim-menu-list button {
+  min-width: var(--ck-tap);
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-sim-count {
+  flex: 1 0 200px;
+  order: 9;
+}
+.ck-w-touch .ck-sim-days {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px 10px;
+}
+.ck-w-touch .ck-sim-day .ck-sim-team {
+  height: var(--ck-tap);
+  font-size: 13px;
+}
+/* playoff race: the place, the record, how far from 6th and 10th, the last five */
+.ck-w-touch .ck-st-table.ck-race-table td {
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-st-table.ck-race-table .ck-race-line td {
+  height: 22px;
+}
+.ck-w-touch .ck-race-table .ck-race-res {
+  pointer-events: none;
+}
+.ck-w-touch .ck-race-table :is(th:nth-child(6), td[data-col='left'], th:nth-child(9), td:nth-child(9)) {
+  display: none;
+}
+.ck-w-phone .ck-race-playin {
+  display: none;
+}
+.ck-w-phone .ck-race-table .ck-race-gap {
+  font-size: 12px;
+}
+.ck-w-phone .ck-race-ties ol {
+  columns: 1;
+}
+
+/* ---------- Cup ---------- */
+/* Groups: a team is two lines, its four games under its name */
+.ck-w-touch .ck-cup-groups .ck-cup-pill {
+  height: auto;
+  padding-block: 2px 8px;
+  border-radius: 14px;
+}
+.ck-w-touch .ck-cup-groups .ck-cup-main {
+  display: contents;
+}
+.ck-w-touch .ck-cup-groups .ck-cup-pill > .ck-cup-num:nth-last-child(3) {
+  grid-column: 4;
+}
+.ck-w-touch .ck-cup-groups .ck-cup-namebox {
+  grid-column: 3;
+}
+.ck-w-touch .ck-cup-groups .ck-cup-name {
+  display: block;
+  min-width: var(--ck-tap);
+  line-height: var(--ck-tap);
+}
+.ck-w-touch .ck-cup-groups .ck-cup-slots {
+  grid-area: 2 / 1 / 3 / -1;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+}
+.ck-w-touch .ck-cup-groups .ck-cup-slot {
+  height: var(--ck-tap);
+}
+/* the bracket */
+.ck-w-touch .ck-lb-ghead {
+  min-height: var(--ck-tap);
+  box-sizing: border-box;
+}
+.ck-w-touch .ck-lb-game .ck-lb-team {
+  min-height: 48px;
+  box-sizing: border-box;
+}
+.ck-w-touch .ck-lb-tri {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 42px;
+  min-height: var(--ck-tap);
+  padding-block: 8px;
+  background-clip: content-box;
+  box-shadow: none;
+}
+/* the schedule: a game is one line of 40 px */
+.ck-w-touch .ck-cup-sched .ck-cg {
+  height: var(--ck-tap);
+  font-size: 14px;
+}
+.ck-w-touch .ck-cup-sched .ck-cg-match .ck-team {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--ck-tap);
+  height: var(--ck-tap);
+  padding-block: 9px;
+  background-clip: content-box;
+  box-shadow: none;
+}
+.ck-w-touch .ck-cup-sched .ck-cg-res a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-cup-sched .ck-cg-link {
+  justify-self: end;
+}
+.ck-w-touch .ck-cup-sched .ck-cg .ck-share-game {
+  display: none;
+}
+.ck-w-touch .ck-cup-sched .ck-cg-head {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ck-w-touch .ck-cup-strip .ck-strip {
+  display: block;
+}
+.ck-w-touch .ck-cup-strip .ck-strip-arrow {
+  display: none;
+}
+.ck-w-touch .ck-cup-strip .ck-strip-days {
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+}
+.ck-w-phone .ck-cup-nights {
+  columns: 1;
+}
+.ck-w-phone .ck-cup-board {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+}
+.ck-w-touch .ck-cup-keys {
+  flex-wrap: wrap;
+}
+/* the simulator */
+.ck-w-touch .ck-sim-games {
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 14px 8px;
+}
+.ck-w-touch .ck-sim-games :is(.ck-sim-game, .ck-sim-pick, .ck-sim-margin) {
+  height: var(--ck-tap);
+  min-width: var(--ck-tap);
+}
+.ck-w-touch .ck-sim-games .ck-sim-real {
+  justify-content: center;
+}
+.ck-w-touch .ck-sim-undo {
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+.ck-w-phone .ck-sim-conf {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ck-w-touch .ck-sim-trow:not(.ck-sim-thead),
+.ck-w-touch .ck-sim-race-row {
+  height: var(--ck-tap);
+}
+.ck-w-touch .ck-sim-tri {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--ck-tap);
+  height: var(--ck-tap);
+  padding-block: 10px;
+  background-clip: content-box;
+  box-shadow: none;
+}
+.ck-w-touch .ck-sim-trow:not(.ck-sim-thead) {
+  grid-template-columns: 22px 0 42px minmax(0, 1fr) 34px 44px;
+}
+.ck-w-touch .ck-sim-race-row.ck-sim-race-row {
+  grid-template-columns: 26px 0 42px 0 34px 44px minmax(0, 1fr);
+}
+.ck-w-phone .ck-sim-races {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ck-w-touch .ck-kb-team {
+  height: var(--ck-tap);
+}
+.ck-w-touch :is(.ck-kb-link, .ck-kb-champ-name, .ck-kb-logo) {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+.ck-w-touch .ck-slate-cards .ck-slate-markcol,
+.ck-w-touch .ck-slate-cards .ck-markcol-top {
+  width: auto;
+}
+.ck-w-phone .ck-slate-cards .ck-slate-cup > .ck-slate-cup-squares {
+  flex: 1;
+}
+/* a link drawn as small words (a big day, a mark): 40 px of it are tapped */
+.ck-w-touch a.ck-bigday {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+  box-sizing: border-box;
+  border-color: transparent;
+  background: none;
+}
+.ck-w-touch a.ck-bigday::before {
+  content: '';
+  position: absolute;
+  inset: 10px 0;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+.ck-w-phone .ck-st-table th.ck-st-conf.ck-st-conf {
+  font-size: 0;
+}
+.ck-w-phone .ck-st-conf::after {
+  content: 'East';
+  font-size: 13px;
+}
+.ck-w-phone .ck-st-pair > :first-child .ck-st-conf::after,
+.ck-w-phone .ck-race-table:first-child .ck-st-conf::after {
+  content: 'West';
+}
+.ck-w-phone .ck-st-pair[data-set='main'] .ck-st-groups > th:nth-last-child(-n + 2) {
+  padding: 0;
+  border: 0;
+  font-size: 0;
+}
+/* "Seed" is over the place and the badge, which needs no "Team" */
+.ck-w-phone .ck-st-cols > .ck-st-seed {
+  position: relative;
+  max-width: 20px;
+}
+.ck-w-phone .ck-st-cols > .ck-st-seed > button {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  width: 62px;
+}
+.ck-w-phone .ck-st-cols > .ck-st-team {
+  font-size: 0;
+}
+.ck-w-touch .ck-mlists .ck-fat :is(.ck-fx-icon, .ck-fx-rest-short) {
+  display: none;
+}
+.ck-w-touch .ck-mlists .ck-ot {
+  position: static;
+  font-size: 10px;
+}
+.ck-w-touch .ck-cup-tri {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+.ck-w-touch .ck-cup-legend,
+.ck-w-touch .ck-cup-section p {
+  white-space: normal;
+}
+.ck-w-phone .ck-kb-team .ck-venue-host {
+  display: none;
+}
+/* the page's own edges: 8 px on a phone */
+@media (max-width: 560px) {
+  .app.app:has(.ck-w-phone) {
+    padding-inline: 8px;
+  }
+  .ck-w-phone .ck-header {
+    margin-inline: -8px;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 389px) {
+  .ck-w-phone .ck-app-name {
+    font-size: 13px;
+  }
+  .ck-w-phone .ck-head-end {
+    gap: 2px;
+  }
+}
+/* ---------- a team's weeks ---------- */
+.ck-w-touch .ck-team-month:not([data-span='month']) .ck-day-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+.ck-w-touch .ck-scard .ck-two {
+  --ck-two-row: var(--ck-tap);
+}
+.ck-w-touch .ck-scard .ck-two-teams > .ck-team {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 42px;
+  height: var(--ck-tap);
+  padding-block: 9px;
+  background-clip: content-box;
+  box-shadow: none;
+}
+/* each team's chips under its half of the game */
+.ck-w-touch .ck-mlists .ck-mlist-game > .ck-card.ck-card > .ck-fat {
+  grid-area: 2 / 2;
+  min-width: 0;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game > .ck-card.ck-card > .ck-matchup ~ .ck-fat {
+  grid-area: 2 / 3 / 3 / 5;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game .ck-fat > .ck-fx {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: auto;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game .ck-fat > .ck-fx:has(.ck-fx-b2b, .ck-fx-chip, .ck-fx-rest:not(.ck-fx-rest-short)) {
+  padding: 2px 0 7px;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game .ck-fx > * {
+  padding-inline: 4px;
+}
+.ck-w-touch .ck-mlists.ck-mlists .ck-mlist-game .ck-matchup > .ck-teams {
+  display: flex;
+  justify-content: center;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game .ck-matchup :is(.ck-teams, .ck-side) {
+  gap: 0;
+}
+.ck-w-touch .ck-mlists .ck-mlist-game .ck-matchup .ck-at-link {
+  width: 16px;
+  min-width: 0;
+  pointer-events: none;
+}
+/* the game's page from a week's card */
+.ck-w-touch .ck-team-grid .ck-scard .ck-slate-link.ck-slate-link {
+  display: inline-flex;
+}
+.ck-w-touch .ck-cup-marks {
+  display: block;
+}
+.ck-w-touch .ck-cup-marks > span {
+  white-space: normal;
+}
+.ck-w-touch .ck-cup-marks > span + span::before {
+  content: ' · ';
+}
+.ck-w-phone .ck-lanes .ck-lane-score {
+  font-size: 11.5px;
+  letter-spacing: -0.5px;
+}
+.ck-w-phone .ck-st-pair[data-set='games'] .ck-st-table :is(.ck-st-row, .ck-st-cols) {
+  padding: 0;
+}
+.ck-w-phone .ck-race-table .ck-race-games {
+  gap: 1px;
+}
+.ck-w-phone .ck-race-table .ck-race-res {
+  width: 14px;
+}
+.ck-w-phone .ck-lb-grid.ck-lb-grid,
+.ck-w-phone .ck-kb {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+.ck-w-phone .ck-lb-colhead > * {
+  white-space: normal;
+}
+.ck-w-phone .ck-kb-team {
+  gap: 2px;
+  padding: 0 4px;
+}
+.ck-w-touch .ck-cup-section .ck-team-header a,
+.ck-w-touch .ck-team-header a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--ck-tap);
+  min-height: var(--ck-tap);
+}
+/* a finger scrolls the page: days are picked with "Pick days" (in "View") */
+.ck-w-touch .ck-month-hint:not(.ck-month-hint-on) {
+  display: none;
+}
+/* the mark keeps its size and its free spot; the finger gets 40 px around it */
+.ck-w-touch .ck-note-mark::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+.ck-w-touch .ck-zoom-back {
+  min-height: var(--ck-tap);
+}
+
+/* ---------- pop-ups: inside the window, what is tapped in them 40 px ---------- */
+.ck-w-touch .ck-head-end .ck-pop {
+  top: 50px;
+}
+.ck-w-touch .ck-header .ck-pop,
+.ck-w-touch .ck-key-pop {
+  box-sizing: border-box;
+}
+.ck-w-touch .ck-picker-list {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 190px);
+  overflow-y: auto;
+}
+.ck-w-touch .ck-check {
+  min-width: var(--ck-tap);
+}
+.ck-w-touch .ck-series-pop {
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+}
+.ck-w-touch .ck-series-pop .ck-series-head {
+  flex-wrap: wrap;
+  gap: 0 16px;
+  white-space: normal;
+}
+.ck-w-touch .ck-series-pop .ck-series-sq {
+  flex: 0 1 84px;
+  min-width: 0;
+}
+/* a square or a row is one game: the teams in it are its words */
+.ck-w-touch .ck-series-pop :is(.ck-series-sq, .ck-streak-pop, .ck-st-g) .ck-tlink,
+.ck-w-touch .ck-streak-pop .ck-tlink {
+  pointer-events: none;
+}
+.ck-w-touch .ck-series-pop :is(.ck-st-g, .ck-streak-game, .ck-share-line),
+.ck-w-touch :is(.ck-share-menu .ck-share-line, .ck-marks-menu .ck-mark-opt) {
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--ck-tap);
+}
+.ck-w-touch .ck-st-head {
+  position: relative;
+}
+.ck-w-touch .ck-st-pick {
+  position: static;
+}
+.ck-w-touch .ck-st-pick .ck-popup {
+  top: 44px;
+}
+.ck-w-touch .ck-detail .ck-run-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--ck-tap);
+  border-color: transparent;
+  background: none;
+}
+.ck-w-touch .ck-detail .ck-run-label::before {
+  content: '';
+  position: absolute;
+  inset: 11px 0;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+.ck-w-touch .ck-series-pop :is(.ck-series-row, .ck-series-title) .ck-tlink {
+  pointer-events: none !important;
+}
+/* a long stretch's days go on below */
+.ck-w-phone .ck-tip-days {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.ck-w-phone .ck-picker-option {
+  gap: 6px;
+  padding-inline: 4px;
+  font-size: 12.5px;
+}

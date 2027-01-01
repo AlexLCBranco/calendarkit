@@ -64,6 +64,13 @@ const publicGate: Plugin = {
     const r = await this.resolve(source, importer, { ...options, skipSelf: true });
     return r && resolve(r.id) === GATE ? GATE_PUBLIC : r;
   },
+  // CK-202: the tablet and phone styles, right after the shared ones they correct; the private build never carries them.
+  transform(code, id) {
+    if (resolve(id) !== resolve('src/components/CalendarView.tsx')) return null;
+    const shared = "import './calendar.css';";
+    if (!code.includes(shared)) this.error('CalendarView.tsx no longer imports calendar.css: the phone styles have no place');
+    return { code: code.replace(shared, shared + " import '../public/phone.css';"), map: null };
+  },
   transformIndexHtml: (html) => ({
     html: html.replace(/<title>CalendarKit/, '<title>Hoops Calendar'),
     // CK-123: not listed by search engines until the owner launches (src/public/settings.ts)
