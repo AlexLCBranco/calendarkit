@@ -232,3 +232,50 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* CK-202: on a tablet or a phone the bottom line is the page's last lines, whole, not a strip over its bottom (the widths: widget.ts SLIM_WIDTH, the window's 32 px of padding more) */
+@media (max-width: 791.98px) {
+  #root .app {
+    padding-bottom: 8px;
+  }
+  #root .app-foot {
+    position: static;
+    flex-wrap: wrap;
+    height: auto;
+    margin-top: 16px;
+    padding: 4px 0 0;
+    gap: 2px 12px;
+    line-height: 18px;
+    white-space: normal;
+  }
+  #root :is(.app-facts, .app-foot-text, .app-stale-strip) {
+    flex: 1 1 100%;
+    max-width: none;
+    line-height: 18px;
+    white-space: normal;
+  }
+  #root .app-foot a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+/* CK-202: a low window: the map beside a list keeps a readable size and its side scrolls */
+.ck-map-slot {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+/* the two lists: the badges make a row's chips wider, so its "↗" starts a little later */
+.ck-mlists .ck-mlist-game > .ck-card > .ck-tags {
+  position: relative;
+  left: 8px;
+}
+@media (max-height: 760px) {
+  .ck-team-side .ck-tv-row {
+    white-space: normal;
+  }
+  .ck-team-side .ck-tv-panel {
+    height: auto !important;
+  }
+}

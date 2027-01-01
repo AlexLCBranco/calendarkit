@@ -18,7 +18,7 @@ import { TeamLink } from '../slate/teamLink';
 import { leagueWeek } from './calendarState';
 import { useGridDrag } from './gridDrag';
 import { TeamLogo, type GameLink } from './GameCard';
-import { fmtDate, plural, type WidgetSize } from './widget';
+import { fmtDate, isTouch, plural, type WidgetSize } from './widget';
 
 /** The rows' own order: by tricode, so a team is found by its letters. */
 export const GRID_TEAMS = [...TEAMS].sort((a, b) => (a.tricode < b.tricode ? -1 : 1));
@@ -34,6 +34,8 @@ export const sortGridTeams = (games: (teamId: number) => number, sort: GridSort)
 const HEAD_H = 54;
 const GAP = 2;
 const ROW_MIN = 17;
+/** A team row where the games are tapped (CK-202): the page scrolls. */
+const TAP_ROW = 40;
 /** Narrower than this a column has no room for the score, nor its big day for the countdown (px, the view's width). */
 const SCORE_MIN_WIDTH = 1820;
 /** A team row's height: the 30 rows share what is left under the day row. */
@@ -161,7 +163,7 @@ export function LeagueGridView({ data, start, tvOnly, size, today, timeZone, onS
     const root = el?.closest('.ck-root') ?? el?.parentElement;
     setTop(el && root ? el.getBoundingClientRect().top - root.getBoundingClientRect().top : 0);
   }, [size.width, size.height]);
-  const rowH = gridRowHeight(size.height - (top ?? 0));
+  const rowH = isTouch(size.width) ? TAP_ROW : gridRowHeight(size.height - (top ?? 0));
   // CK-181: the drag. The season's first and last day stop it (a start the arrows left past them can still come back)
   const [first, last] = [data.dates[0] ?? start, addDays(data.dates.at(-1) ?? start, -6)];
   const { shift, onPointerDown } = useGridDrag([Math.min(0, daysBetween(start, first)), Math.max(0, daysBetween(start, last))], onStart && ((n) => onStart(addDays(start, n))));
@@ -196,7 +198,7 @@ export function LeagueGridView({ data, start, tvOnly, size, today, timeZone, onS
   };
   const short = size.width < SCORE_MIN_WIDTH;
   return (
-    <section className="ck-lgrid" aria-label="League grid" style={{ '--ck-grow': `${rowH}px`, '--ck-gfont': `${gridFont(rowH)}px` } as CSSProperties}>
+    <section className="ck-lgrid" aria-label="League grid" style={{ '--ck-grow': `${rowH}px`, '--ck-gfont': `${isTouch(size.width) ? 11 : gridFont(rowH)}px` } as CSSProperties}>
       {!onStart && <GridKey />}
       <div ref={grid} onPointerOver={onLight} onPointerLeave={() => lightGame(grid.current, undefined)} onFocus={onLight} onBlur={() => lightGame(grid.current, undefined)} className={`ck-lgrid-table${onStart ? ' ck-lgrid-pull' : ''}${shift === undefined ? '' : ' ck-lgrid-moving'}`} role="table" aria-label="Teams by days" onPointerDown={onPointerDown} onDragStart={onStart && ((e) => e.preventDefault())}>
         <div className="ck-lgrid-row ck-lgrid-head" role="row">

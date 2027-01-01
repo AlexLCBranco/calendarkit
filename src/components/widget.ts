@@ -13,21 +13,28 @@ export interface WidgetSize {
   height: number;
 }
 
-// @site window-sizes private: In a smaller window (a small monitor, half a screen) every page is laid out again to fit: fewer columns, icons without words
-/** CK-201: the desktop pages in windows down to half of a 1280 px monitor (docs/NARROW.md). */
-export const FITS_SMALL = PRIVATE_SITE /* @site window-sizes */;
+// @site phone-sizes public: The site also works on a phone and a tablet (from 360 px wide): one column, bigger things to tap, and a tap opens what a mouse shows on hover
+/** CK-202: the public site's pages go on down to a phone (docs/NARROW.md); the private one's stop at half of a 1280 px monitor. */
+export const FITS_PHONE = !PRIVATE_SITE /* @site phone-sizes */;
 /** The widths (px, the view's) those pages give way at: a small monitor, half a big screen, half a small one. */
 export const SMALL_WIDTH = 1540;
 export const HALF_WIDTH = 1200;
 export const SLIM_WIDTH = 760;
-/** The root's classes at this width (narrow.css); none on the public site, and on phones. */
-export const sizeClasses = (width: number) => (!FITS_SMALL || width < COMPACT_WIDTH || width >= SMALL_WIDTH ? '' : ` ck-w-small${width < HALF_WIDTH ? ' ck-w-half' : ''}${width < SLIM_WIDTH ? ' ck-w-slim' : ''}`);
+export const PHONE_WIDTH = FITS_PHONE ? 620 : 560;
+/** The root's classes at this width (narrow.css); none on the private site's phones (the compact layout). ck-w-touch: a tablet or a phone, what is tapped is 40 px. */
+export const sizeClasses = (width: number) =>
+  width < COMPACT_WIDTH || width >= SMALL_WIDTH
+    ? ''
+    : ` ck-w-small${width < HALF_WIDTH ? ' ck-w-half' : ''}${width < SLIM_WIDTH ? ` ck-w-slim${isTouch(width) ? ' ck-w-touch' : ''}` : ''}${width < PHONE_WIDTH ? ' ck-w-phone' : ''}`;
+
+/** CK-202: a tablet or a phone on the public site: a day's box or a game's line is one tap, what is in it opens under it or in its pop-up. */
+export const isTouch = (width: number) => FITS_PHONE && width < SLIM_WIDTH;
 
 /** The same classes for a picture of the view, drawn off the page (CaptureStage): a picture looks like its window. */
 export const SizeClassContext = createContext('');
 
 /** Below this width the widgets switch to their compact layout (phones, small board widgets). */
-export const COMPACT_WIDTH = FITS_SMALL ? 560 : 640;
+export const COMPACT_WIDTH = FITS_PHONE ? 0 : PHONE_WIDTH;
 export const isCompact = (size: WidgetSize) => size.width < COMPACT_WIDTH;
 
 /** List layouts: content column width cap (centered); calendars use the full width. */
@@ -99,7 +106,7 @@ export function fmtWeek(from: string, to: string): string {
 }
 
 /** A range's title for the page's room: the short one in half a screen (CK-201). */
-export const fmtSpan = (width: number) => (FITS_SMALL && width < HALF_WIDTH ? fmtWeek : fmtRange);
+export const fmtSpan = (width: number) => (width < HALF_WIDTH ? fmtWeek : fmtRange);
 
 /** The given clock, or a live one ticking every minute. */
 export function useNow(fixed?: number): number {

@@ -61,9 +61,10 @@ import { FIRST_SET, SET_OPTIONS, type StandingsSet } from './standingsSets';
 import { HISTORY_YEARS, seasonLabel } from '../data/nbaHistory';
 import { createKeyStore, KeyButton } from './PageKey';
 import { PageArrows } from './TopBar';
+import { tapShows } from './tap';
 import { DistanceSwitch } from './DistanceSwitch';
 import { TemperatureSwitch } from './TemperatureSwitch';
-import { FITS_SMALL, fullName, HALF_WIDTH, isCompact, SizeClassContext, sizeClasses, SLIM_WIDTH, type WidgetSize } from './widget';
+import { FITS_PHONE, fullName, HALF_WIDTH, isCompact, isTouch, SizeClassContext, sizeClasses, SLIM_WIDTH, type WidgetSize } from './widget';
 import './calendar.css';
 
 // The widgets live in their own files; re-exported here so hosts and tests keep one entry point.
@@ -136,12 +137,6 @@ export interface CalendarViewProps {
 const DEFAULT_TEAM = TEAMS[0]!.id;
 /** CK-103: a Slate card's Share lines, at the bottom of its game button's pop-up (the card has no free corner for a button). */
 const gameShareLines = (g: ScheduleGame) => <GameShareLines game={g} />;
-/**
- * The content width from which a page's controls sit in the header's second row, after the Where tabs (the widest set,
- * the Team Calendar's, fits with its short labels). Narrower (tablets and phones, parked): in page rows under the
- * header, which wrap.
- */
-export const HEAD_ROW_MIN_WIDTH = 1200;
 /** CK-64: the least room between the row's centred date box and the zones beside it, and between the box and "Today" (row-zones.css) */
 const ZONE_GAP = 16;
 const DATE_GAP = 8;
@@ -221,9 +216,9 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const today = useSyncExternalStore(clock.subscribe, () => nbaToday(clock.get(), timeZone));
   // Below BAR_SHORT_BELOW px the one-row bar takes the short date ("Fri, Nov 6, 2026") and "TV only"
   const barShort = !compact && size.width < BAR_SHORT_BELOW;
-  const headRow = !compact && (FITS_SMALL || size.width >= HEAD_ROW_MIN_WIDTH);
+  const headRow = !compact;
   // CK-201: half a small monitor has no room for the page's views in the row: they are in its "View" button
-  const slim = FITS_SMALL && headRow && size.width < SLIM_WIDTH;
+  const slim = headRow && size.width < SLIM_WIDTH;
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   // The bar's slots, filled by the active destination (through portals) once they are in the page. They stay the same
@@ -369,6 +364,9 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   const openBigDayRef = useRef<(date: string) => void>(() => {});
   // A team calendar's day number (CK-166): every team's games of that day, as a new page
   const openDayListRef = useRef<(date: string) => void>(() => {});
+  // CK-202: a tap shows first what a mouse shows on hover; the next tap on the same thing does what a click does
+  const touched = useRef<(e: ReactMouseEvent) => boolean>(undefined);
+  touched.current = FITS_PHONE ? (e) => tapShows(e, root.current, [series, streakPop, cupPop, tooltip]) : undefined;
   // One handler pair for every team link of the widget (popups included: they render inside it), capture phase so it
   // runs before the game link around a team (MatchLink) or a calendar cell's own click.
   const teamPress = useCallback(
@@ -380,6 +378,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   );
   const teamClick = useCallback(
     (e: ReactMouseEvent) => {
+      if (touched.current?.(e)) return;
       const dayHit = bigDayLinkTarget(e.target);
       if (dayHit) {
         // never the cell's or the day button's own click behind the label
@@ -586,7 +585,7 @@ export function CalendarView({ data, odds, cold, size: outerSize, initial, now: 
   // own box); the other pages as before
   // (the Notes page is one long column: the page scrolls, CK-107)
   // (nor the two schedules stacked in half a screen, CK-201)
-  const fill = destination !== 'standings' && (list || slate) && !notesPage && !(FITS_SMALL && matchup && size.width < HALF_WIDTH);
+  const fill = destination !== 'standings' && (list || slate) && !notesPage && !(isTouch(size.width) && !(list && state.mode === 'team')) && !(matchup && size.width < HALF_WIDTH);
   // A narrow window's page rows scroll away under the pinned header. A Schedule calendar fills the window under the
   // header once they have: its height grows by what scrolls away (the page's top padding and the rows). With the
   // controls in the header nothing scrolls away: the calendars fit the window as it is.

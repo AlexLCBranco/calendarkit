@@ -21,7 +21,7 @@ import { distanceText, useDistanceUnit } from './distance';
 import { GameCard, RunLabel, type B2BNight, type GameLink } from './GameCard';
 import { probeCard } from './TeamMonthGrid';
 import { NextFrame } from './NextFrame';
-import { FITS_SMALL, fmtDate, HALF_WIDTH, HEAD_ROOM, SLIM_WIDTH, useTeamB2B, type WidgetSize } from './widget';
+import { FITS_PHONE, fmtDate, HALF_WIDTH, HEAD_ROOM, isTouch, PHONE_WIDTH, SLIM_WIDTH, useTeamB2B, type WidgetSize } from './widget';
 
 /** The cards' text: the largest scale (CSS zoom, 0.05 steps) at which every card fits, between these. */
 export const STRETCH_SCALE_MAX = 1.6;
@@ -34,11 +34,15 @@ const PROBE_STRIPS = 3;
 /** CK-201: in half a screen a row takes this many half-cards (a card is two, a strip one), a longer one goes on below; its text stays under this scale. */
 const HALF_ROW = 10;
 const SLIM_ROW = 6;
+/** on a phone (CK-202): a game, or two breaks */
+const PHONE_ROW = 2;
 const HALF_SCALE_MAX = 1.2;
 
 /** The route map (CK-151): the least height (px) worth drawing, the most, how wide for its height, and what stays free under it. */
 const ROUTE_MIN = 150;
 const ROUTE_MAX = 520;
+/** In a low window the public site's map keeps a readable height and the page scrolls (CK-202). */
+const ROUTE_LOW = 280;
 const ROUTE_SHAPE = 2.4;
 const ROUTE_SPARE = 22;
 
@@ -118,10 +122,11 @@ export interface TeamStretchViewProps {
 export function TeamStretchView({ data, teamId, span, weeks, size, now, today, timeZone, gameLink, tvOnly = false, route = false, onBack, backLabel = 'Back to month' }: TeamStretchViewProps) {
   const days = useMemo(() => zoomDays(span), [span]);
   const keep = (g: ScheduleGame) => !tvOnly || hasNationalTv(g);
-  const half = FITS_SMALL && size.width < HALF_WIDTH;
+  const half = size.width < HALF_WIDTH;
   const slim = half && size.width < SLIM_WIDTH;
+  const phone = size.width < PHONE_WIDTH;
   const [first] = weeks ? [7] : zoomRows(days.length);
-  const rows = [days.slice(0, first), days.slice(first)].filter((r) => r.length).map((r) => stretchItems(data, teamId, r, keep)).flatMap((r) => (half ? cutRow(r, slim ? SLIM_ROW : HALF_ROW) : [r]));
+  const rows = [days.slice(0, first), days.slice(first)].filter((r) => r.length).map((r) => stretchItems(data, teamId, r, keep)).flatMap((r) => (half ? cutRow(r, phone ? PHONE_ROW : slim ? SLIM_ROW : HALF_ROW) : [r]));
   const { byGame: b2b } = useTeamB2B(data, teamId);
   const tif = teamThreeInFour(data, teamId);
   const runs = teamRuns(data, teamId).byGame;
@@ -152,7 +157,8 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
     if (!route) return;
     const used = (head.current?.offsetHeight ?? 0) + (box.current?.offsetHeight ?? 0);
     const left = used && !measuring ? Math.floor(size.height - HEAD_ROOM - used - ROUTE_SPARE) : 0;
-    const h = left >= ROUTE_MIN ? Math.min(left, ROUTE_MAX) : 0;
+    const room = used && FITS_PHONE && !isTouch(size.width) ? Math.max(left, ROUTE_LOW) : left;
+    const h = room >= ROUTE_MIN ? Math.min(room, ROUTE_MAX) : 0;
     if (!measuring && h !== mapH) setMapH(h);
   });
 
@@ -176,7 +182,7 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
       <div ref={box} className="ck-team-grid ck-stretch" role="grid" data-scale={scale.s} data-rail={scale.rail} style={{ '--ck-zoom-scale': scale.s, '--ck-team-scale': 1 } as CSSProperties}>
         {measuring && probe && (
           <div className="ck-srow ck-team-probe ck-srow-probe" aria-hidden="true">
-            {Array.from({ length: slim ? 2 : PROBE_CARDS }, (_, i) => (
+            {Array.from({ length: phone ? 1 : slim ? 2 : PROBE_CARDS }, (_, i) => (
               <div key={i} className="ck-cell ck-scell">
                 {i === 0 && (
                   <div className="ck-zoom-in">
@@ -185,7 +191,7 @@ export function TeamStretchView({ data, teamId, span, weeks, size, now, today, t
                 )}
               </div>
             ))}
-            {Array.from({ length: half ? 2 : PROBE_STRIPS }, (_, i) => (
+            {Array.from({ length: phone ? 0 : half ? 2 : PROBE_STRIPS }, (_, i) => (
               <div key={i} className="ck-sstrip" />
             ))}
           </div>

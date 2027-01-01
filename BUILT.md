@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-01
+- CK-202 — Hoops Calendar works on every screen size (v1.236.0)
+  The public site fits any window from a phone (360 px) to a 2560 px monitor: one column on a phone, things to tap at least 40 px, and a tap opens what a mouse shows on hover. Your own site is unchanged.
+
 ## 2026-12-31
 - Past season bracket: the round names no longer touch in half a screen (v1.235.1)
 - CK-201 — Smaller screens and split screen on your own site (v1.235.0)

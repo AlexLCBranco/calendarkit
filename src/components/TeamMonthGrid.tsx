@@ -18,7 +18,7 @@ import { runLabel, runTip, runTipDays, runTipGames, teamRuns, type Run } from '.
 import { MonthHint, PickStyle, type DayPick } from './pickDays';
 import { createValueStore } from './valueStore';
 import { monthNav, PeriodNav } from './PeriodNav';
-import { fmtDate, isCompact, useTeamB2B, WEEKDAYS, type WidgetSize } from './widget';
+import { fmtDate, isCompact, isTouch, useTeamB2B, WEEKDAYS, type WidgetSize } from './widget';
 
 /** Smallest team calendar row (px) on desktop/tablet; the grid fills the window above that. */
 export const TEAM_CELL_MIN_HEIGHT = 92;
@@ -106,8 +106,13 @@ export interface TeamMonthGridProps {
   pick?: DayPick;
 }
 
+/** The tapped day's game comes into view as it opens. */
+const showDetail = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'nearest' });
+
 export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, timeZone, onOpenGame, gameLink, tvOnly = false, nav = true, today, runs = false, head, onRun, pick }: TeamMonthGridProps) {
   const compact = isCompact(size);
+  // CK-202: a day is one tap, its game opens under the month
+  const touch = isTouch(size.width);
   const byDate = useMemo(() => new Map(teamGames(data, teamId).filter((g) => !tvOnly || hasNationalTv(g)).map((g) => [g.dateEt, g])), [data, teamId, tvOnly]);
   const b2b = useTeamB2B(data, teamId);
   const tif = teamThreeInFour(data, teamId);
@@ -200,6 +205,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
     setScale({ key, s: Math.max(TEAM_SCALE_MIN, s) });
   });
   const s = compact ? 1 : scale.s;
+  const detailRun = touch && selectedGame ? teamRuns(data, teamId).byGame.get(selectedGame.gameId) : undefined;
   // the day under the pointer while picking
   const [over] = useState(() => createValueStore(''));
   const dayAt = (e: SyntheticEvent) => (e.target as Element).closest<HTMLElement>('.ck-day-cell')?.dataset.date;
@@ -251,7 +257,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
           // a dimmed box: its game clicks as usual; its empty part moves the calendar to its month (inside the season)
           const onClick = (e: MouseEvent) => {
             if (outside(date) && months.has(monthOf(date)) && !(e.target as HTMLElement).closest('.ck-card, button, a')) return onMonthChange(monthOf(date));
-            if (g) setSelected(date);
+            if (g) setSelected(touch && selected === date ? undefined : date);
           };
           return (
             <div key={date} className={cls} role="gridcell" tabIndex={pick ? 0 : undefined} data-date={date} data-b2b={nights?.map((n) => n.night).join(' ')} data-outside={outside(date) || undefined} data-goto-month={outside(date) && months.has(monthOf(date)) ? monthOf(date) : undefined} style={place(i)} onClick={onClick}>
@@ -259,7 +265,7 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
               <span className="ck-daynum">
                 <DayLink date={date}>{dayLabel(date)}</DayLink>
               </span>
-              {g && <GameCard {...cardProps(g)} watch bothTeams={!compact} logos={!compact} scores={!compact} shortB2B={compact} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
+              {g && <GameCard {...cardProps(g)} watch bothTeams={!compact} logos={!compact} scores={!compact} shortB2B={compact || touch} tvPill={!compact} size="compact" onOpenGame={compact ? undefined : onOpenGame} gameLink={compact ? undefined : gameLink} seriesTip={compact ? seriesLine(data, g) : undefined} lines={compact ? undefined : leagueSeasonLines(data).get(g.gameId)} />}
               <BigDayLabel data={data} date={date} className=" ck-bigday-cell" />
               {g && PRIVATE_SITE /* @site copy-pictures */ && <CopyButton hover label="Copy day as image" of=".ck-day-cell" testId="copy-day" />}
             </div>
@@ -277,6 +283,16 @@ export function TeamMonthGrid({ data, teamId, month, onMonthChange, size, now, t
         <div className="ck-detail">
           <div className="ck-detail-date">{fmtDate(selectedGame.dateEt, { weekday: 'short', month: 'short', day: 'numeric' })}</div>
           <GameCard {...cardProps(selectedGame)} bothTeams logos onOpenGame={onOpenGame} copyable />
+        </div>
+      )}
+      {touch && selectedGame && (
+        <div className="ck-detail ck-team-rows" data-testid="day-detail" ref={showDetail} key={selectedGame.gameId}>
+          <div className="ck-detail-date">
+            <DayLink date={selectedGame.dateEt}>{fmtDate(selectedGame.dateEt, { weekday: 'short', month: 'short', day: 'numeric' })}</DayLink>
+            {detailRun && <RunLabel kind={detailRun.run.kind} text={runLabel(detailRun.run, detailRun.index)} tip={runTip(detailRun.run, detailRun.index)} days={runTipDays(detailRun.run, detailRun.index)} games={runTipGames(detailRun.run)} onOpen={onRun && (() => onRun(detailRun.run))} />}
+            <BigDayLabel data={data} date={selectedGame.dateEt} />
+          </div>
+          <GameCard game={selectedGame} teamId={teamId} now={now} timeZone={timeZone} b2b={b2b.byGame.get(selectedGame.gameId)} opponentB2B={opponentB2BTip(data, selectedGame, teamId)} series={leagueSeries(data).get(selectedGame.gameId)} rematch={leagueRematches(data).get(selectedGame.gameId)} tif={tif.get(selectedGame.gameId)} bothTeams logos scores gameLink={gameLink} linkIcon copyable watch />
         </div>
       )}
     </section>

@@ -21,7 +21,7 @@ import { PRIVATE_SITE, triBadge } from '../gate';
 import { GameLinkIcon, ScoreLink, TeamLogo, TipTime } from '../slate/parts';
 import { FatigueMark, WeekLegend } from './FatigueMark';
 import { GameCard, type GameLink } from './GameCard';
-import { FITS_SMALL, fmtDate, HALF_WIDTH, useTeamB2B, type WidgetSize } from './widget';
+import { fmtDate, HALF_WIDTH, isTouch, useTeamB2B, type WidgetSize } from './widget';
 import { cardPlaces, NoteMark } from '../slate/NoteMark';
 
 /** The lanes' text: the largest scale (CSS zoom, 0.05 steps) at which every cell on show fits, up to this. */
@@ -152,15 +152,15 @@ function LaneCard({ data, g, teamId, now, timeZone, gameLink }: { data: Calendar
 }
 
 /** CK-201: in half a screen the lanes are two weeks, one under the other, and the lists one team under the other. */
-const stacks = (size: WidgetSize) => FITS_SMALL && size.width < HALF_WIDTH;
+const stacks = (size: WidgetSize) => size.width < HALF_WIDTH;
 
 /** One team's lane: its head, then a cell per day. */
-function Lane({ data, teamId, days, focus, meet, now, today, timeZone, gameLink, row }: { data: CalendarData; teamId: number; days: string[]; focus: string; meet: ReadonlyMap<string, ScheduleGame>; now: number; today: string; timeZone?: string; gameLink?: GameLink; row: number }) {
+function Lane({ data, teamId, days, focus, meet, now, today, timeZone, gameLink, row, touch }: { data: CalendarData; teamId: number; days: string[]; focus: string; meet: ReadonlyMap<string, ScheduleGame>; now: number; today: string; timeZone?: string; gameLink?: GameLink; row: number; touch: boolean }) {
   const byDate = useMemo(() => new Map(teamGames(data, teamId).map((g) => [g.dateEt, g])), [data, teamId]);
   const rec = currentLine(data, teamId)?.record;
   return (
     <>
-      <div className="ck-lane-side" style={{ gridRow: row, gridColumn: 1 }} data-testid="lane" data-team-id={teamId}>
+      <div className="ck-lane-side" style={touch ? { gridRow: row - 1, gridColumn: '1 / -1' } : { gridRow: row, gridColumn: 1 }} data-testid="lane" data-team-id={teamId}>
         <LaneHead teamId={teamId} />
         {rec && (
           <TeamLink teamId={teamId} view="list" className="ck-lane-rec" data-testid="lane-rec" title="Record now">
@@ -176,7 +176,7 @@ function Lane({ data, teamId, days, focus, meet, now, today, timeZone, gameLink,
           <div
             key={d}
             className={`ck-cell ck-lane-cell${g ? ' ck-cell-game' : ' ck-lane-empty'}${isFocus ? ' ck-lane-focus' : ''}${isMeet ? ' ck-lane-meet' : ''}${today === d ? ' ck-cell-today' : ''}`}
-            style={{ gridRow: row, gridColumn: i + 2 }}
+            style={{ gridRow: row, gridColumn: i + (touch ? 1 : 2) }}
             data-date={d}
             data-team-id={teamId}
             data-testid="lane-cell"
@@ -200,6 +200,9 @@ export function MatchupLanes({ data, game, days, size, now, today, timeZone, gam
   const [scale, setScale] = useState({ key: '', s: 1 });
   const key = `${size.width}x${size.height}|${days[0]}|${game.gameId}`;
   const stacked = stacks(size);
+  // CK-202: on a touch screen a team's name is a line over its days, and a week has the whole width
+  const touch = isTouch(size.width);
+  const rows = touch ? 5 : 3;
   const weeks = stacked ? [days.slice(0, 7), days.slice(7)] : [days];
   // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render on purpose: the key guard ends it once measured
   useLayoutEffect(() => {
@@ -225,14 +228,14 @@ export function MatchupLanes({ data, game, days, size, now, today, timeZone, gam
       <div ref={grid} className="ck-lanes" data-scale={scale.s} data-stacked={stacked || undefined} style={{ '--ck-lane-scale': scale.s } as CSSProperties}>
         {weeks.map((days, w) => (
         <Fragment key={days[0]}>
-        <div className="ck-lane-corner" style={{ gridRow: w * 3 + 1, gridColumn: 1 }} />
+        {!touch && <div className="ck-lane-corner" style={{ gridRow: w * rows + 1, gridColumn: 1 }} />}
         {days.map((d, i) => (
-          <div key={d} className={`ck-lane-day${d === game.dateEt ? ' ck-lane-focus' : ''}${d !== game.dateEt && meet.has(d) ? ' ck-lane-meet' : ''}${d === today ? ' ck-lane-today' : ''}`} style={{ gridRow: w * 3 + 1, gridColumn: i + 2 }} data-date={d} data-testid="lane-day" role="columnheader">
+          <div key={d} className={`ck-lane-day${d === game.dateEt ? ' ck-lane-focus' : ''}${d !== game.dateEt && meet.has(d) ? ' ck-lane-meet' : ''}${d === today ? ' ck-lane-today' : ''}`} style={{ gridRow: w * rows + 1, gridColumn: i + (touch ? 1 : 2) }} data-date={d} data-testid="lane-day" role="columnheader">
             <span className="ck-lane-wd">{fmtDate(d, { weekday: 'short' })},</span> {fmtDate(d, { month: 'short', day: 'numeric' })}
           </div>
         ))}
-        <Lane data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={w * 3 + 2} />
-        <Lane data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={w * 3 + 3} />
+        <Lane data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={w * rows + (touch ? 3 : 2)} touch={touch} />
+        <Lane data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} today={today} timeZone={timeZone} gameLink={gameLink} row={w * rows + (touch ? 5 : 3)} touch={touch} />
         </Fragment>
         ))}
       </div>
@@ -247,8 +250,11 @@ export function cutText(data: CalendarData, g: ScheduleGame, game?: number): str
   return [game ? `Game ${game}` : '', seriesLine(data, g) ?? '', ...markers(g).map((m) => m.long), tv.length ? `TV: ${tv.join(', ')}` : ''].filter(Boolean).join('\n');
 }
 
+/** A row's own date, where the dates have no column (CK-202, a touch screen). */
+const RowDay = ({ date }: { date: string }) => <span className="ck-mlist-day">{fmtDate(date, { weekday: 'short', month: 'short', day: 'numeric' })}</span>;
+
 /** One team's side of the lists (CK-63): its list rows, cut, one per day; "Rest" on a day without a game. */
-function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, side }: { data: CalendarData; teamId: number; days: string[]; focus: string; meet: ReadonlyMap<string, ScheduleGame>; now: number; timeZone?: string; gameLink?: GameLink; side: 'away' | 'home' }) {
+function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, side, dated }: { data: CalendarData; teamId: number; days: string[]; focus: string; meet: ReadonlyMap<string, ScheduleGame>; now: number; timeZone?: string; gameLink?: GameLink; side: 'away' | 'home'; dated: boolean }) {
   const byDate = useMemo(() => new Map(teamGames(data, teamId).map((g) => [g.dateEt, g])), [data, teamId]);
   const rows = useMemo(() => days.map((d) => byDate.get(d) ?? d), [days, byDate]);
   const b2b = useTeamB2B(data, teamId);
@@ -280,12 +286,14 @@ function ListSide({ data, teamId, days, focus, meet, now, timeZone, gameLink, si
           if (typeof r === 'string')
             return (
               <div key={d} className={`ck-rest-row${PRIVATE_SITE /* @site team-days-off */ ? '' : ' ck-rest-tint'}${mark}`} data-rest={d} data-row-date={d} data-run={run?.kind} data-run-pos={run?.pos} data-testid="list-row" aria-label={`${d}, rest day`}>
+                {dated && <RowDay date={d} />}
                 <span className="ck-rest">Rest</span>
               </div>
             );
           const line = season.get(r.gameId);
           return (
             <div key={d} className={`ck-mlist-game${mark}`} data-row-date={d} data-testid="list-row" data-focus={d === focus || undefined} data-meet={(d !== focus && meet.has(d)) || undefined}>
+              {dated && <RowDay date={d} />}
               <GameCard
                 game={r}
                 teamId={teamId}
@@ -323,6 +331,7 @@ export function MatchupLists({ data, game, days, size, now, today, timeZone, gam
   const [away, home] = [game.awayTeam.teamId, game.homeTeam.teamId];
   const meet = useMemo(() => meetings(data, away, home, days), [data, away, home, days]);
   const stacked = stacks(size);
+  const touch = isTouch(size.width);
   const dates = (
       <div className="ck-mlist-dates">
         <div className="ck-mlist-head" />
@@ -338,10 +347,10 @@ export function MatchupLists({ data, game, days, size, now, today, timeZone, gam
   return (
     <section data-stacked={stacked || undefined} className="ck-matchup-view ck-mlists" aria-label={`${teamLabel(game.awayTeam)} and ${teamLabel(game.homeTeam)} lists`} data-testid="matchup-lists">
       <MatchupSummary data={data} game={game} />
-      <ListSide data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="away" />
-      {dates}
-      <ListSide data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="home" />
-      {stacked && dates}
+      <ListSide data={data} teamId={away} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="away" dated={touch} />
+      {!touch && dates}
+      <ListSide data={data} teamId={home} days={days} focus={game.dateEt} meet={meet} now={now} timeZone={timeZone} gameLink={gameLink} side="home" dated={touch} />
+      {stacked && !touch && dates}
     </section>
   );
 }

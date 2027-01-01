@@ -256,18 +256,28 @@ export function useTooltip(games?: StripGames, under?: TipUnder) {
     if (e.type === 'mouseover') point.current = { x: (e.nativeEvent as MouseEvent).clientX, y: (e.nativeEvent as MouseEvent).clientY };
     place(el);
   };
-  const click = (e: SyntheticEvent) => {
-    const target = e.target as Element;
-    if (ref.current?.contains(target) || onLink(target)) return;
-    const el = tipOf(target);
-    if (!el) return;
-    if (pinned.current === el || el.hasAttribute('data-tip-act')) return hide();
+  const pin = (el: Element) => {
     claimPopup(hide, true);
     keep();
     place(el);
     pinned.current = el;
     setPinned(true);
     pinPopup(hide, true);
+  };
+  const click = (e: SyntheticEvent) => {
+    const target = e.target as Element;
+    if (ref.current?.contains(target) || onLink(target)) return;
+    const el = tipOf(target);
+    if (!el) return;
+    if (pinned.current === el || el.hasAttribute('data-tip-act')) return hide();
+    pin(el);
+  };
+  /** CK-202: a finger has no hover: pins the tip of what was tapped, a link's too; false when there is none, or it is open already. */
+  const tap = (target: Element) => {
+    const el = ref.current?.contains(target) ? undefined : tipOf(target);
+    if (!el || pinned.current === el || el.hasAttribute('data-tip-act')) return false;
+    pin(el);
+    return true;
   };
   useLayoutEffect(() => {
     const el = ref.current;
@@ -361,6 +371,7 @@ export function useTooltip(games?: StripGames, under?: TipUnder) {
     pinPopup(hide, true);
   };
   return {
+    tap,
     handlers: { onMouseOver: show, onFocus: show, onMouseLeave: leave, onBlur: () => (pinned.current ? undefined : hide()), onClick: click },
     node: tip && (
       <div ref={ref} className={`ck-tooltip${tip.days ? ' ck-tooltip-days' : ''}`} role="tooltip" data-testid="tooltip" data-pinned={isPinned || undefined} data-capture-exclude="true" onMouseEnter={keep} onMouseLeave={leave}>

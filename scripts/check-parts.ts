@@ -36,7 +36,7 @@ export const SLOWEST_S: Record<string, number> = {
   [groupName(GROUPS[1]!)]: 571,
   [groupName(GROUPS[2]!)]: 426,
   'speed check': 131,
-  'public browser tests': 40,
+  'public browser tests': 180, // one run with CK-202's walk over eleven widths in it (2027-01-01); 40 before
 };
 export const limitOf = (name: string) => {
   const s = SLOWEST_S[name];
