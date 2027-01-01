@@ -130,3 +130,18 @@ Blocked: waits for bettracker BT-372
 3. It reaches the gauntlet's Slate widget through the package.
 **Tests:** unit: the link of a game. e2e: the card has it.
 **Estimate:** build ~20 min · suite ~10 min
+
+### CK-208 — Slate: a link to the league's transactions
+**In short:** The Slate's top line gains "Transactions ↗" beside "Underdog ↗": every trade, signing and waiver that really happened, newest first.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2027-01-01, Claude chat, "whats the best place to find nba trades and transactions not news of shit possibly happening just the news of when something actually happens", then "i want a direct link to it displayed somewhere"; asked whether it goes on the Slate or in the StatMuse builder he said "both"; the other half is statmuse-builder SM-54):** Underdog is his news feed and he reloads it from the Slate; this is the same habit for moves that are done, with no rumours. The page is Spotrac's, https://spotrac.com/nba/transactions (address checked on 2027-01-01 by a web search; free). He said on 2026-12-29 that he likes Spotrac's transactions section a lot.
+**What:**
+1. Where: the Slate's own header line, right after "Underdog ↗" (`src/slate/UnderdogLink.tsx`, `src/slate/links.ts`), private site only, like Underdog.
+2. "Transactions ↗" opens https://spotrac.com/nba/transactions in a new tab. Hover text: "Trades and signings that are done".
+3. Same as Underdog: once per Slate, never in the copied image, and it reaches the gauntlet's Slate widget through the package.
+4. Do not open Spotrac to test it: it turned statmuse-builder's test browser away (SM-43). The test reads the link's address only.
+5. Public site: nothing. The name goes on the public blocklist as Underdog's did.
+**Chosen in Claude chat, not yet confirmed by the owner:** the label "Transactions ↗" and the hover text.
+**Tests:** unit: the link's address. e2e: the Slate's header has it on the private site and not on the public one.
+**Estimate:** build ~15 min · suite ~10 min
