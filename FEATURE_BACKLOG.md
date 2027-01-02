@@ -161,3 +161,67 @@ So the link of step 2 cannot open on the two teams: by the rule above it opens t
 3. Hover: "Hoops Nightly: who is out and what changed".
 **Tests:** unit: the link of a team. e2e: it is there on a team's schedule and not on All teams.
 **Estimate:** build ~20 min · suite ~10 min
+
+A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures of his live apps; the calendarkit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### CK-211 — Slate: no star on the cards when the header already names the day
+**In short:** On a big day the Slate's header says "New Year's Day" once, and the yellow star above every game's time is gone.
+**Batch:** C
+**Sites:** both
+**Why (owner, 2027-01-02, note 2, "no need for these starts everywhere the new years day/whatever holiday or date label at the header should be enough"):** the picture showed the Slate of Fri Jan 1: the header with the yellow "New Year's Day" chip, and a small yellow star above the time of each of the six cards.
+**What:**
+1. On the Slate (its cards and its strip), the star (`BigDayMark`, `src/slate/bigDay.tsx`) is not drawn while the Slate's header shows that day's label.
+2. Views where the day's label is not on screen keep the star as it is (the league calendar, a team's list and cards).
+3. The page key keeps its star row only where a star can still show.
+4. It reaches the gauntlet's Slate widget through the package.
+**Tests:** e2e: a big day's Slate has the header's label and no star on a card; a team's list of that day still has it. @size not needed.
+**Estimate:** build ~15 min · suite ~10 min
+
+### CK-212 — Slate: the road trip or homestand count sits on the plane or house that was already there
+**In short:** A team on a road trip or a homestand has one icon, not two: its usual plane or house with a small "3/5" on the corner, and only from three games in a row.
+**Batch:** C
+**Sites:** both
+**Why (owner, 2027-01-02, note 23, "this new homestand thing aint it man i still want the information obviously but not like this im also open to a redesign of the slate in size but ill need really close to reality visuals if we gonna change this area here i look at it 10000 times a day"; shown three drawings on a Slate card he answered "23. a"):** the picture showed CK-204 on a card (Cavaliers @ Hornets): a second, pink plane with "1/2" under it squeezed between the B2B badge and the plane that was already there, and a blue house with "3/3" on the other line. Two planes side by side read as one thing, and a mark from two games in a row is on most cards. The card's size does not change.
+**What:**
+1. Take CK-204's own mark (the second plane or house with the fraction under it) off the Slate card and the League List.
+2. The icon that was there before CK-204 (the plane or house of the team's night) carries the count as a small badge on its top-right corner, the way a busy-stretch chip carries its number: "3/5" = third game of five. CK-204's colours: the road trip's for a trip, the homestand's for a homestand.
+3. Only from three away or home games in a row. Two in a row shows no badge.
+4. CK-204's pop-up (the whole trip, a square per game) opens from that icon, by CK-205's rules.
+5. The card's line is as wide as before CK-204: nothing else on the line moves.
+6. It reaches the gauntlet's Slate widget through the package.
+**Tests:** unit: a run of two gives no badge, a run of three gives 1/3, 2/3, 3/3. e2e: a card of a team on a trip has one icon with the badge and no second icon; its hover opens the trip. @size: the line's width.
+**Estimate:** build ~40 min · suite ~10 min
+
+### CK-214 — Slate: my own links on a game and on a whole day
+**In short:** A game's small menu gains "+ Add link": a link you paste there stays on that game, or on every game of that day.
+**Batch:** C
+**Sites:** private only
+**Why (owner, 2027-01-02, note 15, "i should get the option of manually adding links here for individual games or for that whole days slate so it shows up for every team of that day"):** the picture showed a card's game menu with its three fixed links: "NBA.com ↗", "Knicks last 10 ↗", "Nuggets last 10 ↗".
+**What:**
+1. Where: the game's menu of a Slate card (`src/slate/gameLinks.tsx`, private: `src/private/gameMenuLinks.ts`), under the fixed links.
+2. "+ Add link" opens two boxes (address, and a name that may stay empty) and a choice: "This game" or "Every game of this day". Enter or a click away saves.
+3. A link of the game shows in that game's menu only. A link of the day shows in the menu of every game of that day, under a thin line, and is the same link everywhere: changing it in one menu changes it in all.
+4. Each of your links has a small "×" to remove it and opens in a new tab. Only addresses that start with http or https are taken; anything else says "That is not a web address".
+5. Saved where the Slate's notes are saved, so they are in the backup and the gauntlet's Slate widget shows them too.
+**Chosen in Claude chat, not yet confirmed by the owner:** saved in the browser with the notes (not in a database); an empty name shows the site's name ("databallr.com").
+**Tests:** unit: the links of a game are its own plus the day's. e2e: add a link to one game, it is on that game only; add one to the day, it is in every game's menu; remove it. Not on the public build.
+**Estimate:** build ~50 min · suite ~10 min
+
+### CK-213 — Season series: which earlier meetings I watched, in the pop-up and under the time
+**In short:** The season series pop-up says "WATCHED" or "NOT WATCHED" on every game already played, and under a game's time on the Slate there is one small box per meeting, yellow for the ones you watched.
+**Batch:** D
+Blocked: waits for calendarkit CK-206, bettracker BT-377
+**Sites:** private only
+**Why (owner, 2027-01-02, note 30, "i want the eyes thing in here i gotta know right away if i watched these games maybe something displayed that i watched some of these games alsways displayed on the slate in that second image section and maybe that area should get redesigned around that gimme visuals for all those decisions"; of the first drawings, small eyes and dots: "im not feeling no options on neither one here"; of the second round: "30 p1 with the p2 line but aligned (img 1) / s2"):** the pictures showed the pop-up "CLE – CHA · 3 meetings" (three squares: Nov 9 played, Jan 2 tonight, Apr 4 to come) and the "↗ G2/3" chip under a card's time. The watched marks are bettracker's (CK-206).
+**What, in the pop-up (`src/slate/series.tsx`):**
+1. Every meeting already played has a band across the bottom of its square, in words: yellow "WATCHED", grey "NOT WATCHED", and a dashed "WATCHED?" when it was never answered. A click on the band goes to the next of the three and saves it in bettracker, as CK-206 does for the eyes.
+2. Above the squares, one line: "You watched 1 of 1 so far: Nov 9", the count and the dates in yellow; "You watched 0 of 1 so far" in grey. Nothing when no meeting was played yet. The picture he sent with "but aligned" was this line alone.
+3. Games to come and tonight's game have no band.
+**What, on the Slate card (the spot under the time):**
+4. "↗ G2/3" becomes plain text with the same link, and under it one small box per meeting of the series, in order: yellow with a tick = watched, grey with a cross = played and not watched, a blue outline with its number = tonight's, empty with its number = still to come.
+5. A box opens the series pop-up (step 1 is where a mark is set).
+6. The meetings and their days come from the series rule (`src/data/series.ts`); which were watched comes from bettracker in one request for all the earlier meetings of the day's games (BT-377). bettracker not answering never slows the Slate: the boxes of played games then show as not answered.
+7. It reaches the gauntlet's Slate widget through the package. The public site keeps the chip as it is.
+**Chosen in Claude chat, not yet confirmed by the owner:** "aligned" is read as: the line starts on the same left edge as the pop-up's title and the first square. A played game never answered is a dashed box with "?" on the Slate (it was not in the drawing). The time's column keeps its width; a series of four fits as four 20 px boxes.
+**Tests:** unit: the boxes of a series from the meetings and a made-up answer. e2e with a made-up answer: the band's three states by clicks; the line's words; the boxes under the time. @size: the time's column does not grow.
+**Estimate:** build ~90 min · suite ~10 min
