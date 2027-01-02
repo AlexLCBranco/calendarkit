@@ -12,6 +12,7 @@ import { fetchScheduleJson } from '../src/shared/nba-schedule/node';
 import { parseSchedule } from '../src/shared/nba-schedule/parse';
 import { collectRegulation, storedRegulation } from '../src/data/regulation';
 import { slimSchedule } from './slim-schedule';
+import { worthSaving } from './feed-time';
 
 const out = process.argv[2] ?? join(import.meta.dirname, '..', 'public', 'data', 'schedule.json');
 const boxUrl = (id: string) => `https://cdn.nba.com/static/json/liveData/boxscore/boxscore_${id}.json`;
@@ -31,8 +32,8 @@ const { regulation, fetched } = await collectRegulation(s.games, previous, (id) 
 console.log(`Cup regulation totals: ${Object.keys(regulation).length} games (${fetched.length} boxscore(s) fetched${fetched.length ? `: ${fetched.join(', ')}` : ''})`);
 
 const text = JSON.stringify(slimSchedule({ ...json, calendarkit: { regulation } }));
-if (before === text) {
-  console.log(`unchanged: ${out}`);
+if (!worthSaving(before, text, Date.now())) {
+  console.log(`nothing new: ${out} is this morning's`);
 } else {
   writeFileSync(out, text);
   console.log(`saved ${out}: season ${s.seasonYear}, ${s.games.length} games`);

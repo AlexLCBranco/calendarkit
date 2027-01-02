@@ -6,6 +6,7 @@
 import { expect, test, type Page } from './fixtures';
 import { scrollAway } from './app';
 import { setOption, teamBox } from './nav';
+import { asOf } from './snapshot';
 import { eachTeamMonth } from './teamMonths';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
@@ -92,6 +93,8 @@ test('the team box: logos, mouse and keyboard, team change; no title row, no chi
 });
 
 test('team views: list and calendar = away @ home (CK-81, CK-135); two loaded logos per game @size', async ({ page }, info) => {
+  // rows closed up around the "@" are only in a month with games played and to come: on the 1st of a month today's data has none
+  await asOf(page, '2026-12-20');
   const p = info.project.name;
   const games = (await (async () => {
     await open(page, '?view=team&layout=list&team=ORL');

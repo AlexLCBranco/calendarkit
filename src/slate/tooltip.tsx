@@ -154,7 +154,7 @@ function DayStrip({ days, games, onPin }: { days: string; games?: ReadonlyMap<st
             )}
             {/* the game's note mark (CK-106) in the corner the TV tag leaves free; "+" on hover without a note */}
             {g?.game && <NoteMark game={g.game} add className=" ck-note-sq" />}
-            <span className="ck-tip-num">{i === 0 || day === 1 || cells[i - 1]!.kind === 'cut' ? `${MONTHS[Number(date.slice(5, 7)) - 1]} ${day}` : day}</span>
+            <span className="ck-tip-num">{i === 0 || date.slice(5, 7) !== cells[i - 1]!.date.slice(5, 7) || cells[i - 1]!.kind === 'cut' ? `${MONTHS[Number(date.slice(5, 7)) - 1]} ${day}` : day}</span>
           </span>
         );
       })}

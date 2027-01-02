@@ -9,7 +9,11 @@ name: Daily schedule update
 
 on:
   schedule:
-    - cron: '0 11 * * *' # 11:00 UTC, after all US games have finished
+    # CK-203: after all US games have finished. GitHub starts a timer hours late or not at all, most of all on the full
+    # hour, so three times, off it. A run that finds nothing new since this morning commits nothing (scripts/feed-time.ts).
+    - cron: '7 9 * * *'
+    - cron: '37 10 * * *'
+    - cron: '7 12 * * *'
   workflow_dispatch: {}
   # Dry run (no commit) when the pipeline itself changes: checks the CDN answers GitHub's runners.
   push:
@@ -17,6 +21,7 @@ on:
     paths:
       - '.github/workflows/schedule-update.yml'
       - 'scripts/update-schedule.ts'
+      - 'scripts/feed-time.ts'
       - 'scripts/update-ratings.ts'
       - 'src/shared/nba-schedule/**'
 

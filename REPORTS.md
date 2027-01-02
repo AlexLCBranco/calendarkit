@@ -2,6 +2,16 @@
 
 Build reports, newest first (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-01 — Batch B: CK-204
+Built, v1.237.0, on both sites: CK-204. Built in part: CK-203 (parts 1 and 3). Left, not started: CK-205, CK-206, CK-207, CK-208. This session's memory filled up and was summarised once, and by this repo's rule it then finishes the item in hand and stops. All four can be built; CK-206 is no longer blocked (bettracker BT-372 shipped, v0.415.0).
+What you see (CK-204): on the Slate and the League List a team on a road trip or a homestand of two games or more has a plane or a house with its count, like "3/5", in the trip's colour. Hover it for the trip's games as squares. On a back-to-back the small count stands under tonight's plane or house. No card grew.
+Choice made without asking: until now the plane and the house were only on back-to-backs, so this adds the icon on the other nights too, in the two places that stood empty there.
+CK-203: the daily data job now has three starts a morning (09:07, 10:37 and 12:07 UTC) instead of one, and a check turns red from 12:00 UTC on if the newest data is not from that morning. The spec said "older than 12:00 UTC of the day"; read to the letter, a good 09:07 download would always be red, so it was built as above. Part 2, a start that does not wait for GitHub, needs a key only you can make: the question, with three options, is in CK-203's `Blocked:` line. Part 4, when the timers really start, can only be read after a few mornings.
+Found on the way: GitHub's checks on `main` have been red since the data of January 1, before this batch, and that held back the public site. Two browser tests needed a month with games both played and to come. They now use a fixed day.
+Checks: full check 40 min, unit tests, builds and public browser tests passed; three parts did not. Browser tests at 1920 and 1280: four tests did not know the new count (it has its own hover text, and lifts the icons 4 px); the tests were changed, not the app, and all 33 in those three files pass. Speed check: two page loads were 7 and 9 ms over their limit; run again twice, it passed both times, and the version before CK-204 and this one, timed in turn, load the League List equally fast (392 and 397 ms). The full check was not run again as a whole.
+Close to the limit: the League List's load is now 379 to 403 ms on this PC, with a limit of 396, old version too. That check will fail now and then without a cause.
+By hand: nothing to test; only CK-203's question to answer.
+
 ## 2027-01-01 — Batch C: CK-202
 Built, v1.236.1, on Hoops Calendar only: CK-202. Batch C is closed. CK-200 is still blocked on its question to you (left out, as asked).
 What you see: every page of the public site fits every window from 360 to 2560 px wide, phones included. Nothing scrolls sideways or lies over anything. On a tablet or phone everything you tap is at least 40 px, and what a mouse shows on hover opens with a tap. Your private site looks the same: its stylesheet is the same file as before, byte for byte.

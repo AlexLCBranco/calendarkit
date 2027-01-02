@@ -1,5 +1,6 @@
 # v1.40.0: fails loudly (red run, GitHub emails the repo owner) when the live site's data is more than 1 day behind the
-# latest committed snapshot, or the latest snapshot is more than 2 days old. See scripts/check-live-data.ts.
+# latest committed snapshot, or the latest snapshot is more than 2 days old, or (CK-203) it is past
+# 12:00 UTC and there is no snapshot of this morning. See scripts/check-live-data.ts.
 name: Live data freshness
 
 on:

@@ -10,6 +10,7 @@
 import { memo, useCallback, useEffect, useMemo, useSyncExternalStore, type CSSProperties } from 'react';
 import type { ScheduleGame } from '../shared/nba-schedule/parse';
 import { leagueFatigue, type TeamFatigue } from '../data/fatigue';
+import { tripOf, type Trip } from '../data/runs';
 import { dateFormat, finalScore, hasNationalTv, leagueSeasonLines, markers, nationalTv, slateMarkerText, overtime, teamLabel, tipoff, type CalendarData, type SeasonLine } from '../data/model';
 import { TEAM_BY_ID } from '../data/teams';
 import { PRIVATE_SITE } from '../gate';
@@ -363,8 +364,8 @@ export const SlateCard = memo(function SlateCard({ data, game, timeZone, gameLin
           <BigDayMark data={data} date={game.dateEt} />
         </div>
         <div className="ck-slate-teams">
-          <TeamRow menu={gameMenu && !markCol ? `${away} at ${home}` : undefined} cold={markCol || !PRIVATE_SITE /* @site slate-cold */ ? undefined : cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
-          <TeamRow cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.homeTeam} gameId={game.gameId} f={fx?.get(game.homeTeam.teamId)} line={lines?.get(game.homeTeam.teamId)} url={url} score={result ? { n: result.oppScore, win: !result.win } : live && { n: live.home, win: false, live: true }} odds={odds?.home} provider={odds?.provider} home neutral={game.isNeutral} />
+          <TeamRow menu={gameMenu && !markCol ? `${away} at ${home}` : undefined} cold={markCol || !PRIVATE_SITE /* @site slate-cold */ ? undefined : cold} cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.awayTeam} gameId={game.gameId} f={fx?.get(game.awayTeam.teamId)} trip={tripOf(data, game.awayTeam.teamId, game.gameId)} line={lines?.get(game.awayTeam.teamId)} url={url} score={result ? { n: result.score, win: result.win } : live && { n: live.away, win: false, live: true }} odds={odds?.away} provider={odds?.provider} />
+          <TeamRow cup={cupNight ? { data, game, live, gameLink, fates: cupNight === 2 || cupNight === 3 ? fates : undefined, chips: cupNight === 3 ? chips : undefined } : undefined} team={game.homeTeam} gameId={game.gameId} f={fx?.get(game.homeTeam.teamId)} trip={tripOf(data, game.homeTeam.teamId, game.gameId)} line={lines?.get(game.homeTeam.teamId)} url={url} score={result ? { n: result.oppScore, win: !result.win } : live && { n: live.home, win: false, live: true }} odds={odds?.home} provider={odds?.provider} home neutral={game.isNeutral} />
         </div>
       </div>
       {markCol && <MarkColumn store={markCol} gameId={game.gameId} label={`${away} at ${home}`} menu={gameMenu} cold={PRIVATE_SITE /* @site slate-cold */ ? cold : undefined} />}
@@ -397,7 +398,7 @@ function MarkColumn({ store, gameId, label, menu, cold }: { store: SlateNotes; g
  * "[@] [logo] Wizards 113 3-1 W2 [fatigue]": one team; the home team's row starts with the "@" (the away row keeps its
  * room). Record and streak going in: the Team List season line's rule, colours and tooltip.
  */
-function TeamRow({ menu, cold, cup, team, gameId, f, line, score, url, odds, provider, home = false, neutral = false }: { /** a neutral court: the home row's "@" is an "N" (CK-69) */ neutral?: boolean; /** The away row: the game button in its empty "@" cell (its label) */ menu?: string; /** feels-like °C at tip-off (the away row shows the mark) */ cold?: number; url?: string; cup?: { data: CalendarData; game: ScheduleGame; live?: GameLive; gameLink?: GameLink; fates?: Decided; chips?: Map<number, StakeChip[]> }; team: ScheduleGame['homeTeam']; gameId: string; f?: TeamFatigue; line?: SeasonLine; score?: { n: number; win: boolean; /** a score so far (CK-21): no winner, not dimmed */ live?: boolean }; odds?: number; provider?: string; home?: boolean }) {
+function TeamRow({ menu, cold, cup, team, gameId, f, trip, line, score, url, odds, provider, home = false, neutral = false }: { /** a neutral court: the home row's "@" is an "N" (CK-69) */ neutral?: boolean; /** The away row: the game button in its empty "@" cell (its label) */ menu?: string; /** feels-like °C at tip-off (the away row shows the mark) */ cold?: number; url?: string; cup?: { data: CalendarData; game: ScheduleGame; live?: GameLive; gameLink?: GameLink; fates?: Decided; chips?: Map<number, StakeChip[]> }; team: ScheduleGame['homeTeam']; gameId: string; f?: TeamFatigue; /** its road trip or homestand (CK-204) */ trip?: Trip; line?: SeasonLine; score?: { n: number; win: boolean; /** a score so far (CK-21): no winner, not dimmed */ live?: boolean }; odds?: number; provider?: string; home?: boolean }) {
   const t = TEAM_BY_ID.get(team.teamId);
   // the home row's "@": both teams' schedules under a host (CK-62)
   const atProps = useMatchupAtProps(gameId);
@@ -430,7 +431,7 @@ ${tip}` : ''}` : undefined} data-testid="slate-rec">
       </TeamLink>
       <StreakChip teamId={team.teamId} gameId={gameId} streak={streak} base="ck-slate-streak" testId="slate-streak" label={tip} />
       {cup && (isKnockout(cup.game) ? <KoTrack data={cup.data} game={cup.game} teamId={team.teamId} home={home} /> : <CupTrack {...cup} teamId={team.teamId} />)}
-      <Fatigue f={f} team={teamLabel(team)} shortChip />
+      <Fatigue f={f} trip={trip} team={teamLabel(team)} shortChip />
       {/* The moneyline, decimal; its column is reserved, empty until (unless) the odds come */}
       {PRIVATE_SITE /* @site slate-odds */ && <span className="ck-slate-odds" data-testid="slate-odds" data-tip={odds ? `${teamLabel(team)} moneyline ${fmtOdds(odds)} (decimal${provider ? `, ${provider}` : ''}; the last line before tip-off once the game has started)` : undefined}>
         {odds ? fmtOdds(odds) : ''}

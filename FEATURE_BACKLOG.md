@@ -49,7 +49,8 @@ A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures
 ### CK-200 — Hoops Calendar: the B2B badge at the private site's size
 **In short:** The public site's "B2B 1/2" / "B2B 2/2" badge takes the size of the private site's badge.
 **Batch:** A
-Blocked: what should make the public badge smaller? It already has the private badge's text size (11 px), padding and height (in the same cell of the month: 18.8 px, the private one 19.3); it only looks bigger because it is wider, 97 px against 74, and that is the word "B2B" (picture: `docs/design/ck200-now.png`). Pick one: (a) drop "B2B" in the calendar cells, so it says "2/2 · AH ✈" exactly like the private site; (b) keep the words and drop "· AH" there (it stays in the hover); (c) keep all the words in smaller text, about 8.5 px instead of 11, to be as wide as the private one?
+**Answered (2027-01-01):** It already has the private badge's text size (11 px), padding and height (in the same cell of the month: 18.8 px, the private one 19.3); it only looks bigger because it is wider, 97 px against 74, and that is the word "B2B" (picture: `docs/design/ck200-now.png`). Pick one: (a) drop "B2B" in the calendar cells, so it says "2/2 · AH ✈" exactly like the private site; (b) keep the words and drop "· AH" there (it stays in the hover); (c) keep all the words in smaller text, about 8.5 px instead of 11, to be as wide as the private one? → (b). Keep 'B2B 2/2' and the plane, drop '· AH' in the cells, keep it in the hover, and make sure a tap shows it on phones.
+**Answered (2027-01-01):** what should make the public badge smaller? → (b). Keep 'B2B 2/2' and the plane, drop '· AH' in the cells, keep it in the hover, and make sure a tap shows it on phones.
 **Sites:** public only
 **Why (owner, 2026-12-31, note 23, "these public hoops calendar b2b labels are way too big make them like on the private version lets see how they look"):** the picture showed a Hoops Calendar cell with a large yellow pill "B2B 2/2 · AA ✈" beside small chips ("4d", "+1").
 **What:**
@@ -59,3 +60,75 @@ Blocked: what should make the public badge smaller? It already has the private b
 4. The private site and the gauntlet do not change. The report shows a before and after picture, since he wants to "see how they look".
 **Tests:** e2e (public config): the badge's height equals the private badge's height on the same cell.
 **Estimate:** build ~15 min · suite as the repo's full check
+
+A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures of his live apps; the calendarkit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### CK-203 — The daily data arrives in the morning
+**In short:** Yesterday's results and the standings are on the site by about 09:00 in São Paulo, not in the afternoon.
+**Batch:** B
+Blocked: parts 1 and 3 are live since 2027-01-01 (three timers, 09:07, 10:37 and 12:07 UTC, and the alarm); part 2, the second start that does not wait for GitHub's timer, needs a key only you can make, so which one? (a) a new key for this repo alone: github.com/settings/personal-access-tokens/new, repository access "Only select repositories" → calendarkit, permission Actions "Read and write"; then Vercel → project calendarkit → Settings → Environment Variables → name `GH_DISPATCH_TOKEN`, that key, Production. A free daily Vercel cron of this project then starts the job at about 09:30 UTC. (b) no new key: BacklogKit's own project already has one that may write to your repos (`GITHUB_WRITE_TOKEN`), so the daily cron lives there and starts this job; it needs a small item in backlogkit. (c) wait a few days and see if the three timers are enough.
+**Sites:** both
+**Why (owner, 2027-01-01, 16:00, note 15, "bro its almost 4pm why can i get updated team standings by now"):** the picture showed the day's list for Jan 1 with no record and no streak beside SAS, ORL, LAC and MIL, the teams that had played the night before. Read on 2027-01-01 in the runs of `schedule-update.yml`: its timer is 11:00 UTC, but GitHub started it at 18:40 UTC that day and between 17:14 and 21:18 UTC on the five days before. A team's record is left empty from its first game that is not final in the snapshot (`teamSeason`), which is why those four were blank.
+**What:**
+1. GitHub's own timer is not to be trusted alone. The workflow keeps it, moved off the full hour (GitHub delays runs at :00 most), and set three times, about 09:07, 10:37 and 12:07 UTC. A run that finds nothing new commits nothing, as today, so it costs no deployment.
+2. A second start that does not depend on GitHub's timer: something free that calls the workflow's `workflow_dispatch` at about 09:30 UTC. Look at what the owner already has before adding a service (a Vercel cron inside the free plan, or the Cloudflare Workers free plan he uses for SelfChat). The token it needs is the owner's to make: if one is needed, stop and write what to make and where it goes in this item's `Blocked:` line.
+3. `data-freshness.yml` goes red when the newest snapshot is older than 12:00 UTC of the day.
+4. The report says when each of the three timers really started over the following days, if it can be read by then.
+**Chosen in Claude chat, not yet confirmed by the owner:** the three times, and the second start.
+**Tests:** the workflow's dry run on a push still passes; unit test of the freshness rule.
+**Estimate:** build ~40 min · suite ~10 min
+
+### CK-205 — Popups open beside the Slate, after a pause
+**In short:** A hover popup never covers the card or row under the mouse, opens only after the mouse rests, and only from the chip that owns it.
+**Batch:** B
+**Sites:** both
+**Why (owner, 2027-01-01, note 17, "i like that the popup appears away from the slate so i can hover around stuff freely theres a lot of situations where the poop up covers everything and i get popups that im not interested in being on the way of stuff theres a lot of cases where this happens on a bunch of these websites"; he said "record" to the three rules below):** the picture showed bettracker's Games list with the series popup opening to the left of it, clear of the list.
+**What:**
+1. First read every hover popup of the site (`src/slate/hoverPopup.tsx`, `popupGate.ts`, the tooltips) and list, in the report, which already follow each rule. Build only what is missing.
+2. Place: a popup opens beside the Slate or list it belongs to, in free space. It never covers the card or row under the mouse or the ones next to it.
+3. Pause: a popup opens after the mouse has rested on its chip for about 300 ms. Crossing a card opens nothing.
+4. Trigger: only the chip opens its popup, never the card's empty space, a team's name or a score.
+5. The same rule is in bettracker BT-371, footykit FK-165 and gauntlet GT-172: use the same numbers.
+**Tests:** e2e: moving the mouse across a row of cards in under a second opens no popup; resting on a chip opens one that does not meet the hovered card's box.
+**Estimate:** build ~60 min · suite ~10 min
+
+### CK-206 — The Slate's eyes and bettracker's watched games are one thing
+**In short:** A game marked watched in bettracker shows as watched on the Slate, and a watched mark on the Slate reaches bettracker.
+**Batch:** B
+**Unblocked (2027-01-01):** bettracker BT-372 shipped (v0.415.0)
+**Sites:** private only
+**Why (owner, 2027-01-01, note 22, "if i click the watch button here is that information getting displayed on the slate on the gauntlet and vice versa"):** read on 2027-01-01: they are not shared. The Slate's marks are saved in the browser with the game's note (`src/slate/marks.ts`, `notes.ts`); bettracker's eye saves to its own database.
+**What:**
+1. Where: the marks of the Slate, private site only (`PRIVATE_SITE`).
+2. Loading a day asks bettracker (BT-372's door) which of its games are watched or not watched. A game bettracker calls watched shows the Slate's "watched" eyes, unless the Slate already has a finer watched mark (recorded, a half), which stays.
+3. Setting or taking off a watched mark on the Slate tells bettracker. Planned, stay away and the one bet stay on the Slate alone.
+4. bettracker not answering changes nothing on screen and never slows the Slate: the marks of the browser show at once and the answer is laid over them when it comes.
+**Tests:** unit: how bettracker's answer and the Slate's own marks are merged. e2e with a made-up answer: the eyes show watched.
+**Estimate:** build ~45 min · suite ~10 min
+
+### CK-207 — Slate: a link to databallr's matchups
+**In short:** A game's links on the Slate gain one to databallr's Matchup Matrix, who guarded whom.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2027-01-01, note 11, "incorporate databallr to everything thats relevant lets talk about it really cool website"; in the chat he said "im fine with ur suggestions": links first, its data later as an idea):** databallr (https://databallr.com, free) has tools the owner wants one click away. Read on 2027-01-01: its home page and llms.txt list only tool addresses (`/wowy`, `/StatLineShift`, `/last-games`, `/matchups`, `/dashboard`, `/live`), no address that opens a tool on one player, pair or game. So step 1 of this item is to find out, in a browser, whether a tool's address changes when a player (or pair, or game) is picked. Where it does, the link opens the tool already on him; where it does not, the link opens the tool and its hover text says "pick the player there". Never guess an address pattern.
+**What:**
+1. Where: the game's links on a Slate card (`src/slate/gameLinks.tsx`).
+2. One more link, "databallr", to the Matchup Matrix for the two teams.
+3. It reaches the gauntlet's Slate widget through the package.
+**Tests:** unit: the link of a game. e2e: the card has it.
+**Estimate:** build ~20 min · suite ~10 min
+
+### CK-208 — Slate: a link to the league's transactions
+**In short:** The Slate's top line gains "Transactions ↗" beside "Underdog ↗": every trade, signing and waiver that really happened, newest first.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2027-01-01, Claude chat, "whats the best place to find nba trades and transactions not news of shit possibly happening just the news of when something actually happens", then "i want a direct link to it displayed somewhere"; asked whether it goes on the Slate or in the StatMuse builder he said "both"; the other half is statmuse-builder SM-54):** Underdog is his news feed and he reloads it from the Slate; this is the same habit for moves that are done, with no rumours. The page is Spotrac's, https://spotrac.com/nba/transactions (address checked on 2027-01-01 by a web search; free). He said on 2026-12-29 that he likes Spotrac's transactions section a lot.
+**What:**
+1. Where: the Slate's own header line, right after "Underdog ↗" (`src/slate/UnderdogLink.tsx`, `src/slate/links.ts`), private site only, like Underdog.
+2. "Transactions ↗" opens https://spotrac.com/nba/transactions in a new tab. Hover text: "Trades and signings that are done".
+3. Same as Underdog: once per Slate, never in the copied image, and it reaches the gauntlet's Slate widget through the package.
+4. Do not open Spotrac to test it: it turned statmuse-builder's test browser away (SM-43). The test reads the link's address only.
+5. Public site: nothing. The name goes on the public blocklist as Underdog's did.
+**Chosen in Claude chat, not yet confirmed by the owner:** the label "Transactions ↗" and the hover text.
+**Tests:** unit: the link's address. e2e: the Slate's header has it on the private site and not on the public one.
+**Estimate:** build ~15 min · suite ~10 min

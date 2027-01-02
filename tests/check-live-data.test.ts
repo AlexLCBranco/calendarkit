@@ -4,8 +4,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { freshnessProblems, liveMetaTime } from '../scripts/check-live-data';
+import { feedInstant, worthSaving } from '../scripts/feed-time';
 
 const NOW = Date.parse('2026-11-05T19:00:00Z');
+// meta.time is New York's clock with a "Z": 13:23 there is 18:23 UTC
 
 describe('freshnessProblems', () => {
   it('passes when the live site serves the latest snapshot, or one less than a day older', () => {
@@ -26,6 +28,40 @@ describe('freshnessProblems', () => {
   });
 });
 
+// CK-203
+describe('the snapshot of this morning', () => {
+  const at = (now: string, latest: string) => freshnessProblems({ live: latest, latest, now: Date.parse(now) });
+  it('reads the feed time as New York, winter and summer', () => {
+    expect(new Date(feedInstant('2027-01-01T13:35:57.3557Z')).toISOString()).toBe('2027-01-01T18:35:57.355Z');
+    expect(new Date(feedInstant('2026-10-22T07:00:00Z')).toISOString()).toBe('2026-10-22T11:00:00.000Z');
+    expect(feedInstant('undefined')).toBeNaN();
+  });
+  it('is red from 12:00 UTC when the newest snapshot is from before this morning', () => {
+    const yesterday = '2026-12-31T13:17:26Z'; // 18:17 UTC
+    expect(at('2027-01-01T11:59:00Z', yesterday)).toEqual([]);
+    expect(at('2027-01-01T12:17:00Z', yesterday)).toEqual([expect.stringMatching(/no snapshot of this morning by 12:00 UTC: the latest is from 2026-12-31T18:17:26/)]);
+    // taken at 03:10 UTC, with games still on
+    expect(at('2027-01-01T12:17:00Z', '2026-12-31T22:10:00Z')).toHaveLength(1);
+  });
+  it('is green with the snapshot of any of the three timers', () => {
+    for (const t of ['2027-01-01T04:07:30Z', '2027-01-01T05:37:30Z', '2027-01-01T07:07:30Z']) expect(at('2027-01-01T12:17:00Z', t), t).toEqual([]);
+  });
+});
+
+describe('what a run saves', () => {
+  const snap = (time: string, score = 0) => JSON.stringify({ meta: { time }, leagueSchedule: { score } });
+  const now = Date.parse('2027-01-01T12:09:00Z');
+  it('a second run of the morning with only a new time saves nothing; a changed game does', () => {
+    expect(worthSaving(snap('2027-01-01T04:05:00Z'), snap('2027-01-01T07:05:00Z'), now)).toBe(false);
+    expect(worthSaving(snap('2027-01-01T04:05:00Z'), snap('2027-01-01T07:05:00Z', 1), now)).toBe(true);
+  });
+  it('the first run of the morning always saves, so the data never looks old on a day without games', () => {
+    expect(worthSaving(snap('2026-12-31T13:17:00Z'), snap('2027-01-01T04:05:00Z'), now)).toBe(true);
+    expect(worthSaving(undefined, snap('2027-01-01T04:05:00Z'), now)).toBe(true);
+    expect(worthSaving('not json', snap('2027-01-01T04:05:00Z'), now)).toBe(true);
+  });
+});
+
 describe('liveMetaTime', () => {
   it('reads meta.time with a fresh query and no-cache; reports HTTP and network errors as text', async () => {
     const urls: string[] = [];
@@ -42,6 +78,10 @@ describe('liveMetaTime', () => {
 });
 
 describe('wiring', () => {
+  it('the daily job has three timers, none on the full hour, all before the alarm of 12:17 UTC (CK-203)', () => {
+    const crons = [...readFileSync('.github/workflows/schedule-update.yml', 'utf8').matchAll(/cron: '(\d+) (\d+) \* \* \*'/g)].map((m) => `${m[2]}:${m[1]}`);
+    expect(crons).toEqual(['9:7', '10:37', '12:7']);
+  });
   it('runs every 4 hours on its own schedule, not in CI\'s live job (Vercel requests are a budget)', () => {
     expect(readFileSync('.github/workflows/data-freshness.yml', 'utf8')).toMatch(/cron: '17 \*\/4 \* \* \*'[\s\S]*npx tsx scripts\/check-live-data\.ts/);
     expect(readFileSync('.github/workflows/ci.yml', 'utf8')).not.toContain('check-live-data');
