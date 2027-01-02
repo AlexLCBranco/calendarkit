@@ -111,6 +111,8 @@ Blocked: parts 1 and 3 are live since 2027-01-01 (three timers, 09:07, 10:37 and
 **Batch:** B
 **Sites:** private only
 **Why (owner, 2027-01-01, note 11, "incorporate databallr to everything thats relevant lets talk about it really cool website"; in the chat he said "im fine with ur suggestions": links first, its data later as an idea):** databallr (https://databallr.com, free) has tools the owner wants one click away. Read on 2027-01-01: its home page and llms.txt list only tool addresses (`/wowy`, `/StatLineShift`, `/last-games`, `/matchups`, `/dashboard`, `/live`), no address that opens a tool on one player, pair or game. So step 1 of this item is to find out, in a browser, whether a tool's address changes when a player (or pair, or game) is picked. Where it does, the link opens the tool already on him; where it does not, the link opens the tool and its hover text says "pick the player there". Never guess an address pattern.
+**Addresses read in a browser (2027-01-02, Claude chat), so "step 1" is done for these:** player ids are the NBA's; a name is lower case with dashes and no apostrophe (`deaaron-fox`). Stat Line Shift: `https://databallr.com/StatLineShift/<TEAM>/<year>/<year>/<player id>,<teammate id>/regular` (NBA code in capitals, a season by its end year: `NYK/2027/2027/1626157,1628973/regular` is Towns with and without Brunson; the first id is the player whose line is shown; one id alone opens on him, `-` opens on the team). WOWY: `https://databallr.com/wowy?team=NYK&from=2027&to=2027` (on the team; an address with players picked was not read). Last X Games: `https://databallr.com/last-games/<player id>/<first-last>` (always opens on his last 5; `?games=10` was ignored). A player's table: `https://databallr.com/stats/player/<first-last>/<player id>`. Dashboard: no address on one player was read. Matchup Matrix is one player against another, not two teams: `https://databallr.com/matchups/<id>/<first-last>/<id>/<first-last>/<from year>/<to year>`; no address for two teams was found. A day: `https://databallr.com/live/<YYYY-MM-DD>`. A game: `/live/<date>/game/<its own game id>` with `?tab=lineups`, `pre-game`, `play-by-play`, `shots`, `flow`, `team`, and `?beyond=1` for the box score with potential assists: its game ids are not the NBA's (21718407 for SAS at WAS, 2027-01-01), so only the day can be linked.
+So the link of step 2 cannot open on the two teams: by the rule above it opens the tool and its hover says "pick the players there". CK-209 adds the day's page, which is on the game's night.
 **What:**
 1. Where: the game's links on a Slate card (`src/slate/gameLinks.tsx`).
 2. One more link, "databallr", to the Matchup Matrix for the two teams.
@@ -132,3 +134,31 @@ Blocked: parts 1 and 3 are live since 2027-01-01 (three timers, 09:07, 10:37 and
 **Chosen in Claude chat, not yet confirmed by the owner:** the label "Transactions ↗" and the hover text.
 **Tests:** unit: the link's address. e2e: the Slate's header has it on the private site and not on the public one.
 **Estimate:** build ~15 min · suite ~10 min
+
+### CK-209 — Slate: links to Hoops Nightly, databallr's day and Rotowire
+**In short:** A game's links on the Slate gain three: the game's page on Hoops Nightly, that day on databallr, and Rotowire's lineups.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2027-01-02, Claude chat, after a night of reading databallr and other sites in a browser: "yeah we gotta incorporate this fucking thing as much as possible", then of the list of links: "im cool with the list u made write it up"):** three free sites, each with something the Slate does not show. Hoops Nightly's game page: expected starters, who is out with return dates, each team's game before and after, the season series, rest and travel. databallr's day: before the game both injury reports and the lines of 12 books, after it lineups by quarter and the box score with potential assists. Rotowire's lineups: expected or confirmed starters, "May Not Play" with Out and Questionable, referees.
+**What:**
+1. Where: the game's links on a Slate card (`src/slate/gameLinks.tsx`), after CK-207's link.
+2. "HN": `https://hoopsnightly.com/games/<YYYY-MM-DD>-<away>-at-<home>`, the game's date in the US, its own three-letter codes in lower case. Read in a browser: `2027-01-01-sas-at-was`, `2026-12-31-nyk-at-phx`. Its codes for the other 26 teams were not read: step 1 reads them off `https://hoopsnightly.com/scores`. A team whose code is not sure gets `https://hoopsnightly.com/scores` and the hover says "pick the game there". Never guess a code. Hover: "Hoops Nightly: starters, who is out, rest and travel".
+3. "DB": `https://databallr.com/live/<YYYY-MM-DD>` (read: `/live/2027-01-02`). Hover: "databallr, this day: injuries and lines before the game, lineups and potential assists after. Pick the game there."
+4. "RW": `https://www.rotowire.com/basketball/nba-lineups.php` on today's Slate and the same address with `?date=tomorrow` on tomorrow's. Rotowire has no other day, so no other Slate has this link. Hover: "Rotowire: expected starters, who may not play, referees".
+5. They reach the gauntlet's Slate widget through the package. The card grows no taller (CK-196's rule).
+6. The three names go on the public build's blocklist.
+**Tests:** unit: the three links of a game; Rotowire only today and tomorrow; a code not sure gives the scores page. e2e: the card has them.
+**Estimate:** build ~30 min · suite ~10 min
+
+### CK-210 — A team's schedule: a link to its injuries on Hoops Nightly
+**In short:** On one team's schedule, a small "Injuries ↗" beside the team's name opens that team's injury list on Hoops Nightly.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2027-01-02, Claude chat, after a night of reading databallr and other sites in a browser: "yeah we gotta incorporate this fucking thing as much as possible", then of the list of links: "im cool with the list u made write it up"):** Hoops Nightly's team injury page says who is out, since when, the return date and the latest changes ("previously out"), checked every 15 minutes, with no scrolling to the team as on CBS.
+**What:**
+1. Where: the Schedule tab with one team picked, beside the team's name.
+2. `https://hoopsnightly.com/teams/<nickname>/injuries`. Read in a browser: `knicks`, `hawks`. The other 28 nicknames were not read: step 1 reads them off `https://hoopsnightly.com/teams`. A team not sure gets `https://hoopsnightly.com/injuries` and the hover says "pick the team there".
+3. Hover: "Hoops Nightly: who is out and what changed".
+**Tests:** unit: the link of a team. e2e: it is there on a team's schedule and not on All teams.
+**Estimate:** build ~20 min · suite ~10 min
+
