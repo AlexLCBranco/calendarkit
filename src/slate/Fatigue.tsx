@@ -11,15 +11,28 @@
 // when this game comes off the break, outlined when the break follows it; 2 days in a much quieter teal, so 3+ (abnormal
 // rest) still stands out; its own tooltip gives the exact count ("4 days since the last game") over the same squares. It takes no width: it sits in the B2B badge's
 // track when tonight isn't a back-to-back night, else in the 3-in-4 chip's; with both taken it is only in the pop-up's squares.
+// A road trip or a homestand (CK-204, `trip`): "✈ 3/5" / "⌂ 2/3" in the run's own colour, in the two nights' place; on a
+// back-to-back the count stands under tonight's own icon, which takes the colour. No track is added either way.
 
 import { PRIVATE_SITE } from '../gate';
 import { markTipProps, type TeamFatigue } from '../data/fatigue';
 import { mergedChip, mergedLabel, ordinal, stretchMark } from '../data/scheduleTags';
 import { restTier, restWords, shownGap } from '../data/rest';
+import { tripCount, tripTip, tripTipProps, type Trip } from '../data/runs';
 
-/** House (home) or plane (away) for one night; solid on tonight's game, faded on the other. Drawn in CSS. */
-export const NightIcon = ({ home, tonight }: { home: boolean; tonight: boolean }) => (
-  <i className={`ck-fx-icon ck-fx-${home ? 'home' : 'away'}${tonight ? ' ck-fx-tonight' : ''}`} data-kind={home ? 'home' : 'away'} />
+/** House (home) or plane (away) for one night; solid on tonight's game, faded on the other. Drawn in CSS. `trip`: tonight's, with its count under it. */
+export const NightIcon = ({ home, tonight, trip }: { home: boolean; tonight: boolean; trip?: Trip }) => (
+  <i className={`ck-fx-icon ck-fx-${home ? 'home' : 'away'}${tonight ? ' ck-fx-tonight' : ''}`} data-kind={home ? 'home' : 'away'} {...(trip && { 'data-trip': trip.run.kind, 'data-testid': 'trip', ...tripTipProps(trip) })}>
+    {trip && <b className="ck-fx-count">{tripCount(trip)}</b>}
+  </i>
+);
+
+/** "✈ 3/5" / "⌂ 2/3" on a night that is no back-to-back. */
+export const TripMark = ({ trip, tips = true }: { trip: Trip; tips?: boolean }) => (
+  <span className="ck-fx-trip" data-trip={trip.run.kind} data-testid="trip" {...(tips && tripTipProps(trip))}>
+    <i className={`ck-fx-icon ck-fx-${trip.run.kind === 'home' ? 'home' : 'away'} ck-fx-tonight`} />
+    <b className="ck-fx-count">{tripCount(trip)}</b>
+  </span>
 );
 
 /**
@@ -42,17 +55,18 @@ export const B2BBadge = ({ leg }: { leg: 1 | 2 }) => !PRIVATE_SITE /* @site back
 const ORD = ['', '1st', '2nd', '3rd'];
 
 /** Plain-language summary for screen readers (the visible marks say the same). */
-function label(team: string, f: TeamFatigue): string {
+function label(team: string, f?: TeamFatigue, trip?: Trip): string {
   const parts: string[] = [];
-  const pair = f.pairs[0];
-  const night = f.nights[0];
+  if (trip) parts.push(tripTip(trip).split(' · ')[1]!);
+  const pair = f?.pairs[0];
+  const night = f?.nights[0];
   if (pair && night) {
     const where = (c: string) => (c === 'H' ? 'home' : 'away');
     parts.push(`back-to-back, ${ORD[night]} night: ${where(pair.code[0]!)} then ${where(pair.code[1]!)}`);
   }
-  if (f.tif) parts.push(`${f.tif.merged.ids.length} games in ${f.tif.merged.days} days, tonight the ${ordinal(f.tif.merged.position)}`);
-  if (f.rest?.after) parts.push(`${f.rest.after.days} days since the last game`);
-  if (f.rest?.before) parts.push(`${f.rest.before.days} days until the next game`);
+  if (f?.tif) parts.push(`${f.tif.merged.ids.length} games in ${f.tif.merged.days} days, tonight the ${ordinal(f.tif.merged.position)}`);
+  if (f?.rest?.after) parts.push(`${f.rest.after.days} days since the last game`);
+  if (f?.rest?.before) parts.push(`${f.rest.before.days} days until the next game`);
   return `${team}: ${parts.join(', ')}`;
 }
 
@@ -62,36 +76,37 @@ function label(team: string, f: TeamFatigue): string {
  * time order, and the leg dot stays on its B. `focusable`: a tab stop for the tooltip (Team List; in the league views
  * the tricode's mark already is one).
  */
-export function Fatigue({ f, team, badge = 'left', focusable = false, shortChip = false, tips = true }: { /** false: no floating tooltip (inside another pop-up, which it would close); the browser's own instead */ tips?: boolean; f?: TeamFatigue; team: string; badge?: 'left' | 'right'; focusable?: boolean; shortChip?: boolean }) {
+export function Fatigue({ f, trip, team, badge = 'left', focusable = false, shortChip = false, tips = true }: { /** false: no floating tooltip (inside another pop-up, which it would close); the browser's own instead */ tips?: boolean; f?: TeamFatigue; /** the road trip or homestand the game is part of (CK-204: the Slate's cards and the League List's rows) */ trip?: Trip; team: string; badge?: 'left' | 'right'; focusable?: boolean; shortChip?: boolean }) {
   // `shortChip` — full size, but the chip shows the stretch only ("7in11") and its
   // track is narrower (the Slate's tight cards); tonight's place stays in the tooltip
   const pair = f?.pairs[0];
   const night = f?.nights[0];
   const cls = `ck-fx ck-fx-full${badge === 'right' ? ' ck-fx-mirror' : ''}${shortChip ? ' ck-fx-short' : ''}`;
-  if (!f || (!pair && !f.tif && !f.rest)) return <span className={`${cls} ck-fx-empty`} data-testid="fatigue" aria-hidden="true" />;
-  const m = f.tif?.merged;
+  if (!trip && (!f || (!pair && !f.tif && !f.rest))) return <span className={`${cls} ck-fx-empty`} data-testid="fatigue" aria-hidden="true" />;
+  const m = f?.tif?.merged;
   return (
     <span
       className={cls}
       data-testid="fatigue"
       data-code={pair?.code}
       data-night={night}
-      data-tif={f.tif?.position}
+      data-tif={f?.tif?.position}
       data-stretch={m && `${mergedLabel(m)}/${m.position}`}
-      {...(tips ? markTipProps(f) : { title: f.tip })}
-      aria-label={label(team, f)}
+      {...(tips ? markTipProps(f) : { title: f?.tip })}
+      aria-label={label(team, f, trip)}
       role="img"
       tabIndex={focusable ? 0 : undefined}
     >
       {pair && night && (
         <>
           <B2BBadge leg={night} />
-          <NightIcon home={pair.code[0] === 'H'} tonight={night === 1} />
-          <NightIcon home={pair.code[1] === 'H'} tonight={night === 2} />
+          <NightIcon home={pair.code[0] === 'H'} tonight={night === 1} trip={night === 1 ? trip : undefined} />
+          <NightIcon home={pair.code[1] === 'H'} tonight={night === 2} trip={night === 2 ? trip : undefined} />
         </>
       )}
+      {trip && !pair && <TripMark trip={trip} tips={tips} />}
       {m && <span className={`ck-fx-chip ck-tif-pos-${Math.min(3, m.position)}`} {...stretchMark(m)}>{shortChip ? mergedLabel(m) : mergedChip(m)}</span>}
-      {f.rest && !(pair && m) && <RestChip f={f} slot={!pair ? 'b' : 'c'} tips={tips} />}
+      {f?.rest && !(pair && m) && <RestChip f={f} slot={!pair ? 'b' : 'c'} tips={tips} />}
     </span>
   );
 }

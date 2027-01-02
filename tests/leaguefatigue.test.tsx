@@ -9,6 +9,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { CalendarView } from '../src/components/CalendarView';
 import { leagueFatigue } from '../src/data/fatigue';
 import { addDays, teamGames } from '../src/data/model';
+import { tripOf } from '../src/data/runs';
 import { TEAMS } from '../src/data/teams';
 import { data } from './feed';
 
@@ -156,7 +157,7 @@ function check(root: ParentNode, sel: string, ids: string[], component = false) 
 }
 
 describe('Fatigue component (round 5)', () => {
-  const icons = (fx: Element) => [...fx.querySelectorAll('.ck-fx-icon')].map((i) => `${i.getAttribute('data-kind')}${i.classList.contains('ck-fx-tonight') ? '!' : ''}`);
+  const icons = (fx: Element) => [...fx.querySelectorAll(':scope > .ck-fx-icon')].map((i) => `${i.getAttribute('data-kind')}${i.classList.contains('ck-fx-tonight') ? '!' : ''}`);
   const row = (el: Element, id: string) => el.querySelector(`[data-testid="league-list"] .ck-card[data-game-id="${id}"]`)!;
 
   // the League List is in flux (PROJECT.md, Test tiers): which tags each team has, not where they sit
@@ -175,7 +176,8 @@ describe('Fatigue component (round 5)', () => {
         const fx = fxs[i]!;
         const want = f.get(g.gameId)!.get(t.teamId)!;
         const pair = want.pairs[0];
-        expect(fx.classList.contains('ck-fx-empty'), `${g.gameId} ${i}`).toBe(!pair && !want.tif && !breaks(t.teamId).has(g.gameId));
+        // a road trip or a homestand fills it too (CK-204)
+        expect(fx.classList.contains('ck-fx-empty'), `${g.gameId} ${i}`).toBe(!pair && !want.tif && !breaks(t.teamId).has(g.gameId) && !tripOf(data, t.teamId, g.gameId));
         if (fx.classList.contains('ck-fx-empty')) return;
         shown++;
         // badge next to the logo: the away column mirrored, the home column not

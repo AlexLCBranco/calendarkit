@@ -20,7 +20,7 @@ import { Fatigue } from './Fatigue';
 import { markTipProps, type MarkTip, type TeamFatigue } from '../data/fatigue';
 import './calendar.css';
 import { StreakChip } from '../slate/streakPopup';
-import type { RunKind } from '../data/runs';
+import type { RunKind, Trip } from '../data/runs';
 import { LiveLabel, liveFrom, useLive } from '../slate/live';
 import { atMark, MatchupAt, oppMark } from '../slate/matchupLink';
 import { WatchMark } from './WatchMark';
@@ -72,6 +72,8 @@ export interface GameCardProps {
    * component's plane means "away").
    */
   fatigueSlots?: boolean;
+  /** With fatigueSlots: a team's road trip or homestand, its count on the component's plane or house (CK-204). */
+  tripOf?: (teamId: number) => Trip | undefined;
   /**
    * Fixed slots: keep empty score slots on a game without a score, so its tricodes, "@" and records stand where a
    * played row's do (League List: on a day that has any final score).
@@ -355,7 +357,7 @@ function MonthLine({ team, testId, tip, label, children }: { team: ScheduleGame[
   );
 }
 
-export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatigueSlots = false, scoreSlots = false, rail = false, otSlot = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut, watch = false, noteMark = watch }: GameCardProps) {
+export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatigueSlots = false, tripOf, scoreSlots = false, rail = false, otSlot = false, teamFatigue, b2b = [], shortB2B, opponentB2B, tif, tvPill = false, oneLine = false, fatigueColumns = false, bracketNights, now, timeZone, size = 'regular', onOpenGame, logos, dateLabel, next, season, scores = !!season, copyable, records, positions, lines, rowDate, gameLink: gameLinkProp, linkIcon = false, cupTag, series, rematch, seriesTip, run, opp, oppShort = false, bigDay, month, cut, watch = false, noteMark = watch }: GameCardProps) {
   // live scores (CK-21): the game final once ESPN has it finished; `live` while it is being played
   const { game, live } = useLive(snapshotGame, now);
   const iconUrl = linkIcon ? gameLinkProp?.(game) : undefined;
@@ -465,7 +467,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
       <span className={`ck-matchup ck-mirror${side ? '' : ' ck-league'}${slots ? ' ck-slots' : ''}${slots && !shown && !emptySlots ? ' ck-noscore' : ''}${fx ? ' ck-fx-cols' : ''}`}>
         {/* League List with the Fatigue components: [tags] [record] matchup [record] [tags] — the tags in fixed-width
             columns on the outside, the records against the logos, so names, "@" and records line up down the list */}
-        {fx && <Fatigue f={fatigue!.get(first.teamId)} team={teamLabel(first)} badge="right" />}
+        {fx && <Fatigue f={fatigue!.get(first.teamId)} trip={tripOf?.(first.teamId)} team={teamLabel(first)} badge="right" />}
         {!side && lines && <StreakChip base="ck-streak ck-lstreak" teamId={first.teamId} gameId={game.gameId} streak={lines.get(first.teamId)?.streak} testId="row-streak" />}
         {!side && lines && ' '}
         {!side && positions && <>{pos(first.teamId)} </>}
@@ -498,7 +500,7 @@ export function GameCard({ game: snapshotGame, teamId, bothTeams, fatigue, fatig
         {!side && positions && <> {pos(second.teamId, true)}</>}
         {!side && lines && ' '}
         {!side && lines && <StreakChip base="ck-streak ck-lstreak ck-lstreak-home" teamId={second.teamId} gameId={game.gameId} streak={lines.get(second.teamId)?.streak} testId="row-streak" />}
-        {fx && <Fatigue f={fatigue!.get(second.teamId)} team={teamLabel(second)} />}
+        {fx && <Fatigue f={fatigue!.get(second.teamId)} trip={tripOf?.(second.teamId)} team={teamLabel(second)} />}
         {/* month cells: on the time line, so the matchup stays one line at the largest size */}
         {!mc && !rail && otMark}
       </span>

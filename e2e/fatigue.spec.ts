@@ -5,6 +5,7 @@
 // clipped, no sideways scroll; tooltips on hover and focus. Prints the widest content per column.
 
 import { expect, test, type Page } from './fixtures';
+import { asOf } from './snapshot';
 import { eachTeamMonth } from './teamMonths';
 
 const NOW = new Date('2026-11-15T15:00:00Z');
@@ -21,6 +22,8 @@ const TRICODES = ['ATL', 'BKN', 'BOS', 'CHA', 'CHI', 'CLE', 'DAL', 'DEN', 'DET',
 
 test('fatigue columns: all 30 teams, fixed x, left-aligned, one line, nothing clipped @size', async ({ page }, info) => {
   test.setTimeout(240_000);
+  // rows closed up around the "@" are only in a month with games played and to come: on the 1st of a month today's data has none
+  await asOf(page, '2026-12-20');
   const xs = { self: new Set<number>(), oppCol: new Set<number>(), tags: new Set<number>(), teamCol: new Set<number>(), logo1: new Set<string>(), vsat: new Set<string>(), oppRight: new Set<string>(), logo2: new Set<string>() };
   const closedXs = { self: new Set<number>(), teamCol: new Set<number>() };
   const bad: string[] = [];

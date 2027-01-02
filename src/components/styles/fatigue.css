@@ -85,6 +85,55 @@
 .ck-fx-away.ck-fx-tonight {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23f5e042' transform='rotate(45 8 8)' d='M8 0c.6 0 1 .5 1 1.2v4.3l6 3.5v1.5L9 8.7v3.6l1.8 1.3V15L8 14.2 5.2 15v-1.4L7 12.3V8.7L1 10.5V9l6-3.5V1.2C7 .5 7.4 0 8 0Z'/%3E%3C/svg%3E");
 }
+/* CK-204: a road trip's or a homestand's count, in the run's colours (runs.css): the icon in that colour and "3/5" after
+   it, over the two nights' tracks; on a back-to-back under tonight's own icon, both nights lifted to make room for it. */
+.ck-fx-icon[data-trip='road'],
+.ck-fx-trip[data-trip='road'] {
+  --ck-trip: var(--ck-road);
+}
+.ck-fx-icon[data-trip='home'],
+.ck-fx-trip[data-trip='home'] {
+  --ck-trip: var(--ck-home);
+}
+.ck-fx-trip > .ck-fx-away.ck-fx-tonight,
+.ck-fx > .ck-fx-away.ck-fx-tonight[data-trip] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ef7f96' transform='rotate(45 8 8)' d='M8 0c.6 0 1 .5 1 1.2v4.3l6 3.5v1.5L9 8.7v3.6l1.8 1.3V15L8 14.2 5.2 15v-1.4L7 12.3V8.7L1 10.5V9l6-3.5V1.2C7 .5 7.4 0 8 0Z'/%3E%3C/svg%3E");
+}
+.ck-fx-trip > .ck-fx-home.ck-fx-tonight,
+.ck-fx > .ck-fx-home.ck-fx-tonight[data-trip] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%238f9dff' d='M8 1.2 0.8 7.6h2.1v7.2h3.9v-4.4h2.4v4.4h3.9V7.6h2.1Z'/%3E%3C/svg%3E");
+}
+.ck-fx-trip {
+  grid-area: 1 / n1 / 2 / n2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.ck-fx-trip > .ck-fx-icon {
+  flex: none;
+}
+.ck-fx-count {
+  color: var(--ck-trip);
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ck-fx:has(> .ck-fx-icon[data-trip]) > .ck-fx-icon {
+  position: relative;
+  top: -4px;
+}
+.ck-fx > .ck-fx-icon > .ck-fx-count {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75em;
+}
 /* the 3-in-4 chip: the Team List chips' purples (1st/2nd #4c3d75, the 3rd stronger) */
 .ck-fx-chip {
   grid-area: c;

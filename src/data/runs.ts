@@ -10,6 +10,8 @@ import { TEAM_BY_ID } from './teams';
 
 /** The fewest games in a row that make a road trip or a homestand. */
 export const RUN_MIN_GAMES = 3;
+/** The same for the count on a game's plane or house (CK-204: the Slate, the League List): two in a row are counted there. */
+export const TRIP_MIN_GAMES = 2;
 /** Days between two game dates that end a run (the All-Star break is about a week; a trip's longest gap is ~4). */
 export const RUN_BREAK_DAYS = 6;
 
@@ -17,7 +19,7 @@ export type RunKind = 'road' | 'home';
 
 export interface Run {
   kind: RunKind;
-  /** The run's games in date order (≥ RUN_MIN_GAMES). */
+  /** The run's games in date order (≥ RUN_MIN_GAMES; leagueTrips: ≥ TRIP_MIN_GAMES). */
   games: ScheduleGame[];
   /** First and last game dates (ET, YYYY-MM-DD). */
   from: string;
@@ -30,7 +32,7 @@ export interface TeamRuns {
   byGame: Map<string, { run: Run; index: number }>;
 }
 
-const cache = new WeakMap<CalendarData, Map<number, TeamRuns>>();
+const cache = new WeakMap<CalendarData, Map<string, TeamRuns>>();
 
 /** The side a game is for the team: home, road, or neither (neutral site). */
 function sideOf(g: ScheduleGame, teamId: number): RunKind | undefined {
@@ -39,16 +41,17 @@ function sideOf(g: ScheduleGame, teamId: number): RunKind | undefined {
 }
 
 /** The team's road trips and homestands, in date order. */
-export function teamRuns(data: CalendarData, teamId: number): TeamRuns {
+export function teamRuns(data: CalendarData, teamId: number, min = RUN_MIN_GAMES): TeamRuns {
+  const key = `${teamId}/${min}`;
   let byTeam = cache.get(data);
   if (!byTeam) cache.set(data, (byTeam = new Map()));
-  const hit = byTeam.get(teamId);
+  const hit = byTeam.get(key);
   if (hit) return hit;
   const runs: Run[] = [];
   let cur: ScheduleGame[] = [];
   let kind: RunKind | undefined;
   const close = () => {
-    if (kind && cur.length >= RUN_MIN_GAMES) runs.push({ kind, games: cur, from: cur[0]!.dateEt, to: cur.at(-1)!.dateEt });
+    if (kind && cur.length >= min) runs.push({ kind, games: cur, from: cur[0]!.dateEt, to: cur.at(-1)!.dateEt });
     cur = [];
     kind = undefined;
   };
@@ -64,9 +67,36 @@ export function teamRuns(data: CalendarData, teamId: number): TeamRuns {
   const byGame = new Map<string, { run: Run; index: number }>();
   for (const run of runs) run.games.forEach((g, index) => byGame.set(g.gameId, { run, index }));
   const out = { runs, byGame };
-  byTeam.set(teamId, out);
+  byTeam.set(key, out);
   return out;
 }
+
+/** One team's place in a road trip or a homestand of TRIP_MIN_GAMES or more (CK-204). */
+export interface Trip {
+  teamId: number;
+  run: Run;
+  /** 0-based. */
+  index: number;
+}
+
+/** The team's trip or homestand this game is part of; undefined for a single away or home game and on a neutral court. */
+export function tripOf(data: CalendarData, teamId: number, gameId: string): Trip | undefined {
+  const at = teamId ? teamRuns(data, teamId, TRIP_MIN_GAMES).byGame.get(gameId) : undefined;
+  return at && { teamId, ...at };
+}
+
+/** "3/5". */
+export const tripCount = ({ run, index }: Trip) => `${index + 1}/${run.games.length}`;
+
+/** "SAS · road trip, game 3 of 5". */
+export const tripTip = ({ teamId, run, index }: Trip) => `${TEAM_BY_ID.get(teamId)?.tricode ?? ''} · ${runName(run.kind).toLowerCase()}, game ${index + 1} of ${run.games.length}`;
+
+/** Its pop-up's squares (tooltip.tsx DayStrip): one per game, none for the days off; `index`'s game highlighted. */
+export const tripTipProps = (t: Trip) => ({
+  'data-tip': tripTip(t),
+  'data-tip-days': t.run.games.map((g, i) => `${g.dateEt}:${i === t.index ? 't' : 'g'}`).join(' '),
+  'data-tip-games': [`team:${t.teamId}`, ...t.run.games.map((g) => g.gameId)].join(' '),
+});
 
 /** The run covering a date (a game day or a day off between two of its games). */
 export function runOn(runs: readonly Run[], date: string): Run | undefined {

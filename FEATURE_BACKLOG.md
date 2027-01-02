@@ -78,21 +78,6 @@ Blocked: parts 1 and 3 are live since 2027-01-01 (three timers, 09:07, 10:37 and
 **Tests:** the workflow's dry run on a push still passes; unit test of the freshness rule.
 **Estimate:** build ~40 min · suite ~10 min
 
-### CK-204 — Slate: road trips and homestands
-**In short:** The plane and the house on a game's line carry "3/5" when the team is on game 3 of a 5-game road trip or homestand, and hovering shows the whole trip.
-**Batch:** B
-**Sites:** both
-**Why (owner, 2027-01-01, note 14, "i gotta know about homestands and rodatrips on the slate gimme some options"; of four drawn options he took Claude chat's pick, the count on the icons plus the popup: "yeah ur suggestion makes sense"):** the picture showed the day's list with the 4in6 chips, the planes, the houses and B2B. The Team Calendar already has "Road trip · 3/5" and "Homestand · 2/3" chips (CK-37's family): use its counting.
-**What:**
-1. Where: the Slate cards and the League List rows, which draw the same plane and house.
-2. A team on a road trip of two games or more shows "✈ 3/5" in the road trip's colour of the Team Calendar; on a homestand of two or more, "⌂ 2/3" in the homestand's colour. A single away or home game shows the icon as today, with no numbers.
-3. No new chip: the numbers are part of the icon that is already there, so a card does not grow.
-4. Hover (by CK-205's rule): one line, "SAS · road trip, game 3 of 5", and a square for each game of the trip with the opponent, the result on the ones played, today outlined. A square opens that game, as the squares of the other popups do.
-5. The Slate widget in the gauntlet and the Games list of bettracker get it through the package, with no work of their own.
-**Chosen in Claude chat, not yet confirmed by the owner:** the League List rows get it too.
-**Tests:** unit: the count on the first, a middle and the last game of a trip. e2e: a card of a team on game 3 of 5 reads "3/5"; the popup has five squares.
-**Estimate:** build ~60 min · suite ~10 min
-
 ### CK-205 — Popups open beside the Slate, after a pause
 **In short:** A hover popup never covers the card or row under the mouse, opens only after the mouse rests, and only from the chip that owns it.
 **Batch:** B

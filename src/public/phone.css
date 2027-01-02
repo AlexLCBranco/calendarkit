@@ -304,7 +304,7 @@
   min-height: 30px;
   padding: 0 0 8px 70px;
 }
-.ck-w-phone .ck-slate-cards .ck-slate-row > .ck-fx:not(:has(.ck-fx-b2b, .ck-fx-chip, .ck-fx-rest:not(.ck-fx-rest-short))) {
+.ck-w-phone .ck-slate-cards .ck-slate-row > .ck-fx:not(:has(.ck-fx-b2b, .ck-fx-chip, .ck-fx-trip, .ck-fx-rest:not(.ck-fx-rest-short))) {
   display: none;
 }
 /* a Cup night: the team's four Cup games under its name */

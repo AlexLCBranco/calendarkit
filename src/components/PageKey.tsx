@@ -124,6 +124,17 @@ const DIFF: Row = [<span className="ck-cup-chip ck-cup-pos">+12</span>, 'points 
 const HOST: Row = [<HostTag />, 'plays at home'];
 const SEED: Row = [<b>1</b>, 'the number before a team: its seed in the conference'];
 
+/** The count on the plane and the house (CK-204: the Slate, the League List). */
+const tripKey = (kind: 'road' | 'home') => (
+  <span className="ck-fx-trip ck-key-trip" data-trip={kind}>
+    <i className={`ck-fx-icon ck-fx-${kind === 'home' ? 'home' : 'away'} ck-fx-tonight`} />
+    <b className="ck-fx-count">3/5</b>
+  </span>
+);
+const TRIPS: Row[] = [
+  [tripKey('road'), 'road trip: the 3rd of 5 away games in a row'],
+  [tripKey('home'), 'homestand: the 3rd of 5 home games in a row'],
+];
 const listRows: Row[] = [STREAK, ...fatigueRows('4in6 · 2nd')];
 const ownMarks: Row[] = [...EYES, NOTE];
 
@@ -133,6 +144,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
       return [
         STREAK,
         ...fatigueRows('4in6'),
+        ...TRIPS,
         ...SERIES,
         TV,
         STAR,
@@ -161,7 +173,7 @@ function rowsOf(id: KeyId, unit: 'mi' | 'km'): Row[] {
       ];
     case 'league-list':
     case 'league-list+map':
-      return [...listRows, [<span className="ck-fm-key-tif">BOS</span>, STRETCH_TEXT], [<b>2nd E</b>, '2nd in the East'], ...SERIES, TV, STAR, NEUTRAL, ...ownMarks];
+      return [...listRows, ...TRIPS, [<span className="ck-fm-key-tif">BOS</span>, STRETCH_TEXT], [<b>2nd E</b>, '2nd in the East'], ...SERIES, TV, STAR, NEUTRAL, ...ownMarks];
     case 'league-list-narrow':
       return [...lettersRows, ...SERIES, TV, STAR, NEUTRAL, ...ownMarks];
     case 'league-week':
