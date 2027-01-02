@@ -95,7 +95,7 @@ Blocked: parts 1 and 3 are live since 2027-01-01 (three timers, 09:07, 10:37 and
 ### CK-206 — The Slate's eyes and bettracker's watched games are one thing
 **In short:** A game marked watched in bettracker shows as watched on the Slate, and a watched mark on the Slate reaches bettracker.
 **Batch:** B
-Blocked: waits for bettracker BT-372
+**Unblocked (2027-01-01):** bettracker BT-372 shipped (v0.415.0)
 **Sites:** private only
 **Why (owner, 2027-01-01, note 22, "if i click the watch button here is that information getting displayed on the slate on the gauntlet and vice versa"):** read on 2027-01-01: they are not shared. The Slate's marks are saved in the browser with the game's note (`src/slate/marks.ts`, `notes.ts`); bettracker's eye saves to its own database.
 **What:**
