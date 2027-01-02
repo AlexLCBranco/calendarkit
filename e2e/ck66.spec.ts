@@ -22,7 +22,7 @@ const load = async (page: Page, url: string) => {
 };
 
 const POPUPS = [
-  { name: 'tip', url: PART, target: '[data-testid="slate-widget"] [data-tip]:not([data-streak]):not([data-streak] *)', popup: 'tooltip' },
+  { name: 'tip', url: PART, target: '[data-testid="slate-widget"] [data-tip]:not([data-streak]):not([data-streak] *):not(:has([data-tip]))' /* not one with another tip inside it: CK-204's count has its own */, popup: 'tooltip' },
   { name: 'streak popup', url: SITE, target: '.ck-slate-card [data-streak]', popup: 'streak-popup' },
   { name: 'game-links window', url: PART, target: '[data-testid="game-menu"]', popup: 'game-links-popup' },
 ] as const;

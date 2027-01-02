@@ -45,8 +45,11 @@ const measure = (page: Page) =>
           rec: text(r.querySelector('.ck-slate-rec'))?.l,
           streak: text(r.querySelector('.ck-slate-streak'))?.l,
           chip: (() => {
-            const ls = [...r.querySelectorAll('.ck-fx > *')].map((e) => e.getBoundingClientRect());
-            return ls.length ? { l: Math.min(...ls.map((b) => b.left)), ys: ls.map((b) => (b.top + b.bottom) / 2) } : undefined;
+            const fx = [...r.querySelectorAll('.ck-fx > *')];
+            const ls = fx.map((e) => e.getBoundingClientRect());
+            // CK-204: with a count under it, a back-to-back's two icons stand 4 px higher, level with each other
+            const up = fx.map((e) => (e.matches('.ck-fx-icon') && r.querySelector('.ck-fx > .ck-fx-icon[data-trip]') ? 4 : 0));
+            return ls.length ? { l: Math.min(...ls.map((b) => b.left)), ys: ls.map((b, i) => (b.top + b.bottom) / 2 + up[i]!) } : undefined;
           })(),
           baselines: ['.ck-slate-name', '.ck-slate-score', '.ck-slate-rec', '.ck-slate-streak'].map((s) => baseline(r.querySelector(s))).filter((y) => y !== undefined),
         })),

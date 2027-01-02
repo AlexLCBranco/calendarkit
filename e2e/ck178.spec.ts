@@ -53,7 +53,7 @@ test('Grid: a night of a back-to-back shows the squares under the game’s own l
 
 test('the lists, the team calendar with the opponent’s mark, Spots, the two-schedules Calendar', async ({ page }) => {
   await open(page, `view=league&layout=list&date=${DAY}`);
-  await hover(page, page.locator('[data-testid="league-list"] [data-testid="fatigue"][data-night]').first(), 'league-list');
+  await hover(page, page.locator('[data-testid="league-list"] [data-testid="fatigue"][data-night] > :first-child').first(), 'league-list') /* its B2B mark: the icon with a count has the trip's own tip (CK-204) */;
   await open(page, `view=team&layout=list&team=WAS`);
   await hover(page, page.locator('[data-testid="fatigue-team"] [data-testid="fatigue"][data-night]').first(), 'team-list');
   await open(page, `view=team&layout=calendar&team=WAS`);
